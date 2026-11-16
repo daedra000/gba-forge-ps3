@@ -21,6 +21,7 @@ public sealed class PackResult
     public long Size;
     public string ContentId = "";
     public List<string> Warnings = new();
+    public uint Crc32;
 }
 
 public static class PackJob
@@ -70,12 +71,11 @@ public static class PackJob
         return e;
     }
 
-    public static PackResult Build(GameJob job, LauncherBundle launcher, string outputFolder, TitleRegistry? registry,
+    /// <summary>The installed game's files (as the PKG lays them out), checked. Also used to update an installed copy over FTP.</summary>
+    public static SortedDictionary<string, byte[]?> MakeTree(GameJob job, LauncherBundle launcher, TitleRegistry? registry, PackResult result,
         Action<string, double>? progress = null)
     {
         void P(string what, double f) => progress?.Invoke(what, f);
-        var result = new PackResult();
-
         P("Reading the ROM", 0.02);
         var rom = RomInfo.Load(job.RomPath);
         result.Warnings.AddRange(rom.Warnings);
@@ -102,8 +102,19 @@ public static class PackJob
         };
         foreach (var (name, data) in launcher.Licenses) tree["USRDIR/LICENSES/" + name] = data;
         if (job.Snd0Path != null) tree["SND0.AT3"] = Music.Load(job.Snd0Path, result.Warnings);
-
         result.ContentId = TitleIds.ContentId(job.TitleId, rom.GameCode);
+        result.Crc32 = rom.Crc32;
+        return tree;
+    }
+
+    public static PackResult Build(GameJob job, LauncherBundle launcher, string outputFolder, TitleRegistry? registry,
+        Action<string, double>? progress = null)
+    {
+        void P(string what, double f) => progress?.Invoke(what, f);
+        var result = new PackResult();
+        var tree = MakeTree(job, launcher, registry, result, progress);
+        string title = job.Title.Trim();
+
         P("Building the PKG", 0.25);
         byte[] pkg = PkgBuilder.Build(PkgBuilder.FromTree(tree), result.ContentId, true, f => P("Encrypting the PKG", 0.25 + 0.65 * f));
 
@@ -113,7 +124,7 @@ public static class PackJob
         string tmp = outPath + ".part";
         File.WriteAllBytes(tmp, pkg);
         File.Move(tmp, outPath, true);
-        registry?.Record(job.TitleId, title, rom.Crc32);
+        registry?.Record(job.TitleId, title, result.Crc32);
         result.OutputPath = outPath;
         result.Size = pkg.Length;
         P("Done", 1.0);

@@ -203,6 +203,9 @@ public static class PkgBuilder
 
     static long SelfWrittenLength(byte[] fd) => fd.Length;   // (the NPD block replaces 0x80 bytes with 0x80)
 
+    /// <summary>EBOOT.BIN as a PKG installs it: its NPD block carrying this content ID (for copying a game's files straight to the console).</summary>
+    public static byte[] InstalledEboot(byte[] eboot, string contentId) => SelfWithNpd(eboot, Encoding.ASCII.GetBytes(contentId));
+
     static byte[] SelfWithNpd(byte[] fd, byte[] cid)
     {
         var (patch, at) = FindNpd(fd);

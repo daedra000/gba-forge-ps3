@@ -282,7 +282,9 @@ public static class Art
             {
                 font = new Font("Segoe UI Semibold", size, FontStyle.Regular, GraphicsUnit.Pixel);
                 var m = g.MeasureString(title, font, (int)box.Width, fmt);
-                if ((m.Height <= box.Height && m.Width <= box.Width + 1) || size <= 14) break;
+                // (and its longest word on one line: a long one-word title shouldn't break mid-word)
+                float widest = title.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(w => g.MeasureString(w, font).Width).DefaultIfEmpty(0).Max();
+                if ((m.Height <= box.Height && m.Width <= box.Width + 1 && widest <= box.Width) || size <= 12) break;
                 font.Dispose();
                 size -= 1.5f;
             }

@@ -25,7 +25,16 @@ cp -r "$HERE/desktop/src" "$HERE/desktop/tests" "$STAGE/"
 if [ "$1" != notest ]; then
 	sh "$HERE/desktop/tests/make_golden.sh" "$STAGE/golden" > /dev/null
 	echo "== tests"
-	(cd "$STAGE" && cmd.exe /c "$DN dotnet run -c Release --project tests\\GBAForge.Tests -- golden" 2>&1 | tr -d '\r')
+	# a fake webMAN (FTP :21, web :80) for the Send to PS3 tests, reached from Windows on localhost
+	# (Windows' own Python on 127.0.0.1: through WSL's localhost relay, uploads over ~384 KB
+	# arrived cut short, which a real PS3 on the network never sees)
+	cp "$HERE/desktop/tests/fake_webman.py" "$STAGE/fake_webman.py"
+	(cd "$STAGE" && cmd.exe /c "python -I fake_webman.py 127.0.0.1" > "$STAGE/fake_webman.log" 2>&1 &)
+	sleep 2
+	FAKEENV=""
+	grep -q "fake webMAN" "$STAGE/fake_webman.log" && FAKEENV="set GBAFORGE_FAKE_PS3=127.0.0.1&&"
+	(cd "$STAGE" && cmd.exe /c "$DN $FAKEENV dotnet run -c Release --project tests\\GBAForge.Tests -- golden" 2>&1 | tr -d '\r')
+	cmd.exe /c "curl -s http://127.0.0.1/fake-quit" > /dev/null 2>&1 || true
 	grep -q . "$STAGE/golden/out-ICON0.PNG" || { echo "tests didn't finish"; exit 1; }
 	mkdir -p "$HERE/desktop/release"
 	cp "$STAGE/golden/out/"*.pkg "$STAGE/golden/out-ICON0.PNG" "$STAGE/golden/out-PIC1.PNG" "$STAGE/golden/"sample-*.PNG "$HERE/desktop/release/" 2>/dev/null || true

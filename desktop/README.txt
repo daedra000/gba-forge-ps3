@@ -12,6 +12,13 @@ XMB icon on a PS3 with HEN or custom firmware and boots straight into the game.
 4. Click "Build PKG" (or "Build all"). The packages go to the PKG folder next to
    GBAForgeForPS3.exe (change it at the bottom of the window).
 5. Copy the .pkg to a USB stick (or /dev_hdd0/packages/) and install it with Package Manager.
+   Or: type your PS3's IP address (Settings > Network Settings > Settings and Connection Status
+   List) and click "Send to PS3". With webMAN MOD running on the console (HEN or CFW), a new game
+   is uploaded and installed for you; a game that's already installed is updated in place over
+   FTP, keeping its saves (nothing is installed over an installed copy).
+
+On the PS3, starting a game you left offers "Continue where you left off". Hold R3 and press L1 to
+quick-save, R3 + R1 to quick-load; R3 alone or L2 opens the menu.
 
 On the PS3: Cross/Circle are A/B, L1/R1 are L/R, hold R2 to fast-forward, L3 shows the frame
 rate, PS button > Quit Game returns to the XMB (the game's save is written first). Saves live in
@@ -20,8 +27,10 @@ rate, PS button > Quit Game returns to the XMB (the game's save is written first
 Optional BIOS: GBA Forge for PS3 uses mGBA's built-in BIOS. If you have a dump of your own GBA's BIOS,
 copy it as gba_bios.bin into the game's USRDIR over FTP. It is never included in a package.
 
-Updating a game: build it again with the same title ID. Delete the old one from the XMB first
-if you can (that also deletes its saves: copy USRDIR/saves off over FTP to keep them).
+Updating a game: build it again with the same title ID and use "Send to PS3" (it updates the
+installed copy and keeps its saves). Installing the PKG by hand over an existing copy isn't
+recommended: delete the old one from the XMB first (that also deletes its saves: copy
+USRDIR/saves off over FTP to keep them).
 
 App icon: "Game boy advance" icon by Marcus Christensen, Flaticon
 (https://www.flaticon.com/free-icons/game-boy-advance), recoloured.

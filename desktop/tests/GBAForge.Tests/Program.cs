@@ -150,6 +150,46 @@ mjob.Snd0Path = null;
 var nres = PackJob.Build(mjob, launcher, Path.Combine(golden, "out-nomusic"), null);
 Check(File.Exists(mres.OutputPath) && mres.Size > nres.Size, $"SND0.AT3 goes in the PKG ({mres.Size} with, {nres.Size} without)");
 
+// ---- settings: the options a new game starts with come back as they were left
+{
+    var set = new Settings();
+    set.RememberOptions(new GameOptions { Scale = ScaleMode.Stretch, Filter = FilterMode.Lcd, FrameBlend = false, Layout = ButtonLayout.Nintendo });
+    var back = System.Text.Json.JsonSerializer.Deserialize<Settings>(System.Text.Json.JsonSerializer.Serialize(set))!.DefaultOptions();
+    Check(back.Scale == ScaleMode.Stretch && back.Filter == FilterMode.Lcd && !back.FrameBlend && back.Layout == ButtonLayout.Nintendo, "settings: default options survive a save and load");
+    Check(new Settings().DefaultOptions().Scale == ScaleMode.Fit && new Settings().DefaultOptions().FrameBlend, "settings: first run defaults are fit and frame blending");
+}
+
+// ---- Send to PS3, against tests/fake_webman.py (build.sh runs it and sets GBAFORGE_FAKE_PS3)
+string? fake = Environment.GetEnvironmentVariable("GBAFORGE_FAKE_PS3");
+if (fake == null) Console.WriteLine("skip Send to PS3 (no fake PS3)");
+else
+{
+    using var http = new HttpClient();
+    async Task<System.Text.Json.JsonElement> State() => System.Text.Json.JsonDocument.Parse(await http.GetStringAsync($"http://{fake}/fake-state")).RootElement;
+    static string Sha(byte[] d) => Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(d)).ToLowerInvariant();
+    Check(await Ps3Sender.Test(fake), "send: the PS3 answers over FTP");
+    var steps = new List<string>();
+    var o1 = await Ps3Sender.Send(fake, job, launcher, res.OutputPath, (w, f) => { if (steps.Count == 0 || steps[^1] != w) steps.Add(w); });
+    var st1 = await State();
+    var files1 = st1.GetProperty("files");
+    Check(o1 == Ps3Sender.Outcome.Installed && st1.GetProperty("installs").EnumerateArray().Any(e => e.GetString() == "/dev_hdd0/packages/GBAF00003.pkg"),
+        $"send: a new game is uploaded and installed by webMAN ({string.Join(" > ", steps)})");
+    Check(!files1.TryGetProperty("/dev_hdd0/packages/GBAF00003.pkg", out _), "send: the uploaded PKG is removed after the install");
+    // the game is there now, with a save: sending again updates it in place
+    (await http.GetAsync($"http://{fake}/fake-seed-save/dev_hdd0/game/GBAF00003")).Dispose();
+    var o2 = await Ps3Sender.Send(fake, job, launcher, res.OutputPath);
+    var files2 = (await State()).GetProperty("files");
+    string G(string f) => files2.TryGetProperty("/dev_hdd0/game/GBAF00003/" + f, out var v) ? v[1].GetString()! : "";
+    Check(o2 == Ps3Sender.Outcome.Updated, "send: an installed game is updated, not reinstalled");
+    Check(G("USRDIR/rom.gba") == Sha(File.ReadAllBytes(job.RomPath)) && G("PARAM.SFO").Length > 0 && G("ICON0.PNG").Length > 0 && G("USRDIR/LICENSES/mGBA-MPL-2.0.txt").Length > 0,
+        "send: the update copies the game's files");
+    var wantEboot = PkgBuilder.InstalledEboot(launcher.Eboot, res.ContentId);
+    Check(G("USRDIR/EBOOT.BIN") == Sha(wantEboot), $"send: the EBOOT is the one a PKG install leaves, whole ({files2.GetProperty("/dev_hdd0/game/GBAF00003/USRDIR/EBOOT.BIN")[0]} bytes)");
+    Check(G("USRDIR/saves/rom.sav") == Sha(Enumerable.Repeat((byte)0x42, 32768).ToArray()), "send: the game's save is left alone");
+    try { await Ps3Sender.Test("127.0.0.2"); Check(false, "send: no PS3 is a clear error"); }
+    catch (Ps3Exception e) { Check(e.Message.Contains("No FTP server"), "send: no PS3 is a clear error: " + e.Message); }
+}
+
 Console.WriteLine(fails == 0 ? "\nall passed" : $"\n{fails} FAILED");
 return fails == 0 ? 0 : 1;
 
