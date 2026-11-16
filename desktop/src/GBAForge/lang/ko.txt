@@ -198,7 +198,7 @@ the D-pad	방향 버튼
 hold R2	R2 길게 누르기
 fast-forward	빨리 감기
 L2, or R3	L2 또는 R3
-the pause menu: save and load states, picture, reset, quit	일시 정지 메뉴: 상태 저장/불러오기, 화면, 리셋, 종료
+the pause menu: save and load states, picture, language, reset, quit	일시 정지 메뉴: 상태 저장/불러오기, 화면, 언어, 리셋, 종료
 hold R3 + L1 / R1	R3 + L1 / R1 길게 누르기
 quick save / quick load	빠른 저장 / 빠른 불러오기
 show the frame rate	프레임 레이트 표시
@@ -221,7 +221,7 @@ Remove the uploaded PKG from the PS3 after it's installed	설치 후 업로드�
 Frame blending	프레임 블렌딩
 Kept between runs, next to the app (settings.json).	앱과 같은 위치에 저장되어 다음 실행 때도 유지됩니다(settings.json).
 Automatic ({0})	자동({0})
-The window changes at once. On the PS3, games follow the console's own language (Settings > System Settings > Language).	창은 바로 바뀝니다. PS3에서는 게임이 본체 언어를 따릅니다([설정 > 본체 설정 > 언어]).
+The window changes at once. On the PS3, a game follows the console's language until you pick another in its pause menu (L2 > Language): Arabic and Indonesian are picked there.	창은 바로 바뀝니다. PS3에서 게임은 일시 정지 메뉴(L2 > 언어)에서 다른 언어를 고르기 전까지 본체 언어를 따릅니다. 아랍어와 인도네시아어는 거기서 고릅니다.
 Language	언어
 Browse…	찾아보기…
 Where the PKGs go	PKG 저장 위치
@@ -282,5 +282,3 @@ Wait for the build or send to finish, then change the language.	만들기 또는
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	PS3의 {0}은(는) 다른 GBA 게임("{1}")입니다. 그 게임과 세이브를 덮어쓰지 않도록 이 게임에 다른 타이틀 ID를 지정하세요.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	PS3의 {0}은(는) GBA Forge for PS3로 만들지 않은 다른 게임입니다. 덮어쓰지 않도록 이 게임에 다른 타이틀 ID를 지정하세요.
 {0} on the PS3 is bigger than expected.	PS3의 {0}이(가) 예상보다 큽니다.
-Console's own	본체 언어
-The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.	따로 고르지 않으면 PS3 본체의 언어입니다. 아랍어와 인도네시아어는 PS3 언어가 아니므로 이 언어로 플레이하려면 여기서 고르세요.

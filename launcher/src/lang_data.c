@@ -55,6 +55,8 @@ static const char *const tx_ar[] = {
 	"the file is damaged", "الملف تالف",
 	"made by another launcher version", "أُنشئت بإصدار آخر من المشغّل",
 	"the emulator refused it", "رفضها المحاكي",
+	"Language", "اللغة",
+	"Console's own", "لغة الجهاز",
 };
 static const char *const tx_da[] = {
 	"Resume", "Genoptag",
@@ -110,6 +112,8 @@ static const char *const tx_da[] = {
 	"the file is damaged", "filen er beskadiget",
 	"made by another launcher version", "lavet af en anden launcher-version",
 	"the emulator refused it", "emulatoren afviste den",
+	"Language", "Sprog",
+	"Console's own", "Konsollens eget",
 };
 static const char *const tx_de[] = {
 	"Resume", "Fortsetzen",
@@ -165,6 +169,8 @@ static const char *const tx_de[] = {
 	"the file is damaged", "die Datei ist beschädigt",
 	"made by another launcher version", "von einer anderen Launcher-Version erstellt",
 	"the emulator refused it", "der Emulator hat ihn abgelehnt",
+	"Language", "Sprache",
+	"Console's own", "Wie die Konsole",
 };
 static const char *const tx_es[] = {
 	"Resume", "Reanudar",
@@ -220,6 +226,8 @@ static const char *const tx_es[] = {
 	"the file is damaged", "el archivo está dañado",
 	"made by another launcher version", "creado por otra versión del lanzador",
 	"the emulator refused it", "el emulador lo rechazó",
+	"Language", "Idioma",
+	"Console's own", "El de la consola",
 };
 static const char *const tx_fr[] = {
 	"Resume", "Reprendre",
@@ -275,6 +283,8 @@ static const char *const tx_fr[] = {
 	"the file is damaged", "le fichier est endommagé",
 	"made by another launcher version", "créé par une autre version du lanceur",
 	"the emulator refused it", "l'émulateur l'a refusé",
+	"Language", "Langue",
+	"Console's own", "Celle de la console",
 };
 static const char *const tx_id[] = {
 	"Resume", "Lanjutkan",
@@ -330,6 +340,8 @@ static const char *const tx_id[] = {
 	"the file is damaged", "file rusak",
 	"made by another launcher version", "dibuat oleh versi launcher lain",
 	"the emulator refused it", "emulator menolaknya",
+	"Language", "Bahasa",
+	"Console's own", "Bahasa konsol",
 };
 static const char *const tx_it[] = {
 	"Resume", "Riprendi",
@@ -385,6 +397,8 @@ static const char *const tx_it[] = {
 	"the file is damaged", "il file è danneggiato",
 	"made by another launcher version", "creato da un'altra versione del launcher",
 	"the emulator refused it", "l'emulatore l'ha rifiutato",
+	"Language", "Lingua",
+	"Console's own", "Quella della console",
 };
 static const char *const tx_ja[] = {
 	"Resume", "ゲームに戻る",
@@ -440,6 +454,8 @@ static const char *const tx_ja[] = {
 	"the file is damaged", "ファイルが壊れています",
 	"made by another launcher version", "別のバージョンのランチャーで作成されています",
 	"the emulator refused it", "エミュレーターが読み込めませんでした",
+	"Language", "言語",
+	"Console's own", "本体の言語",
 };
 static const char *const tx_ko[] = {
 	"Resume", "계속하기",
@@ -495,6 +511,8 @@ static const char *const tx_ko[] = {
 	"the file is damaged", "파일이 손상되었습니다",
 	"made by another launcher version", "다른 버전의 런처로 만들어졌습니다",
 	"the emulator refused it", "에뮬레이터가 거부했습니다",
+	"Language", "언어",
+	"Console's own", "본체 언어",
 };
 static const char *const tx_nl[] = {
 	"Resume", "Hervatten",
@@ -550,6 +568,8 @@ static const char *const tx_nl[] = {
 	"the file is damaged", "het bestand is beschadigd",
 	"made by another launcher version", "gemaakt door een andere launcherversie",
 	"the emulator refused it", "de emulator weigerde hem",
+	"Language", "Taal",
+	"Console's own", "Die van de console",
 };
 static const char *const tx_pl[] = {
 	"Resume", "Wznów",
@@ -605,6 +625,8 @@ static const char *const tx_pl[] = {
 	"the file is damaged", "plik jest uszkodzony",
 	"made by another launcher version", "utworzony przez inną wersję launchera",
 	"the emulator refused it", "emulator go odrzucił",
+	"Language", "Język",
+	"Console's own", "Jak w konsoli",
 };
 static const char *const tx_pt[] = {
 	"Resume", "Continuar",
@@ -660,6 +682,8 @@ static const char *const tx_pt[] = {
 	"the file is damaged", "o arquivo está danificado",
 	"made by another launcher version", "criado por outra versão do launcher",
 	"the emulator refused it", "o emulador o recusou",
+	"Language", "Idioma",
+	"Console's own", "O do console",
 };
 static const char *const tx_ru[] = {
 	"Resume", "Продолжить",
@@ -715,6 +739,8 @@ static const char *const tx_ru[] = {
 	"the file is damaged", "файл повреждён",
 	"made by another launcher version", "создано другой версией загрузчика",
 	"the emulator refused it", "эмулятор его отклонил",
+	"Language", "Язык",
+	"Console's own", "Как на консоли",
 };
 static const char *const tx_tr[] = {
 	"Resume", "Sürdür",
@@ -770,6 +796,8 @@ static const char *const tx_tr[] = {
 	"the file is damaged", "dosya hasarlı",
 	"made by another launcher version", "başka bir başlatıcı sürümüyle oluşturulmuş",
 	"the emulator refused it", "emülatör kabul etmedi",
+	"Language", "Dil",
+	"Console's own", "Konsolunki",
 };
 static const char *const tx_zh[] = {
 	"Resume", "继续游戏",
@@ -825,22 +853,24 @@ static const char *const tx_zh[] = {
 	"the file is damaged", "文件已损坏",
 	"made by another launcher version", "由其他版本的启动器创建",
 	"the emulator refused it", "模拟器拒绝加载",
+	"Language", "语言",
+	"Console's own", "主机语言",
 };
 const lang_data_t lang_data[] = {
-	{"ar", tx_ar, 53},
-	{"da", tx_da, 53},
-	{"de", tx_de, 53},
-	{"es", tx_es, 53},
-	{"fr", tx_fr, 53},
-	{"id", tx_id, 53},
-	{"it", tx_it, 53},
-	{"ja", tx_ja, 53},
-	{"ko", tx_ko, 53},
-	{"nl", tx_nl, 53},
-	{"pl", tx_pl, 53},
-	{"pt", tx_pt, 53},
-	{"ru", tx_ru, 53},
-	{"tr", tx_tr, 53},
-	{"zh", tx_zh, 53},
+	{"ar", tx_ar, 55},
+	{"da", tx_da, 55},
+	{"de", tx_de, 55},
+	{"es", tx_es, 55},
+	{"fr", tx_fr, 55},
+	{"id", tx_id, 55},
+	{"it", tx_it, 55},
+	{"ja", tx_ja, 55},
+	{"ko", tx_ko, 55},
+	{"nl", tx_nl, 55},
+	{"pl", tx_pl, 55},
+	{"pt", tx_pt, 55},
+	{"ru", tx_ru, 55},
+	{"tr", tx_tr, 55},
+	{"zh", tx_zh, 55},
 };
 const int lang_data_count = 15;

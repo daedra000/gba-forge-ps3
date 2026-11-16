@@ -52,3 +52,5 @@ saved from another game	van een andere game
 the file is damaged	het bestand is beschadigd
 made by another launcher version	gemaakt door een andere launcherversie
 the emulator refused it	de emulator weigerde hem
+Language	Taal
+Console's own	Die van de console

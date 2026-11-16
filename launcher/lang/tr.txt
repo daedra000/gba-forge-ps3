@@ -52,3 +52,5 @@ saved from another game	başka bir oyuna ait
 the file is damaged	dosya hasarlı
 made by another launcher version	başka bir başlatıcı sürümüyle oluşturulmuş
 the emulator refused it	emülatör kabul etmedi
+Language	Dil
+Console's own	Konsolunki

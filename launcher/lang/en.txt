@@ -6,6 +6,7 @@ Load state	Load state
 Picture	Picture
 Filter	Filter
 Frame blending	Frame blending
+Language	Language
 Reset game	Reset game
 Quit to XMB	Quit to XMB
 Integer	Integer
@@ -18,6 +19,7 @@ Paused	Paused
 Press again to reset	Press again to reset
 On	On
 Off	Off
+Console's own	Console's own
 Empty	Empty
 Slot %d	Slot %d
 Nothing saved	Nothing saved

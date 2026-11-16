@@ -199,7 +199,7 @@ the D-pad	D-pad
 hold R2	tahan R2
 fast-forward	percepat
 L2, or R3	L2, atau R3
-the pause menu: save and load states, picture, reset, quit	menu jeda: simpan dan muat state, tampilan, mulai ulang, keluar
+the pause menu: save and load states, picture, language, reset, quit	menu jeda: simpan dan muat state, tampilan, bahasa, mulai ulang, keluar
 hold R3 + L1 / R1	tahan R3 + L1 / R1
 quick save / quick load	simpan cepat / muat cepat
 show the frame rate	tampilkan frame rate
@@ -222,7 +222,7 @@ Remove the uploaded PKG from the PS3 after it's installed	Hapus PKG yang diungga
 Frame blending	Pencampuran frame
 Kept between runs, next to the app (settings.json).	Disimpan antar-sesi, di samping aplikasi (settings.json).
 Automatic ({0})	Otomatis ({0})
-The window changes at once. On the PS3, games follow the console's own language (Settings > System Settings > Language).	Jendela langsung berubah. Di PS3, game mengikuti bahasa konsol (Pengaturan > Pengaturan Sistem > Bahasa).
+The window changes at once. On the PS3, a game follows the console's language until you pick another in its pause menu (L2 > Language): Arabic and Indonesian are picked there.	Jendela langsung berubah. Di PS3, game mengikuti bahasa konsol sampai Anda memilih bahasa lain di menu jedanya (L2 > Bahasa): bahasa Arab dan Indonesia dipilih di sana.
 Language	Bahasa
 Browse…	Telusuri…
 Where the PKGs go	Tempat PKG disimpan
@@ -283,5 +283,3 @@ Wait for the build or send to finish, then change the language.	Tunggu pembuatan
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} di PS3 adalah game GBA lain ("{1}"). Beri game ini Title ID lain agar game itu dan simpanannya tidak tertimpa.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} di PS3 adalah game lain yang tidak dibuat dengan GBA Forge for PS3. Beri game ini Title ID lain agar game itu tidak tertimpa.
 {0} on the PS3 is bigger than expected.	{0} di PS3 lebih besar dari yang diharapkan.
-Console's own	Bahasa konsol
-The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.	Bahasa PS3 kecuali Anda memilih salah satu. Bahasa Arab dan Indonesia bukan bahasa PS3: pilih di sini untuk bermain dalam bahasa itu.

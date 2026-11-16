@@ -9,7 +9,7 @@ on the overlay; main_ps3.c does what it asks (save, load, reset, quit).
 #include "overlay.h"
 #include "statefile.h"
 
-typedef enum { MENU_NOTHING, MENU_RESUME, MENU_SAVE, MENU_LOAD, MENU_RESET, MENU_QUIT, MENU_DISPLAY } menu_action_t;
+typedef enum { MENU_NOTHING, MENU_RESUME, MENU_SAVE, MENU_LOAD, MENU_RESET, MENU_QUIT, MENU_DISPLAY, MENU_LANGUAGE } menu_action_t;
 
 typedef struct {
 	int open;
@@ -18,6 +18,8 @@ typedef struct {
 	int reset_armed;			// Reset pressed once: press again to reset
 	int circle_confirms;		// the console's setting (Japanese/Asian consoles confirm with O)
 	int scale, filter, blend;	// the picture, changeable for this session (config.h's values)
+	int language;				// 0: the console's; n: lang_choices[n - 1] (remembered by main_ps3.c)
+	int languages_ok;			// the bundled fonts are there: any language can be drawn (else English only)
 	char msg[80];
 	int msg_ok;
 	int msg_frames;
@@ -27,7 +29,8 @@ typedef struct {
 } menu_t;
 
 void menu_open(menu_t *m);
-// buttons: the pad's PAD_* held now. Returns what to do (MENU_DISPLAY: scale/filter/blend changed)
+// buttons: the pad's PAD_* held now. Returns what to do (MENU_DISPLAY: scale/filter/blend changed;
+// MENU_LANGUAGE: language changed)
 menu_action_t menu_input(menu_t *m, uint32_t buttons);
 void menu_message(menu_t *m, const char *text, int ok);
 // tz: seconds to add to UTC for the console's local time

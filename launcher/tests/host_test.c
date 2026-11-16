@@ -74,20 +74,6 @@ static void Test_Config(void)
 	CHECK(c.frame_blend == 1, "config: frame blending on by default");
 	config_defaults(&c);
 	CHECK(config_parse(&c, "[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\n[video]\nframe_blend = OFF\n", err, sizeof(err)) && c.frame_blend == 0, "config: frame_blend = off");
-	CHECK(!strcmp(c.language, "auto"), "config: language is the console's by default");
-	{
-		// [launcher] language: a code (any case) is kept; anything else is the console's, never fatal
-		static const char *const langs[][2] = {{"AR", "ar"}, {"id", "id"}, {"auto", "auto"}, {"xx", "xx"}, {"arabic", "auto"}, {"a1", "auto"}, {"", "auto"}};
-		int lang_ok = 1;
-		for (unsigned i = 0; i < sizeof(langs) / sizeof(langs[0]); i++) {
-			char t[200];
-			snprintf(t, sizeof(t), "[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\n[launcher]\nlanguage = %s\n", langs[i][0]);
-			config_defaults(&c);
-			if (!config_parse(&c, t, err, sizeof(err)) || strcmp(c.language, langs[i][1])) { lang_ok = 0; printf("     language = \"%s\" -> \"%s\"\n", langs[i][0], c.language); }
-		}
-		CHECK(lang_ok, "config: [launcher] language: codes kept (lowercased), anything else the console's");
-		CHECK(lang_has("ar") && lang_has("en") && !lang_has("xx"), "lang: knows which codes it has words for");
-	}
 	CHECK(!config_parse(&c, "[gbaforge]\nformat = 1abc\n[game]\ntitle = x\ntitle_id = GBAF00001\n", err, sizeof(err)), "config: format = 1abc refused: %s", err);
 	static const char *const crcs[] = {"0x1234567", "-1", "123456789", " 1234567", "1234567"};
 	int crc_bad = 0;
@@ -241,7 +227,7 @@ int main(int argc, char **argv)
 	menu_input(&m, 0);
 	menu_input(&m, PAD_RIGHT); menu_input(&m, 0);
 	CHECK(m.slot == 1, "menu: right picks slot 2");
-	for (int i = 0; i < 5; i++) { menu_input(&m, PAD_DOWN); menu_input(&m, 0); }
+	for (int i = 0; i < 6; i++) { menu_input(&m, PAD_DOWN); menu_input(&m, 0); }
 	CHECK(menu_input(&m, PAD_CROSS) == MENU_NOTHING && m.reset_armed, "menu: Reset asks first");
 	menu_input(&m, 0);
 	CHECK(menu_input(&m, PAD_CROSS) == MENU_RESET && !m.open, "menu: Reset on the second press, menu closed");
@@ -254,6 +240,15 @@ int main(int argc, char **argv)
 	menu_input(&m, 0);
 	menu_input(&m, PAD_DOWN);
 	CHECK(m.cursor == 1, "menu: once let go, it moves the cursor");
+	// Language: the console's, then each of the sixteen, round and round; inert without the fonts
+	m.cursor = 6; m.languages_ok = 1; m.language = 0;
+	menu_input(&m, 0);
+	CHECK(menu_input(&m, PAD_RIGHT) == MENU_LANGUAGE && m.language == 1, "menu: Language right picks the first language");
+	menu_input(&m, 0); menu_input(&m, PAD_LEFT); menu_input(&m, 0);
+	CHECK(menu_input(&m, PAD_LEFT) == MENU_LANGUAGE && m.language == lang_choice_count, "menu: Language left wraps to the last (%d)", m.language);
+	CHECK(!strcmp(lang_choices[11].code, "ar") && lang_has("ar") && lang_has("id"), "menu: Arabic and Indonesian can be picked");
+	m.languages_ok = 0; menu_input(&m, 0);
+	CHECK(menu_input(&m, PAD_RIGHT) == MENU_NOTHING && m.language == lang_choice_count, "menu: no fonts, no language change (English only)");
 	m.open = 0;
 	static overlay_t ov;
 	static slot_info_t sl[STATE_SLOTS];

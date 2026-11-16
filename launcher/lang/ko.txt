@@ -52,3 +52,5 @@ saved from another game	다른 게임의 데이터입니다
 the file is damaged	파일이 손상되었습니다
 made by another launcher version	다른 버전의 런처로 만들어졌습니다
 the emulator refused it	에뮬레이터가 거부했습니다
+Language	언어
+Console's own	본체 언어

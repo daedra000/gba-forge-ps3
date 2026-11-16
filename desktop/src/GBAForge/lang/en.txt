@@ -212,7 +212,7 @@ the D-pad	the D-pad
 hold R2	hold R2
 fast-forward	fast-forward
 L2, or R3	L2, or R3
-the pause menu: save and load states, picture, reset, quit	the pause menu: save and load states, picture, reset, quit
+the pause menu: save and load states, picture, language, reset, quit	the pause menu: save and load states, picture, language, reset, quit
 hold R3 + L1 / R1	hold R3 + L1 / R1
 quick save / quick load	quick save / quick load
 show the frame rate	show the frame rate
@@ -235,7 +235,7 @@ Remove the uploaded PKG from the PS3 after it's installed	Remove the uploaded PK
 Frame blending	Frame blending
 Kept between runs, next to the app (settings.json).	Kept between runs, next to the app (settings.json).
 Automatic ({0})	Automatic ({0})
-The window changes at once. On the PS3, games follow the console's own language (Settings > System Settings > Language).	The window changes at once. On the PS3, games follow the console's own language (Settings > System Settings > Language).
+The window changes at once. On the PS3, a game follows the console's language until you pick another in its pause menu (L2 > Language): Arabic and Indonesian are picked there.	The window changes at once. On the PS3, a game follows the console's language until you pick another in its pause menu (L2 > Language): Arabic and Indonesian are picked there.
 Language	Language
 Browse…	Browse…
 Where the PKGs go	Where the PKGs go
@@ -283,5 +283,3 @@ SOURCE-OFFER.txt isn't next to the app: unpack the zip again.	SOURCE-OFFER.txt i
 Couldn't open {0}: {1}	Couldn't open {0}: {1}
 Licences and source	Licences and source
 (missing)	(missing)
-Console's own	Console's own
-The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.	The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.

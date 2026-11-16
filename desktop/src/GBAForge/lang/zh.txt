@@ -198,7 +198,7 @@ the D-pad	方向键
 hold R2	按住 R2
 fast-forward	快进
 L2, or R3	L2 或 R3
-the pause menu: save and load states, picture, reset, quit	暂停菜单：保存和读取即时存档、画面、重置、退出
+the pause menu: save and load states, picture, language, reset, quit	暂停菜单：保存和读取即时存档、画面、语言、重置、退出
 hold R3 + L1 / R1	按住 R3 + L1 / R1
 quick save / quick load	快速保存 / 快速读取
 show the frame rate	显示帧率
@@ -221,7 +221,7 @@ Remove the uploaded PKG from the PS3 after it's installed	安装完成后从 PS3
 Frame blending	帧混合
 Kept between runs, next to the app (settings.json).	在每次运行之间保留，保存在应用旁边（settings.json）。
 Automatic ({0})	自动（{0}）
-The window changes at once. On the PS3, games follow the console's own language (Settings > System Settings > Language).	窗口会立即切换。在 PS3 上，游戏跟随主机自身的语言（“设定 > 系统设定 > 语言”）。
+The window changes at once. On the PS3, a game follows the console's language until you pick another in its pause menu (L2 > Language): Arabic and Indonesian are picked there.	窗口会立即切换。在 PS3 上，游戏使用主机语言，直到你在暂停菜单（L2 > 语言）中选择其他语言：阿拉伯语和印度尼西亚语就在那里选择。
 Language	语言
 Browse…	浏览…
 Where the PKGs go	PKG 保存位置
@@ -282,5 +282,3 @@ Wait for the build or send to finish, then change the language.	请等待创建�
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	PS3 上的 {0} 是另一款 GBA 游戏（“{1}”）。请为此游戏使用其他 Title ID，以免覆盖该游戏及其存档。
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	PS3 上的 {0} 是另一款游戏，并非由 GBA Forge for PS3 制作。请为此游戏使用其他 Title ID，以免覆盖它。
 {0} on the PS3 is bigger than expected.	PS3 上的 {0} 比预期的大。
-Console's own	主机语言
-The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.	除非你另选一种，否则使用 PS3 主机的语言。阿拉伯语和印度尼西亚语不是 PS3 的语言：要用它们游玩，请在这里选择。

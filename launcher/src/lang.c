@@ -31,6 +31,15 @@ int lang_has(const char *code)
 	return 0;
 }
 
+const lang_choice_t lang_choices[] = {
+	{"en", "English"}, {"es", "Espa\xc3\xb1ol"}, {"pt", "Portugu\xc3\xaas"}, {"fr", "Fran\xc3\xa7" "ais"}, {"de", "Deutsch"},
+	{"it", "Italiano"}, {"nl", "Nederlands"}, {"pl", "Polski"}, {"tr", "T\xc3\xbcrk\xc3\xa7" "e"}, {"da", "Dansk"},
+	{"id", "Bahasa Indonesia"}, {"ar", "\xd8\xa7\xd9\x84\xd8\xb9\xd8\xb1\xd8\xa8\xd9\x8a\xd8\xa9"},
+	{"ru", "\xd0\xa0\xd1\x83\xd1\x81\xd1\x81\xd0\xba\xd0\xb8\xd0\xb9"}, {"zh", "\xe4\xb8\xad\xe6\x96\x87"},
+	{"ja", "\xe6\x97\xa5\xe6\x9c\xac\xe8\xaa\x9e"}, {"ko", "\xed\x95\x9c\xea\xb5\xad\xec\x96\xb4"},
+};
+const int lang_choice_count = sizeof(lang_choices) / sizeof(lang_choices[0]);
+
 const char *lang_code(int unused) { (void)unused; return cur_code; }
 int lang_current(void) { return 0; }
 int lang_rtl(void) { return !strcmp(cur_code, "ar"); }

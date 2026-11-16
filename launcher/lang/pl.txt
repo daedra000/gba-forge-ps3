@@ -52,3 +52,5 @@ saved from another game	z innej gry
 the file is damaged	plik jest uszkodzony
 made by another launcher version	utworzony przez inną wersję launchera
 the emulator refused it	emulator go odrzucił
+Language	Język
+Console's own	Jak w konsoli

@@ -199,7 +199,7 @@ the D-pad	крестовина
 hold R2	удерживать R2
 fast-forward	ускорение
 L2, or R3	L2 или R3
-the pause menu: save and load states, picture, reset, quit	меню паузы: сохранение и загрузка состояний, изображение, сброс, выход
+the pause menu: save and load states, picture, language, reset, quit	меню паузы: сохранение и загрузка состояний, изображение, язык, сброс, выход
 hold R3 + L1 / R1	удерживать R3 + L1 / R1
 quick save / quick load	быстрое сохранение / быстрая загрузка
 show the frame rate	показать частоту кадров
@@ -222,7 +222,7 @@ Remove the uploaded PKG from the PS3 after it's installed	Удалять заг�
 Frame blending	Смешивание кадров
 Kept between runs, next to the app (settings.json).	Сохраняются между запусками, рядом с приложением (settings.json).
 Automatic ({0})	Автоматически ({0})
-The window changes at once. On the PS3, games follow the console's own language (Settings > System Settings > Language).	Окно меняется сразу. На PS3 игры используют язык консоли («Настройки > Системные настройки > Язык»).
+The window changes at once. On the PS3, a game follows the console's language until you pick another in its pause menu (L2 > Language): Arabic and Indonesian are picked there.	Окно меняется сразу. На PS3 игра использует язык консоли, пока вы не выберете другой в её меню паузы (L2 > Язык): арабский и индонезийский выбираются там.
 Language	Язык
 Browse…	Обзор…
 Where the PKGs go	Куда сохранять PKG
@@ -283,5 +283,3 @@ Wait for the build or send to finish, then change the language.	Дождитес
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} на PS3 — другая игра GBA («{1}»). Задайте этой игре другой Title ID, чтобы не перезаписать ту игру и её сохранения.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} на PS3 — другая игра, созданная не в GBA Forge for PS3. Задайте этой игре другой Title ID, чтобы не перезаписать её.
 {0} on the PS3 is bigger than expected.	{0} на PS3 больше, чем ожидалось.
-Console's own	Как на консоли
-The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.	Язык PS3, если вы не выберете другой. Арабского и индонезийского нет среди языков PS3: выберите их здесь, чтобы играть на них.

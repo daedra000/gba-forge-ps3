@@ -114,6 +114,8 @@ The console's clock and settings, and a yes/no question before the game starts
 */
 static long tz_seconds;			// added to UTC for the console's local time
 static int circle_confirms;		// Japanese/Asian consoles confirm with O
+static char console_lang[8] = "en";	// the language the console's setting gives
+static int picked_lang;			// the pause menu's Language: 0 the console's, n lang_choices[n - 1]
 
 static void Read_Console_Settings(void)
 {
@@ -133,6 +135,33 @@ static void Read_Console_Settings(void)
 	plat_log("console: language %d -> %s%s", (int)l, lang_code(0), text_bundled() ? "" : " (no USRDIR/fonts: English)");
 	// without DejaVu, Arabic and Cyrillic have no letters to draw: English then (in the console's font)
 	if (!text_bundled()) lang_set("en");
+	snprintf(console_lang, sizeof(console_lang), "%s", lang_code(0));
+	// the language picked in this game's pause menu, if one was (saves/language.txt: a code)
+	char path[300], code[8] = "";
+	size_t len;
+	snprintf(path, sizeof(path), "%s/saves/language.txt", usrdir);
+	unsigned char *d = fs_read_all(path, &len);
+	if (d) {
+		for (size_t i = 0; i < len && i < sizeof(code) - 1 && d[i] >= 'a' && d[i] <= 'z'; i++) { code[i] = (char)d[i]; code[i + 1] = 0; }
+		free(d);
+		for (int i = 0; i < lang_choice_count; i++)
+			if (!strcmp(lang_choices[i].code, code)) picked_lang = i + 1;
+		if (picked_lang && text_bundled() && lang_has(code)) lang_set(code);
+		plat_log("console: language picked in the menu: %s -> %s", code[0] ? code : "(none)", lang_code(0));
+	}
+}
+
+// the pause menu's Language: applied at once, and remembered for this game
+static void Language_Picked(int choice)
+{
+	picked_lang = choice;
+	const char *code = choice > 0 && choice <= lang_choice_count ? lang_choices[choice - 1].code : console_lang;
+	lang_set(text_bundled() && lang_has(code) ? code : "en");
+	char path[300];
+	snprintf(path, sizeof(path), "%s/saves/language.txt", usrdir);
+	const char *keep = choice > 0 ? code : "auto";
+	if (!fs_write_atomic(path, keep, strlen(keep))) plat_log("menu: couldn't write %s", path);
+	plat_log("menu: language %s (%s)", keep, lang_code(0));
 }
 
 static uint64_t Now_Utc(void)
@@ -323,15 +352,8 @@ static int Start_Game(char *err, int errlen)
 	} else {
 		plat_log("config: no gbaforge.ini: defaults (title GBA game, rom.gba, fit, sharp, A=X)");
 	}
-	plat_log("config: \"%s\" %s, rom %s, scale %d filter %d frame blend %d layout %d bios %d language %s", cfg.title, cfg.title_id, cfg.rom,
-		cfg.scale, cfg.filter, cfg.frame_blend, cfg.layout, cfg.bios, cfg.language);
-	// the game's own language, if the PKG has one (Arabic and Indonesian aren't a PS3 setting: this
-	// is the only way to them); only with the bundled fonts, which have every language's letters
-	if (strcmp(cfg.language, "auto")) {
-		if (!lang_has(cfg.language)) plat_log("config: no words for language %s here: the console's (%s)", cfg.language, lang_code(0));
-		else if (!text_bundled()) plat_log("config: language %s needs USRDIR/fonts: English", cfg.language);
-		else { lang_set(cfg.language); plat_log("config: language %s (the game's own)", lang_code(0)); }
-	}
+	plat_log("config: \"%s\" %s, rom %s, scale %d filter %d frame blend %d layout %d bios %d", cfg.title, cfg.title_id, cfg.rom,
+		cfg.scale, cfg.filter, cfg.frame_blend, cfg.layout, cfg.bios);
 	video_set_mode(cfg.scale, cfg.filter);
 
 	Path(path, sizeof(path), cfg.rom);
@@ -561,6 +583,8 @@ static void Menu_Open(void)
 	menu.scale = cfg.scale;
 	menu.filter = cfg.filter;
 	menu.blend = cfg.frame_blend;
+	menu.language = picked_lang;
+	menu.languages_ok = text_bundled();
 	menu_open(&menu);
 	ps3_audio_mute(1);
 	plat_log("menu: opened");
@@ -639,12 +663,13 @@ static void Menu_Frame(uint32_t buttons, const uint32_t *still, double fps, doub
 		cfg.frame_blend = menu.blend;
 		video_set_mode(cfg.scale, cfg.filter);
 		break;
+	case MENU_LANGUAGE: Language_Picked(menu.language); break;
 	default: break;
 	}
 	if (menu.open) {
 		char now[128];
-		snprintf(now, sizeof(now), "%d %d %d %d %d %d %s %.0f", menu.cursor, menu.slot, menu.reset_armed, menu.scale * 9 + menu.filter * 3 + menu.blend,
-			slots[menu.slot].used, (int)slots[menu.slot].saved, menu.msg, fps * 10);
+		snprintf(now, sizeof(now), "%d %d %d %d %d %d %s %.0f %s", menu.cursor, menu.slot, menu.reset_armed, menu.scale * 9 + menu.filter * 3 + menu.blend,
+			slots[menu.slot].used, (int)slots[menu.slot].saved, menu.msg, fps * 10, lang_code(0));
 		if (strcmp(now, menu_last) || !ov.visible) { menu_draw(&menu, &ov, cfg.title, slots, tz_seconds, fps, ms); snprintf(menu_last, sizeof(menu_last), "%s", now); }
 	}
 	if (!video_frame(still, &ov)) usleep(16000);

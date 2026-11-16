@@ -198,7 +198,7 @@ the D-pad	yön tuşları
 hold R2	R2'yi basılı tutun
 fast-forward	hızlı ileri
 L2, or R3	L2 veya R3
-the pause menu: save and load states, picture, reset, quit	duraklatma menüsü: durum kaydetme ve yükleme, görüntü, yeniden başlatma, çıkış
+the pause menu: save and load states, picture, language, reset, quit	duraklatma menüsü: durum kaydetme ve yükleme, görüntü, dil, yeniden başlatma, çıkış
 hold R3 + L1 / R1	R3 + L1 / R1'i basılı tutun
 quick save / quick load	hızlı kayıt / hızlı yükleme
 show the frame rate	kare hızını göster
@@ -221,7 +221,7 @@ Remove the uploaded PKG from the PS3 after it's installed	Yüklendikten sonra g�
 Frame blending	Kare harmanlama
 Kept between runs, next to the app (settings.json).	Çalıştırmalar arasında, uygulamanın yanında saklanır (settings.json).
 Automatic ({0})	Otomatik ({0})
-The window changes at once. On the PS3, games follow the console's own language (Settings > System Settings > Language).	Pencere hemen değişir. PS3'te oyunlar konsolun kendi dilini kullanır (Ayarlar > Sistem Ayarları > Dil).
+The window changes at once. On the PS3, a game follows the console's language until you pick another in its pause menu (L2 > Language): Arabic and Indonesian are picked there.	Pencere hemen değişir. PS3'te bir oyun, duraklatma menüsünde (L2 > Dil) başka bir dil seçene kadar konsolun dilini kullanır: Arapça ve Endonezce orada seçilir.
 Language	Dil
 Browse…	Gözat…
 Where the PKGs go	PKG'lerin kaydedileceği yer
@@ -282,5 +282,3 @@ Wait for the build or send to finish, then change the language.	Oluşturma veya 
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	PS3'teki {0} başka bir GBA oyunu ("{1}"). O oyunun ve kayıtlarının üzerine yazılmaması için buna farklı bir Title ID verin.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	PS3'teki {0}, GBA Forge for PS3 ile yapılmamış başka bir oyun. Üzerine yazılmaması için bu oyuna farklı bir Title ID verin.
 {0} on the PS3 is bigger than expected.	PS3'teki {0} beklenenden büyük.
-Console's own	Konsolunki
-The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.	Siz seçmedikçe PS3'ün dili. Arapça ve Endonezce PS3 dilleri değildir: bu dillerde oynamak için onları burada seçin.

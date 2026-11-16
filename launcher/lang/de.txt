@@ -52,3 +52,5 @@ saved from another game	aus einem anderen Spiel
 the file is damaged	die Datei ist beschädigt
 made by another launcher version	von einer anderen Launcher-Version erstellt
 the emulator refused it	der Emulator hat ihn abgelehnt
+Language	Sprache
+Console's own	Wie die Konsole

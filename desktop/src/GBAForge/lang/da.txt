@@ -198,7 +198,7 @@ the D-pad	retningsknapperne
 hold R2	hold R2
 fast-forward	spol frem
 L2, or R3	L2 eller R3
-the pause menu: save and load states, picture, reset, quit	pausemenuen: gem og indlæs tilstande, billede, genstart, afslut
+the pause menu: save and load states, picture, language, reset, quit	pausemenuen: gem og indlæs tilstande, billede, sprog, genstart, afslut
 hold R3 + L1 / R1	hold R3 + L1 / R1
 quick save / quick load	hurtig gem / hurtig indlæsning
 show the frame rate	vis billedhastigheden
@@ -221,7 +221,7 @@ Remove the uploaded PKG from the PS3 after it's installed	Fjern den overførte P
 Frame blending	Billedblanding
 Kept between runs, next to the app (settings.json).	Gemmes mellem kørsler, ved siden af appen (settings.json).
 Automatic ({0})	Automatisk ({0})
-The window changes at once. On the PS3, games follow the console's own language (Settings > System Settings > Language).	Vinduet skifter med det samme. På PS3'en følger spillene konsollens eget sprog (Indstillinger > Systemindstillinger > Sprog).
+The window changes at once. On the PS3, a game follows the console's language until you pick another in its pause menu (L2 > Language): Arabic and Indonesian are picked there.	Vinduet skifter med det samme. På PS3'en følger et spil konsollens sprog, indtil du vælger et andet i dets pausemenu (L2 > Sprog): arabisk og indonesisk vælges der.
 Language	Sprog
 Browse…	Gennemse…
 Where the PKGs go	Hvor PKG'erne gemmes
@@ -282,5 +282,3 @@ Wait for the build or send to finish, then change the language.	Vent til opbygni
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} på PS3'en er et andet GBA-spil ("{1}"). Giv dette et andet titel-ID, så det spil og dets gemte data ikke overskrives.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} på PS3'en er et andet spil, ikke lavet med GBA Forge for PS3. Giv dette spil et andet titel-ID, så det ikke overskrives.
 {0} on the PS3 is bigger than expected.	{0} på PS3'en er større end forventet.
-Console's own	Konsollens eget
-The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.	PS3'ens eget sprog, medmindre du vælger et. Arabisk og indonesisk er ikke PS3-sprog: vælg dem her for at spille på dem.

@@ -52,3 +52,5 @@ saved from another game	fra et andet spil
 the file is damaged	filen er beskadiget
 made by another launcher version	lavet af en anden launcher-version
 the emulator refused it	emulatoren afviste den
+Language	Sprog
+Console's own	Konsollens eget

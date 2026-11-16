@@ -18,12 +18,12 @@ public sealed class GameJob
     public GameJob Copy() => new()
     {
         RomPath = RomPath, Title = Title, TitleId = TitleId, Icon0Path = Icon0Path, Pic1Path = Pic1Path, Snd0Path = Snd0Path,
-        Options = Options.Copy(),
+        Options = new GameOptions { Scale = Options.Scale, Filter = Options.Filter, FrameBlend = Options.FrameBlend, Layout = Options.Layout },
     };
 
     /// <summary>Whether a PKG built from other would be this one's.</summary>
     public bool SameAs(GameJob o) => RomPath == o.RomPath && Title == o.Title && TitleId == o.TitleId && Icon0Path == o.Icon0Path && Pic1Path == o.Pic1Path
-        && Snd0Path == o.Snd0Path && Options.SameAs(o.Options);
+        && Snd0Path == o.Snd0Path && Options.Scale == o.Options.Scale && Options.Filter == o.Options.Filter && Options.FrameBlend == o.Options.FrameBlend && Options.Layout == o.Options.Layout;
 }
 
 public sealed class PackResult

@@ -120,7 +120,7 @@ public sealed partial class MainForm
             (L.T("Start  Select"), L.T("Start and Select")),
             (L.T("D-pad, left stick"), L.T("the D-pad")),
             (L.T("hold R2"), L.T("fast-forward")),
-            (L.T("L2, or R3"), L.T("the pause menu: save and load states, picture, reset, quit")),
+            (L.T("L2, or R3"), L.T("the pause menu: save and load states, picture, language, reset, quit")),
             (L.T("hold R3 + L1 / R1"), L.T("quick save / quick load")),
             ("L3", L.T("show the frame rate")),
             (L.T("PS button > Quit Game"), L.T("back to the XMB (the game saves first)"))));
@@ -147,7 +147,6 @@ public sealed partial class MainForm
     readonly Choice defFilter = new(L.T("Sharp"), L.T("Smooth"), L.T("LCD grid"));
     readonly Choice defButtons = new("A = ✕   B = ○", "A = ○   B = ✕");		// (symbols: the same in every language)
     readonly Toggle defBlend = new(L.T("Frame blending"));
-    readonly GameLanguagePicker defLang = new();
 
     Control SettingsPage()
     {
@@ -176,7 +175,7 @@ public sealed partial class MainForm
         };
         lrow.Controls.Add(pick);
         lg.Controls.Add(lrow);
-        var ln = Para(L.T("The window changes at once. On the PS3, games follow the console's own language (Settings > System Settings > Language)."), Theme.Faint, Theme.Small);
+        var ln = Para(L.T("The window changes at once. On the PS3, a game follows the console's language until you pick another in its pause menu (L2 > Language): Arabic and Indonesian are picked there."), Theme.Faint, Theme.Small);
         ln.Margin = new Padding(0, Theme.S(8), 0, 0);
         lg.Controls.Add(ln);
         Section(stack, L.T("Language"), PageW).Controls.Add(lg);
@@ -232,7 +231,6 @@ public sealed partial class MainForm
         Option(grid, L.T("Picture"), defScale, "");
         Option(grid, L.T("Filter"), defFilter, "");
         Option(grid, L.T("Buttons"), defButtons, "");
-        Option(grid, L.T("Language"), defLang.Button, "");
         grid.Controls.Add(new Label { Width = 1 });
         defBlend.Margin = new Padding(0, Theme.S(8), 0, 0);
         grid.Controls.Add(defBlend);
@@ -277,14 +275,12 @@ public sealed partial class MainForm
                 Filter = (FilterMode)defFilter.Selected,
                 Layout = (ButtonLayout)defButtons.Selected,
                 FrameBlend = defBlend.On,
-                Language = defLang.Code,
             });
         }
         defScale.Changed += (_, _) => FromDefaults();
         defFilter.Changed += (_, _) => FromDefaults();
         defButtons.Changed += (_, _) => FromDefaults();
         defBlend.Changed += (_, _) => FromDefaults();
-        defLang.Changed += (_, _) => FromDefaults();
         page.VisibleChanged += (_, _) => { if (page.Visible) ShowDefaults(settings); };
         return page;
     }
@@ -298,7 +294,6 @@ public sealed partial class MainForm
         defFilter.Selected = (int)o.Filter;
         defButtons.Selected = (int)o.Layout;
         defBlend.On = o.FrameBlend;
-        defLang.Code = o.Language;
         loadingDefaults = false;
     }
 

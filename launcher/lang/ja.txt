@@ -52,3 +52,5 @@ saved from another game	別のゲームのデータです
 the file is damaged	ファイルが壊れています
 made by another launcher version	別のバージョンのランチャーで作成されています
 the emulator refused it	エミュレーターが読み込めませんでした
+Language	言語
+Console's own	本体の言語

@@ -53,3 +53,5 @@ saved from another game	от другой игры
 the file is damaged	файл повреждён
 made by another launcher version	создано другой версией загрузчика
 the emulator refused it	эмулятор его отклонил
+Language	Язык
+Console's own	Как на консоли

@@ -31,6 +31,9 @@ USRDIR/saves/slotN.ss           save state N = 1..9: "GBFS" header (the ROM's CR
 USRDIR/saves/auto.ss            where the player left off (same format), offered as "Continue" at the next start
 USRDIR/saves/rom.sav.bak        the battery save as it was when the last session started (offered back if
                                 rom.sav is missing, the wrong size or blank)
+USRDIR/saves/language.txt       the language picked in the pause menu: a code (en, ar, id, ja...) or auto (the
+                                console's). Absent: the console's. Arabic and Indonesian aren't PS3 system
+                                languages: this is how a game is played in them
 USRDIR/gbaforge_log.txt         log of this run; gbaforge_log_prev.txt = the run before
 USRDIR/gbaforge_crash.txt       written only on a detected fatal error
 USRDIR/gbaforge_gpu_log.txt     the RSX start-up self-test, each step synced first
@@ -70,13 +73,6 @@ layout = ps                     # ps (A=✕ B=○) | nintendo (A=○ B=✕) defa
 
 [emu]
 bios = auto                     # auto (use USRDIR/gba_bios.bin if valid, else HLE) | hle   default auto
-
-[launcher]
-language = ar                   # optional; auto (the console's own) | a language code (en, ar, id, ja...)   default auto
-                                # The PS3 has no Arabic or Indonesian setting: this is how a game plays in them.
-                                # Never fatal: anything that isn't 2-3 letters is auto, and a code the launcher
-                                # has no words for uses the console's language. Without USRDIR/fonts: English.
-                                # The app only writes this section when it isn't auto (older launchers ignore it, as any unknown key)
 ```
 
 Values are case-insensitive and trimmed.
@@ -125,7 +121,8 @@ differs from the EBOOT's: that's `GBAF00002`.)
 | PS button → Quit Game | back to the XMB (the save is written first) |
 
 Pause menu (the game waits): Resume · Save state ◀ slot ▶ · Load state ◀ slot ▶ · Picture · Filter ·
-Frame blending (these three for this session) · Reset game (press twice) · Quit to XMB. L1/R1 change
+Frame blending (these three for this session) · Language (the console's, or any of the 16, each in its
+own words; remembered for this game; needs USRDIR/fonts, else English) · Reset game (press twice) · Quit to XMB. L1/R1 change
 the slot anywhere in it; the slot's thumbnail and the time it was saved (the console's time zone) show
 beside. ✕ chooses and ○ goes back (swapped on consoles set to confirm with ○).
 

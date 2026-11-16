@@ -132,10 +132,12 @@ static void Stress_Menu(void)
 		uint32_t b = 0;
 		for (int k = R() % 3; k > 0; k--) b |= bits[R() % (sizeof(bits) / sizeof(bits[0]))];
 		m.circle_confirms = (f / 50000) & 1;
+		m.languages_ok = (f / 100000) & 1;
 		menu_action_t a = menu_input(&m, b);
 		actions += a != MENU_NOTHING;
 		if (!m.open) menu_open(&m);
-		if (m.cursor < 0 || m.cursor >= 8 || m.slot < 0 || m.slot >= STATE_SLOTS || m.scale < 0 || m.scale > 2 || m.filter < 0 || m.filter > 2) bad++;
+		if (m.cursor < 0 || m.cursor >= 9 || m.slot < 0 || m.slot >= STATE_SLOTS || m.scale < 0 || m.scale > 2 || m.filter < 0 || m.filter > 2
+			|| m.language < 0 || m.language > lang_choice_count) bad++;
 	}
 	CHECK(bad == 0, "menu: 200000 random frames, cursor/slot/options always in range (%d actions)", actions);
 }

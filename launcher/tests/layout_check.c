@@ -108,7 +108,8 @@ int main(int argc, char **argv)
 			// every value of every option, each item picked, both slots, reset armed, a message
 			for (int t = 0; t < 2; t++) for (int sc = 0; sc < 3; sc++) for (int fi = 0; fi < 3; fi++) for (int bl = 0; bl < 2; bl++)
 			for (int slot = 0; slot < 2; slot++) for (int arm = 0; arm < 2; arm++) for (int msg = 0; msg < 2; msg++) {
-				m.scale = sc; m.filter = fi; m.blend = bl; m.slot = slot; m.reset_armed = arm; m.cursor = arm ? 6 : 3;
+				m.languages_ok = 1;
+				m.scale = sc; m.filter = fi; m.blend = bl; m.slot = slot; m.reset_armed = arm; m.cursor = arm ? 7 : 3;
 				m.msg[0] = 0; if (msg) menu_message(&m, tr("Couldn't save the state"), 0);
 				Begin("menu", 22, 14, 298, 166);
 				menu_draw(&m, &ov, titles[t], sl, 0, 59.9, 13.2);
@@ -116,6 +117,13 @@ int main(int argc, char **argv)
 				for (int i = 0; i < nb; i++) if (t == 1 && strstr(boxes[i].s, "The Legend")) boxes[i].s[0] = 0;
 				End();
 				if (!t && !sc && !fi && !bl && !slot && !msg && !circle) Save(arm ? "menu_arm" : "menu");
+			}
+			// the Language item with each choice as its value (the console's, then the sixteen names)
+			for (int lg = 0; lg <= lang_choice_count; lg++) {
+				menu_t lm = {0}; lm.circle_confirms = circle; lm.languages_ok = 1; lm.language = lg; lm.cursor = 6;
+				Begin("menu-language", 22, 14, 298, 166);
+				menu_draw(&lm, &ov, titles[0], sl, 0, 59.9, 13.2);
+				End();
 			}
 			static uint32_t thumb[THUMB_W * THUMB_H];
 			char left[120], backup[120];

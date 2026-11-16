@@ -26,10 +26,11 @@ menu.c: menu.h, in PS3 World Deployer's colours (night theme), on the 320x180 ov
 #define C_LIVE   0xff52c98eu
 #define C_BAD    0xffffa39bu
 
-enum { IT_RESUME, IT_SAVE, IT_LOAD, IT_PICTURE, IT_FILTER, IT_BLEND, IT_RESET, IT_QUIT, IT_COUNT };
+enum { IT_RESUME, IT_SAVE, IT_LOAD, IT_PICTURE, IT_FILTER, IT_BLEND, IT_LANGUAGE, IT_RESET, IT_QUIT, IT_COUNT };
 static const char *const labels[IT_COUNT] = {
-	N_("Resume"), N_("Save state"), N_("Load state"), N_("Picture"), N_("Filter"), N_("Frame blending"), N_("Reset game"), N_("Quit to XMB"),
+	N_("Resume"), N_("Save state"), N_("Load state"), N_("Picture"), N_("Filter"), N_("Frame blending"), N_("Language"), N_("Reset game"), N_("Quit to XMB"),
 };
+#define ITEM_H 12		// units from one item to the next (nine of them above the bottom line)
 static const char *const scales[] = {N_("Integer"), N_("Fit"), N_("Stretch")};
 static const char *const filters[] = {N_("Sharp"), N_("Smooth"), N_("LCD grid")};
 
@@ -92,6 +93,14 @@ menu_action_t menu_input(menu_t *m, uint32_t held)
 		break;
 	case IT_BLEND:
 		if (step || (pressed & ok)) { m->blend = !m->blend; return MENU_DISPLAY; }
+		break;
+	case IT_LANGUAGE:
+		// the console's, then each language in turn (only with the fonts that have every one's letters)
+		if (m->languages_ok && (step || (pressed & ok))) {
+			int n = lang_choice_count + 1;
+			m->language = ((m->language + (step ? step : 1)) % n + n) % n;
+			return MENU_LANGUAGE;
+		}
 		break;
 	}
 	if (!(pressed & ok)) return MENU_NOTHING;
@@ -211,11 +220,11 @@ void menu_draw(const menu_t *m, overlay_t *ov, const char *title, const slot_inf
 	// the items
 	int lx = px + 8, ly = py + 26;
 	for (int i = 0; i < IT_COUNT; i++) {
-		int y = ly + i * 13;
+		int y = ly + i * ITEM_H;
 		int sel = i == m->cursor;
 		if (sel) {
-			ov_rect(ov, lx - 4, y - 3, 168, 13, C_BSOFT);
-			ov_rect(ov, lx - 4, y - 3, 2, 13, C_BLUE);
+			ov_rect(ov, lx - 4, y - 3, 168, ITEM_H, C_BSOFT);
+			ov_rect(ov, lx - 4, y - 3, 2, ITEM_H, C_BLUE);
 		}
 		uint32_t c = sel ? C_INK : C_INK2;
 		if (i == IT_RESET && m->reset_armed) { ov_text(ov, lx + 2, y - 1, Fit(tr("Press again to reset"), 158), C_BAD, 1); continue; }
@@ -224,6 +233,7 @@ void menu_draw(const menu_t *m, overlay_t *ov, const char *title, const slot_inf
 		if (i == IT_PICTURE) v = tr(scales[m->scale % 3]);
 		if (i == IT_FILTER) v = tr(filters[m->filter % 3]);
 		if (i == IT_BLEND) v = m->blend ? tr("On") : tr("Off");
+		if (i == IT_LANGUAGE) v = !m->languages_ok ? "English" : m->language > 0 && m->language <= lang_choice_count ? lang_choices[m->language - 1].native : tr("Console's own");
 		int vw = v ? ov_text_width(v, 1) + 6 : 0;
 		ov_text(ov, lx + 2, y - 1, Fit(tr(labels[i]), 158 - vw), c, 1);
 		if (v) Right(ov, lx + 160, y - 1, v, sel ? C_BLUE : C_SLATE);

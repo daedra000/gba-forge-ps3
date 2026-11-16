@@ -198,7 +198,7 @@ the D-pad	方向キー
 hold R2	R2 を押し続ける
 fast-forward	早送り
 L2, or R3	L2 または R3
-the pause menu: save and load states, picture, reset, quit	ポーズメニュー：ステートセーブ／ロード、画面、リセット、終了
+the pause menu: save and load states, picture, language, reset, quit	ポーズメニュー：ステートセーブ／ロード、画面、言語、リセット、終了
 hold R3 + L1 / R1	R3 + L1 / R1 を押し続ける
 quick save / quick load	クイックセーブ／クイックロード
 show the frame rate	フレームレートを表示
@@ -221,7 +221,7 @@ Remove the uploaded PKG from the PS3 after it's installed	インストール後�
 Frame blending	フレームブレンド
 Kept between runs, next to the app (settings.json).	アプリと同じ場所に保存され、次回も引き継がれます（settings.json）。
 Automatic ({0})	自動（{0}）
-The window changes at once. On the PS3, games follow the console's own language (Settings > System Settings > Language).	ウィンドウはすぐに切り替わります。PS3 では、ゲームは本体の言語に従います（「設定 > 本体設定 > 言語」）。
+The window changes at once. On the PS3, a game follows the console's language until you pick another in its pause menu (L2 > Language): Arabic and Indonesian are picked there.	ウィンドウはすぐに切り替わります。PS3 では、ポーズメニュー（L2 > 言語）で別の言語を選ぶまで、ゲームは本体の言語で表示されます。アラビア語とインドネシア語はそこで選びます。
 Language	言語
 Browse…	参照…
 Where the PKGs go	PKG の保存先
@@ -282,5 +282,3 @@ Wait for the build or send to finish, then change the language.	作成または�
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	PS3 の {0} は別の GBA ゲーム（「{1}」）です。そのゲームとセーブデータを上書きしないよう、別のタイトル ID にしてください。
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	PS3 の {0} は GBA Forge for PS3 で作成されていない別のゲームです。上書きしないよう、別のタイトル ID にしてください。
 {0} on the PS3 is bigger than expected.	PS3 の {0} が予想より大きくなっています。
-Console's own	本体の言語
-The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.	選ばない限り PS3 本体の言語になります。アラビア語とインドネシア語は PS3 の言語にないため、それらで遊ぶにはここで選んでください。

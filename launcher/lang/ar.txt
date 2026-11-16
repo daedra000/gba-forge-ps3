@@ -53,3 +53,5 @@ saved from another game	من لعبة أخرى
 the file is damaged	الملف تالف
 made by another launcher version	أُنشئت بإصدار آخر من المشغّل
 the emulator refused it	رفضها المحاكي
+Language	اللغة
+Console's own	لغة الجهاز

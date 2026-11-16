@@ -199,7 +199,7 @@ the D-pad	أزرار الاتجاهات
 hold R2	اضغط مطولًا على R2
 fast-forward	التقديم السريع
 L2, or R3	L2، أو R3
-the pause menu: save and load states, picture, reset, quit	قائمة الإيقاف المؤقت: حفظ الحالات وتحميلها، الصورة، إعادة التشغيل، الخروج
+the pause menu: save and load states, picture, language, reset, quit	قائمة الإيقاف المؤقت: حفظ الحالات وتحميلها، الصورة، اللغة، إعادة التشغيل، الخروج
 hold R3 + L1 / R1	اضغط مطولًا على R3 + L1 / R1
 quick save / quick load	حفظ سريع / تحميل سريع
 show the frame rate	إظهار معدل الإطارات
@@ -222,7 +222,7 @@ Remove the uploaded PKG from the PS3 after it's installed	حذف PKG المرف�
 Frame blending	مزج الإطارات
 Kept between runs, next to the app (settings.json).	تُحفظ بين مرات التشغيل، بجانب التطبيق (settings.json).
 Automatic ({0})	تلقائي ({0})
-The window changes at once. On the PS3, games follow the console's own language (Settings > System Settings > Language).	تتغير النافذة فورًا. على PS3، تتبع الألعاب لغة الجهاز نفسه (الإعدادات > إعدادات النظام > اللغة).
+The window changes at once. On the PS3, a game follows the console's language until you pick another in its pause menu (L2 > Language): Arabic and Indonesian are picked there.	تتغير النافذة فورًا. على PS3، تتبع اللعبة لغة الجهاز إلى أن تختار لغة أخرى من قائمة الإيقاف المؤقت فيها (L2 > اللغة): العربية والإندونيسية تُختاران من هناك.
 Language	اللغة
 Browse…	استعراض…
 Where the PKGs go	مكان حفظ حزم PKG
@@ -283,5 +283,3 @@ Wait for the build or send to finish, then change the language.	انتظر حت�
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} على PS3 لعبة GBA مختلفة ("{1}"). امنح هذه اللعبة Title ID مختلفًا حتى لا تُستبدل تلك اللعبة وحفظها.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} على PS3 لعبة أخرى لم تُصنع باستخدام GBA Forge for PS3. امنح هذه اللعبة Title ID مختلفًا حتى لا تُستبدل تلك اللعبة.
 {0} on the PS3 is bigger than expected.	{0} على PS3 أكبر من المتوقع.
-Console's own	لغة الجهاز
-The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.	لغة جهاز PS3 ما لم تختر لغة. العربية والإندونيسية ليستا من لغات PS3: اخترهما هنا للعب بهما.

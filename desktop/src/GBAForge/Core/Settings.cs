@@ -13,7 +13,6 @@ public sealed class Settings
     public bool FrameBlend { get; set; } = true;
     public string Layout { get; set; } = "ps";
     public string Language { get; set; } = "auto";		// "auto": Windows' own
-    public string GameLanguage { get; set; } = "auto";	// new games' language on the PS3 ("auto": the console's)
     public bool AutoSend { get; set; }
     public bool RemoveUploadedPkg { get; set; } = true;
     public int WindowX { get; set; } = int.MinValue;
@@ -62,7 +61,6 @@ public sealed class Settings
         Filter = Filter switch { "smooth" => FilterMode.Smooth, "lcd" => FilterMode.Lcd, _ => FilterMode.Nearest },
         FrameBlend = FrameBlend,
         Layout = Layout == "nintendo" ? ButtonLayout.Nintendo : ButtonLayout.PlayStation,
-        Language = L.All.Any(l => l.Code == GameLanguage) ? GameLanguage : "auto",
     };
 
     public void RememberOptions(GameOptions o)
@@ -71,6 +69,5 @@ public sealed class Settings
         Filter = o.Filter switch { FilterMode.Smooth => "smooth", FilterMode.Lcd => "lcd", _ => "nearest" };
         FrameBlend = o.FrameBlend;
         Layout = o.Layout == ButtonLayout.Nintendo ? "nintendo" : "ps";
-        GameLanguage = o.Language;
     }
 }

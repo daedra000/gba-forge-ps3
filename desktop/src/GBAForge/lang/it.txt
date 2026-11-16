@@ -198,7 +198,7 @@ the D-pad	i tasti direzionali
 hold R2	tieni premuto R2
 fast-forward	avanti veloce
 L2, or R3	L2 o R3
-the pause menu: save and load states, picture, reset, quit	il menu di pausa: salva e carica stati, immagine, reset, esci
+the pause menu: save and load states, picture, language, reset, quit	il menu di pausa: salva e carica stati, immagine, lingua, reset, esci
 hold R3 + L1 / R1	tieni premuto R3 + L1 / R1
 quick save / quick load	salvataggio rapido / caricamento rapido
 show the frame rate	mostra i fotogrammi al secondo
@@ -221,7 +221,7 @@ Remove the uploaded PKG from the PS3 after it's installed	Rimuovi dalla PS3 il P
 Frame blending	Fusione fotogrammi
 Kept between runs, next to the app (settings.json).	Conservate tra un avvio e l'altro, accanto all'app (settings.json).
 Automatic ({0})	Automatica ({0})
-The window changes at once. On the PS3, games follow the console's own language (Settings > System Settings > Language).	La finestra cambia subito. Sulla PS3, i giochi seguono la lingua della console (Impostazioni > Impostazioni del sistema > Lingua).
+The window changes at once. On the PS3, a game follows the console's language until you pick another in its pause menu (L2 > Language): Arabic and Indonesian are picked there.	La finestra cambia subito. Sulla PS3 un gioco segue la lingua della console finché non ne scegli un'altra nel suo menu di pausa (L2 > Lingua): arabo e indonesiano si scelgono lì.
 Language	Lingua
 Browse…	Sfoglia…
 Where the PKGs go	Dove vanno i PKG
@@ -282,5 +282,3 @@ Wait for the build or send to finish, then change the language.	Attendi la fine 
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} sulla PS3 è un altro gioco GBA ("{1}"). Dai a questo un altro Title ID, così quel gioco e i suoi salvataggi non vengono sovrascritti.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} sulla PS3 è un altro gioco, non creato con GBA Forge for PS3. Dai a questo gioco un altro Title ID, così non viene sovrascritto.
 {0} on the PS3 is bigger than expected.	{0} sulla PS3 è più grande del previsto.
-Console's own	Quella della console
-The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.	La lingua della PS3, a meno che tu non ne scelga una. Arabo e indonesiano non sono lingue della PS3: sceglili qui per giocare in quelle lingue.
