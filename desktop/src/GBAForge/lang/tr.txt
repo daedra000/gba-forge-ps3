@@ -311,3 +311,24 @@ Stopped: {0} sent.	Durduruldu: {0} gönderildi.
 Stopping…	Durduruluyor…
 hold L2	L2'yi basılı tutun
 rewind (back a little way)	geri sarma (biraz geri)
+"{0}" isn't a title ID.	"{0}" bir başlık kimliği değil.
+Couldn't delete {0} on the PS3.	PS3'teki {0} silinemedi.
+Couldn't read {0} on the PS3.	PS3'teki {0} okunamadı.
+Installed games	Yüklü oyunlar
+No games made by GBA Forge for PS3 on this PS3.	Bu PS3'te GBA Forge for PS3 ile yapılmış oyun yok.
+On your PS3	PS3'ünüzde
+Read the PS3	PS3'ü oku
+Read the PS3 to see the games on it.	Üzerindeki oyunları görmek için PS3'ü okuyun.
+Reading the PS3…	PS3 okunuyor…
+Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	"{0}" ({1}) PS3'ten kaldırılsın mı? Oradaki kayıtları da silinir ve bu geri alınamaz.
+Remove…	Kaldır…
+Removing {0}…	{0} kaldırılıyor…
+The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	PS3'ünüzde yüklü olan, GBA Forge for PS3 ile yapılmış oyunlar; ağ üzerinden webMAN MOD ile okunur (IP adresi Ayarlar'dadır).
+Update	Güncelle
+Wait for the build or send to finish first.	Önce oluşturma veya gönderme bitsin.
+has a save	kaydı var
+no save yet	henüz kayıt yok
+{0} game on the PS3.	PS3'te {0} oyun.
+{0} games on the PS3.	PS3'te {0} oyun.
+{0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	PS3'teki {0}, GBA Forge for PS3 ile yapılmış bir oyun değil; olduğu gibi bırakıldı.
+{0} removed from the PS3 ({1}).	{0} PS3'ten kaldırıldı ({1}).

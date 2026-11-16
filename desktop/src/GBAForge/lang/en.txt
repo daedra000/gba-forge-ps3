@@ -49,8 +49,13 @@ The PS3 didn't accept the data connection ({0}).	The PS3 didn't accept the data 
 The PS3 refused to receive {0}: {1}	The PS3 refused to receive {0}: {1}
 Sending {0} to the PS3 was cut off ({1}).	Sending {0} to the PS3 was cut off ({1}).
 upload of {0}	upload of {0}
+Couldn't read {0} on the PS3.	Couldn't read {0} on the PS3.
+Couldn't delete {0} on the PS3.	Couldn't delete {0} on the PS3.
 {0} on the PS3 is bigger than expected.	{0} on the PS3 is bigger than expected.
 download of {0}	download of {0}
+Connected to {0}, but it has no /dev_hdd0/game: is it a PS3 with webMAN MOD?	Connected to {0}, but it has no /dev_hdd0/game: is it a PS3 with webMAN MOD?
+"{0}" isn't a title ID.	"{0}" isn't a title ID.
+{0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	{0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.
 Connecting	Connecting
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.
@@ -98,6 +103,7 @@ GBA Forge for PS3. App icon: "Game boy advance" by Marcus Christensen, Flaticon 
 Wait for the build or send to finish, then change the language.	Wait for the build or send to finish, then change the language.
 App icon: Game boy advance icon by Marcus Christensen, Flaticon	App icon: Game boy advance icon by Marcus Christensen, Flaticon
 Install guide	Install guide
+On your PS3	On your PS3
 Settings	Settings
 Credits	Credits
 Open PKG folder	Open PKG folder
@@ -175,7 +181,6 @@ Stopped.	Stopped.
 Type your PS3's IP address first.	Type your PS3's IP address first.
 Connecting to {0}…	Connecting to {0}…
 Connected to the PS3 at {0}.	Connected to the PS3 at {0}.
-Connected to {0}, but it has no /dev_hdd0/game: is it a PS3 with webMAN MOD?	Connected to {0}, but it has no /dev_hdd0/game: is it a PS3 with webMAN MOD?
 PS3 at {0}: FTP works	PS3 at {0}: FTP works
 {0}: FTP answered but no /dev_hdd0/game	{0}: FTP answered but no /dev_hdd0/game
 Type your PS3's IP address in Settings first.	Type your PS3's IP address in Settings first.
@@ -238,6 +243,8 @@ D-pad, left stick	D-pad, left stick
 the D-pad	the D-pad
 hold R2	hold R2
 fast-forward	fast-forward
+hold L2	hold L2
+rewind (back a little way)	rewind (back a little way)
 tap L2, R3, or Start + Select	tap L2, R3, or Start + Select
 the pause menu: save and load states, picture, language, reset, quit	the pause menu: save and load states, picture, language, reset, quit
 hold R3 + L1 / R1	hold R3 + L1 / R1
@@ -280,6 +287,20 @@ Reset settings	Reset settings
 Settings are back to how they started (your games and built PKGs are untouched).	Settings are back to how they started (your games and built PKGs are untouched).
 The PKG folder, the PS3's IP and the starting options go back to their first-run values.	The PKG folder, the PS3's IP and the starting options go back to their first-run values.
 Start over	Start over
+The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).
+Read the PS3	Read the PS3
+Read the PS3 to see the games on it.	Read the PS3 to see the games on it.
+Installed games	Installed games
+Wait for the build or send to finish first.	Wait for the build or send to finish first.
+Reading the PS3…	Reading the PS3…
+No games made by GBA Forge for PS3 on this PS3.	No games made by GBA Forge for PS3 on this PS3.
+has a save	has a save
+no save yet	no save yet
+Update	Update
+Remove…	Remove…
+Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.
+Removing {0}…	Removing {0}…
+{0} removed from the PS3 ({1}).	{0} removed from the PS3 ({1}).
 GBA Forge for PS3 {0}, with the PS3 launcher {1}. Free software: no games, BIOS files or box art are included.	GBA Forge for PS3 {0}, with the PS3 launcher {1}. Free software: no games, BIOS files or box art are included.
 GBA Forge for PS3	GBA Forge for PS3
 by daedra000 · ps3.world · GPL-3.0-or-later (the Windows app), GPL-2.0-or-later (the PS3 launcher)	by daedra000 · ps3.world · GPL-3.0-or-later (the Windows app), GPL-2.0-or-later (the PS3 launcher)
@@ -310,5 +331,5 @@ SOURCE-OFFER.txt isn't next to the app: unpack the zip again.	SOURCE-OFFER.txt i
 Couldn't open {0}: {1}	Couldn't open {0}: {1}
 Licences and source	Licences and source
 (missing)	(missing)
-hold L2	hold L2
-rewind (back a little way)	rewind (back a little way)
+{0} game on the PS3.	{0} game on the PS3.
+{0} games on the PS3.	{0} games on the PS3.

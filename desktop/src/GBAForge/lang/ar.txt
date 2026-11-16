@@ -312,3 +312,24 @@ Stopped: {0} sent.	توقف: تم إرسال {0}.
 Stopping…	جارٍ الإيقاف…
 hold L2	اضغط مطولًا على L2
 rewind (back a little way)	الترجيع (للعودة بضع ثوانٍ)
+"{0}" isn't a title ID.	«{0}» ليس معرّف عنوان.
+Couldn't delete {0} on the PS3.	تعذّر حذف {0} على PS3.
+Couldn't read {0} on the PS3.	تعذّرت قراءة {0} على PS3.
+Installed games	الألعاب المثبّتة
+No games made by GBA Forge for PS3 on this PS3.	لا توجد ألعاب مصنوعة بـ GBA Forge for PS3 على جهاز PS3 هذا.
+On your PS3	على جهاز PS3
+Read the PS3	قراءة جهاز PS3
+Read the PS3 to see the games on it.	اقرأ جهاز PS3 لرؤية الألعاب الموجودة عليه.
+Reading the PS3…	جارٍ قراءة جهاز PS3…
+Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	إزالة «{0}» ({1}) من جهاز PS3؟ ستُحذف ملفات حفظها هناك أيضًا، ولا يمكن التراجع عن ذلك.
+Remove…	إزالة…
+Removing {0}…	جارٍ إزالة {0}…
+The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	الألعاب المصنوعة بـ GBA Forge for PS3 والمثبّتة على جهاز PS3، تُقرأ منه عبر الشبكة بواسطة webMAN MOD (عنوان IP الخاص به في الإعدادات).
+Update	تحديث
+Wait for the build or send to finish first.	انتظر حتى ينتهي البناء أو الإرسال أولًا.
+has a save	لها ملف حفظ
+no save yet	لا يوجد حفظ بعد
+{0} game on the PS3.	عدد الألعاب على PS3: {0}.
+{0} games on the PS3.	عدد الألعاب على PS3: {0}.
+{0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	{0} على PS3 ليست لعبة مصنوعة بـ GBA Forge for PS3، لذا تُركت كما هي.
+{0} removed from the PS3 ({1}).	أُزيلت {0} من جهاز PS3 ({1}).

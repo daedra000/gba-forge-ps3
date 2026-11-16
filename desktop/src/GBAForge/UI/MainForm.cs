@@ -145,6 +145,7 @@ public sealed partial class MainForm : Form
         Controls.Add(gamesPage);
         Controls.Add(guidePage = GuidePage());
         Controls.Add(settingsPage = SettingsPage());
+        Controls.Add(ps3Page = Ps3Page());
         Controls.Add(creditsPage = CreditsPage(ver));
         Controls.Add(TopBar(ver));
         ShowPage(gamesPage);
@@ -276,7 +277,7 @@ public sealed partial class MainForm : Form
         bar.Controls.Add(name);
         bar.Controls.Add(verLabel);
         var tabs = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, BackColor = Theme.Paper, Height = Theme.S(58), Margin = new Padding(0) };
-        foreach (var (label, page) in new (string, Func<Control>)[] { (L.T("Games"), () => gamesPage), (L.T("Install guide"), () => guidePage!), (L.T("Settings"), () => settingsPage!), (L.T("Credits"), () => creditsPage!) })
+        foreach (var (label, page) in new (string, Func<Control>)[] { (L.T("Games"), () => gamesPage), (L.T("Install guide"), () => guidePage!), (L.T("On your PS3"), () => ps3Page!), (L.T("Settings"), () => settingsPage!), (L.T("Credits"), () => creditsPage!) })
         {
             var t = new Tab(label);
             t.Click += (_, _) => ShowPage(page());
@@ -1223,5 +1224,5 @@ public sealed partial class MainForm : Form
 
     // (the off-screen preview tool)
     internal Task PreviewAddRom(string[] paths) => AddRoms(paths);
-    internal void PreviewPage(int i) => ShowPage(new[] { gamesPage, guidePage!, settingsPage!, creditsPage! }[i]);
+    internal void PreviewPage(int i) => ShowPage(new[] { gamesPage, guidePage!, settingsPage!, creditsPage!, ps3Page! }[i]);
 }

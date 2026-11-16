@@ -211,10 +211,58 @@ public sealed class Ps3Ftp : IDisposable
     }
 
     /// <summary>A file's bytes (at most max of them), or null if it isn't there.</summary>
-    public async Task<byte[]?> Download(string path, int max, CancellationToken ct = default)
+    public Task<byte[]?> Download(string path, int max, CancellationToken ct = default) => Fetch($"RETR {path}", path, max, ct);
+
+    /// <summary>The names in a folder (its files and folders), or null if it isn't there. NLST, or LIST's
+    /// last field where a server has no NLST.</summary>
+    public async Task<List<string>?> ListNames(string dir, CancellationToken ct = default)
+    {
+        bool plain = true;
+        byte[]? data = await Fetch($"NLST {dir}", dir, 4 << 20, ct);
+        if (data == null) { plain = false; data = await Fetch($"LIST {dir}", dir, 4 << 20, ct); }
+        if (data == null) return null;
+        var names = new List<string>();
+        foreach (var raw in Encoding.UTF8.GetString(data).Split('\n'))
+        {
+            string line = raw.TrimEnd('\r');
+            if (line.Length == 0) continue;
+            string name = line;
+            if (!plain)		// "drwxr-xr-x 1 root root 512 Jan 1 00:00 NAME": the name is all after the 8th field
+            {
+                var f = line.Split(' ', 9, StringSplitOptions.RemoveEmptyEntries);
+                if (f.Length < 9) continue;
+                name = f[8];
+            }
+            int slash = name.LastIndexOf('/');
+            if (slash >= 0) name = name[(slash + 1)..];		// (some servers name the path too)
+            if (name is not ("" or "." or "..")) names.Add(name);
+        }
+        return names;
+    }
+
+    /// <summary>Removes an empty folder; false if it couldn't.</summary>
+    public async Task<bool> RemoveDirectory(string path) => (await Command($"RMD {path}")).code is 250 or 200;
+
+    /// <summary>A folder and everything in it, deleted (files, then each folder once it's empty).</summary>
+    public async Task DeleteTree(string dir, CancellationToken ct = default)
+    {
+        var names = await ListNames(dir, ct) ?? throw new Ps3Exception(L.T("Couldn't read {0} on the PS3.", dir));
+        foreach (var name in names)
+        {
+            ct.ThrowIfCancellationRequested();
+            string path = $"{dir}/{name}";
+            if (await DirectoryExists(path)) await DeleteTree(path, ct);
+            else if (!await Delete(path)) throw new Ps3Exception(L.T("Couldn't delete {0} on the PS3.", path));
+        }
+        if (!await RemoveDirectory(dir)) throw new Ps3Exception(L.T("Couldn't delete {0} on the PS3.", dir));
+    }
+
+    // a command whose answer comes over a data connection (RETR, NLST, LIST): its bytes, at most max;
+    // null if the server says there's nothing (no such file or folder, or no such command)
+    async Task<byte[]?> Fetch(string command, string path, int max, CancellationToken ct)
     {
         using var conn = await Passive();
-        var r = await Command($"RETR {path}");
+        var r = await Command(command);
         if (r.code != 150 && r.code != 125) return null;
         var ms = new MemoryStream();
         var ds = conn.GetStream();

@@ -50,7 +50,7 @@ public static class Ps3Sender
     }
 
     /// <summary>What's installed at a title ID: (false, "") for nothing; (true, rom_crc32 or "") for a folder.</summary>
-    static async Task<(bool there, string crc, string title)> Installed(Ps3Ftp ftp, string game, CancellationToken ct)
+    internal static async Task<(bool there, string crc, string title)> Installed(Ps3Ftp ftp, string game, CancellationToken ct)
     {
         if (!await ftp.DirectoryExists(game)) return (false, "", "");
         // (no gbaforge.ini but its new copy: an update stopped between the two halves of swapping it in)

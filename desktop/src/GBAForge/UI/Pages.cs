@@ -8,13 +8,13 @@ namespace GBAForge.UI;
 public sealed partial class MainForm
 {
     readonly Panel gamesPage = new() { Dock = DockStyle.Fill, BackColor = Theme.Page };
-    Control? guidePage, settingsPage, creditsPage;
+    Control? guidePage, settingsPage, creditsPage, ps3Page;
     readonly List<(Tab tab, Func<Control> page)> navTabs = new();
     const int PageW = 860;		// (a section's width: two side by side on a 1080p screen)
 
     void ShowPage(Control page)
     {
-        foreach (Control c in new[] { gamesPage, guidePage, settingsPage, creditsPage })
+        foreach (Control c in new[] { gamesPage, guidePage, settingsPage, creditsPage, ps3Page })
             if (c != null) c.Visible = c == page;
         page.BringToFront();
         foreach (var (tab, p) in navTabs) tab.Active = p() == page;
@@ -306,6 +306,128 @@ public sealed partial class MainForm
     }
 
     // ================================================================ credits
+    // ================================================================ on your PS3
+    // the GBA Forge games installed on the PS3 (Core/Ps3Games): each with its ID, its ROM and whether it
+    // has a save; Update when the same game is in the list here (it's sent over it, saves kept), Remove
+    FlowLayoutPanel? ps3Rows;
+    Label? ps3Status;
+    Btn? ps3Read;
+    bool ps3Working;
+
+    Control Ps3Page()
+    {
+        var (page, stack) = Page(L.T("On your PS3"), L.T("The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings)."));
+        var box = Col();
+        var bar = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
+        ps3Read = new Btn(L.T("Read the PS3"), Btn.Kind.Primary);
+        ps3Read.Click += async (_, _) => await ReadPs3();
+        ps3Status = Theme.Text(L.T("Read the PS3 to see the games on it."), Theme.Small, Theme.Slate);
+        ps3Status.Margin = new Padding(Theme.S(12), Theme.S(11), 0, 0);
+        ps3Status.MaximumSize = new Size(Theme.S(PageW - 260), 0);
+        bar.Controls.Add(ps3Read);
+        bar.Controls.Add(ps3Status);
+        box.Controls.Add(bar);
+        ps3Rows = Col();
+        ps3Rows.Margin = new Padding(0, Theme.S(14), 0, 0);
+        box.Controls.Add(ps3Rows);
+        Section(stack, L.T("Installed games"), PageW).Controls.Add(box);
+        return page;
+    }
+
+    async Task ReadPs3()
+    {
+        string host = ps3.Box.Text.Trim();
+        if (ps3Working || ps3Rows == null || ps3Status == null || ps3Read == null) return;
+        if (busy) { Toast(L.T("Wait for the build or send to finish first."), false); return; }
+        if (host.Length == 0) { Toast(L.T("Type your PS3's IP address in Settings first."), false); return; }
+        ps3Working = true;
+        ps3Read.Enabled = false;
+        ps3Status.Text = L.T("Reading the PS3…");
+        try
+        {
+            var games = await Task.Run(() => Ps3Games.List(host));
+            ShowPs3Games(games);
+            ps3Status.Text = games.Count == 0 ? L.T("No games made by GBA Forge for PS3 on this PS3.") : L.N(games.Count, "{0} game on the PS3.", "{0} games on the PS3.");
+        }
+        catch (Exception e)
+        {
+            string m = ErrorLog.Describe("reading the PS3's games", e);
+            ps3Status.Text = m;
+            Activity("✕ " + m);
+        }
+        finally { ps3Working = false; ps3Read.Enabled = true; }
+    }
+
+    void ShowPs3Games(List<InstalledGame> games)
+    {
+        ps3Rows!.SuspendLayout();
+        foreach (Control c in ps3Rows.Controls.Cast<Control>().ToList()) { ps3Rows.Controls.Remove(c); c.Dispose(); }
+        foreach (var g in games)
+        {
+            var row = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Margin = new Padding(0, 0, 0, Theme.S(12)) };
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Theme.S(PageW - 300)));
+            var words = Col();
+            var name = Theme.Text(g.Title, Theme.Bold, Theme.Ink);
+            name.MaximumSize = new Size(Theme.S(PageW - 310), 0);
+            words.Controls.Add(name);
+            var sub = Theme.Text($"{g.TitleId}  ·  CRC32 {g.Crc32}  ·  {(g.HasSave ? L.T("has a save") : L.T("no save yet"))}", Theme.Small, Theme.Slate);
+            sub.Margin = new Padding(0, Theme.S(3), 0, 0);
+            words.Controls.Add(sub);
+            row.Controls.Add(words, 0, 0);
+            // the buttons at the row's end, Remove last: so every row's Remove lines up, Update beside it when there is one
+            var acts = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Width = Theme.S(250), Height = Theme.S(40), Margin = new Padding(0) };
+            var remove = new Btn(L.T("Remove…"), Btn.Kind.Danger, small: true);
+            remove.Margin = new Padding(0, Theme.S(4), 0, 0);
+            remove.Click += async (_, _) => await RemoveFromPs3(g);
+            acts.Controls.Add(remove);
+            // Update: the same game (same ROM, same title ID) is in the list here
+            var mine = items.FirstOrDefault(i => i.Job.TitleId == g.TitleId && i.Rom.Crc32.ToString("X8") == g.Crc32);
+            if (mine != null)
+            {
+                var update = new Btn(L.T("Update"), small: true);
+                update.Margin = new Padding(0, Theme.S(4), Theme.S(8), 0);
+                update.Click += async (_, _) =>
+                {
+                    if (busy || ps3Working) return;
+                    ShowPage(gamesPage);
+                    Pick(mine);
+                    await Send(new List<GameItem> { mine });
+                };
+                acts.Controls.Add(update);
+            }
+            row.Controls.Add(acts, 1, 0);
+            ps3Rows.Controls.Add(row);
+        }
+        ps3Rows.ResumeLayout();
+    }
+
+    async Task RemoveFromPs3(InstalledGame g)
+    {
+        string host = ps3.Box.Text.Trim();
+        if (ps3Working || busy || host.Length == 0) return;
+        if (Theme.Ask(this, L.T("Remove \"{0}\" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.", g.Title, g.TitleId), "GBA Forge for PS3",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+        ps3Working = true;
+        ps3Read!.Enabled = false;
+        ps3Status!.Text = L.T("Removing {0}…", g.Title);
+        try
+        {
+            await Task.Run(() => Ps3Games.Remove(host, g.TitleId));
+            Activity("✓ " + L.T("{0} removed from the PS3 ({1}).", g.Title, g.TitleId));
+            Toast(L.T("{0} removed from the PS3 ({1}).", g.Title, g.TitleId), true);
+            foreach (var it in items.Where(i => i.Job.TitleId == g.TitleId && i.Status == ItemStatus.OnPs3)) it.Status = ItemStatus.Built;
+            Refresh_();
+        }
+        catch (Exception e)
+        {
+            string m = ErrorLog.Describe("removing a game from the PS3", e);
+            Toast(m, false);
+            Activity("✕ " + m);
+        }
+        finally { ps3Working = false; ps3Read.Enabled = true; }
+        await ReadPs3();
+    }
+
     Control CreditsPage(string ver)
     {
         var (page, stack) = Page(L.T("Credits"), L.T("GBA Forge for PS3 {0}, with the PS3 launcher {1}. Free software: no games, BIOS files or box art are included.", ver, launcherVersionText()));

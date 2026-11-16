@@ -311,3 +311,24 @@ Stopped: {0} sent.	停止しました：{0} 本送信済み。
 Stopping…	停止中…
 hold L2	L2 を押し続ける
 rewind (back a little way)	巻き戻し（少し前に戻る）
+"{0}" isn't a title ID.	「{0}」はタイトル ID ではありません。
+Couldn't delete {0} on the PS3.	PS3 の {0} を削除できませんでした。
+Couldn't read {0} on the PS3.	PS3 の {0} を読み取れませんでした。
+Installed games	インストール済みのゲーム
+No games made by GBA Forge for PS3 on this PS3.	この PS3 には GBA Forge for PS3 で作成したゲームがありません。
+On your PS3	PS3 上
+Read the PS3	PS3 を読み取る
+Read the PS3 to see the games on it.	PS3 を読み取ると、入っているゲームが表示されます。
+Reading the PS3…	PS3 を読み取り中…
+Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	「{0}」({1}) を PS3 から削除しますか？PS3 上のセーブデータも削除され、元に戻せません。
+Remove…	削除…
+Removing {0}…	{0} を削除中…
+The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	PS3 にインストールされている、GBA Forge for PS3 で作成したゲームです。webMAN MOD 経由でネットワーク越しに読み取ります（IP アドレスは設定にあります）。
+Update	更新
+Wait for the build or send to finish first.	作成または送信が終わるまでお待ちください。
+has a save	セーブデータあり
+no save yet	セーブデータなし
+{0} game on the PS3.	PS3 上のゲーム：{0} 本。
+{0} games on the PS3.	PS3 上のゲーム：{0} 本。
+{0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	PS3 の {0} は GBA Forge for PS3 で作成したゲームではないため、そのままにします。
+{0} removed from the PS3 ({1}).	{0} を PS3 から削除しました（{1}）。

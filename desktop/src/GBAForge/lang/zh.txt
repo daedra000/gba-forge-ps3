@@ -311,3 +311,24 @@ Stopped: {0} sent.	已停止：已发送 {0} 个。
 Stopping…	正在停止…
 hold L2	按住 L2
 rewind (back a little way)	倒带（回到稍早之前）
+"{0}" isn't a title ID.	“{0}”不是标题 ID。
+Couldn't delete {0} on the PS3.	无法删除 PS3 上的 {0}。
+Couldn't read {0} on the PS3.	无法读取 PS3 上的 {0}。
+Installed games	已安装的游戏
+No games made by GBA Forge for PS3 on this PS3.	这台 PS3 上没有用 GBA Forge for PS3 制作的游戏。
+On your PS3	你的 PS3 上
+Read the PS3	读取 PS3
+Read the PS3 to see the games on it.	读取 PS3 即可查看其中的游戏。
+Reading the PS3…	正在读取 PS3…
+Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	要从 PS3 移除“{0}”（{1}）吗？它在 PS3 上的存档也会被删除，且无法撤销。
+Remove…	移除…
+Removing {0}…	正在移除 {0}…
+The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	安装在你的 PS3 上、用 GBA Forge for PS3 制作的游戏，通过 webMAN MOD 经网络读取（其 IP 地址在“设置”中）。
+Update	更新
+Wait for the build or send to finish first.	请先等待制作或发送完成。
+has a save	有存档
+no save yet	尚无存档
+{0} game on the PS3.	PS3 上有 {0} 个游戏。
+{0} games on the PS3.	PS3 上有 {0} 个游戏。
+{0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	PS3 上的 {0} 不是用 GBA Forge for PS3 制作的游戏，因此保持不变。
+{0} removed from the PS3 ({1}).	已从 PS3 移除 {0}（{1}）。

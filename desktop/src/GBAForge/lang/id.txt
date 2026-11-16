@@ -312,3 +312,24 @@ Stopped: {0} sent.	Dihentikan: {0} dikirim.
 Stopping…	Menghentikan…
 hold L2	tahan L2
 rewind (back a little way)	putar mundur (sedikit ke belakang)
+"{0}" isn't a title ID.	"{0}" bukan ID judul.
+Couldn't delete {0} on the PS3.	Tidak dapat menghapus {0} di PS3.
+Couldn't read {0} on the PS3.	Tidak dapat membaca {0} di PS3.
+Installed games	Game terpasang
+No games made by GBA Forge for PS3 on this PS3.	Tidak ada game buatan GBA Forge for PS3 di PS3 ini.
+On your PS3	Di PS3 Anda
+Read the PS3	Baca PS3
+Read the PS3 to see the games on it.	Baca PS3 untuk melihat game di dalamnya.
+Reading the PS3…	Membaca PS3…
+Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	Hapus "{0}" ({1}) dari PS3? Simpanannya di sana juga ikut terhapus, dan itu tidak bisa dibatalkan.
+Remove…	Hapus…
+Removing {0}…	Menghapus {0}…
+The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	Game buatan GBA Forge for PS3 yang terpasang di PS3 Anda, dibaca lewat jaringan oleh webMAN MOD (alamat IP-nya ada di Pengaturan).
+Update	Perbarui
+Wait for the build or send to finish first.	Tunggu pembuatan atau pengiriman selesai dulu.
+has a save	ada simpanan
+no save yet	belum ada simpanan
+{0} game on the PS3.	{0} game di PS3.
+{0} games on the PS3.	{0} game di PS3.
+{0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	{0} di PS3 bukan game buatan GBA Forge for PS3, jadi dibiarkan apa adanya.
+{0} removed from the PS3 ({1}).	{0} dihapus dari PS3 ({1}).

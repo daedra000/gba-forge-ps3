@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A stand-in for webMAN MOD on a PS3, for the desktop app's Send to PS3 tests: an FTP server
-(port 21: USER PASS TYPE CWD MKD SIZE DELE RNFR RNTO PASV STOR RETR QUIT) on an in-memory
+(port 21: USER PASS TYPE CWD MKD RMD SIZE DELE RNFR RNTO PASV STOR RETR NLST QUIT) on an in-memory
 /dev_hdd0, and the web server (port 80): GET /install.ps3/<pkg path> "installs" it (makes the
 game's folder from the title ID in the PKG's name, then writes the PKG's files one by one, in the
 PKG's order, as a real install does; the PKG isn't decrypted, so the test says beforehand what's
@@ -44,6 +44,10 @@ class Ftp(socketserver.StreamRequestHandler):
                 elif cmd == "MKD":
                     if parent(arg) in dirs: dirs.add(arg); self.send('257 "%s"' % arg)
                     else: self.send("550 no parent")
+                elif cmd == "RMD":
+                    # (only an empty folder, as lv2)
+                    if arg in dirs and not any(parent(x) == arg for x in list(files) + list(dirs) if x != arg): dirs.discard(arg); self.send("250 removed")
+                    else: self.send("550 not empty, or no such folder")
                 elif cmd == "SIZE":
                     if arg in files: self.send("213 %d" % len(files[arg]))
                     else: self.send("550 no file")
@@ -81,7 +85,16 @@ class Ftp(socketserver.StreamRequestHandler):
                 conn, _ = pasv.accept()
                 conn.sendall(data); conn.close(); pasv.close()
                 self.send("226 sent")
-            elif cmd not in ("USER", "PASS", "TYPE", "CWD", "MKD", "SIZE", "DELE", "RNFR", "RNTO"):
+            elif cmd == "NLST":
+                with lock:
+                    ok = arg in dirs
+                    names = sorted({x.rsplit("/", 1)[1] for x in list(files) + list(dirs) if x != arg and parent(x) == arg})
+                if not ok: self.send("550 no such folder"); continue
+                self.send("150 here it comes")
+                conn, _ = pasv.accept()
+                conn.sendall("".join(n + "\r\n" for n in names).encode()); conn.close(); pasv.close()
+                self.send("226 sent")
+            elif cmd not in ("USER", "PASS", "TYPE", "CWD", "MKD", "RMD", "SIZE", "DELE", "RNFR", "RNTO"):
                 self.send("502 not here")
 
 class Web(http.server.BaseHTTPRequestHandler):

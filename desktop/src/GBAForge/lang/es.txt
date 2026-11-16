@@ -312,3 +312,24 @@ Stopped: {0} sent.	Detenido: {0} enviados.
 Stopping…	Deteniendo…
 hold L2	mantén L2
 rewind (back a little way)	rebobinar (volver un poco atrás)
+"{0}" isn't a title ID.	«{0}» no es un ID de título.
+Couldn't delete {0} on the PS3.	No se pudo borrar {0} en la PS3.
+Couldn't read {0} on the PS3.	No se pudo leer {0} en la PS3.
+Installed games	Juegos instalados
+No games made by GBA Forge for PS3 on this PS3.	No hay juegos creados con GBA Forge for PS3 en esta PS3.
+On your PS3	En tu PS3
+Read the PS3	Leer la PS3
+Read the PS3 to see the games on it.	Lee la PS3 para ver los juegos que tiene.
+Reading the PS3…	Leyendo la PS3…
+Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	¿Quitar «{0}» ({1}) de la PS3? También se borran sus partidas guardadas allí, y no se puede deshacer.
+Remove…	Quitar…
+Removing {0}…	Quitando {0}…
+The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	Los juegos creados con GBA Forge for PS3 que están instalados en tu PS3, leídos por la red con webMAN MOD (su dirección IP está en Ajustes).
+Update	Actualizar
+Wait for the build or send to finish first.	Espera a que termine la creación o el envío.
+has a save	tiene partida guardada
+no save yet	aún sin partida guardada
+{0} game on the PS3.	{0} juego en la PS3.
+{0} games on the PS3.	{0} juegos en la PS3.
+{0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	{0} en la PS3 no es un juego creado con GBA Forge for PS3, así que se deja como está.
+{0} removed from the PS3 ({1}).	{0} se quitó de la PS3 ({1}).

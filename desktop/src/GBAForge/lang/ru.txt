@@ -312,3 +312,24 @@ Stopped: {0} sent.	Остановлено: отправлено {0}.
 Stopping…	Остановка…
 hold L2	удерживать L2
 rewind (back a little way)	перемотка назад (немного назад)
+"{0}" isn't a title ID.	«{0}» — это не ID игры.
+Couldn't delete {0} on the PS3.	Не удалось удалить {0} на PS3.
+Couldn't read {0} on the PS3.	Не удалось прочитать {0} на PS3.
+Installed games	Установленные игры
+No games made by GBA Forge for PS3 on this PS3.	На этой PS3 нет игр, созданных в GBA Forge for PS3.
+On your PS3	На вашей PS3
+Read the PS3	Прочитать PS3
+Read the PS3 to see the games on it.	Прочитайте PS3, чтобы увидеть игры на ней.
+Reading the PS3…	Чтение PS3…
+Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	Удалить «{0}» ({1}) с PS3? Её сохранения на консоли тоже будут удалены, и это нельзя отменить.
+Remove…	Удалить…
+Removing {0}…	Удаление {0}…
+The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	Игры, созданные в GBA Forge for PS3 и установленные на вашей PS3, прочитанные по сети через webMAN MOD (IP-адрес указан в разделе «Настройки»).
+Update	Обновить
+Wait for the build or send to finish first.	Дождитесь окончания сборки или отправки.
+has a save	есть сохранение
+no save yet	пока нет сохранения
+{0} game on the PS3.	Игр на PS3: {0}.
+{0} games on the PS3.	Игр на PS3: {0}.
+{0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	{0} на PS3 — не игра, созданная в GBA Forge for PS3, поэтому она остаётся без изменений.
+{0} removed from the PS3 ({1}).	Удалено с PS3: {0} ({1}).

@@ -350,6 +350,19 @@ else
         var f4 = (await State()).GetProperty("files");
         Check(f4.GetProperty("/dev_hdd0/game/GBAF00003/USRDIR/rom.gba")[1].GetString() == Sha(File.ReadAllBytes(job.RomPath)), "send: a different GBA game at the same title ID is refused, the installed one kept: " + e.Message);
     }
+    // the games on the PS3: ours listed with its save (not another's folder, not a real game's); another's
+    // never removed; ours removed with everything in it, and gone from the list
+    var onPs3 = await Ps3Games.List(fake);
+    Check(onPs3.Any(g => g.TitleId == "GBAF00003" && g.HasSave && g.Crc32.Length == 8) && onPs3.All(g => g.TitleId is not ("HBRW00001" or "BLUS30443")),
+        $"ps3 games: ours listed, with its save; other folders not ({string.Join(", ", onPs3.Select(g => g.TitleId))})");
+    try { await Ps3Games.Remove(fake, "HBRW00001"); Check(false, "ps3 games: another game's folder isn't removed"); }
+    catch (Ps3Exception e) { Check((await State()).GetProperty("files").TryGetProperty("/dev_hdd0/game/HBRW00001/USRDIR/EBOOT.BIN", out _), "ps3 games: another game's folder isn't removed: " + e.Message); }
+    await Ps3Games.Remove(fake, "GBAF00003");
+    var afterRemove = await State();
+    bool gone = !afterRemove.GetProperty("dirs").EnumerateArray().Any(d => d.GetString()!.StartsWith("/dev_hdd0/game/GBAF00003"))
+        && !afterRemove.GetProperty("files").EnumerateObject().Any(f => f.Name.StartsWith("/dev_hdd0/game/GBAF00003/"));
+    Check(gone && afterRemove.GetProperty("dirs").EnumerateArray().Any(d => d.GetString() == "/dev_hdd0/game"), "ps3 games: removing one deletes its folder, saves and all (and nothing above it)");
+    Check((await Ps3Games.List(fake)).All(g => g.TitleId != "GBAF00003"), "ps3 games: and it's no longer listed");
     try { await Ps3Sender.Test("127.0.0.2"); Check(false, "send: no PS3 is a clear error"); }
     catch (Ps3Exception e) { Check(e.Message.Contains("No FTP server"), "send: no PS3 is a clear error: " + e.Message); }
 }

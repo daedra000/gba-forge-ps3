@@ -311,3 +311,24 @@ Stopped: {0} sent.	Stoppet: {0} sendt.
 Stopping…	Stopper…
 hold L2	hold L2
 rewind (back a little way)	spol tilbage (et stykke tid)
+"{0}" isn't a title ID.	"{0}" er ikke et titel-ID.
+Couldn't delete {0} on the PS3.	Kunne ikke slette {0} på PS3'en.
+Couldn't read {0} on the PS3.	Kunne ikke læse {0} på PS3'en.
+Installed games	Installerede spil
+No games made by GBA Forge for PS3 on this PS3.	Ingen spil lavet med GBA Forge for PS3 på denne PS3.
+On your PS3	På din PS3
+Read the PS3	Læs PS3'en
+Read the PS3 to see the games on it.	Læs PS3'en for at se spillene på den.
+Reading the PS3…	Læser PS3'en…
+Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	Fjern "{0}" ({1}) fra PS3'en? Dets gemte data der slettes også, og det kan ikke fortrydes.
+Remove…	Fjern…
+Removing {0}…	Fjerner {0}…
+The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	Spillene lavet med GBA Forge for PS3, som er installeret på din PS3, læst over netværket med webMAN MOD (IP-adressen står under Indstillinger).
+Update	Opdater
+Wait for the build or send to finish first.	Vent til bygningen eller afsendelsen er færdig.
+has a save	har gemte data
+no save yet	ingen gemte data endnu
+{0} game on the PS3.	{0} spil på PS3'en.
+{0} games on the PS3.	{0} spil på PS3'en.
+{0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	{0} på PS3'en er ikke et spil lavet med GBA Forge for PS3, så det bliver ladt være.
+{0} removed from the PS3 ({1}).	{0} fjernet fra PS3'en ({1}).

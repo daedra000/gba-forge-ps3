@@ -311,3 +311,24 @@ Stopped: {0} sent.	중지됨: {0}개 보냄.
 Stopping…	중지하는 중…
 hold L2	L2 길게 누르기
 rewind (back a little way)	되감기(조금 전으로)
+"{0}" isn't a title ID.	"{0}"은(는) 타이틀 ID가 아닙니다.
+Couldn't delete {0} on the PS3.	PS3의 {0}을(를) 삭제하지 못했습니다.
+Couldn't read {0} on the PS3.	PS3의 {0}을(를) 읽지 못했습니다.
+Installed games	설치된 게임
+No games made by GBA Forge for PS3 on this PS3.	이 PS3에는 GBA Forge for PS3로 만든 게임이 없습니다.
+On your PS3	내 PS3
+Read the PS3	PS3 읽기
+Read the PS3 to see the games on it.	PS3를 읽으면 설치된 게임이 표시됩니다.
+Reading the PS3…	PS3 읽는 중…
+Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	"{0}"({1})을(를) PS3에서 제거할까요? PS3에 있는 세이브 데이터도 삭제되며 되돌릴 수 없습니다.
+Remove…	제거…
+Removing {0}…	{0} 제거 중…
+The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	PS3에 설치된, GBA Forge for PS3로 만든 게임입니다. webMAN MOD를 통해 네트워크로 읽습니다(IP 주소는 설정에 있습니다).
+Update	업데이트
+Wait for the build or send to finish first.	만들기 또는 보내기가 끝날 때까지 기다리세요.
+has a save	세이브 있음
+no save yet	아직 세이브 없음
+{0} game on the PS3.	PS3의 게임 {0}개.
+{0} games on the PS3.	PS3의 게임 {0}개.
+{0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	PS3의 {0}은(는) GBA Forge for PS3로 만든 게임이 아니므로 그대로 둡니다.
+{0} removed from the PS3 ({1}).	{0}을(를) PS3에서 제거했습니다({1}).

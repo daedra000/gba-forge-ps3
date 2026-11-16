@@ -311,3 +311,24 @@ Stopped: {0} sent.	Gestopt: {0} verstuurd.
 Stopping…	Bezig met stoppen…
 hold L2	L2 ingedrukt houden
 rewind (back a little way)	terugspoelen (een stukje terug)
+"{0}" isn't a title ID.	'{0}' is geen title-ID.
+Couldn't delete {0} on the PS3.	{0} op de PS3 kon niet worden verwijderd.
+Couldn't read {0} on the PS3.	{0} op de PS3 kon niet worden gelezen.
+Installed games	Geïnstalleerde games
+No games made by GBA Forge for PS3 on this PS3.	Geen games gemaakt met GBA Forge for PS3 op deze PS3.
+On your PS3	Op je PS3
+Read the PS3	PS3 uitlezen
+Read the PS3 to see the games on it.	Lees de PS3 uit om de games erop te zien.
+Reading the PS3…	PS3 uitlezen…
+Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	'{0}' ({1}) van de PS3 verwijderen? De saves daar worden ook verwijderd, en dat kan niet ongedaan worden gemaakt.
+Remove…	Verwijderen…
+Removing {0}…	{0} verwijderen…
+The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	De games gemaakt met GBA Forge for PS3 die op je PS3 staan, via het netwerk uitgelezen met webMAN MOD (het IP-adres staat bij Instellingen).
+Update	Bijwerken
+Wait for the build or send to finish first.	Wacht tot het maken of verzenden klaar is.
+has a save	heeft een save
+no save yet	nog geen save
+{0} game on the PS3.	{0} game op de PS3.
+{0} games on the PS3.	{0} games op de PS3.
+{0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	{0} op de PS3 is geen game gemaakt met GBA Forge for PS3 en blijft zoals het is.
+{0} removed from the PS3 ({1}).	{0} van de PS3 verwijderd ({1}).
