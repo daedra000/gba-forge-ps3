@@ -24,6 +24,7 @@ void video_shutdown(void);
 // audio_ps3.c
 int ps3_audio_init(void);
 void ps3_audio_push(const int16_t *pcm, int frames);
+void ps3_audio_mute(int on);			// fast-forward (underruns aren't counted)
 int ps3_audio_fill(void);			// frames waiting to be played; -1 without sound
 unsigned ps3_audio_underruns(void);
 void ps3_audio_shutdown(void);

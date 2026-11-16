@@ -27,6 +27,7 @@ static sys_ppu_thread_t feed_thread;
 static volatile int feed_quit;
 static int running;
 static volatile u32 underruns;
+static volatile int muted;		// fast-forward: no sound is sent, so an empty ring isn't an underrun
 
 static void Audio_Thread(void *arg)
 {
@@ -46,7 +47,7 @@ static void Audio_Thread(void *arg)
 		f32 *dst = data_start + wb * CHANNELS * BLOCK;
 		int got = ring_read(&ring, pcm, BLOCK);
 		if (got < BLOCK) {
-			if (got > 0 || ring.wr) underruns++;		// (not before the first sound)
+			if ((got > 0 || ring.wr) && !muted) underruns++;		// (not before the first sound)
 			memset(pcm + got * CHANNELS, 0, (BLOCK - got) * CHANNELS * sizeof(int16_t));
 		}
 		for (int i = 0; i < BLOCK * CHANNELS; i++)
@@ -106,6 +107,8 @@ void ps3_audio_push(const int16_t *pcm, int frames)
 {
 	if (running) ring_write(&ring, pcm, frames);
 }
+
+void ps3_audio_mute(int on) { muted = on; }
 
 int ps3_audio_fill(void) { return running ? (int)ring_fill(&ring) : -1; }
 unsigned ps3_audio_underruns(void) { return underruns; }

@@ -348,6 +348,7 @@ static void Run(void)
 		if (pressed & PAD_L3) { show_fps = !show_fps; ov.visible = show_fps; ov_clear(&ov); }
 
 		int ff = (b & PAD_R2) != 0;
+		ps3_audio_mute(ff);
 		uint32_t keys = Keys(b, port < PAD_PORTS ? &p : NULL);
 		int runs = ff ? 4 : 1;
 		for (int i = 0; i < runs; i++) {
