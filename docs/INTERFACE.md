@@ -96,10 +96,16 @@ layout = ps                     # ps (A=✕ B=○) | nintendo (A=○ B=✕) defa
 
 [emu]
 bios = auto                     # auto (use USRDIR/gba_bios.bin if valid, else HLE) | hle   default auto
+save_type = auto                # auto | sram | eeprom | eeprom512 | flash512 | flash1m: a GBA cartridge's save chip,
+                                #   over mGBA's detection (a ROM hack it doesn't know)                       default auto
+rtc = auto                      # auto | on | off: a GBA cartridge's clock (Pokemon Ruby/Sapphire/Emerald: "the internal
+                                #   battery has run dry" without it); kept over resets                       default auto
+resume = ask                    # ask | always | off: saves/auto.ss written on quitting and offered at the next start
+                                #   (ask), loaded without asking (always), or neither (off)                  default ask
 ```
 
 Keys and section names are case-insensitive. The values that are one of a list (`scale`, `filter`, `frame_blend`,
-`layout`, `bios`) are too. `title_id` must be capitals, and `rom` is a file name on the PS3's disk, matched exactly. Every
+`layout`, `bios`, `save_type`, `rtc`, `resume`) are too. `title_id` must be capitals, and `rom` is a file name on the PS3's disk, matched exactly. Every
 value is trimmed. A UTF-8 BOM is tolerated.
 
 ## IDs

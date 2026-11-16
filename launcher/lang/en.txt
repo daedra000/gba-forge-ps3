@@ -81,6 +81,7 @@ Left on %s.	Left on %s.
 Continue where you left off?	Continue where you left off?
 Continue	Continue
 Start from the beginning	Start from the beginning
+Continued where you left off	Continued where you left off
 Couldn't continue: starting from the beginning	Couldn't continue: starting from the beginning
 Couldn't save the state	Couldn't save the state
 Saved to slot %d	Saved to slot %d

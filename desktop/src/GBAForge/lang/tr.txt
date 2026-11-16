@@ -420,3 +420,14 @@ The PS3 has no letter for {0}: the XMB shows nothing there.	PS3'te {0} için har
 {0} files couldn't be added: Activity says why.	{0} dosya eklenemedi: nedeni Etkinlik'te.
 {0} more wasn't added: the list holds {1} games at most.	{0} tane daha eklenmedi: liste en fazla {1} oyun alır.
 {0} more weren't added: the list holds {1} games at most.	{0} tane daha eklenmedi: liste en fazla {1} oyun alır.
+Ask	Sor
+Always	Her zaman
+Off	Kapalı
+Automatic	Otomatik
+On	Açık
+Where you left off	Kaldığın yer
+When you quit, where you were is kept. Ask: the next start offers to continue. Always: it continues straight away. Off: it starts from the beginning. The game's own save is kept either way.	Çıkarken nerede olduğun saklanır. Sor: bir sonraki başlatmada devam etmeyi önerir. Her zaman: doğrudan devam eder. Kapalı: baştan başlar. Oyunun kendi kaydı her durumda korunur.
+Save type	Kayıt türü
+Clock (RTC)	Saat (RTC)
+Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	Oyun kaydının ya da saatinin çalışmadığını söylemedikçe ("İç pil bitti") bunları Otomatik bırak. Pokémon Ruby, Sapphire ve Emerald ile onların hack'leri Flash (128 KB) ve saatin açık olmasını ister.
+When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	Bir oyundan çıkılınca nerede olduğu saklanır: bir sonraki başlatmada önerilir (Sor), doğrudan devam edilir (Her zaman) ya da saklanmaz (Kapalı).

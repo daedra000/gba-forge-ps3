@@ -420,3 +420,14 @@ The PS3 has no letter for {0}: the XMB shows nothing there.	PS3'en har intet teg
 {0} files couldn't be added: Activity says why.	{0} filer kunne ikke tilføjes: Aktivitet fortæller hvorfor.
 {0} more wasn't added: the list holds {1} games at most.	{0} mere blev ikke tilføjet: listen rummer højst {1} spil.
 {0} more weren't added: the list holds {1} games at most.	{0} mere blev ikke tilføjet: listen rummer højst {1} spil.
+Ask	Spørg
+Always	Altid
+Off	Fra
+Automatic	Automatisk
+On	Til
+Where you left off	Hvor du slap
+When you quit, where you were is kept. Ask: the next start offers to continue. Always: it continues straight away. Off: it starts from the beginning. The game's own save is kept either way.	Når du afslutter, gemmes hvor du var. Spørg: næste start tilbyder at fortsætte. Altid: det fortsætter med det samme. Fra: det starter forfra. Spillets egne gemte data beholdes under alle omstændigheder.
+Save type	Gemmetype
+Clock (RTC)	Ur (RTC)
+Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	Lad dem stå på Automatisk, medmindre spillet siger, at dets gemte data eller ur ikke virker ("Det interne batteri er løbet tørt"). Pokémon Ruby, Sapphire og Emerald og hacks af dem vil have Flash (128 KB) og uret til.
+When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	Når et spil afsluttes, gemmes hvor det var: tilbudt ved næste start (Spørg), fortsat med det samme (Altid) eller ikke gemt (Fra).

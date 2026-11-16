@@ -64,6 +64,9 @@ static int Handler(void *user, const char *section, const char *name, const char
 	static const char *const layouts[] = {"ps", "nintendo", NULL};
 	static const char *const bioses[] = {"auto", "hle", NULL};
 	static const char *const offon[] = {"off", "on", NULL};
+	static const char *const save_types[] = {"auto", "sram", "eeprom", "eeprom512", "flash512", "flash1m", NULL};
+	static const char *const rtcs[] = {"auto", "on", "off", NULL};
+	static const char *const resumes[] = {"ask", "always", "off", NULL};
 	char key[96];
 	snprintf(key, sizeof(key), "[%s] %s", section, name);
 
@@ -113,6 +116,12 @@ static int Handler(void *user, const char *section, const char *name, const char
 		return Pick(p, key, value, layouts, &c->layout);
 	} else if (Eq(section, "emu") && Eq(name, "bios")) {
 		return Pick(p, key, value, bioses, &c->bios);
+	} else if (Eq(section, "emu") && Eq(name, "save_type")) {
+		return Pick(p, key, value, save_types, &c->save_type);
+	} else if (Eq(section, "emu") && Eq(name, "rtc")) {
+		return Pick(p, key, value, rtcs, &c->rtc);
+	} else if (Eq(section, "emu") && Eq(name, "resume")) {
+		return Pick(p, key, value, resumes, &c->resume);
 	} else {
 		plat_log("config: unknown key %s: ignored", key);
 	}

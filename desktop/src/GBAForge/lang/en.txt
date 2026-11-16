@@ -128,6 +128,11 @@ Stretch	Stretch
 Sharp	Sharp
 Smooth	Smooth
 LCD grid	LCD grid
+Ask	Ask
+Always	Always
+Off	Off
+Automatic	Automatic
+On	On
 Frame blending  ·  stops the flicker some games use for water and shadows	Frame blending  ·  stops the flicker some games use for water and shadows
 Build this game	Build this game
 Send to PS3	Send to PS3
@@ -168,6 +173,11 @@ Picture	Picture
 Fit fills the height in the GBA's shape. Integer is sharpest. Stretch fills the screen.	Fit fills the height in the GBA's shape. Integer is sharpest. Stretch fills the screen.
 Filter	Filter
 Buttons	Buttons
+Where you left off	Where you left off
+When you quit, where you were is kept. Ask: the next start offers to continue. Always: it continues straight away. Off: it starts from the beginning. The game's own save is kept either way.	When you quit, where you were is kept. Ask: the next start offers to continue. Always: it continues straight away. Off: it starts from the beginning. The game's own save is kept either way.
+Save type	Save type
+Clock (RTC)	Clock (RTC)
+Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.
 Use these for every game	Use these for every game
 How it works	How it works
 Add a GBA, Game Boy or Game Boy Color ROM you own: drop it on this window, or click Add games.	Add a GBA, Game Boy or Game Boy Color ROM you own: drop it on this window, or click Add games.
@@ -352,6 +362,7 @@ Get a key	Get a key
 SteamGridDB API key (optional)	SteamGridDB API key (optional)
 Find art online always searches libretro's thumbnails (title screens, box art, screenshots). With a free SteamGridDB key (steamgriddb.com: your profile, Preferences, API), it also finds wide icons and backgrounds made for games.	Find art online always searches libretro's thumbnails (title screens, box art, screenshots). With a free SteamGridDB key (steamgriddb.com: your profile, Preferences, API), it also finds wide icons and backgrounds made for games.
 Online art	Online art
+When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).
 Changing a game's options also makes them the starting point for the next game you add.	Changing a game's options also makes them the starting point for the next game you add.
 New games start with	New games start with
 Reset settings	Reset settings

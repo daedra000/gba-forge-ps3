@@ -420,3 +420,14 @@ The PS3 has no letter for {0}: the XMB shows nothing there.	La PS3 non ha un car
 {0} files couldn't be added: Activity says why.	Impossibile aggiungere {0} file: Attività spiega perché.
 {0} more wasn't added: the list holds {1} games at most.	Altri {0} non aggiunto: l'elenco contiene al massimo {1} giochi.
 {0} more weren't added: the list holds {1} games at most.	Altri {0} non aggiunti: l'elenco contiene al massimo {1} giochi.
+Ask	Chiedi
+Always	Sempre
+Off	No
+Automatic	Automatico
+On	Sì
+Where you left off	Dove eri rimasto
+When you quit, where you were is kept. Ask: the next start offers to continue. Always: it continues straight away. Off: it starts from the beginning. The game's own save is kept either way.	Quando esci, il punto in cui eri viene tenuto. Chiedi: al prossimo avvio viene proposto di continuare. Sempre: si continua subito. No: si riparte dall'inizio. Il salvataggio del gioco stesso resta in ogni caso.
+Save type	Tipo di salvataggio
+Clock (RTC)	Orologio (RTC)
+Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	Lasciali su Automatico, a meno che il gioco non dica che il salvataggio o l'orologio non funziona («La batteria interna si è esaurita»). Pokémon Rubino, Zaffiro e Smeraldo, e i loro hack, vogliono Flash (128 KB) e l'orologio su Sì.
+When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	Quando esci da un gioco, il punto in cui era viene tenuto: proposto al prossimo avvio (Chiedi), ripreso subito (Sempre) o non tenuto (No).

@@ -421,3 +421,14 @@ The PS3 has no letter for {0}: the XMB shows nothing there.	У PS3 нет сим
 {0} files couldn't be added: Activity says why.	Не удалось добавить файлов: {0}. Причина — в «Активности».
 {0} more wasn't added: the list holds {1} games at most.	Ещё не добавлено: {0}. В списке не больше {1} игр.
 {0} more weren't added: the list holds {1} games at most.	Ещё не добавлено: {0}. В списке не больше {1} игр.
+Ask	Спрашивать
+Always	Всегда
+Off	Выкл.
+Automatic	Автоматически
+On	Вкл.
+Where you left off	Место, где вы остановились
+When you quit, where you were is kept. Ask: the next start offers to continue. Always: it continues straight away. Off: it starts from the beginning. The game's own save is kept either way.	При выходе запоминается, где вы были. Спрашивать: при следующем запуске будет предложено продолжить. Всегда: игра сразу продолжится. Выкл.: игра начнётся сначала. Собственное сохранение игры остаётся в любом случае.
+Save type	Тип сохранения
+Clock (RTC)	Часы (RTC)
+Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	Оставьте «Автоматически», если только игра не сообщает, что её сохранение или часы не работают («Внутренняя батарейка разрядилась»). Pokémon Ruby, Sapphire и Emerald и их хаки требуют Flash (128 KB) и включённых часов.
+When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	При выходе из игры запоминается, где она была: предлагается при следующем запуске (Спрашивать), сразу продолжается (Всегда) или не запоминается (Выкл.).

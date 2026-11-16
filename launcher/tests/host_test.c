@@ -76,6 +76,12 @@ static void Test_Config(void)
 	CHECK(c.frame_blend == 1, "config: frame blending on by default");
 	config_defaults(&c);
 	CHECK(config_parse(&c, "[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\n[video]\nframe_blend = OFF\n", err, sizeof(err)) && c.frame_blend == 0, "config: frame_blend = off");
+	CHECK(c.save_type == SAVE_AUTO && c.rtc == RTC_AUTO && c.resume == RESUME_ASK, "config: save type, clock auto and resume ask by default");
+	config_defaults(&c);
+	CHECK(config_parse(&c, "[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\n[emu]\nsave_type = flash1m\nrtc = on\nresume = always\n", err, sizeof(err))
+		&& c.save_type == SAVE_FLASH1M && c.rtc == RTC_ON && c.resume == RESUME_ALWAYS, "config: save_type, rtc, resume read (%s)", err);
+	config_defaults(&c);
+	CHECK(!config_parse(&c, "[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\n[emu]\nsave_type = floppy\n", err, sizeof(err)), "config: an unknown save type is refused: %s", err);
 	{
 		// saves/picture.txt: the menu's pick comes back over the same PKG options, not over others
 		char t[64];
@@ -225,6 +231,28 @@ static void Test_Gbc_Colours(const char *path)
 	menu_input(&m, 0);
 	m.gbc_ok = 0; m.shades = SHADES_POCKET;
 	CHECK(menu_input(&m, PAD_RIGHT) == MENU_OPTIONS && m.shades == SHADES_GREY, "gbc colours: not offered for a game without them");
+}
+
+// a GBA cartridge's save chip and clock, as set in the Windows app: applied, kept over a reset, nothing for a Game Boy game
+static void Test_Cartridge(const uint8_t *gba, size_t n, const char *gb_path)
+{
+	char err[256] = "";
+	if (!emu_init(gba, n, NULL, 0, NULL, 0, err, sizeof(err))) { CHECK(0, "cartridge: the GBA test ROM starts (%s)", err); return; }
+	CHECK(emu_cartridge(SAVE_FLASH1M, RTC_ON) && !strcmp(emu_save_type(), "Flash 128 KB") && emu_has_rtc(), "cartridge: Flash 128 KB and a clock, as set (%s)", emu_save_type());
+	for (int f = 0; f < 30; f++) emu_run_frame(0);
+	emu_reset();
+	CHECK(!strcmp(emu_save_type(), "Flash 128 KB") && emu_has_rtc(), "cartridge: still after a reset (mGBA's own detection doesn't win back)");
+	emu_cartridge(SAVE_EEPROM, RTC_OFF);
+	CHECK(!strcmp(emu_save_type(), "EEPROM 8 KB") && !emu_has_rtc(), "cartridge: EEPROM, no clock");
+	size_t ss = emu_state_size();
+	uint8_t *st = malloc(ss);
+	CHECK(st && emu_state_save(st) && emu_state_load(st), "cartridge: a state saves and loads with them");
+	free(st);
+	emu_shutdown();
+	size_t gn;
+	uint8_t *gb = Read(gb_path, &gn);
+	if (gb && emu_init(gb, gn, NULL, 0, NULL, 0, err, sizeof(err))) { CHECK(!emu_cartridge(SAVE_FLASH1M, RTC_ON), "cartridge: nothing to set for a Game Boy game"); emu_shutdown(); }
+	free(gb);
 }
 
 static void Test_GameBoy(const char *gb_path, const char *gbc_path, const uint8_t *gba, size_t gba_len)
@@ -553,6 +581,7 @@ int main(int argc, char **argv)
 		size_t gn;
 		uint8_t *gba = Read(argv[1], &gn);		// (a fresh copy: the one above was zeroed for the non-ROM test)
 		Test_GameBoy(argv[2], argv[3], gba, gba ? gn : 0);
+		if (gba) Test_Cartridge(gba, gn, argv[2]);
 		free(gba);
 	}
 	if (argc > 4) Test_Gbc_Colours(argv[4]);

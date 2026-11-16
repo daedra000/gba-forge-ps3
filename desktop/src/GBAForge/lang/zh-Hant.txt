@@ -420,3 +420,14 @@ The PS3 has no letter for {0}: the XMB shows nothing there.	PS3 沒有 {0} 的�
 {0} files couldn't be added: Activity says why.	{0} 個檔案無法新增：原因請見「動態」。
 {0} more wasn't added: the list holds {1} games at most.	另有 {0} 個未新增：清單最多容纳 {1} 個遊戲。
 {0} more weren't added: the list holds {1} games at most.	另有 {0} 個未新增：清單最多容纳 {1} 個遊戲。
+Ask	询問
+Always	總是
+Off	關
+Automatic	自動
+On	開
+Where you left off	上次離開的位置
+When you quit, where you were is kept. Ask: the next start offers to continue. Always: it continues straight away. Off: it starts from the beginning. The game's own save is kept either way.	退出時會儲存你所在的位置。询問：下次啟動時询問是否繼續。總是：直接繼續。關：從頭開始。遊戲本身的存檔在任何情況下都會保留。
+Save type	存檔類型
+Clock (RTC)	時钟（RTC）
+Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	除非遊戲提示存檔或時钟無法使用（「內建電池已耗尽」），否则請保持「自動」。寶可夢 红寶石、蓝寶石、綠寶石及其改版需要 Flash (128 KB) 並開啟時钟。
+When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	退出遊戲時會儲存它所在的位置：下次啟動時询問（询問）、直接繼續（總是）或不儲存（關）。

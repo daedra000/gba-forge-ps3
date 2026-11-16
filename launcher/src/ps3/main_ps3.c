@@ -230,6 +230,7 @@ static sys_ppu_thread_t save_thread;
 static int save_thread_on;
 static volatile unsigned saves_written, saves_failed;	// (the save thread counts; the main loop tells the player)
 static const char *start_note;		// something the player must know, shown once the game is running
+static int start_note_ok;			// (good news: a green mark, not a red one)
 
 static void Write_Save(uint8_t *buf, size_t len)
 {
@@ -545,6 +546,9 @@ static int Start_Game(char *err, int errlen)
 	plat_mark("core: mGBA 0.10.5, %s game \"%s\" %s, %dx%d, BIOS %s", emu_system(), title, code, emu_width(), emu_height(), emu_bios_used());
 	emu_set_clock(Local_Now);		// cartridge clocks in the console's local time
 	if (emu_gbc_colours()) plat_log("colours: the Game Boy Color has colours for this game");
+	// the save chip and clock the player set (a ROM hack mGBA doesn't know: Pokemon's clock)
+	if (emu_cartridge(cfg.save_type, cfg.rtc) && (cfg.save_type || cfg.rtc))
+		plat_log("cartridge: save type %d, clock %d set (save now \"%s\", clock %s)", cfg.save_type, cfg.rtc, emu_save_type(), emu_has_rtc() ? "on" : "off");
 	Colours_Apply();
 	return 1;
 }
@@ -630,6 +634,7 @@ static void Auto_Path(char *out, size_t size) { snprintf(out, size, "%s/saves/au
 static void Auto_Save(unsigned frames_played)
 {
 	char path[300];
+	if (cfg.resume == RESUME_OFF) { plat_log("auto state: off for this game"); return; }
 	// (a session of a few seconds keeps the one before: "start from the beginning" and straight
 	// back out shouldn't lose where the player really was)
 	if (frames_played < 600) { plat_log("auto state: only %u frames played, the last one kept", frames_played); return; }
@@ -650,6 +655,7 @@ static void Offer_Continue(void)
 	char path[300], err[128] = "", when[48], line[80];
 	size_t len;
 	slot_info_t info;
+	if (cfg.resume == RESUME_OFF) return;		// (from the beginning each time, as set in the Windows app)
 	Auto_Path(path, sizeof(path));
 	uint8_t *head = fs_read_part(path, STATE_HEAD_BYTES, &len);
 	if (!head) return;
@@ -658,13 +664,15 @@ static void Offer_Continue(void)
 	if (!usable) { plat_log("auto state: %s", err); return; }
 	When(when, sizeof(when), info.saved);
 	snprintf(line, sizeof(line), tr("Left on %s."), when);
-	if (!Prompt(tr("Continue where you left off?"), line, NULL, info.thumb, tr("Continue"), tr("Start from the beginning"))) return;
+	// always: straight back in, said in a note; ask: the question, with where it was left
+	if (cfg.resume != RESUME_ALWAYS && !Prompt(tr("Continue where you left off?"), line, NULL, info.thumb, tr("Continue"), tr("Start from the beginning"))) return;
 	uint8_t *d = fs_read_all(path, &len);
 	const uint8_t *state;
 	if (d && statefile_state(d, len, rom_crc, emu_state_size(), &state, err, sizeof(err))
 		&& (emu_state_load(state) || (snprintf(err, sizeof(err), "the emulator refused it"), 0))) {
 		emu_audio_drop();
 		plat_mark("auto state: continued");
+		if (cfg.resume == RESUME_ALWAYS && !start_note) { start_note = tr("Continued where you left off"); start_note_ok = 1; }
 	} else {
 		plat_log("auto state: not loaded: %s", d ? err : "unreadable");
 		Note(tr("Couldn't continue: starting from the beginning"), 0);
@@ -875,7 +883,7 @@ static unsigned Run(void)
 		(unsigned)(emu_state_size() / 1024), REWIND_EVERY, REWIND_STEPS, (unsigned)(REWIND_BUDGET >> 20));
 	unsigned failed_shown = saves_failed;
 
-	if (start_note) Note(start_note, 0);
+	if (start_note) Note(start_note, start_note_ok);
 	while (!quit_requested) {
 		sysUtilCheckCallback();
 		if (xmb_open) {

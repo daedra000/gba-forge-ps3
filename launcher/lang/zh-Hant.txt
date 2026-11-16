@@ -92,3 +92,4 @@ gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).	USRD
 %s isn't a GBA, Game Boy or Game Boy Color ROM.	%s 不是 GBA、Game Boy 或 Game Boy Color 的 ROM。
 The launcher couldn't tell which folder it was started from (no argv[0]).	啟動器無法確定自己是從哪個資料夾啟動的（沒有 argv[0]）。
 Game Boy Color	Game Boy Color
+Continued where you left off	已從上次離開的位置繼續

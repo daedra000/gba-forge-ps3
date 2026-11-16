@@ -421,3 +421,14 @@ The PS3 has no letter for {0}: the XMB shows nothing there.	La PS3 n'a pas de ca
 {0} files couldn't be added: Activity says why.	{0} fichiers n'ont pas pu être ajoutés : Activité indique pourquoi.
 {0} more wasn't added: the list holds {1} games at most.	{0} de plus n'a pas été ajouté : la liste contient {1} jeux au maximum.
 {0} more weren't added: the list holds {1} games at most.	{0} de plus n'ont pas été ajoutés : la liste contient {1} jeux au maximum.
+Ask	Demander
+Always	Toujours
+Off	Non
+Automatic	Automatique
+On	Oui
+Where you left off	Là où vous en étiez
+When you quit, where you were is kept. Ask: the next start offers to continue. Always: it continues straight away. Off: it starts from the beginning. The game's own save is kept either way.	En quittant, l'endroit où vous étiez est gardé. Demander : le prochain lancement propose de continuer. Toujours : le jeu reprend directement. Non : il recommence depuis le début. La sauvegarde du jeu lui-même est gardée dans tous les cas.
+Save type	Type de sauvegarde
+Clock (RTC)	Horloge (RTC)
+Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	Laissez-les sur Automatique, sauf si le jeu dit que sa sauvegarde ou son horloge ne marche pas (« La pile interne est épuisée »). Pokémon Rubis, Saphir et Émeraude, et leurs hacks, veulent Flash (128 KB) et l'horloge sur Oui.
+When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	Quand on quitte un jeu, l'endroit où il en était est gardé : proposé au prochain lancement (Demander), repris directement (Toujours) ou pas gardé (Non).

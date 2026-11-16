@@ -74,6 +74,15 @@ public sealed partial class MainForm : Form
     readonly Choice scale = new(L.T("Fit"), L.T("Integer"), L.T("Stretch"));
     readonly Choice filter = new(L.T("Sharp"), L.T("Smooth"), L.T("LCD grid"));
     readonly Choice buttons = new("A = ✕   B = ○", "A = ○   B = ✕");
+    readonly Choice resume = new(L.T("Ask"), L.T("Always"), L.T("Off"));
+    readonly Choice rtc = new(L.T("Automatic"), L.T("On"), L.T("Off"));
+    readonly Btn saveType = new("", small: true);
+    Control[] cartRows = Array.Empty<Control>();		// save type and clock: a GBA game's only
+    static string SaveTypeName(SaveType t) => t switch
+    {
+        SaveType.Sram => "SRAM (32 KB)", SaveType.Eeprom => "EEPROM (8 KB)", SaveType.Eeprom512 => "EEPROM (512 B)",
+        SaveType.Flash512 => "Flash (64 KB)", SaveType.Flash1M => "Flash (128 KB)", _ => L.T("Automatic"),
+    };
     readonly Toggle blend = new(L.T("Frame blending  ·  stops the flicker some games use for water and shadows"));
     readonly Btn buildOne = new(L.T("Build this game"));
     readonly Btn sendOne = new(L.T("Send to PS3"), Btn.Kind.Primary);
@@ -190,6 +199,22 @@ public sealed partial class MainForm : Form
         filter.Changed += (_, _) => SetOption(o => o.Filter = (FilterMode)filter.Selected);
         buttons.Changed += (_, _) => SetOption(o => o.Layout = (ButtonLayout)buttons.Selected);
         blend.Changed += (_, _) => SetOption(o => o.FrameBlend = blend.On);
+        resume.Changed += (_, _) => SetOption(o => o.Resume = (ResumeMode)resume.Selected);
+        // (the cartridge's: this game's alone, not the next game's starting point)
+        void SetCart(Action<GameOptions> set) { if (loading || current == null) return; set(current.Job.Options); Edited(art: false); }
+        rtc.Changed += (_, _) => SetCart(o => o.Rtc = (RtcMode)rtc.Selected);
+        saveType.Click += (_, _) =>
+        {
+            if (current == null) return;
+            var menu = new ContextMenuStrip { RightToLeft = L.Rtl ? RightToLeft.Yes : RightToLeft.No, Renderer = new ToolStripProfessionalRenderer(new DarkMenuColors()), ShowImageMargin = false, ShowCheckMargin = true, Font = Theme.Body, BackColor = Theme.Paper, ForeColor = Theme.Ink };
+            foreach (var t in Enum.GetValues<SaveType>())
+            {
+                var item = new ToolStripMenuItem(SaveTypeName(t)) { ForeColor = Theme.Ink, Checked = current.Job.Options.Save == t, Padding = new Padding(0, Theme.S(3), 0, Theme.S(3)) };
+                item.Click += (_, _) => { SetCart(o => o.Save = t); saveType.Text = SaveTypeName(t) + "   ▾"; };
+                menu.Items.Add(item);
+            }
+            menu.Show(saveType, new Point(0, saveType.Height + Theme.S(2)));
+        };
         artTimer.Tick += (_, _) => { artTimer.Stop(); _ = RefreshArt(); };
         addButton.Click += async (_, _) =>
         {
@@ -577,6 +602,11 @@ public sealed partial class MainForm : Form
         blend.Margin = new Padding(0, Theme.S(10), 0, Theme.S(4));
         blend.MaxWidth = Theme.S(W - 44 - 104 - 12);		// (a long translation wraps rather than widening the section)
         og.Controls.Add(blend);
+        Option(og, L.T("Where you left off"), resume, L.T("When you quit, where you were is kept. Ask: the next start offers to continue. Always: it continues straight away. Off: it starts from the beginning. The game's own save is kept either way."));
+        // a GBA cartridge's save chip and clock, for a game whose own detection gets them wrong
+        var (sl, sb) = Option(og, L.T("Save type"), saveType, "");
+        var (cl, cb) = Option(og, L.T("Clock (RTC)"), rtc, L.T("Leave these on Automatic unless the game says its save or its clock isn't working (\"The internal battery has run dry\"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on."));
+        cartRows = new[] { sl, sb, cl, cb };
         o.Controls.Add(og);
         var acts = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(0, Theme.S(16), 0, 0) };
         var applyAll = new Btn(L.T("Use these for every game"), small: true);
@@ -651,15 +681,18 @@ public sealed partial class MainForm : Form
     static FlowLayoutPanel Stack() => new() { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = new Padding(0) };
     static Label FieldLabel(string t) => new() { Text = t, AutoSize = true, Font = Theme.Bold, ForeColor = Theme.Ink, Margin = new Padding(0, 0, 0, Theme.S(6)) };
 
-    static void Option(TableLayoutPanel grid, string label, Control control, string note)
+    // a row of the options: its label, and the control with its note under it (both returned: a row can be hidden)
+    static (Control label, Control body) Option(TableLayoutPanel grid, string label, Control control, string note)
     {
-        grid.Controls.Add(new Label { Text = label, AutoSize = true, Font = Theme.Bold, ForeColor = Theme.Ink, Margin = new Padding(0, Theme.S(9), Theme.S(8), 0) });
+        var name = new Label { Text = label, AutoSize = true, Font = Theme.Bold, ForeColor = Theme.Ink, Margin = new Padding(0, Theme.S(9), Theme.S(8), 0), MaximumSize = new Size(Theme.S(150), 0) };
+        grid.Controls.Add(name);
         var col = Stack();
         col.Margin = new Padding(0, Theme.S(2), 0, Theme.S(10));
         col.Controls.Add(control);
         // (wrapped within the section: 720 less the label column and the padding)
         if (note.Length > 0) { var n = Theme.Text(note, Theme.Small, Theme.Faint); n.Margin = new Padding(Theme.S(2), Theme.S(6), 0, 0); n.MaximumSize = new Size(Theme.S(500), 0); col.Controls.Add(n); }
         grid.Controls.Add(col);
+        return (name, col);
     }
 
     Control ArtColumn(string title, PictureBox box, Label note, bool isIcon)
@@ -1003,6 +1036,10 @@ public sealed partial class MainForm : Form
         filter.Selected = (int)it.Job.Options.Filter;
         buttons.Selected = (int)it.Job.Options.Layout;
         blend.On = it.Job.Options.FrameBlend;
+        resume.Selected = (int)it.Job.Options.Resume;
+        rtc.Selected = (int)it.Job.Options.Rtc;
+        saveType.Text = SaveTypeName(it.Job.Options.Save) + "   ▾";
+        foreach (var c in cartRows) c.Visible = it.Rom.Platform == "GBA";		// (a Game Boy cartridge's type says both)
         loading = false;
         _ = RefreshArt();
         RefreshMusic();
@@ -1214,7 +1251,11 @@ public sealed partial class MainForm : Form
         var o = current.Job.Options;
         foreach (var it in items)
         {
-            it.Job.Options = new GameOptions { Scale = o.Scale, Filter = o.Filter, Layout = o.Layout, FrameBlend = o.FrameBlend };
+            // (each keeps its own save type and clock: those are its cartridge's, not a preference)
+            var mine = o.Copy();
+            mine.Save = it.Job.Options.Save;
+            mine.Rtc = it.Job.Options.Rtc;
+            it.Job.Options = mine;
             if (it.Status is ItemStatus.Built or ItemStatus.Failed or ItemStatus.OnPs3) it.Status = ItemStatus.Ready;		// (built with the old ones)
         }
         Refresh_();

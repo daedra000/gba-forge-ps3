@@ -420,3 +420,14 @@ The PS3 has no letter for {0}: the XMB shows nothing there.	De PS3 heeft geen te
 {0} files couldn't be added: Activity says why.	{0} bestanden konden niet worden toegevoegd: Activiteit zegt waarom.
 {0} more wasn't added: the list holds {1} games at most.	Nog {0} niet toegevoegd: de lijst bevat maximaal {1} games.
 {0} more weren't added: the list holds {1} games at most.	Nog {0} niet toegevoegd: de lijst bevat maximaal {1} games.
+Ask	Vragen
+Always	Altijd
+Off	Uit
+Automatic	Automatisch
+On	Aan
+Where you left off	Waar je gebleven was
+When you quit, where you were is kept. Ask: the next start offers to continue. Always: it continues straight away. Off: it starts from the beginning. The game's own save is kept either way.	Bij afsluiten wordt bewaard waar je was. Vragen: de volgende start biedt aan verder te gaan. Altijd: het gaat meteen verder. Uit: het begint opnieuw. De eigen save van de game blijft hoe dan ook bewaard.
+Save type	Savetype
+Clock (RTC)	Klok (RTC)
+Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	Laat deze op Automatisch, tenzij de game zegt dat zijn save of klok niet werkt ("De interne batterij is leeg"). Pokémon Ruby, Sapphire en Emerald, en hacks daarvan, willen Flash (128 KB) en de klok aan.
+When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	Als een game wordt afgesloten, wordt bewaard waar hij was: aangeboden bij de volgende start (Vragen), meteen hervat (Altijd) of niet bewaard (Uit).

@@ -92,3 +92,4 @@ gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).	gbaf
 %s isn't a GBA, Game Boy or Game Boy Color ROM.	%s은(는) GBA, 게임보이, 게임보이 컬러 ROM이 아닙니다.
 The launcher couldn't tell which folder it was started from (no argv[0]).	런처가 어느 폴더에서 시작되었는지 알 수 없습니다 (argv[0] 없음).
 Game Boy Color	게임보이 컬러
+Continued where you left off	멈춘 곳에서 이어서 시작했습니다

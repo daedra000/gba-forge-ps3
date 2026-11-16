@@ -12,6 +12,7 @@ public sealed class Settings
     public string Filter { get; set; } = "nearest";
     public bool FrameBlend { get; set; } = true;
     public string Layout { get; set; } = "ps";
+    public string Resume { get; set; } = "ask";		// where a game was left: ask, always, off (the PS3 launcher's [emu] resume)
     public string Language { get; set; } = "auto";		// "auto": Windows' own
     public bool AutoSend { get; set; }
     public bool RemoveUploadedPkg { get; set; } = true;
@@ -62,6 +63,7 @@ public sealed class Settings
         Filter = Filter switch { "smooth" => FilterMode.Smooth, "lcd" => FilterMode.Lcd, _ => FilterMode.Nearest },
         FrameBlend = FrameBlend,
         Layout = Layout == "nintendo" ? ButtonLayout.Nintendo : ButtonLayout.PlayStation,
+        Resume = Resume switch { "always" => ResumeMode.Always, "off" => ResumeMode.Off, _ => ResumeMode.Ask },
     };
 
     public void RememberOptions(GameOptions o)
@@ -70,5 +72,7 @@ public sealed class Settings
         Filter = o.Filter switch { FilterMode.Smooth => "smooth", FilterMode.Lcd => "lcd", _ => "nearest" };
         FrameBlend = o.FrameBlend;
         Layout = o.Layout == ButtonLayout.Nintendo ? "nintendo" : "ps";
+        Resume = o.Resume switch { ResumeMode.Always => "always", ResumeMode.Off => "off", _ => "ask" };
+        // (not the save type or clock: those are one game's cartridge, not a preference)
     }
 }

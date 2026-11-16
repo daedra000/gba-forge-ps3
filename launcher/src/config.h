@@ -12,6 +12,14 @@ enum { SCALE_INTEGER, SCALE_FIT, SCALE_STRETCH };
 enum { FILTER_NEAREST, FILTER_SMOOTH, FILTER_LCD };
 enum { LAYOUT_PS, LAYOUT_NINTENDO };
 enum { BIOS_AUTO, BIOS_HLE };
+// [emu] save_type, rtc: a GBA game's cartridge as mGBA should take it, where its own detection gets it wrong
+// (a ROM hack whose game code isn't in mGBA's list: Pokemon Ruby's clock missing, "the internal battery
+// has run dry"). Auto: mGBA's detection and its list of games
+enum { SAVE_AUTO, SAVE_SRAM, SAVE_EEPROM, SAVE_EEPROM512, SAVE_FLASH512, SAVE_FLASH1M };
+enum { RTC_AUTO, RTC_ON, RTC_OFF };
+// [emu] resume: where the game was left, kept on quitting (saves/auto.ss) and at the next start offered
+// (ask), loaded straight away (always), or neither (off)
+enum { RESUME_ASK, RESUME_ALWAYS, RESUME_OFF };
 
 typedef struct {
 	int format;
@@ -23,6 +31,7 @@ typedef struct {
 	char game_code[8];
 	int scale, filter, layout, bios;
 	int frame_blend;		// each frame shown mixed 50/50 with the one before (the GBA screen's ghosting)
+	int save_type, rtc, resume;
 } config_t;
 
 void config_defaults(config_t *c);

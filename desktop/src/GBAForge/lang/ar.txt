@@ -421,3 +421,14 @@ The PS3 has no letter for {0}: the XMB shows nothing there.	لا يملك PS3 ح
 {0} files couldn't be added: Activity says why.	تعذّرت إضافة {0} ملفات: السبب في النشاط.
 {0} more wasn't added: the list holds {1} games at most.	لم تُضف {0} أخرى: تتسع القائمة لـ {1} لعبة على الأكثر.
 {0} more weren't added: the list holds {1} games at most.	لم تُضف {0} أخرى: تتسع القائمة لـ {1} لعبة على الأكثر.
+Ask	اسأل
+Always	دائمًا
+Off	إيقاف
+Automatic	تلقائي
+On	تشغيل
+Where you left off	حيث توقفت
+When you quit, where you were is kept. Ask: the next start offers to continue. Always: it continues straight away. Off: it starts from the beginning. The game's own save is kept either way.	عند الخروج يُحفظ المكان الذي كنت فيه. اسأل: يُعرض عليك المتابعة في التشغيل التالي. دائمًا: تتابع اللعبة مباشرة. إيقاف: تبدأ من البداية. ويبقى حفظ اللعبة نفسها في كل الأحوال.
+Save type	نوع الحفظ
+Clock (RTC)	الساعة (RTC)
+Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	اتركهما على تلقائي ما لم تقل اللعبة إن حفظها أو ساعتها لا يعمل ("نفدت البطارية الداخلية"). تحتاج Pokémon Ruby وSapphire وEmerald وتعديلاتها إلى Flash (128 KB) وتشغيل الساعة.
+When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	عند الخروج من لعبة يُحفظ المكان الذي كانت فيه: يُعرض في التشغيل التالي (اسأل)، أو تُتابع مباشرة (دائمًا)، أو لا يُحفظ (إيقاف).

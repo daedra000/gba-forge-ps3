@@ -420,3 +420,14 @@ The PS3 has no letter for {0}: the XMB shows nothing there.	PS3 没有 {0} 的�
 {0} files couldn't be added: Activity says why.	{0} 个文件无法添加：原因请见“动态”。
 {0} more wasn't added: the list holds {1} games at most.	另有 {0} 个未添加：列表最多容纳 {1} 个游戏。
 {0} more weren't added: the list holds {1} games at most.	另有 {0} 个未添加：列表最多容纳 {1} 个游戏。
+Ask	询问
+Always	总是
+Off	关
+Automatic	自动
+On	开
+Where you left off	上次离开的位置
+When you quit, where you were is kept. Ask: the next start offers to continue. Always: it continues straight away. Off: it starts from the beginning. The game's own save is kept either way.	退出时会保存你所在的位置。询问：下次启动时询问是否继续。总是：直接继续。关：从头开始。游戏本身的存档在任何情况下都会保留。
+Save type	存档类型
+Clock (RTC)	时钟（RTC）
+Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	除非游戏提示存档或时钟无法使用（“内置电池已耗尽”），否则请保持“自动”。宝可梦 红宝石、蓝宝石、绿宝石及其改版需要 Flash (128 KB) 并开启时钟。
+When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	退出游戏时会保存它所在的位置：下次启动时询问（询问）、直接继续（总是）或不保存（关）。

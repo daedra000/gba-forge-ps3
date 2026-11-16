@@ -51,6 +51,12 @@ void emu_set_palette(const uint32_t colours[4]);
 int emu_gbc_colours(void);
 void emu_use_gbc_colours(void);		// (kept over state loads and resets, as emu_set_palette's are)
 
+// a GBA cartridge's save chip and clock, overriding mGBA's detection (config.h's SAVE_*, RTC_*; SAVE_AUTO /
+// RTC_AUTO leave it be). Kept over resets. Nothing for a Game Boy game (its cartridge type says). 0: not a GBA game
+int emu_cartridge(int save_type, int rtc);
+const char *emu_save_type(void);		// what the game's save is now: "SRAM", "Flash 128 KB"... ("" not known yet)
+int emu_has_rtc(void);
+
 void emu_run_frame(uint32_t keys);
 void emu_reset(void);
 // cartridge clocks (Pokemon Ruby/Sapphire/Emerald, Boktai...): seconds since 1970 in the console's

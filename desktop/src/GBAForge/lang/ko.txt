@@ -420,3 +420,14 @@ The PS3 has no letter for {0}: the XMB shows nothing there.	PS3에는 {0}에 해
 {0} files couldn't be added: Activity says why.	파일 {0}개를 추가하지 못했습니다. 이유는 활동에 있습니다.
 {0} more wasn't added: the list holds {1} games at most.	{0}개를 더 추가하지 않았습니다. 목록에는 게임을 최대 {1}개까지 넣을 수 있습니다.
 {0} more weren't added: the list holds {1} games at most.	{0}개를 더 추가하지 않았습니다. 목록에는 게임을 최대 {1}개까지 넣을 수 있습니다.
+Ask	묻기
+Always	항상
+Off	끄기
+Automatic	자동
+On	켜기
+Where you left off	멈춘 곳
+When you quit, where you were is kept. Ask: the next start offers to continue. Always: it continues straight away. Off: it starts from the beginning. The game's own save is kept either way.	종료하면 있던 곳이 저장됩니다. 묻기: 다음 시작 때 이어서 할지 묻습니다. 항상: 바로 이어서 합니다. 끄기: 처음부터 시작합니다. 게임 자체의 세이브는 어느 경우든 남습니다.
+Save type	세이브 종류
+Clock (RTC)	시계(RTC)
+Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	게임이 세이브나 시계가 작동하지 않는다고 하지 않는 한("내장 전지가 다 됐습니다") 자동으로 두세요. 포켓몬 루비·사파이어·에메랄드와 그 핵 버전은 Flash (128 KB)와 시계 켜기가 필요합니다.
+When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	게임을 종료하면 있던 곳이 저장됩니다: 다음 시작 때 묻거나(묻기), 바로 이어서 하거나(항상), 저장하지 않습니다(끄기).

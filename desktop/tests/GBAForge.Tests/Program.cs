@@ -56,6 +56,20 @@ Check(TitleIds.IsValid(rnd) && rnd.StartsWith("GBAF"), $"a random ID is valid ({
 Check(TitleIds.NextFree("GBAF99999", id => id == "GBAF00000") == "GBAF00001", "the next free ID wraps and skips taken ones");
 string ini = GameConfig.Write("Pocket #1; the best\nsecond line", "GBAF04121", 0x9A3F11C2, "AXVE", new GameOptions());
 Check(ini.Contains("title = Pocket #1; the best second line\n") && ini.Contains("scale = fit\n") && ini.Contains("frame_blend = on\n") && ini.Contains("rom_crc32 = 9A3F11C2\n"), "gbaforge.ini: one-line title, fit by default");
+{
+    // the cartridge's save type and clock, and where the game was left: written for the launcher; defaults as before
+    string d = GameConfig.Write("x", "GBAF00001", 1, "", new GameOptions());
+    var po = new GameOptions { Save = SaveType.Flash1M, Rtc = RtcMode.On, Resume = ResumeMode.Always };
+    string p = GameConfig.Write("x", "GBAF00001", 1, "", po);
+    Check(d.Contains("save_type = auto\n") && d.Contains("rtc = auto\n") && d.Contains("resume = ask\n")
+        && p.Contains("save_type = flash1m\n") && p.Contains("rtc = on\n") && p.Contains("resume = always\n"), "gbaforge.ini: save type, clock and resume ([emu])");
+    var c2 = po.Copy();
+    Check(c2.SameAs(po) && !new GameOptions().SameAs(po), "options: copied whole, compared whole (a changed save type rebuilds the PKG)");
+    var st = new Settings();
+    st.RememberOptions(po);
+    var back = st.DefaultOptions();
+    Check(back.Resume == ResumeMode.Always && back.Save == SaveType.Auto && back.Rtc == RtcMode.Auto, "options: resume is a new game's starting point; one game's save type and clock aren't");
+}
 Check(PackJob.OutputName("Pocket: Hero?", "GBAF00001") == "Pocket_ Hero_ [GBAF00001].pkg", "output names are valid Windows file names");
 var tooLong = new GameJob { Title = new string('é', 70), TitleId = "GBAF00001" };
 Check(PackJob.Check(tooLong, null, 0).Any(p => p.Field == PackJob.Field.Title && p.Message.Contains("127 bytes")), "a title over 127 UTF-8 bytes is refused");

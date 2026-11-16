@@ -420,3 +420,14 @@ The PS3 has no letter for {0}: the XMB shows nothing there.	PS3 には {0} の�
 {0} files couldn't be added: Activity says why.	{0} 件のファイルを追加できませんでした。理由はアクティビティにあります。
 {0} more wasn't added: the list holds {1} games at most.	あと {0} 件は追加していません。リストに入るのは {1} 本までです。
 {0} more weren't added: the list holds {1} games at most.	あと {0} 件は追加していません。リストに入るのは {1} 本までです。
+Ask	確認する
+Always	常に
+Off	オフ
+Automatic	自動
+On	オン
+Where you left off	中断した場所
+When you quit, where you were is kept. Ask: the next start offers to continue. Always: it continues straight away. Off: it starts from the beginning. The game's own save is kept either way.	終了するとその場所が保存されます。確認する：次の起動時に続きから遊ぶか尋ねます。常に：すぐに続きから始まります。オフ：最初から始まります。ゲーム自体のセーブはどの場合も残ります。
+Save type	セーブの種類
+Clock (RTC)	時計（RTC）
+Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	ゲームがセーブや時計が動かないと言う場合（「内蔵電池が切れました」）以外は自動のままにしてください。ポケモン ルビー・サファイア・エメラルドとその改造版には Flash (128 KB) と時計オンが必要です。
+When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	ゲームを終了すると、その場所が保存されます。次の起動時に尋ねる（確認する）、すぐに続きから始める（常に）、保存しない（オフ）。

@@ -421,3 +421,14 @@ The PS3 has no letter for {0}: the XMB shows nothing there.	PS3 tidak punya huru
 {0} files couldn't be added: Activity says why.	{0} file tidak bisa ditambahkan: alasannya ada di Aktivitas.
 {0} more wasn't added: the list holds {1} games at most.	{0} lagi tidak ditambahkan: daftar memuat paling banyak {1} game.
 {0} more weren't added: the list holds {1} games at most.	{0} lagi tidak ditambahkan: daftar memuat paling banyak {1} game.
+Ask	Tanya
+Always	Selalu
+Off	Mati
+Automatic	Otomatis
+On	Nyala
+Where you left off	Tempat terakhir
+When you quit, where you were is kept. Ask: the next start offers to continue. Always: it continues straight away. Off: it starts from the beginning. The game's own save is kept either way.	Saat keluar, posisi terakhir disimpan. Tanya: saat mulai berikutnya ditawarkan untuk melanjutkan. Selalu: langsung melanjutkan. Mati: mulai dari awal. Simpanan game itu sendiri tetap ada apa pun pilihannya.
+Save type	Jenis simpanan
+Clock (RTC)	Jam (RTC)
+Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	Biarkan Otomatis, kecuali game mengatakan simpanan atau jamnya tidak berfungsi ("Baterai internal habis"). Pokémon Ruby, Sapphire, dan Emerald, serta hack-nya, butuh Flash (128 KB) dan jam Nyala.
+When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	Saat game ditutup, posisinya disimpan: ditawarkan saat mulai berikutnya (Tanya), langsung dilanjutkan (Selalu), atau tidak disimpan (Mati).

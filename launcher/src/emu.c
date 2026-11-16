@@ -17,6 +17,9 @@ caller copies the save out and writes it (atomically, off the emulation thread).
 #include <mgba/core/log.h>
 #include <mgba/core/blip_buf.h>
 #include <mgba/gba/core.h>
+#include <mgba/internal/gba/gba.h>
+#include <mgba/internal/gba/savedata.h>
+#include <mgba/internal/gba/cart/gpio.h>
 #include <mgba/gb/core.h>
 #include <mgba/internal/gb/gb.h>
 #include <mgba/internal/gb/io.h>
@@ -128,6 +131,8 @@ static uint32_t dmg_colours[12];		// background, first sprite palette, second (0
 static int gbc_known;					// the Game Boy Color has its own colours for this game
 static uint32_t gbc_colours[12];
 static void Find_Gbc_Colours(void);
+static int cart_save = 0, cart_rtc = 0;		// emu_cartridge's (config.h's SAVE_AUTO, RTC_AUTO: 0)
+static void Cartridge_Apply(void);
 
 int emu_rom_kind(const uint8_t *rom, size_t size)
 {
@@ -158,6 +163,7 @@ int emu_init(const uint8_t *rom, size_t rom_size, const uint8_t *bios, size_t bi
 	system_name = kind == EMU_GBA ? "GBA" : rom_size > 0x143 && (rom_copy[0x143] & 0x80) ? "GBC" : "GB";
 	is_gb = kind == EMU_GB;
 	dmg_set = gbc_known = 0;
+	cart_save = cart_rtc = 0;
 	core = mCoreCreate(kind == EMU_GBA ? mPLATFORM_GBA : mPLATFORM_GB);
 	if (!core || !core->init(core)) { lang_error(err, errlen, N_("the emulator core didn't start")); return Init_Failed(0); }
 	mCoreInitConfig(core, NULL);
@@ -329,7 +335,57 @@ void emu_run_frame(uint32_t keys)
 
 const uint32_t *emu_frame(void) { return framebuf; }
 
-void emu_reset(void) { if (core) { core->reset(core); Dmg_Refresh(); } }
+// (a reset puts mGBA's own idea of the cartridge back: the player's choice again over it)
+void emu_reset(void) { if (core) { core->reset(core); Cartridge_Apply(); Dmg_Refresh(); } }
+
+/*
+==================
+A GBA cartridge's save chip and clock, as the player set them for the game in the Windows app
+==================
+*/
+static struct GBA *Gba(void) { return core && !is_gb ? (struct GBA *)core->board : NULL; }
+
+static void Cartridge_Apply(void)
+{
+	struct GBA *gba = Gba();
+	if (!gba) return;
+	// config.h's SAVE_* order -> mGBA's
+	static const enum SavedataType types[] = {SAVEDATA_AUTODETECT, SAVEDATA_SRAM, SAVEDATA_EEPROM, SAVEDATA_EEPROM512, SAVEDATA_FLASH512, SAVEDATA_FLASH1M};
+	if (cart_save > 0 && cart_save < (int)(sizeof(types) / sizeof(types[0]))) GBASavedataForceType(&gba->memory.savedata, types[cart_save]);
+	if (cart_rtc == 1 && !(gba->memory.hw.devices & HW_RTC)) {
+		GBAHardwareInitRTC(&gba->memory.hw);
+		GBASavedataRTCRead(&gba->memory.savedata);		// (the clock's offset, kept after the save)
+	} else if (cart_rtc == 2) {
+		gba->memory.hw.devices &= ~HW_RTC;
+	}
+}
+
+int emu_cartridge(int save_type, int rtc)
+{
+	if (!Gba()) return 0;
+	cart_save = save_type;
+	cart_rtc = rtc;
+	Cartridge_Apply();
+	return 1;
+}
+
+const char *emu_save_type(void)
+{
+	struct GBA *gba = Gba();
+	if (!gba) return "";
+	switch (gba->memory.savedata.type) {
+	case SAVEDATA_SRAM: return "SRAM 32 KB";
+	case SAVEDATA_SRAM512: return "SRAM 64 KB";
+	case SAVEDATA_FLASH512: return "Flash 64 KB";
+	case SAVEDATA_FLASH1M: return "Flash 128 KB";
+	case SAVEDATA_EEPROM: return "EEPROM 8 KB";
+	case SAVEDATA_EEPROM512: return "EEPROM 512 B";
+	case SAVEDATA_FORCE_NONE: return "none";
+	default: return "";		// (not known until the game first touches it)
+	}
+}
+
+int emu_has_rtc(void) { struct GBA *gba = Gba(); return gba && (gba->memory.hw.devices & HW_RTC); }
 
 static int64_t (*clock_fn)(void);
 static time_t Clock_Now(struct mRTCSource *src) { (void)src; return clock_fn ? (time_t)clock_fn() : time(0); }
