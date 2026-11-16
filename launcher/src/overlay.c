@@ -5,6 +5,10 @@ overlay.c: overlay.h.
 #include "overlay.h"
 #include "text.h"
 #include "font5x7.h"
+#include "lang.h"
+
+// (Arabic: mirrored, x from the right edge; never for the pixel font, which is English only)
+static int Mirrored(void) { return text_ok() && lang_rtl(); }
 
 #define U OV_UNIT
 #define TEXT_PX(scale) ((scale) > 1 ? 58 : 30)		// TrueType sizes for scale 1 and 2, in pixels
@@ -29,6 +33,7 @@ static void Rect_Px(overlay_t *o, int x, int y, int w, int h, uint32_t argb)
 
 void ov_rect(overlay_t *o, int x, int y, int w, int h, uint32_t argb)
 {
+	if (Mirrored()) x = OV_UW - x - w;
 	Rect_Px(o, x * U, y * U, w * U, h * U, argb);
 	o->changed = 1;
 }
@@ -47,7 +52,9 @@ static int Text(overlay_t *o, int x, int y, const char *s, uint32_t argb, int sc
 {
 	o->changed = 1;
 	if (text_ok()) {
-		int w = text_draw(o->px, OV_W, OV_W, OV_H, bold, TEXT_PX(scale), x * U, y * U, s, argb, 0);
+		int px = x * U;
+		if (Mirrored()) px = OV_W - px - text_width(bold, TEXT_PX(scale), s);		// (its start at the right)
+		int w = text_draw(o->px, OV_W, OV_W, OV_H, bold, TEXT_PX(scale), px, y * U, s, argb, 0);
 		return x + (w + U - 1) / U;
 	}
 	for (; *s; s++) {
@@ -119,6 +126,7 @@ int ov_text_lines(int w, const char *s) { return Wrap(NULL, 0, 0, w, s, 0) / OV_
 
 void ov_image(overlay_t *o, int x, int y, int w, int h, const uint32_t *src, int sw, int sh)
 {
+	if (Mirrored()) x = OV_UW - x - w;		// (placed mirrored, not flipped)
 	int px = x * U, py = y * U, pw = w * U, ph = h * U;
 	for (int j = 0; j < ph; j++) {
 		int yy = py + j;

@@ -29,6 +29,9 @@ public static partial class L
     static Dictionary<string, string>? table;
     public static string Current { get; private set; } = "en";
 
+    /// <summary>The current language reads right to left (Arabic): the window is laid out mirrored.</summary>
+    public static bool Rtl => Current == "ar";
+
     [GeneratedRegex(@"\{(\d+)(?:[,:][^}]*)?\}")]
     private static partial Regex Holes();
 

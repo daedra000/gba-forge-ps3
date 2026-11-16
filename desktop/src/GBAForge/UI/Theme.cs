@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Runtime.InteropServices;
+using GBAForge.Core;
 
 namespace GBAForge.UI;
 
@@ -64,6 +65,49 @@ static class Theme
         p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
         p.CloseFigure();
         return p;
+    }
+
+    // ---- right to left (Arabic). Windows mirrors the window's layout (Form.RightToLeftLayout): where
+    // controls sit, the native ones' insides. What the app draws itself in a double-buffered control
+    // isn't mirrored by it, so those controls mirror their own drawing: Mirror() a rectangle, and
+    // TextFlags() for text that starts at the right and reads right to left.
+    // (the app's language, not the control's RightToLeft: that's only inherited once the control is
+    // in the window, after it's first placed; and the text boxes made left to right still sit mirrored)
+    public static bool Rtl(Control c) => L.Rtl;
+    public static RectangleF Mirror(Control c, RectangleF r) => Rtl(c) ? new RectangleF(c.Width - r.Right, r.Y, r.Width, r.Height) : r;
+    public static Rectangle Mirror(Control c, Rectangle r) => Rtl(c) ? new Rectangle(c.Width - r.Right, r.Y, r.Width, r.Height) : r;
+    public static TextFormatFlags TextFlags(Control c, string text, TextFormatFlags f) => Rtl(c) ? f | TextFormatFlags.Right | Reading(text) : f;
+
+    /// <summary>Right-to-left reading for text with Arabic in it (only: "A = ✕   B = ○" read right to left comes out jumbled).</summary>
+    public static TextFormatFlags Reading(string text) => L.Rtl && HasArabic(text) ? TextFormatFlags.RightToLeft : 0;
+    public static bool HasArabic(string s) => s.Any(ch => ch is >= '\u0590' and <= '\u08FF' or >= '\uFB1D' and <= '\uFEFC');
+
+    /// <summary>Places c x from its parent's start (the left; the right in Arabic): for the panels whose children
+    /// are placed by hand (a Panel doesn't mirror them; the flow and table panels lay out right to left themselves).</summary>
+    public static void PutX(Control c, int x) { var p = c.Parent; c.Left = p != null && Rtl(c) ? p.ClientSize.Width - x - c.Width : x; }
+    public static void Put(Control c, int x, int y) { PutX(c, x); c.Top = y; }
+
+    /// <summary>A text box for what's always left to right (a path, an IP address, a title ID), in either layout.</summary>
+    public static void LeftToRight(TextBox b) { b.RightToLeft = RightToLeft.No; }
+
+    /// <summary>A text box whose direction follows what's typed (the first letter: Arabic right to left, else left to right).</summary>
+    public static void AutoDirection(TextBox b)
+    {
+        void Set()
+        {
+            var first = b.Text.FirstOrDefault(char.IsLetter);
+            var want = first != default ? (HasArabic(first.ToString()) ? RightToLeft.Yes : RightToLeft.No) : (L.Rtl ? RightToLeft.Yes : RightToLeft.No);
+            if (b.RightToLeft != want) b.RightToLeft = want;
+        }
+        b.TextChanged += (_, _) => Set();
+        Set();
+    }
+
+    /// <summary>MessageBox.Show, right to left in Arabic.</summary>
+    public static DialogResult Ask(IWin32Window? owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton def = MessageBoxDefaultButton.Button1)
+    {
+        var o = L.Rtl ? MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign : 0;
+        return owner != null ? MessageBox.Show(owner, text, caption, buttons, icon, def, o) : MessageBox.Show(text, caption, buttons, icon, def, o);
     }
 
     public static Label Text(string text, Font font, Color colour) => new() { Text = text, Font = font, ForeColor = colour, AutoSize = true, BackColor = Color.Transparent };
@@ -146,7 +190,7 @@ sealed class Btn : Control
         if (Focused && ShowFocusCues)
             using (var path = Theme.Rounded(new RectangleF(-1, -1, Width + 1, Height + 1), 9))
             using (var p = new Pen(Theme.Blue, 2)) g.DrawPath(p, path);
-        TextRenderer.DrawText(g, Text, Font, ClientRectangle, text, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+        TextRenderer.DrawText(g, Text, Font, ClientRectangle, text, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | Theme.Reading(Text));
     }
 }
 
@@ -256,11 +300,12 @@ sealed class Toggle : Control
     {
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        var track = new RectangleF(0, Theme.F(2), Theme.F(40), Theme.F(24));
+        var track = Theme.Mirror(this, new RectangleF(0, Theme.F(2), Theme.F(40), Theme.F(24)));
         using (var path = Theme.Rounded(track, Theme.F(12)))
         using (var b = new SolidBrush(on ? Theme.Blue : Theme.Field)) g.FillPath(b, path);
-        using (var b = new SolidBrush(on ? Theme.OnBlue : Color.White)) g.FillEllipse(b, Theme.F(on ? 19 : 3), Theme.F(5), Theme.F(18), Theme.F(18));
-        TextRenderer.DrawText(g, Text, Font, new Rectangle(Theme.S(54), 0, Width - Theme.S(54), Height), ForeColor, TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+        // (on: the knob at the end the switch points to, the right; in Arabic the left)
+        using (var b = new SolidBrush(on ? Theme.OnBlue : Color.White)) g.FillEllipse(b, Theme.Mirror(this, new RectangleF(Theme.F(on ? 19 : 3), Theme.F(5), Theme.F(18), Theme.F(18))));
+        TextRenderer.DrawText(g, Text, Font, Theme.Mirror(this, new Rectangle(Theme.S(54), 0, Width - Theme.S(54), Height)), ForeColor, Theme.TextFlags(this, Text, TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix));
     }
 }
 
@@ -288,15 +333,16 @@ sealed class Choice : Control
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int Selected { get => selected; set { if (value >= 0 && value < options.Length && value != selected) { selected = value; Invalidate(); Changed?.Invoke(this, EventArgs.Empty); } } }
 
-    int At(int x) { int a = 0; for (int i = 0; i < widths.Length; i++) { if (x < a + widths[i]) return i; a += widths[i]; } return -1; }
+    int At(int x) { if (Theme.Rtl(this)) x = Width - 1 - x; int a = 0; for (int i = 0; i < widths.Length; i++) { if (x < a + widths[i]) return i; a += widths[i]; } return -1; }
     protected override void OnMouseMove(MouseEventArgs e) { int h = At(e.X); if (h != hover) { hover = h; Invalidate(); } base.OnMouseMove(e); }
     protected override void OnMouseLeave(EventArgs e) { hover = -1; Invalidate(); base.OnMouseLeave(e); }
     protected override void OnMouseDown(MouseEventArgs e) { int i = At(e.X); if (i >= 0) Selected = i; Focus(); base.OnMouseDown(e); }
     protected override bool IsInputKey(Keys k) => k is Keys.Left or Keys.Right || base.IsInputKey(k);
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (e.KeyCode == Keys.Left) Selected = Math.Max(0, selected - 1);
-        if (e.KeyCode == Keys.Right) Selected = Math.Min(options.Length - 1, selected + 1);
+        // (the arrow's way on screen: in Arabic the first choice is on the right)
+        int back = Theme.Rtl(this) ? (int)Keys.Right : (int)Keys.Left;
+        if (e.KeyCode is Keys.Left or Keys.Right) Selected = (int)e.KeyCode == back ? Math.Max(0, selected - 1) : Math.Min(options.Length - 1, selected + 1);
         base.OnKeyDown(e);
     }
     protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
@@ -316,13 +362,13 @@ sealed class Choice : Control
         for (int i = 0; i < options.Length; i++)
         {
             float m = Theme.F(3);
-            var cell = new RectangleF(x + m, m, widths[i] - 2 * m, Height - 2 * m - 1);
+            var cell = Theme.Mirror(this, new RectangleF(x + m, m, widths[i] - 2 * m, Height - 2 * m - 1));
             if (i == selected)
                 using (var path = Theme.Rounded(cell, Theme.F(6))) using (var b = new SolidBrush(Theme.Blue)) g.FillPath(b, path);
             else if (i == hover)
                 using (var path = Theme.Rounded(cell, Theme.F(6))) using (var b = new SolidBrush(Theme.Hover)) g.FillPath(b, path);
             TextRenderer.DrawText(g, options[i], i == selected ? Theme.Bold : Theme.Body, Rectangle.Round(cell), i == selected ? Theme.OnBlue : Theme.Ink2,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | Theme.Reading(options[i]));
             x += widths[i];
         }
     }
@@ -343,7 +389,7 @@ sealed class Progress : Control
         g.SmoothingMode = SmoothingMode.AntiAlias;
         using (var path = Theme.Rounded(new RectangleF(0, 0, Width, Height), Height / 2f)) using (var b = new SolidBrush(Theme.Rule)) g.FillPath(b, path);
         if (value > 0)
-            using (var path = Theme.Rounded(new RectangleF(0, 0, Math.Max(Height, (float)(Width * value)), Height), Height / 2f)) using (var b = new SolidBrush(Theme.Blue)) g.FillPath(b, path);
+            using (var path = Theme.Rounded(Theme.Mirror(this, new RectangleF(0, 0, Math.Max(Height, (float)(Width * value)), Height)), Height / 2f)) using (var b = new SolidBrush(Theme.Blue)) g.FillPath(b, path);
     }
 }
 
@@ -413,7 +459,7 @@ sealed class Toast : Control
         mark = ok ? Theme.Live : Theme.Bad;
         Font = Theme.Body;
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
-        var size = TextRenderer.MeasureText(text, Font, new Size(Theme.S(380), 0), TextFormatFlags.WordBreak);
+        var size = TextRenderer.MeasureText(text, Font, new Size(Theme.S(380), 0), TextFormatFlags.WordBreak | Theme.Reading(text));
         Size = new Size(Theme.S(420), Math.Max(Theme.S(48), size.Height + Theme.S(26)));
         BackColor = Theme.Page;
     }
@@ -427,8 +473,8 @@ sealed class Toast : Control
             using (var b = new SolidBrush(Theme.Paper)) g.FillPath(b, path);
             using (var p = new Pen(Theme.Rule2)) g.DrawPath(p, path);
         }
-        using (var b = new SolidBrush(mark)) g.FillEllipse(b, Theme.F(14), Height / 2f - Theme.F(5), Theme.F(10), Theme.F(10));
-        TextRenderer.DrawText(g, Text, Font, new Rectangle(Theme.S(34), Theme.S(12), Width - Theme.S(46), Height - Theme.S(20)), Theme.Ink, TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+        using (var b = new SolidBrush(mark)) g.FillEllipse(b, Theme.Mirror(this, new RectangleF(Theme.F(14), Height / 2f - Theme.F(5), Theme.F(10), Theme.F(10))));
+        TextRenderer.DrawText(g, Text, Font, Theme.Mirror(this, new Rectangle(Theme.S(34), Theme.S(12), Width - Theme.S(46), Height - Theme.S(20))), Theme.Ink, Theme.TextFlags(this, Text, TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix));
     }
 }
 
@@ -462,7 +508,7 @@ sealed class Tab : Control
         var g = e.Graphics;
         g.Clear(Theme.Paper);
         TextRenderer.DrawText(g, Text, Font, new Rectangle(0, 0, Width, Height - Theme.S(3)), active || hover ? Theme.Ink : Theme.Slate,
-            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | Theme.Reading(Text));
         if (active) using (var b = new SolidBrush(Theme.Blue)) g.FillRectangle(b, Theme.S(8), Height - Theme.S(3), Width - Theme.S(16), Theme.S(3));
         if (Focused && ShowFocusCues) using (var p = new Pen(Theme.Blue, 2)) g.DrawRectangle(p, 1, Theme.S(12), Width - 3, Height - Theme.S(26));
     }

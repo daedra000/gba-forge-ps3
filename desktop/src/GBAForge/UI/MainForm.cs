@@ -92,6 +92,7 @@ public sealed partial class MainForm : Form
         ForeColor = Theme.Ink2;
         BackColor = Theme.Page;
         AutoScaleMode = AutoScaleMode.None;		// (sizes are scaled by Theme.S: the layout is drawn for 96 DPI)
+        if (L.Rtl) { RightToLeft = RightToLeft.Yes; RightToLeftLayout = true; }		// (Arabic: Windows mirrors the window)
         AllowDrop = true;
         StartPosition = FormStartPosition.CenterScreen;
         Size = new Size(Theme.S(1360), Theme.S(900));
@@ -106,7 +107,7 @@ public sealed partial class MainForm : Form
         FormClosing += (_, e) =>
         {
             if (busy && e.CloseReason == CloseReason.UserClosing && Relaunch == null
-                && MessageBox.Show(this, L.T("A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?"), "GBA Forge for PS3",
+                && Theme.Ask(this, L.T("A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?"), "GBA Forge for PS3",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
             {
                 e.Cancel = true;
@@ -118,7 +119,7 @@ public sealed partial class MainForm : Form
             settings.OutputFolder = output.Box.Text.Trim();
             settings.Ps3Address = ps3.Box.Text.Trim();
             if (!settings.Save() && Relaunch == null)
-                MessageBox.Show(L.T("Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.", Settings.Path_(), ErrorLog.Path_()),
+                Theme.Ask(null, L.T("Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.", Settings.Path_(), ErrorLog.Path_()),
                     "GBA Forge for PS3", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         };
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
@@ -151,6 +152,11 @@ public sealed partial class MainForm : Form
         list.MouseLeave += (_, _) => { hoverIndex = -1; list.Invalidate(); };
         titleField.Box.TextChanged += (_, _) => { if (!loading && current != null) { current.Job.Title = titleField.Box.Text; Edited(art: true); } };
         idField.Box.CharacterCasing = CharacterCasing.Upper;
+        // (in Arabic: the ID, the folder and the address read left to right; a title as it's typed)
+        Theme.LeftToRight(idField.Box);
+        Theme.LeftToRight(output.Box);
+        Theme.LeftToRight(ps3.Box);
+        Theme.AutoDirection(titleField.Box);
         idField.Box.MaxLength = 9;
         idField.Box.TextChanged += (_, _) => { if (!loading && current != null) { current.Job.TitleId = idField.Box.Text.Trim(); Edited(art: false); } };
         // an option changed by the player (not by picking a game): this game needs building again, and
@@ -201,7 +207,7 @@ public sealed partial class MainForm : Form
     {
         var bar = new Panel { Dock = DockStyle.Top, Height = Theme.S(58), BackColor = Theme.Paper };
         bar.Paint += (_, e) => { using var p = new Pen(Theme.Rule); e.Graphics.DrawLine(p, 0, bar.Height - 1, bar.Width, bar.Height - 1); };
-        var mark = new PictureBox { Size = new Size(Theme.S(30), Theme.S(30)), Location = new Point(Theme.S(22), Theme.S(14)), BackColor = Theme.Paper, SizeMode = PictureBoxSizeMode.Zoom };
+        var mark = new PictureBox { Size = new Size(Theme.S(30), Theme.S(30)), BackColor = Theme.Paper, SizeMode = PictureBoxSizeMode.Zoom };
         try
         {
             using var s = typeof(MainForm).Assembly.GetManifestResourceStream("app-256.png");
@@ -210,12 +216,9 @@ public sealed partial class MainForm : Form
         catch (ArgumentException) { }
         new ToolTip().SetToolTip(mark, L.T("App icon: Game boy advance icon by Marcus Christensen, Flaticon"));
         var name = Theme.Text("GBA Forge for PS3", Theme.Brand, Theme.Ink);
-        name.Location = new Point(Theme.S(62), Theme.S(18));
         var verLabel = Theme.Text(ver, Theme.Small, Theme.Faint);
         bar.Controls.Add(mark);
         bar.Controls.Add(name);
-        verLabel.Location = new Point(name.Left + name.PreferredWidth + Theme.S(8), Theme.S(21));
-        name.SizeChanged += (_, _) => verLabel.Location = new Point(name.Right + Theme.S(8), Theme.S(21));
         bar.Controls.Add(verLabel);
         var tabs = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Theme.Paper, Height = Theme.S(58), Margin = new Padding(0) };
         foreach (var (label, page) in new (string, Func<Control>)[] { (L.T("Games"), () => gamesPage), (L.T("Install guide"), () => guidePage!), (L.T("Settings"), () => settingsPage!), (L.T("Credits"), () => creditsPage!) })
@@ -225,10 +228,19 @@ public sealed partial class MainForm : Form
             navTabs.Add((t, page));
             tabs.Controls.Add(t);
         }
-        void PlaceTabs() => tabs.Location = new Point(verLabel.Right + Theme.S(28), 0);
-        verLabel.LocationChanged += (_, _) => PlaceTabs();
-        PlaceTabs();
         bar.Controls.Add(tabs);
+        // the mark, the name, the version, the tabs, from the start of the bar (the right in Arabic)
+        void PlaceBar()
+        {
+            Theme.Put(mark, Theme.S(22), Theme.S(14));
+            Theme.Put(name, Theme.S(62), Theme.S(18));
+            int vx = Theme.S(62) + name.PreferredWidth + Theme.S(8);
+            Theme.Put(verLabel, vx, Theme.S(21));
+            Theme.Put(tabs, vx + verLabel.PreferredWidth + Theme.S(28), 0);
+        }
+        foreach (Control c in new Control[] { name, verLabel, tabs }) c.SizeChanged += (_, _) => PlaceBar();
+        bar.Resize += (_, _) => PlaceBar();
+        PlaceBar();
 
         // the status pill (the deployer's .runpill)
         pill.BackColor = Theme.Paper;
@@ -238,15 +250,14 @@ public sealed partial class MainForm : Form
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             using var path = Theme.Rounded(new RectangleF(0, 0, pill.Width - 1, pill.Height - 1), (pill.Height - 1) / 2f);
             using (var b = new SolidBrush(busy ? Theme.BlueSoft : Theme.Sunk)) g.FillPath(b, path);
-            using (var b = new SolidBrush(pillDot)) g.FillEllipse(b, Theme.F(13), pill.Height / 2f - Theme.F(4), Theme.F(8), Theme.F(8));
+            using (var b = new SolidBrush(pillDot)) g.FillEllipse(b, Theme.Mirror(pill, new RectangleF(Theme.F(13), pill.Height / 2f - Theme.F(4), Theme.F(8), Theme.F(8))));
             if (pillProgress >= 0)
             {
                 var r = new RectangleF(pill.Width - Theme.F(84), pill.Height / 2f - Theme.F(2), Theme.F(70), Theme.F(4));
-                using (var tp = Theme.Rounded(r, Theme.F(2))) using (var b = new SolidBrush(Theme.Rule)) g.FillPath(b, tp);
-                if (pillProgress > 0) using (var fp = Theme.Rounded(new RectangleF(r.X, r.Y, Math.Max(Theme.F(4), r.Width * (float)pillProgress), r.Height), Theme.F(2))) using (var b = new SolidBrush(Theme.Blue)) g.FillPath(b, fp);
+                using (var tp = Theme.Rounded(Theme.Mirror(pill, r), Theme.F(2))) using (var b = new SolidBrush(Theme.Rule)) g.FillPath(b, tp);
+                if (pillProgress > 0) using (var fp = Theme.Rounded(Theme.Mirror(pill, new RectangleF(r.X, r.Y, Math.Max(Theme.F(4), r.Width * (float)pillProgress), r.Height)), Theme.F(2))) using (var b = new SolidBrush(Theme.Blue)) g.FillPath(b, fp);
             }
         };
-        pillText.Location = new Point(Theme.S(28), Theme.S(7));
         pill.Controls.Add(pillText);
         pillText.SizeChanged += (_, _) => LayoutPill(bar);
         bar.Controls.Add(pill);
@@ -257,28 +268,32 @@ public sealed partial class MainForm : Form
     void LayoutPill(Control bar)
     {
         pill.Width = pillText.Width + Theme.S(44) + (pillProgress >= 0 ? Theme.S(86) : 0);
-        pill.Location = new Point(bar.Width - pill.Width - Theme.S(24), (bar.Height - pill.Height) / 2);
-        pillText.Location = new Point(Theme.S(28), (pill.Height - pillText.Height) / 2);
+        Theme.Put(pill, bar.Width - pill.Width - Theme.S(24), (bar.Height - pill.Height) / 2);
+        Theme.Put(pillText, Theme.S(28), (pill.Height - pillText.Height) / 2);
         pill.Invalidate();
     }
 
     Control HeroBar()
     {
         var hero = new Hero { Dock = DockStyle.Top, Height = Theme.S(136) };
-        headline.Location = new Point(Theme.S(28), Theme.S(26));
-        lead.Location = new Point(Theme.S(30), Theme.S(68));
         lead.MaximumSize = new Size(Theme.S(760), 0);
         hero.Controls.Add(headline);
         hero.Controls.Add(lead);
-        var acts = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Anchor = AnchorStyles.Top | AnchorStyles.Right };
+        var acts = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.Transparent };
         buildAll.Margin = new Padding(0);
         acts.Controls.Add(addButton);
         acts.Controls.Add(sendAll);
         acts.Controls.Add(buildAll);
         hero.Controls.Add(acts);
-        void Place() => acts.Location = new Point(hero.Width - acts.Width - Theme.S(24), Theme.S(44));
+        void Place()
+        {
+            Theme.Put(headline, Theme.S(28), Theme.S(26));
+            Theme.Put(lead, Theme.S(30), Theme.S(68));
+            Theme.Put(acts, hero.Width - acts.Width - Theme.S(24), Theme.S(44));
+        }
         hero.Resize += (_, _) => Place();
-        acts.SizeChanged += (_, _) => Place();
+        foreach (Control c in new Control[] { acts, headline, lead }) c.SizeChanged += (_, _) => Place();
+        Place();
         foreach (Control c in hero.Controls) c.BackColor = Color.Transparent;
         return hero;
     }
@@ -297,10 +312,19 @@ public sealed partial class MainForm : Form
     {
         var row = new Panel { Dock = DockStyle.Top, Height = Theme.S(40), BackColor = Theme.Page };
         var h = Theme.Text(title, Theme.H2, Theme.Ink);
-        h.Location = new Point(0, Theme.S(2));
         row.Controls.Add(h);
-        if (extra != null) { row.Controls.Add(extra); void At() => extra.Location = new Point(h.Left + h.PreferredWidth + Theme.S(10), Theme.S(10)); h.SizeChanged += (_, _) => At(); At(); }
-        if (act != null) { act.Anchor = AnchorStyles.Top | AnchorStyles.Right; row.Controls.Add(act); row.Resize += (_, _) => act.Location = new Point(row.Width - act.Width, Theme.S(2)); }
+        if (extra != null) row.Controls.Add(extra);
+        if (act != null) row.Controls.Add(act);
+        // the heading at the start (the right in Arabic), then the extra; the actions at the end
+        void At()
+        {
+            Theme.Put(h, 0, Theme.S(2));
+            if (extra != null) Theme.Put(extra, h.PreferredWidth + Theme.S(10), Theme.S(10));
+            if (act != null) Theme.Put(act, row.Width - act.Width, Theme.S(2));
+        }
+        foreach (var c in new[] { h, extra, act }) if (c != null) c.SizeChanged += (_, _) => At();
+        row.Resize += (_, _) => At();
+        At();
         return row;
     }
 
@@ -576,13 +600,14 @@ public sealed partial class MainForm : Form
         };
         int wordW = TextRenderer.MeasureText(word, Theme.Bold).Width;
         string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : "(no title)";
-        TextRenderer.DrawText(g, title, Theme.RowTitle, new Rectangle(x, r.Y + S(10), w - wordW - S(12), S(28)), Theme.Ink, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-        TextRenderer.DrawText(g, word, Theme.Bold, new Rectangle(r.Right - S(14) - wordW, r.Y + S(12), wordW, S(26)), colour, TextFormatFlags.NoPrefix);
+        // (the list is mirrored by Windows, as a native control: only the reading order is the app's to say)
+        TextRenderer.DrawText(g, title, Theme.RowTitle, new Rectangle(x, r.Y + S(10), w - wordW - S(12), S(28)), Theme.Ink, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | Theme.Reading(title));
+        TextRenderer.DrawText(g, word, Theme.Bold, new Rectangle(r.Right - S(14) - wordW, r.Y + S(12), wordW, S(26)), colour, TextFormatFlags.NoPrefix | Theme.Reading(word));
         string sub = it.Status is ItemStatus.Error or ItemStatus.Failed or ItemStatus.Warning && it.Message.Length > 0
             ? it.Message
             : $"{it.Job.TitleId}  ·  {(it.Rom.GameCode.Length > 0 ? it.Rom.GameCode : L.T("no code"))}  ·  {SizeText(it.Rom.Size)}";
         var subColour = it.Status is ItemStatus.Error or ItemStatus.Failed ? Theme.Bad : it.Status == ItemStatus.Warning ? Theme.Wait : Theme.Slate;
-        TextRenderer.DrawText(g, sub, Theme.Small, new Rectangle(x, r.Y + S(39), w, S(24)), subColour, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        TextRenderer.DrawText(g, sub, Theme.Small, new Rectangle(x, r.Y + S(39), w, S(24)), subColour, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | Theme.Reading(sub));
         if (it.Status is ItemStatus.Building or ItemStatus.Sending)
         {
             using (var b = new SolidBrush(Theme.Rule)) g.FillRectangle(b, r.X, r.Bottom - S(3), r.Width, S(3));

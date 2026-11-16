@@ -49,7 +49,7 @@ static class Program
                 ? L.T("GBA Forge for PS3 hit a problem it can't recover from and has to close.\n\n{0}: {1}\n\nThe details are in {2}.", e.GetType().Name, e.Message, log)
                 : L.T("Something unexpected went wrong ({0}: {1}). The details are in {2}.", e.GetType().Name, e.Message, log)
                   + "\n\n" + L.T("GBA Forge for PS3 carries on; if something looks wrong, restart it.");
-            MessageBox.Show(text, "GBA Forge for PS3", MessageBoxButtons.OK, fatal ? MessageBoxIcon.Error : MessageBoxIcon.Warning);
+            UI.Theme.Ask(null, text, "GBA Forge for PS3", MessageBoxButtons.OK, fatal ? MessageBoxIcon.Error : MessageBoxIcon.Warning);
         }
         catch (Exception) { }
         finally { Interlocked.Exchange(ref showing, 0); }

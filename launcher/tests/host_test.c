@@ -261,6 +261,22 @@ int main(int argc, char **argv)
 	menu_draw_note(&ov, "Saved to slot 2", 1);
 	if (getenv("NOTE_RAW")) { FILE *f = fopen(getenv("NOTE_RAW"), "wb"); fwrite(ov.px, 4, OV_W * OV_H, f); fclose(f); }
 	CHECK(ov.visible && ov.px[90 * OV_W + 160] != 0, "menu: drawn on the overlay");
+	if (text_ok()) {
+		// Arabic: the overlay mirrored, a note at the bottom right (not left)
+		const char *was = lang_code(0);
+		char keep[8];
+		snprintf(keep, sizeof(keep), "%s", was);
+		lang_set("ar");
+		ov_clear(&ov);
+		menu_draw_note(&ov, tr("Loaded slot %d"), 1);
+		int y = OV_H - 14 * OV_UNIT;
+		CHECK(ov.px[y * OV_W + OV_W - 10 * OV_UNIT] != 0 && ov.px[y * OV_W + 10 * OV_UNIT] == 0, "overlay: Arabic is mirrored (the note at the right)");
+		lang_set("en");
+		ov_clear(&ov);
+		menu_draw_note(&ov, "Loaded slot 1", 1);
+		CHECK(ov.px[y * OV_W + 10 * OV_UNIT] != 0 && ov.px[y * OV_W + OV_W - 10 * OV_UNIT] == 0, "overlay: English isn't (the note at the left)");
+		lang_set(keep);
+	}
 
 	printf(fails ? "\n%d FAILED\n" : "\nall passed\n", fails);
 	return fails != 0;

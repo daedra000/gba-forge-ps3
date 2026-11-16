@@ -3,6 +3,10 @@ overlay.h: an ARGB canvas drawn by the CPU (menus, prompts, notes) and shown ove
 1280x720 pixels, so text in any language is sharp on the TV; the drawing calls take
 coordinates in 320x180 units (OV_UNIT pixels each), the layout the menus were drawn for.
 Text is TrueType (text.h) when the fonts are there, else the 5x7 pixel font (English).
+
+In a right-to-left language (Arabic: lang_rtl()) everything is mirrored: x counts from the right
+edge, a rectangle, an image or a line of text placed at x lands at the same distance from the
+right. Callers lay out left to right as always; images aren't flipped, only placed.
 */
 #ifndef OVERLAY_H
 #define OVERLAY_H

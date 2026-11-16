@@ -25,6 +25,7 @@ void lang_set(const char *code)
 
 const char *lang_code(int unused) { (void)unused; return cur_code; }
 int lang_current(void) { return 0; }
+int lang_rtl(void) { return !strcmp(cur_code, "ar"); }
 
 const char *lang_for_ps3(int l)
 {

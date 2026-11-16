@@ -315,12 +315,13 @@ static uint32_t Mirror(uint32_t c)
 	return c;
 }
 
-// a left-to-right character: letters other than Arabic, and digits
+// a left-to-right character: letters other than Arabic, and digits (not punctuation or symbols:
+// U+2000..U+2BFF, the button marks among them, take the direction around them)
 static int Ltr(uint32_t c)
 {
 	if (c >= '0' && c <= '9') return 1;
 	if ((c | 32) >= 'a' && (c | 32) <= 'z') return 1;
-	return c >= 0xc0 && !Rtl(c) && !(c >= 0x2000 && c <= 0x206f);
+	return c >= 0xc0 && !Rtl(c) && !(c >= 0x2000 && c <= 0x2bff) && !(c >= 0x3000 && c <= 0x303f);
 }
 
 // a line into the codepoints drawn, left to right (shaped and reordered if it has Arabic)
@@ -341,16 +342,19 @@ static int Visual(const char *s, uint32_t *out, int max)
 	uint32_t sh[MAX_CPS];
 	int m;
 	Shape(in, n, sh, &m);
-	// what reads left to right: Latin and digits, and punctuation stuck to them ("/dev_hdd0", "(12)")
+	// what reads left to right: Latin and digits, and the punctuation and spaces between two of
+	// them ("gbaforge_log.txt", "L1 R1", "14:32"). Punctuation at a run's edge goes with the Arabic
+	// around it (the Unicode bidi rule): "L1 R1:" before Arabic shows its colon on the run's left,
+	// where a right-to-left reader reaches it last
 	unsigned char ltr[MAX_CPS];
 	for (int i = 0; i < m; i++) ltr[i] = Ltr(sh[i]);
-	for (int changed = 1; changed; ) {
-		changed = 0;
-		for (int i = 0; i < m; i++)
-			if (!ltr[i] && !Rtl(sh[i]) && sh[i] != ' ' && ((i > 0 && ltr[i - 1]) || (i + 1 < m && ltr[i + 1]))) {
-				ltr[i] = 1;
-				changed = 1;
-			}
+	for (int i = 0; i < m; ) {
+		if (ltr[i] || Rtl(sh[i])) { i++; continue; }
+		int j = i;
+		while (j < m && !ltr[j] && !Rtl(sh[j])) j++;		// a run of neutrals, i..j-1
+		if (i > 0 && ltr[i - 1] && j < m && ltr[j])
+			for (int k = i; k < j; k++) ltr[k] = 1;
+		i = j;
 	}
 	// right to left, but each run of left-to-right text (with the spaces between its words) kept in order
 	int k = 0;

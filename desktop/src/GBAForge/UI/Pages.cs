@@ -34,6 +34,10 @@ public sealed partial class MainForm
         l.Margin = new Padding(0, 0, 0, Theme.S(26));
         stack.Controls.Add(l);
         page.Controls.Add(stack);
+        // (in Arabic from the right; never past the left edge, where it couldn't be scrolled to)
+        void Place() { if (L.Rtl) stack.Left = Math.Max(Theme.S(24), page.ClientSize.Width - Theme.S(40) - stack.Width); }
+        page.Resize += (_, _) => Place();
+        stack.SizeChanged += (_, _) => Place();
         return (page, stack);
     }
 
@@ -157,7 +161,7 @@ public sealed partial class MainForm
         var pick = new Btn(label + "   ▾");
         pick.Click += (_, _) =>
         {
-            var menu = new ContextMenuStrip { Renderer = new ToolStripProfessionalRenderer(new DarkMenuColors()), ShowImageMargin = false, ShowCheckMargin = true, Font = Theme.Body, BackColor = Theme.Paper, ForeColor = Theme.Ink };
+            var menu = new ContextMenuStrip { RightToLeft = L.Rtl ? RightToLeft.Yes : RightToLeft.No, Renderer = new ToolStripProfessionalRenderer(new DarkMenuColors()), ShowImageMargin = false, ShowCheckMargin = true, Font = Theme.Body, BackColor = Theme.Paper, ForeColor = Theme.Ink };
             void Add(string text, string code)
             {
                 var item = new ToolStripMenuItem(text) { ForeColor = Theme.Ink, Checked = (settings.Language ?? "auto") == code, Padding = new Padding(0, Theme.S(3), 0, Theme.S(3)) };

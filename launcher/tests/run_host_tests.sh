@@ -15,6 +15,8 @@ DEFS="$EXTRA -DM_CORE_GBA -DMINIMAL_CORE=2 -DDISABLE_THREADING -DHAVE_STRDUP -DH
 gcc -std=gnu99 -O1 -g -fwrapv -w $DEFS -Isrc -Ithird_party/mgba/include -Ithird_party/mgba/src -Ithird_party/mgba/src/third-party/inih \
 	tests/host_test.c src/emu.c src/config.c src/mgba_glue.c src/statefile.c src/menu.c src/overlay.c src/savecheck.c src/text.c src/lang.c src/lang_data.c $SRCS -lm -o "$OUT/host_test"
 "$OUT/host_test" "$OUT/test.gba"
+# again with the TrueType fonts (the pause menu's text measured as on the PS3; Arabic mirrored)
+FONTS="$HERE/fonts" "$OUT/host_test" "$OUT/test.gba" | tail -1
 # every overlay screen in every language: nothing cut, overflowing, overlapping or without a glyph
 gcc -std=gnu99 -O1 -g -w $EXTRA -Isrc tests/layout_check.c src/overlay.c src/menu.c src/lang.c src/lang_data.c -lm \
 	-Wl,--wrap=ov_text,--wrap=ov_text_bold,--wrap=ov_text_wrap -o "$OUT/layout_check"

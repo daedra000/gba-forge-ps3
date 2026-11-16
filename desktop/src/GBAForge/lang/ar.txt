@@ -117,7 +117,7 @@ Ready to build	جاهز للبناء
 The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.	مشغّل PS3 مفقود، لذا لا يمكن بناء أي شيء. فك ضغط ملف zip مرة أخرى مع إبقاء مجلد launcher بجانب ملف exe.
 Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	أفلت ملفات .gba في أي مكان من هذه النافذة. يصبح كل ملف حزمة PKG مستقلة بأيقونتها الخاصة على XMB.
 The games marked Can't build say what's wrong underneath. The others can be built now.	يظهر أسفل الألعاب الموسومة بـ "لا يمكن البناء" سبب المشكلة. يمكن بناء البقية الآن.
-Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.	حزم PKG موجودة في المجلد {0}. انسخها إلى ذاكرة USB أو إلى /dev_hdd0/packages/ وثبّتها باستخدام مدير الحزم.
+Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.	حزم PKG موجودة في المجلد {0}. انسخها إلى ذاكرة USB أو إلى /dev_hdd0/packages/‎ وثبّتها باستخدام مدير الحزم.
 Launcher missing	المشغّل مفقود
 Launcher {0}	المشغّل {0}
 (none)	(لا شيء)
@@ -170,17 +170,17 @@ Plug it into the PS3's right-most USB port. On HEN, enable HEN first.	صِلها
 On the XMB: Game > Package Manager > Install Package Files > Standard, then pick the game.	على XMB: الألعاب > مدير الحزم > تثبيت ملفات الحزم > قياسي، ثم اختر اللعبة.
 When it's done, the game is in the Game column with its own icon.	عند الانتهاء، تظهر اللعبة في عمود الألعاب بأيقونتها الخاصة.
 Over FTP, by hand	عبر FTP يدويًا
-Copy the .pkg to /dev_hdd0/packages/ on the PS3 (any FTP program; webMAN MOD's FTP takes any login).	انسخ ملف .pkg إلى /dev_hdd0/packages/ على PS3 (أي برنامج FTP؛ يقبل FTP في webMAN MOD أي اسم دخول).
+Copy the .pkg to /dev_hdd0/packages/ on the PS3 (any FTP program; webMAN MOD's FTP takes any login).	انسخ ملف .pkg إلى /dev_hdd0/packages/‎ على PS3 (أي برنامج FTP؛ يقبل FTP في webMAN MOD أي اسم دخول).
 On the XMB: Game > Package Manager > Install Package Files > Standard, then pick it.	على XMB: الألعاب > مدير الحزم > تثبيت ملفات الحزم > قياسي، ثم اختره.
 Install a PKG	تثبيت PKG
 Send to PS3 updates a game that's already installed in place: its title, art, options and the game itself change, and its saves stay.	يحدّث إرسال إلى PS3 اللعبة المثبتة في مكانها: يتغير عنوانها وصورها وخياراتها واللعبة نفسها، وتبقى ملفات حفظها.
 By hand, don't install a new PKG over an installed copy (it once froze a console). Instead:	عند التثبيت اليدوي، لا تثبّت PKG جديدة فوق نسخة مثبتة (تسبب ذلك مرة في تجميد جهاز). بدلًا من ذلك:
-Copy the game's saves off the PS3 over FTP: /dev_hdd0/game/<title ID>/USRDIR/saves/	انسخ ملفات حفظ اللعبة من PS3 عبر FTP: /dev_hdd0/game/<title ID>/USRDIR/saves/
+Copy the game's saves off the PS3 over FTP: /dev_hdd0/game/<title ID>/USRDIR/saves/	انسخ ملفات حفظ اللعبة من PS3 عبر FTP: /dev_hdd0/game/<title ID>/USRDIR/saves/‎
 On the XMB, highlight the game, press triangle, Delete.	على XMB، حدد اللعبة واضغط المثلث، ثم حذف.
 Install the new PKG, then copy the saves folder back.	ثبّت PKG الجديدة، ثم انسخ مجلد saves إليها مرة أخرى.
 A rebuilt game keeps its title ID (it's made from the ROM), so it lands in the same place.	تحتفظ اللعبة المعاد بناؤها بـ Title ID نفسه (فهو مأخوذ من ROM)، لذا تُثبَّت في المكان نفسه.
 Update a game	تحديث لعبة
-Everything a game saves is in /dev_hdd0/game/<title ID>/USRDIR/saves/ on the PS3:	كل ما تحفظه اللعبة موجود في /dev_hdd0/game/<title ID>/USRDIR/saves/ على PS3:
+Everything a game saves is in /dev_hdd0/game/<title ID>/USRDIR/saves/ on the PS3:	كل ما تحفظه اللعبة موجود في /dev_hdd0/game/<title ID>/USRDIR/saves/‎ على PS3:
 rom.sav	rom.sav
 the game's own save (as the cartridge kept it)	ملف الحفظ الخاص باللعبة (كما كانت الخرطوشة تحفظه)
 rom.sav.bak	rom.sav.bak
