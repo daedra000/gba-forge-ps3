@@ -1,0 +1,16 @@
+# never commit user content
+*.gba
+*.GBA
+*.bin
+*.BIN
+!**/third_party/**/*.bin
+*.sav
+*.ss
+# build output
+build/
+release/
+*.pkg
+*.self
+*.elf
+desktop/**/bin/
+desktop/**/obj/
