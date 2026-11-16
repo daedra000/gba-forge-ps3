@@ -17,3 +17,6 @@ desktop/**/obj/
 
 # Windows download markers
 *:Zone.Identifier
+
+# hardware logs and saves from the console (kept locally)
+test-results/

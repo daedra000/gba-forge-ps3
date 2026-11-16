@@ -55,7 +55,7 @@ rom_crc32 = 9A3F11C2                # optional; if present, it's checked at boot
 game_code = AXYE                    # optional, informational (ROM header 0xAC)
 
 [video]
-scale  = integer                # integer | fit | stretch          default integer
+scale  = fit                    # integer | fit (full height, 3:2) | stretch (whole screen)   default fit
 filter = nearest                # nearest | smooth | lcd           default nearest
 
 [input]

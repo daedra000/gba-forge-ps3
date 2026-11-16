@@ -107,7 +107,7 @@ void config_defaults(config_t *c)
 	c->format = CONFIG_FORMAT;
 	Copy(c->title, sizeof(c->title), "GBA game");
 	Copy(c->rom, sizeof(c->rom), "rom.gba");
-	c->scale = SCALE_INTEGER;
+	c->scale = SCALE_FIT;		// the full height, the GBA's 3:2 shape kept (the player's choice)
 	c->filter = FILTER_NEAREST;
 	c->layout = LAYOUT_PS;
 	c->bios = BIOS_AUTO;

@@ -237,7 +237,7 @@ static int Start_Game(char *err, int errlen)
 		free(text);
 		if (!ok) return 0;
 	} else {
-		plat_log("config: no gbaforge.ini: defaults (title GBA game, rom.gba, integer, sharp, A=X)");
+		plat_log("config: no gbaforge.ini: defaults (title GBA game, rom.gba, fit, sharp, A=X)");
 	}
 	plat_log("config: \"%s\" %s, rom %s, scale %d filter %d layout %d bios %d", cfg.title, cfg.title_id, cfg.rom,
 		cfg.scale, cfg.filter, cfg.layout, cfg.bios);
@@ -313,6 +313,7 @@ static void Run(void)
 	static int16_t pcm[4096 * 2];
 	const double base_rate = 48000.0 * GBA_FPS / 60.0;	// one GBA frame's sound per 60 Hz display frame
 	int show_fps = 0;
+	double rate_trim = 0;
 	uint32_t prev_buttons = 0;
 	uint64_t win_start = plat_time_us(), last_frame = win_start;
 	unsigned win_frames = 0, win_emu = 0, win_drawn = 0, total_frames = 0;
@@ -368,10 +369,16 @@ static void Run(void)
 			while ((n = emu_audio_read(pcm, 4096)) > 0) ps3_audio_push(pcm, n);
 			int fill = ps3_audio_fill();
 			if (fill >= 0) {
+				// proportional (+-0.5%) plus a slow integral (+-0.5%): the TV's refresh is rarely
+				// exactly 60 Hz, and the proportional part alone settled ~half way below the target
+				// (console, 0.2.0: ~1230 frames for a 2400 target)
 				double d = (double)(fill - AUDIO_TARGET) / AUDIO_TARGET;
 				if (d > 1) d = 1;
 				if (d < -1) d = -1;
-				emu_audio_rate(base_rate * (1.0 - 0.005 * d));
+				rate_trim += 0.00002 * d;
+				if (rate_trim > 0.005) rate_trim = 0.005;
+				if (rate_trim < -0.005) rate_trim = -0.005;
+				emu_audio_rate(base_rate * (1.0 - 0.005 * d - rate_trim));
 			}
 		}
 
@@ -400,9 +407,9 @@ static void Run(void)
 		}
 		if (now - win_start >= 10000000) {
 			double secs = (now - win_start) / 1e6;
-			plat_log("perf: %.1f fps shown, %.1f emulated/s, emu %.2f ms avg %.2f max, audio ring %d, underruns %u, forced flips %d%s",
+			plat_log("perf: %.1f fps shown, %.1f emulated/s, emu %.2f ms avg %.2f max, audio ring %d, underruns %u, rate trim %+.3f%%, forced flips %d%s",
 				win_drawn / secs, win_emu / secs, win_emu ? win_emu_us / 1000.0 / win_emu : 0, win_emu_max / 1000.0,
-				ps3_audio_fill(), ps3_audio_underruns(), video_forced_flips(), ff ? ", fast-forward" : "");
+				ps3_audio_fill(), ps3_audio_underruns(), rate_trim * 100, video_forced_flips(), ff ? ", fast-forward" : "");
 			win_start = sec_start = now;
 			win_frames = win_emu = win_drawn = 0;
 			win_emu_us = win_emu_max = 0;
