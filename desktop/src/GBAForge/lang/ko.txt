@@ -369,3 +369,4 @@ That picture isn't there any more.	그 이미지는 더 이상 없습니다.
 Title screen	타이틀 화면
 Wide icon	와이드 아이콘
 {0} couldn't be reached ({1}).	{0}에 연결할 수 없습니다({1}).
+Logo	로고

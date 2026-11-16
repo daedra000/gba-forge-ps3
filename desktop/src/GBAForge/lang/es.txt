@@ -370,3 +370,4 @@ That picture isn't there any more.	Esa imagen ya no está.
 Title screen	Pantalla de título
 Wide icon	Icono ancho
 {0} couldn't be reached ({1}).	No se pudo contactar con {0} ({1}).
+Logo	Logo

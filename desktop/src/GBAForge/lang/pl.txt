@@ -369,3 +369,4 @@ That picture isn't there any more.	Tego obrazu już nie ma.
 Title screen	Ekran tytułowy
 Wide icon	Szeroka ikona
 {0} couldn't be reached ({1}).	Nie udało się połączyć z {0} ({1}).
+Logo	Logo

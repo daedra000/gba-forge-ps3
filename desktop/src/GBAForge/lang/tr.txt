@@ -369,3 +369,4 @@ That picture isn't there any more.	O görsel artık yok.
 Title screen	Başlık ekranı
 Wide icon	Geniş simge
 {0} couldn't be reached ({1}).	{0} adresine ulaşılamadı ({1}).
+Logo	Logo

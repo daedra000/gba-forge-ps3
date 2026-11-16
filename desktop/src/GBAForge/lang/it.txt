@@ -369,3 +369,4 @@ That picture isn't there any more.	Quell'immagine non c'è più.
 Title screen	Schermata del titolo
 Wide icon	Icona larga
 {0} couldn't be reached ({1}).	{0} non raggiungibile ({1}).
+Logo	Logo

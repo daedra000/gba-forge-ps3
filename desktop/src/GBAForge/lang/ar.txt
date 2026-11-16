@@ -370,3 +370,4 @@ That picture isn't there any more.	تلك الصورة لم تعد موجودة.
 Title screen	شاشة العنوان
 Wide icon	أيقونة عريضة
 {0} couldn't be reached ({1}).	تعذّر الوصول إلى {0} ‏({1}).
+Logo	الشعار

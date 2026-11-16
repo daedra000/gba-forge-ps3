@@ -369,3 +369,4 @@ That picture isn't there any more.	その画像はもうありません。
 Title screen	タイトル画面
 Wide icon	横長アイコン
 {0} couldn't be reached ({1}).	{0} に接続できませんでした（{1}）。
+Logo	ロゴ

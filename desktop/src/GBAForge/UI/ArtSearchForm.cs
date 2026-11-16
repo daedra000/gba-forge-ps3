@@ -125,6 +125,7 @@ sealed class ArtSearchForm : Form
         "Box art" => L.T("Box art"),
         "Screenshot" => L.T("Screenshot"),
         "Grid" => L.T("Wide icon"),
+        "Logo" => L.T("Logo"),
         "Hero" => L.T("Background"),
         _ => kind,
     };

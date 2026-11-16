@@ -369,3 +369,4 @@ That picture isn't there any more.	Die afbeelding bestaat niet meer.
 Title screen	Titelscherm
 Wide icon	Breed icoon
 {0} couldn't be reached ({1}).	{0} was niet bereikbaar ({1}).
+Logo	Logo

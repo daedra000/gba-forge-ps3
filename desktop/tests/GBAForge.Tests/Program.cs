@@ -240,6 +240,47 @@ Check(File.Exists(mres.OutputPath) && mres.Size > nres.Size, $"SND0.AT3 goes in 
     var json = System.Text.Json.JsonDocument.Parse("{\"success\":true,\"data\":[{\"url\":\"https://x/a.png\",\"thumb\":\"https://x/a_t.jpg\"},{\"url\":\"https://x/b.png\",\"nsfw\":true},{\"url\":\"https://x/c.png\",\"humor\":true}]}").RootElement;
     var grid = ArtSearch.ParseGridItems(json, "Game", "Hero").ToList();
     Check(grid.Count == 1 && grid[0].ThumbUrl == "https://x/a_t.jpg" && grid[0].Url == "https://x/a.png", "art: SteamGridDB's answers read, nsfw and joke images left out");
+    // SteamGridDB, a stand-in on this PC: an icon search gives logos, then wide grids; a background one, heroes;
+    // a key it won't take is said plainly
+    {
+        int port = 18000 + Random.Shared.Next(1000);
+        string prefix = $"http://localhost:{port}/api/v2/";
+        var hl = new System.Net.HttpListener();
+        hl.Prefixes.Add(prefix);
+        hl.Start();
+        var serve = Task.Run(async () =>
+        {
+            while (hl.IsListening)
+            {
+                System.Net.HttpListenerContext c;
+                try { c = await hl.GetContextAsync(); } catch (Exception) { break; }
+                string path = c.Request.Url!.AbsolutePath;
+                if (c.Request.Headers["Authorization"] != "Bearer good") { c.Response.StatusCode = 401; c.Response.Close(); continue; }
+                string body = path.Contains("/search/autocomplete/") ? "{\"success\":true,\"data\":[{\"id\":7,\"name\":\"Pocket Hero\"}]}"
+                    : path.Contains("/logos/game/7") ? "{\"success\":true,\"data\":[{\"url\":\"https://x/logo.png\",\"thumb\":\"https://x/logo_t.png\"}]}"
+                    : path.Contains("/grids/game/7") ? "{\"success\":true,\"data\":[{\"url\":\"https://x/grid.png\",\"thumb\":\"https://x/grid_t.jpg\"}]}"
+                    : path.Contains("/heroes/game/7") ? "{\"success\":true,\"data\":[{\"url\":\"https://x/hero.png\",\"thumb\":\"https://x/hero_t.jpg\"}]}"
+                    : "{\"success\":false,\"data\":[]}";
+                var bytes = System.Text.Encoding.UTF8.GetBytes(body);
+                c.Response.ContentType = "application/json";
+                await c.Response.OutputStream.WriteAsync(bytes);
+                c.Response.Close();
+            }
+        });
+        string savedBase = ArtSearch.GridBase;
+        ArtSearch.GridBase = prefix;
+        try
+        {
+            var forIcon = await ArtSearch.SteamGrid("good", "pocket hero", forIcon: true);
+            Check(forIcon.Count == 2 && forIcon[0].Kind == "Logo" && forIcon[0].Url == "https://x/logo.png" && forIcon[1].Kind == "Grid",
+                $"art: SteamGridDB for an icon: logos first, then wide icons ({string.Join(", ", forIcon.Select(r => r.Kind))})");
+            var forBg = await ArtSearch.SteamGrid("good", "pocket hero", forIcon: false);
+            Check(forBg.Count == 1 && forBg[0].Kind == "Hero", "art: SteamGridDB for a background: heroes");
+            try { await ArtSearch.SteamGrid("bad", "pocket hero", forIcon: true); Check(false, "art: SteamGridDB refusing the key is said"); }
+            catch (ArtSearchException e) { Check(e.Message.Contains("SteamGridDB"), "art: SteamGridDB refusing the key is said: " + e.Message); }
+        }
+        finally { ArtSearch.GridBase = savedBase; hl.Stop(); }
+    }
     // (GBAFORGE_ONLINE=1: the real thing, over the network)
     if (Environment.GetEnvironmentVariable("GBAFORGE_ONLINE") == "1")
     {

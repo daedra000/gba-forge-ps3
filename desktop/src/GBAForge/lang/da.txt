@@ -369,3 +369,4 @@ That picture isn't there any more.	Det billede findes ikke længere.
 Title screen	Titelskærm
 Wide icon	Bredt ikon
 {0} couldn't be reached ({1}).	{0} kunne ikke nås ({1}).
+Logo	Logo

@@ -96,6 +96,7 @@ Title screen	Title screen
 Box art	Box art
 Screenshot	Screenshot
 Wide icon	Wide icon
+Logo	Logo
 Background	Background
 Downloading…	Downloading…
 Idle	Idle

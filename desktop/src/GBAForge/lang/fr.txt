@@ -370,3 +370,4 @@ That picture isn't there any more.	Cette image n'existe plus.
 Title screen	Écran titre
 Wide icon	Icône large
 {0} couldn't be reached ({1}).	{0} injoignable ({1}).
+Logo	Logo

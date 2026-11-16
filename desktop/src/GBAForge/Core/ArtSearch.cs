@@ -3,8 +3,8 @@
 //    screenshots, named after the No-Intro catalogue (libretro-database's .dat for GBA, Game Boy, Game Boy
 //    Color). The ROM is found in it by its CRC32 (exactly), by its game code (a ROM hack keeps the game's),
 //    then by the words searched for. No account needed.
-//  - SteamGridDB (steamgriddb.com), with the user's own free API key (Settings): wide grids for the icon,
-//    1920-wide heroes for the background.
+//  - SteamGridDB (steamgriddb.com), with the user's own free API key (Settings): logos (transparent: the
+//    XMB draws the icon over its background) and wide grids for the icon, 1920-wide heroes for the background.
 // What's picked is downloaded into "Art cache" next to the app and used like a chosen file. Only the words
 // searched for (the game's title) and the ROM's CRC32 / game code are sent: nothing about the user.
 using System.Net.Http.Headers;
@@ -148,7 +148,7 @@ public static partial class ArtSearch
 
     // ---------------------------------------------------------------- SteamGridDB
 
-    /// <summary>SteamGridDB's art for the games matching query: wide grids for an icon, heroes for a background.</summary>
+    /// <summary>SteamGridDB's art for the games matching query: logos then wide grids for an icon, heroes for a background.</summary>
     public static async Task<List<ArtResult>> SteamGrid(string key, string query, bool forIcon, CancellationToken ct = default)
     {
         var results = new List<ArtResult>();
@@ -168,8 +168,12 @@ public static partial class ArtSearch
         {
             int id = game.GetProperty("id").GetInt32();
             string name = game.TryGetProperty("name", out var nm) ? nm.GetString() ?? "" : "";
-            var art = await Get(forIcon ? $"grids/game/{id}?dimensions=460x215,920x430" : $"heroes/game/{id}");
-            results.AddRange(ParseGridItems(art, name, forIcon ? "Grid" : "Hero").Take(8));
+            if (forIcon)
+            {
+                results.AddRange(ParseGridItems(await Get($"logos/game/{id}"), name, "Logo").Take(8));
+                results.AddRange(ParseGridItems(await Get($"grids/game/{id}?dimensions=460x215,920x430"), name, "Grid").Take(8));
+            }
+            else results.AddRange(ParseGridItems(await Get($"heroes/game/{id}"), name, "Hero").Take(8));
         }
         return results;
     }

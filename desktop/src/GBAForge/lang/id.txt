@@ -370,3 +370,4 @@ That picture isn't there any more.	Gambar itu sudah tidak ada.
 Title screen	Layar judul
 Wide icon	Ikon lebar
 {0} couldn't be reached ({1}).	{0} tidak dapat dihubungi ({1}).
+Logo	Logo

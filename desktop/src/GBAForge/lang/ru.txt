@@ -370,3 +370,4 @@ That picture isn't there any more.	Этого изображения больш�
 Title screen	Титульный экран
 Wide icon	Широкий значок
 {0} couldn't be reached ({1}).	Не удалось связаться с {0} ({1}).
+Logo	Логотип

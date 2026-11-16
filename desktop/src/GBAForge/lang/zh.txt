@@ -369,3 +369,4 @@ That picture isn't there any more.	那张图片已经不在了。
 Title screen	标题画面
 Wide icon	宽图标
 {0} couldn't be reached ({1}).	无法连接 {0}（{1}）。
+Logo	标志
