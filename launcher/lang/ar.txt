@@ -69,3 +69,26 @@ Max, hold	الأقصى، ضغط مستمر
 ×%d, hold	×%d، ضغط مستمر
 Fast-forward on	التقديم السريع مفعّل
 Fast-forward off	التقديم السريع متوقف
+gbaforge.ini: %s = "%s" isn't a value it knows	gbaforge.ini: القيمة %s = "%s" غير معروفة
+gbaforge.ini: %s is longer than 127 bytes	gbaforge.ini: %s أطول من 127 بايت
+gbaforge.ini: %s is empty	gbaforge.ini: %s فارغ
+gbaforge.ini: title_id "%s" isn't 4 capitals and 5 digits	gbaforge.ini: title_id "%s" ليس 4 أحرف كبيرة و5 أرقام
+gbaforge.ini: rom = "%s" must be a plain file name	gbaforge.ini: يجب أن يكون rom = "%s" اسم ملف بسيطًا
+gbaforge.ini: line %d can't be read	gbaforge.ini: تعذّرت قراءة السطر %d
+gbaforge.ini: [gbaforge] format is missing	gbaforge.ini: [gbaforge] format مفقود
+gbaforge.ini: [gbaforge] format isn't a plain number (rebuild the PKG with GBA Forge)	gbaforge.ini: [gbaforge] format ليس رقمًا بسيطًا (أعد إنشاء ملف PKG باستخدام GBA Forge)
+gbaforge.ini is format %d; this launcher reads format %d (rebuild the PKG with a matching GBA Forge)	gbaforge.ini بالتنسيق %d؛ هذا المشغّل يقرأ التنسيق %d (أعد إنشاء ملف PKG بإصدار مطابق من GBA Forge)
+gbaforge.ini: [game] title is missing	gbaforge.ini: [game] title مفقود
+gbaforge.ini: [game] title_id is missing	gbaforge.ini: [game] title_id مفقود
+out of memory for the ROM (%u bytes)	لا توجد ذاكرة كافية لملف ROM (%u بايت)
+the ROM isn't a GBA, Game Boy or Game Boy Color game the emulator recognises	ملف ROM ليس لعبة GBA أو Game Boy أو Game Boy Color يتعرّف عليها المحاكي
+the emulator core didn't start	لم تبدأ نواة المحاكي
+the ROM isn't a game the %s emulator recognises	ملف ROM ليس لعبة يتعرّف عليها محاكي %s
+the emulator couldn't load the ROM	تعذّر على المحاكي تحميل ملف ROM
+the game's picture is %ux%u, more than %dx%d	صورة اللعبة %ux%u، أكبر من %dx%d
+gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).	gbaforge.ini غير موجود في USRDIR (ثبّت ملف PKG مجددًا، أو استخدم الإرسال إلى PS3 مجددًا).
+%s isn't in USRDIR.	%s غير موجود في USRDIR.
+%s is %lld bytes: a ROM is 192 bytes to 32 MB.	حجم %s هو %lld بايت: حجم ملف ROM من 192 بايت إلى 32 ميغابايت.
+%s couldn't be read (%lld bytes; out of memory?).	تعذّرت قراءة %s (%lld بايت؛ ذاكرة غير كافية؟).
+%s isn't a GBA, Game Boy or Game Boy Color ROM.	%s ليس ملف ROM لـ GBA أو Game Boy أو Game Boy Color.
+The launcher couldn't tell which folder it was started from (no argv[0]).	لم يتمكّن المشغّل من معرفة المجلد الذي بدأ منه (لا يوجد argv[0]).

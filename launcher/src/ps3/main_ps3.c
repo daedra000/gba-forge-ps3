@@ -105,7 +105,7 @@ static void Error_Screen(const char *msg)
 	ov_rect(&ov, 16, 16, OV_UW - 32, 1, 0xff8fbeff);
 	ov_text(&ov, 16, 22, "GBA Forge for PS3", 0xffe7ecf3, 2);
 	ov_text(&ov, 16, 46, tr("This game can't start:"), 0xffc9d1dc, 1);
-	int y = ov_text_wrap(&ov, 16, 60, OV_UW - 32, msg, 0xfff0b860);
+	int y = ov_text_wrap(&ov, 16, 60, OV_UW - 32, lang_error_shown(msg), 0xfff0b860);		// (the log has the English)
 	ov_text_wrap(&ov, 16, y + 8, OV_UW - 32, tr("Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR."), 0xff95a0af);
 	snprintf(line, sizeof(line), tr("Press %s or Start to return to the XMB."), text_ok() ? "\xe2\x9c\x95" : "X");
 	ov_text(&ov, 16, OV_UH - 22, line, 0xffc9d1dc, 1);
@@ -436,7 +436,7 @@ static int Start_Game(char *err, int errlen)
 	unsigned char *text = fs_read_all(path, &len);
 	config_defaults(&cfg);
 	// (none: an install or a Send to PS3 cut off; INTERFACE.md: its required keys are)
-	if (!text) { snprintf(err, errlen, "gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again)."); return 0; }
+	if (!text) { lang_error(err, errlen, N_("gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).")); return 0; }
 	int parsed = config_parse(&cfg, (char *)text, err, errlen);
 	free(text);
 	if (!parsed) return 0;
@@ -452,11 +452,11 @@ static int Start_Game(char *err, int errlen)
 
 	Path(path, sizeof(path), cfg.rom);
 	long long rs = fs_size(path);
-	if (rs < 0) { snprintf(err, errlen, "%s isn't in USRDIR.", cfg.rom); return 0; }
-	if (rs < 192 || rs > ROM_MAX) { snprintf(err, errlen, "%s is %lld bytes: a ROM is 192 bytes to 32 MB.", cfg.rom, rs); return 0; }
+	if (rs < 0) { lang_error(err, errlen, N_("%s isn't in USRDIR."), cfg.rom); return 0; }
+	if (rs < 192 || rs > ROM_MAX) { lang_error(err, errlen, N_("%s is %lld bytes: a ROM is 192 bytes to 32 MB."), cfg.rom, rs); return 0; }
 	uint64_t t0 = plat_time_us();
 	uint8_t *rom = fs_read_all(path, &len);
-	if (!rom) { snprintf(err, errlen, "%s couldn't be read (%lld bytes; out of memory?).", cfg.rom, rs); return 0; }
+	if (!rom) { lang_error(err, errlen, N_("%s couldn't be read (%lld bytes; out of memory?)."), cfg.rom, rs); return 0; }
 	uint32_t crc = doCrc32(rom, len);
 	rom_crc = crc;
 	plat_mark("rom: %s, %u bytes, CRC32 %08X, read in %.0f ms", cfg.rom, (unsigned)len, (unsigned)crc, (plat_time_us() - t0) / 1000.0);
@@ -464,7 +464,7 @@ static int Start_Game(char *err, int errlen)
 		plat_log("rom: WARNING: CRC32 %08X, gbaforge.ini says %08X (a different ROM than the PKG was built with?)", (unsigned)crc, (unsigned)cfg.rom_crc32);
 	// a GBA game, or a Game Boy / Game Boy Color one (its save is judged by its own cartridge's sizes)
 	int kind = emu_rom_kind(rom, len);
-	if (kind == EMU_NONE) { snprintf(err, errlen, "%s isn't a GBA, Game Boy or Game Boy Color ROM.", cfg.rom); free(rom); return 0; }
+	if (kind == EMU_NONE) { lang_error(err, errlen, N_("%s isn't a GBA, Game Boy or Game Boy Color ROM."), cfg.rom); free(rom); return 0; }
 
 	uint8_t *bios = NULL;
 	size_t bios_len = 0;
@@ -1103,7 +1103,7 @@ int main(int argc, char **argv)
 	Save_Start();
 
 	if (!have_dir) {
-		Error_Screen("The launcher couldn't tell which folder it was started from (no argv[0]).");
+		Error_Screen(tr("The launcher couldn't tell which folder it was started from (no argv[0])."));
 	} else if (!Start_Game(err, sizeof(err))) {
 		Error_Screen(err);
 	} else {

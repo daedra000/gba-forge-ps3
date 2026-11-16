@@ -8,6 +8,7 @@ config.c: gbaforge.ini, parsed with inih (third_party/mgba/src/third-party/inih,
 
 #include "ini.h"
 #include "config.h"
+#include "lang.h"
 
 extern void plat_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 
@@ -33,7 +34,7 @@ static void Copy(char *dst, size_t size, const char *src)
 
 static int Fail(parse_t *p, const char *fmt, const char *a, const char *b)
 {
-	if (!p->failed) snprintf(p->err, p->errlen, fmt, a, b);
+	if (!p->failed) lang_error(p->err, p->errlen, fmt, a, b);		// (fmt: one or two %s)
 	p->failed = 1;
 	return 0;
 }
@@ -43,7 +44,7 @@ static int Pick(parse_t *p, const char *key, const char *v, const char *const *n
 {
 	for (int i = 0; names[i]; i++)
 		if (Eq(v, names[i])) { *out = i; return 1; }
-	return Fail(p, "gbaforge.ini: %s = \"%s\" isn't a value it knows", key, v);
+	return Fail(p, N_("gbaforge.ini: %s = \"%s\" isn't a value it knows"), key, v);
 }
 
 static int Valid_Title_Id(const char *s)
@@ -73,18 +74,18 @@ static int Handler(void *user, const char *section, const char *name, const char
 		c->format = (len > 0 && !value[len]) ? n : -1;
 		p->have_format = 1;
 	} else if (Eq(section, "game") && Eq(name, "title")) {
-		if (strlen(value) > 127) return Fail(p, "gbaforge.ini: %s is longer than 127 bytes%s", key, "");
-		if (!*value) return Fail(p, "gbaforge.ini: %s is empty%s", key, "");
+		if (strlen(value) > 127) return Fail(p, N_("gbaforge.ini: %s is longer than 127 bytes"), key, "");
+		if (!*value) return Fail(p, N_("gbaforge.ini: %s is empty"), key, "");
 		Copy(c->title, sizeof(c->title), value);
 		p->have_title = 1;
 	} else if (Eq(section, "game") && Eq(name, "title_id")) {
-		if (!Valid_Title_Id(value)) return Fail(p, "gbaforge.ini: title_id \"%s\" isn't 4 capitals and 5 digits%s", value, "");
+		if (!Valid_Title_Id(value)) return Fail(p, N_("gbaforge.ini: title_id \"%s\" isn't 4 capitals and 5 digits"), value, "");
 		Copy(c->title_id, sizeof(c->title_id), value);
 		p->have_id = 1;
 	} else if (Eq(section, "game") && Eq(name, "rom")) {
 		// (not ".", "..", or a hidden ".gba" whose save would be saves/.sav)
 		if (!*value || value[0] == '.' || strchr(value, '/') || strchr(value, '\\') || strlen(value) >= sizeof(c->rom))
-			return Fail(p, "gbaforge.ini: rom = \"%s\" must be a plain file name%s", value, "");
+			return Fail(p, N_("gbaforge.ini: rom = \"%s\" must be a plain file name"), value, "");
 		Copy(c->rom, sizeof(c->rom), value);
 	} else if (Eq(section, "game") && Eq(name, "rom_crc32")) {
 		// exactly 8 hex digits (strtoul would take "0x", "-1", spaces and more than 32 bits)
@@ -184,17 +185,17 @@ int config_parse(config_t *c, const char *text, char *err, int errlen)
 	c->format = 0;
 	int line = ini_parse_string(text, Handler, &p);
 	if (p.failed) return 0;
-	if (line > 0) { snprintf(err, errlen, "gbaforge.ini: line %d can't be read", line); return 0; }
-	if (!p.have_format) { snprintf(err, errlen, "gbaforge.ini: [gbaforge] format is missing"); return 0; }
+	if (line > 0) { lang_error(err, errlen, N_("gbaforge.ini: line %d can't be read"), line); return 0; }
+	if (!p.have_format) { lang_error(err, errlen, N_("gbaforge.ini: [gbaforge] format is missing")); return 0; }
 	if (c->format < 0) {
-		snprintf(err, errlen, "gbaforge.ini: [gbaforge] format isn't a plain number (rebuild the PKG with GBA Forge)");
+		lang_error(err, errlen, N_("gbaforge.ini: [gbaforge] format isn't a plain number (rebuild the PKG with GBA Forge)"));
 		return 0;
 	}
 	if (c->format != CONFIG_FORMAT) {
-		snprintf(err, errlen, "gbaforge.ini is format %d; this launcher reads format %d (rebuild the PKG with a matching GBA Forge)", c->format, CONFIG_FORMAT);
+		lang_error(err, errlen, N_("gbaforge.ini is format %d; this launcher reads format %d (rebuild the PKG with a matching GBA Forge)"), c->format, CONFIG_FORMAT);
 		return 0;
 	}
-	if (!p.have_title) { snprintf(err, errlen, "gbaforge.ini: [game] title is missing"); return 0; }
-	if (!p.have_id) { snprintf(err, errlen, "gbaforge.ini: [game] title_id is missing"); return 0; }
+	if (!p.have_title) { lang_error(err, errlen, N_("gbaforge.ini: [game] title is missing")); return 0; }
+	if (!p.have_id) { lang_error(err, errlen, N_("gbaforge.ini: [game] title_id is missing")); return 0; }
 	return 1;
 }

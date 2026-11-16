@@ -68,3 +68,26 @@ Max, hold	Maks., basılı tut
 ×%d, hold	×%d, basılı tut
 Fast-forward on	Hızlı ileri açık
 Fast-forward off	Hızlı ileri kapalı
+gbaforge.ini: %s = "%s" isn't a value it knows	gbaforge.ini: %s = "%s" bilinen bir değer değil
+gbaforge.ini: %s is longer than 127 bytes	gbaforge.ini: %s 127 bayttan uzun
+gbaforge.ini: %s is empty	gbaforge.ini: %s boş
+gbaforge.ini: title_id "%s" isn't 4 capitals and 5 digits	gbaforge.ini: title_id "%s" 4 büyük harf ve 5 rakam değil
+gbaforge.ini: rom = "%s" must be a plain file name	gbaforge.ini: rom = "%s" yalın bir dosya adı olmalı
+gbaforge.ini: line %d can't be read	gbaforge.ini: %d. satır okunamıyor
+gbaforge.ini: [gbaforge] format is missing	gbaforge.ini: [gbaforge] format eksik
+gbaforge.ini: [gbaforge] format isn't a plain number (rebuild the PKG with GBA Forge)	gbaforge.ini: [gbaforge] format yalın bir sayı değil (PKG'yi GBA Forge ile yeniden oluşturun)
+gbaforge.ini is format %d; this launcher reads format %d (rebuild the PKG with a matching GBA Forge)	gbaforge.ini %d biçiminde; bu başlatıcı %d biçimini okur (PKG'yi uyumlu bir GBA Forge ile yeniden oluşturun)
+gbaforge.ini: [game] title is missing	gbaforge.ini: [game] title eksik
+gbaforge.ini: [game] title_id is missing	gbaforge.ini: [game] title_id eksik
+out of memory for the ROM (%u bytes)	ROM için bellek yetersiz (%u bayt)
+the ROM isn't a GBA, Game Boy or Game Boy Color game the emulator recognises	ROM, emülatörün tanıdığı bir GBA, Game Boy veya Game Boy Color oyunu değil
+the emulator core didn't start	emülatör çekirdeği başlamadı
+the ROM isn't a game the %s emulator recognises	ROM, %s emülatörünün tanıdığı bir oyun değil
+the emulator couldn't load the ROM	emülatör ROM'u yükleyemedi
+the game's picture is %ux%u, more than %dx%d	oyunun görüntüsü %ux%u, %dx%d boyutundan büyük
+gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).	gbaforge.ini USRDIR içinde yok (PKG'yi yeniden kurun veya PS3'e Gönder'i yeniden kullanın).
+%s isn't in USRDIR.	%s USRDIR içinde yok.
+%s is %lld bytes: a ROM is 192 bytes to 32 MB.	%s %lld bayt: bir ROM 192 bayt ile 32 MB arasındadır.
+%s couldn't be read (%lld bytes; out of memory?).	%s okunamadı (%lld bayt; bellek yetersiz mi?).
+%s isn't a GBA, Game Boy or Game Boy Color ROM.	%s bir GBA, Game Boy veya Game Boy Color ROM'u değil.
+The launcher couldn't tell which folder it was started from (no argv[0]).	Başlatıcı hangi klasörden başlatıldığını anlayamadı (argv[0] yok).

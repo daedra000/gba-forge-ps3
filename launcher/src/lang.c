@@ -1,6 +1,8 @@
 /*
 lang.c: lang.h.
 */
+#include <stdarg.h>
+#include <stdio.h>
 #include <string.h>
 #include "lang.h"
 
@@ -52,4 +54,23 @@ const char *lang_for_ps3(int l)
 	static const char *const map[] = {"ja", "en", "fr", "es", "de", "it", "nl", "pt", "ru", "ko", "zh", "zh",
 		"en", "en", "da", "da", "pl", "pt", "en", "tr"};
 	return l >= 0 && l < (int)(sizeof(map) / sizeof(map[0])) ? map[l] : "en";
+}
+
+static char err_english[512], err_shown[512];
+
+void lang_error(char *err, int errlen, const char *fmt, ...)
+{
+	va_list ap;
+	va_start(ap, fmt);
+	vsnprintf(err_english, sizeof(err_english), fmt, ap);
+	va_end(ap);
+	va_start(ap, fmt);
+	vsnprintf(err_shown, sizeof(err_shown), tr(fmt), ap);		// (make_lang.py kept only translations with fmt's conversions)
+	va_end(ap);
+	if (errlen > 0) snprintf(err, errlen, "%s", err_english);
+}
+
+const char *lang_error_shown(const char *err)
+{
+	return err && err_english[0] && !strcmp(err, err_english) ? err_shown : err;
 }

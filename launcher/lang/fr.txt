@@ -69,3 +69,26 @@ Max, hold	Max, maintenu
 ×%d, hold	×%d, maintenu
 Fast-forward on	Avance rapide activée
 Fast-forward off	Avance rapide désactivée
+gbaforge.ini: %s = "%s" isn't a value it knows	gbaforge.ini : %s = "%s" n'est pas une valeur connue
+gbaforge.ini: %s is longer than 127 bytes	gbaforge.ini : %s dépasse 127 octets
+gbaforge.ini: %s is empty	gbaforge.ini : %s est vide
+gbaforge.ini: title_id "%s" isn't 4 capitals and 5 digits	gbaforge.ini : title_id "%s" n'est pas composé de 4 majuscules et 5 chiffres
+gbaforge.ini: rom = "%s" must be a plain file name	gbaforge.ini : rom = "%s" doit être un simple nom de fichier
+gbaforge.ini: line %d can't be read	gbaforge.ini : la ligne %d est illisible
+gbaforge.ini: [gbaforge] format is missing	gbaforge.ini : [gbaforge] format est absent
+gbaforge.ini: [gbaforge] format isn't a plain number (rebuild the PKG with GBA Forge)	gbaforge.ini : [gbaforge] format n'est pas un simple nombre (recréez le PKG avec GBA Forge)
+gbaforge.ini is format %d; this launcher reads format %d (rebuild the PKG with a matching GBA Forge)	gbaforge.ini est au format %d ; ce lanceur lit le format %d (recréez le PKG avec une version de GBA Forge correspondante)
+gbaforge.ini: [game] title is missing	gbaforge.ini : [game] title est absent
+gbaforge.ini: [game] title_id is missing	gbaforge.ini : [game] title_id est absent
+out of memory for the ROM (%u bytes)	mémoire insuffisante pour la ROM (%u octets)
+the ROM isn't a GBA, Game Boy or Game Boy Color game the emulator recognises	la ROM n'est pas un jeu GBA, Game Boy ou Game Boy Color reconnu par l'émulateur
+the emulator core didn't start	le cœur de l'émulateur n'a pas démarré
+the ROM isn't a game the %s emulator recognises	la ROM n'est pas un jeu reconnu par l'émulateur %s
+the emulator couldn't load the ROM	l'émulateur n'a pas pu charger la ROM
+the game's picture is %ux%u, more than %dx%d	l'image du jeu fait %ux%u, plus que %dx%d
+gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).	gbaforge.ini n'est pas dans USRDIR (réinstallez le PKG, ou refaites Envoyer vers la PS3).
+%s isn't in USRDIR.	%s n'est pas dans USRDIR.
+%s is %lld bytes: a ROM is 192 bytes to 32 MB.	%s fait %lld octets : une ROM fait de 192 octets à 32 Mo.
+%s couldn't be read (%lld bytes; out of memory?).	%s n'a pas pu être lu (%lld octets ; mémoire insuffisante ?).
+%s isn't a GBA, Game Boy or Game Boy Color ROM.	%s n'est pas une ROM GBA, Game Boy ou Game Boy Color.
+The launcher couldn't tell which folder it was started from (no argv[0]).	Le lanceur n'a pas pu déterminer depuis quel dossier il a été lancé (pas d'argv[0]).

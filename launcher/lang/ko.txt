@@ -68,3 +68,26 @@ Max, hold	최대, 누르는 동안
 ×%d, hold	×%d, 누르는 동안
 Fast-forward on	빨리 감기 켜기
 Fast-forward off	빨리 감기 끄기
+gbaforge.ini: %s = "%s" isn't a value it knows	gbaforge.ini: %s = "%s"은(는) 알 수 없는 값입니다
+gbaforge.ini: %s is longer than 127 bytes	gbaforge.ini: %s이(가) 127바이트보다 깁니다
+gbaforge.ini: %s is empty	gbaforge.ini: %s이(가) 비어 있습니다
+gbaforge.ini: title_id "%s" isn't 4 capitals and 5 digits	gbaforge.ini: title_id "%s"이(가) 대문자 4개와 숫자 5개가 아닙니다
+gbaforge.ini: rom = "%s" must be a plain file name	gbaforge.ini: rom = "%s"은(는) 단순한 파일 이름이어야 합니다
+gbaforge.ini: line %d can't be read	gbaforge.ini: %d번째 줄을 읽을 수 없습니다
+gbaforge.ini: [gbaforge] format is missing	gbaforge.ini: [gbaforge] format이 없습니다
+gbaforge.ini: [gbaforge] format isn't a plain number (rebuild the PKG with GBA Forge)	gbaforge.ini: [gbaforge] format이 단순한 숫자가 아닙니다 (GBA Forge로 PKG를 다시 만드세요)
+gbaforge.ini is format %d; this launcher reads format %d (rebuild the PKG with a matching GBA Forge)	gbaforge.ini는 형식 %d입니다. 이 런처는 형식 %d을(를) 읽습니다 (맞는 버전의 GBA Forge로 PKG를 다시 만드세요)
+gbaforge.ini: [game] title is missing	gbaforge.ini: [game] title이 없습니다
+gbaforge.ini: [game] title_id is missing	gbaforge.ini: [game] title_id가 없습니다
+out of memory for the ROM (%u bytes)	ROM을 위한 메모리가 부족합니다 (%u바이트)
+the ROM isn't a GBA, Game Boy or Game Boy Color game the emulator recognises	ROM이 에뮬레이터가 인식하는 GBA, 게임보이, 게임보이 컬러 게임이 아닙니다
+the emulator core didn't start	에뮬레이터 코어가 시작되지 않았습니다
+the ROM isn't a game the %s emulator recognises	ROM이 %s 에뮬레이터가 인식하는 게임이 아닙니다
+the emulator couldn't load the ROM	에뮬레이터가 ROM을 불러오지 못했습니다
+the game's picture is %ux%u, more than %dx%d	게임 화면이 %ux%u로 %dx%d보다 큽니다
+gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).	gbaforge.ini가 USRDIR에 없습니다 (PKG를 다시 설치하거나 PS3로 보내기를 다시 하세요).
+%s isn't in USRDIR.	%s이(가) USRDIR에 없습니다.
+%s is %lld bytes: a ROM is 192 bytes to 32 MB.	%s은(는) %lld바이트입니다. ROM은 192바이트에서 32MB 사이입니다.
+%s couldn't be read (%lld bytes; out of memory?).	%s을(를) 읽을 수 없습니다 (%lld바이트, 메모리 부족?).
+%s isn't a GBA, Game Boy or Game Boy Color ROM.	%s은(는) GBA, 게임보이, 게임보이 컬러 ROM이 아닙니다.
+The launcher couldn't tell which folder it was started from (no argv[0]).	런처가 어느 폴더에서 시작되었는지 알 수 없습니다 (argv[0] 없음).

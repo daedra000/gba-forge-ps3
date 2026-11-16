@@ -30,6 +30,12 @@ extern const int lang_choice_count;
 const char *lang_code(int unused);		// the current one ("en"...); (the argument: PS3 World's signature)
 int lang_current(void);
 int lang_rtl(void);						// the current language reads right to left (Arabic): the overlay is mirrored
+// a reason a game can't start: err gets it in English (the log's), lang_error_shown() the same in the
+// player's language (fmt a N_("...") string: its translation keeps the same %s, %d...)
+void lang_error(char *err, int errlen, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
+// err in the player's language, if it's the last one lang_error made (else err as it is)
+const char *lang_error_shown(const char *err);
+
 // the PS3's language setting (SYSUTIL_LANG_*) -> a code ("en" for the ones without a translation)
 const char *lang_for_ps3(int sysutil_lang);
 

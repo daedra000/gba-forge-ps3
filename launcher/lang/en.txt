@@ -1,5 +1,22 @@
 # The launcher's English: the strings to translate (tools/make_lang.py --keys).
 # Each language's file: "English<TAB>translation" a line; keep %s, %d... in the same order.
+gbaforge.ini: %s = "%s" isn't a value it knows	gbaforge.ini: %s = "%s" isn't a value it knows
+gbaforge.ini: %s is longer than 127 bytes	gbaforge.ini: %s is longer than 127 bytes
+gbaforge.ini: %s is empty	gbaforge.ini: %s is empty
+gbaforge.ini: title_id "%s" isn't 4 capitals and 5 digits	gbaforge.ini: title_id "%s" isn't 4 capitals and 5 digits
+gbaforge.ini: rom = "%s" must be a plain file name	gbaforge.ini: rom = "%s" must be a plain file name
+gbaforge.ini: line %d can't be read	gbaforge.ini: line %d can't be read
+gbaforge.ini: [gbaforge] format is missing	gbaforge.ini: [gbaforge] format is missing
+gbaforge.ini: [gbaforge] format isn't a plain number (rebuild the PKG with GBA Forge)	gbaforge.ini: [gbaforge] format isn't a plain number (rebuild the PKG with GBA Forge)
+gbaforge.ini is format %d; this launcher reads format %d (rebuild the PKG with a matching GBA Forge)	gbaforge.ini is format %d; this launcher reads format %d (rebuild the PKG with a matching GBA Forge)
+gbaforge.ini: [game] title is missing	gbaforge.ini: [game] title is missing
+gbaforge.ini: [game] title_id is missing	gbaforge.ini: [game] title_id is missing
+out of memory for the ROM (%u bytes)	out of memory for the ROM (%u bytes)
+the ROM isn't a GBA, Game Boy or Game Boy Color game the emulator recognises	the ROM isn't a GBA, Game Boy or Game Boy Color game the emulator recognises
+the emulator core didn't start	the emulator core didn't start
+the ROM isn't a game the %s emulator recognises	the ROM isn't a game the %s emulator recognises
+the emulator couldn't load the ROM	the emulator couldn't load the ROM
+the game's picture is %ux%u, more than %dx%d	the game's picture is %ux%u, more than %dx%d
 Resume	Resume
 Save state	Save state
 Load state	Load state
@@ -45,6 +62,11 @@ made by another launcher version	made by another launcher version
 This game can't start:	This game can't start:
 Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.
 Press %s or Start to return to the XMB.	Press %s or Start to return to the XMB.
+gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).	gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).
+%s isn't in USRDIR.	%s isn't in USRDIR.
+%s is %lld bytes: a ROM is 192 bytes to 32 MB.	%s is %lld bytes: a ROM is 192 bytes to 32 MB.
+%s couldn't be read (%lld bytes; out of memory?).	%s couldn't be read (%lld bytes; out of memory?).
+%s isn't a GBA, Game Boy or Game Boy Color ROM.	%s isn't a GBA, Game Boy or Game Boy Color ROM.
 A backup from %s is there.	A backup from %s is there.
 This game's save is missing.	This game's save is missing.
 This game's save is empty.	This game's save is empty.
@@ -69,3 +91,4 @@ Loaded slot %d	Loaded slot %d
 Fast-forward on	Fast-forward on
 Fast-forward off	Fast-forward off
 Rewinding	Rewinding
+The launcher couldn't tell which folder it was started from (no argv[0]).	The launcher couldn't tell which folder it was started from (no argv[0]).

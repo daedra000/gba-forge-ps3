@@ -68,3 +68,26 @@ Max, hold	Max, ingedrukt
 ×%d, hold	×%d, ingedrukt
 Fast-forward on	Vooruitspoelen aan
 Fast-forward off	Vooruitspoelen uit
+gbaforge.ini: %s = "%s" isn't a value it knows	gbaforge.ini: %s = "%s" is geen bekende waarde
+gbaforge.ini: %s is longer than 127 bytes	gbaforge.ini: %s is langer dan 127 bytes
+gbaforge.ini: %s is empty	gbaforge.ini: %s is leeg
+gbaforge.ini: title_id "%s" isn't 4 capitals and 5 digits	gbaforge.ini: title_id "%s" is geen 4 hoofdletters en 5 cijfers
+gbaforge.ini: rom = "%s" must be a plain file name	gbaforge.ini: rom = "%s" moet een gewone bestandsnaam zijn
+gbaforge.ini: line %d can't be read	gbaforge.ini: regel %d kan niet worden gelezen
+gbaforge.ini: [gbaforge] format is missing	gbaforge.ini: [gbaforge] format ontbreekt
+gbaforge.ini: [gbaforge] format isn't a plain number (rebuild the PKG with GBA Forge)	gbaforge.ini: [gbaforge] format is geen gewoon getal (maak het PKG opnieuw met GBA Forge)
+gbaforge.ini is format %d; this launcher reads format %d (rebuild the PKG with a matching GBA Forge)	gbaforge.ini is format %d; deze launcher leest format %d (maak het PKG opnieuw met een passende GBA Forge)
+gbaforge.ini: [game] title is missing	gbaforge.ini: [game] title ontbreekt
+gbaforge.ini: [game] title_id is missing	gbaforge.ini: [game] title_id ontbreekt
+out of memory for the ROM (%u bytes)	onvoldoende geheugen voor de ROM (%u bytes)
+the ROM isn't a GBA, Game Boy or Game Boy Color game the emulator recognises	de ROM is geen GBA-, Game Boy- of Game Boy Color-spel dat de emulator herkent
+the emulator core didn't start	de emulatorkern is niet gestart
+the ROM isn't a game the %s emulator recognises	de ROM is geen spel dat de %s-emulator herkent
+the emulator couldn't load the ROM	de emulator kon de ROM niet laden
+the game's picture is %ux%u, more than %dx%d	het beeld van het spel is %ux%u, meer dan %dx%d
+gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).	gbaforge.ini staat niet in USRDIR (installeer het PKG opnieuw, of gebruik opnieuw Naar PS3 sturen).
+%s isn't in USRDIR.	%s staat niet in USRDIR.
+%s is %lld bytes: a ROM is 192 bytes to 32 MB.	%s is %lld bytes: een ROM is 192 bytes tot 32 MB.
+%s couldn't be read (%lld bytes; out of memory?).	%s kon niet worden gelezen (%lld bytes; onvoldoende geheugen?).
+%s isn't a GBA, Game Boy or Game Boy Color ROM.	%s is geen GBA-, Game Boy- of Game Boy Color-ROM.
+The launcher couldn't tell which folder it was started from (no argv[0]).	De launcher kon niet bepalen vanuit welke map hij is gestart (geen argv[0]).

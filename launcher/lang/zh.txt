@@ -68,3 +68,26 @@ Max, hold	最大，按住
 ×%d, hold	×%d，按住
 Fast-forward on	快进已开启
 Fast-forward off	快进已关闭
+gbaforge.ini: %s = "%s" isn't a value it knows	gbaforge.ini：%s = "%s" 不是已知的值
+gbaforge.ini: %s is longer than 127 bytes	gbaforge.ini：%s 超过 127 字节
+gbaforge.ini: %s is empty	gbaforge.ini：%s 为空
+gbaforge.ini: title_id "%s" isn't 4 capitals and 5 digits	gbaforge.ini：title_id "%s" 不是 4 个大写字母加 5 个数字
+gbaforge.ini: rom = "%s" must be a plain file name	gbaforge.ini：rom = "%s" 必须是简单的文件名
+gbaforge.ini: line %d can't be read	gbaforge.ini：无法读取第 %d 行
+gbaforge.ini: [gbaforge] format is missing	gbaforge.ini：缺少 [gbaforge] format
+gbaforge.ini: [gbaforge] format isn't a plain number (rebuild the PKG with GBA Forge)	gbaforge.ini：[gbaforge] format 不是简单的数字（请用 GBA Forge 重新生成 PKG）
+gbaforge.ini is format %d; this launcher reads format %d (rebuild the PKG with a matching GBA Forge)	gbaforge.ini 是格式 %d；此启动器读取格式 %d（请用匹配的 GBA Forge 重新生成 PKG）
+gbaforge.ini: [game] title is missing	gbaforge.ini：缺少 [game] title
+gbaforge.ini: [game] title_id is missing	gbaforge.ini：缺少 [game] title_id
+out of memory for the ROM (%u bytes)	内存不足，无法载入 ROM（%u 字节）
+the ROM isn't a GBA, Game Boy or Game Boy Color game the emulator recognises	该 ROM 不是模拟器能识别的 GBA、Game Boy 或 Game Boy Color 游戏
+the emulator core didn't start	模拟器核心未能启动
+the ROM isn't a game the %s emulator recognises	该 ROM 不是 %s 模拟器能识别的游戏
+the emulator couldn't load the ROM	模拟器无法载入该 ROM
+the game's picture is %ux%u, more than %dx%d	游戏画面为 %ux%u，超过 %dx%d
+gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).	USRDIR 中没有 gbaforge.ini（请重新安装 PKG，或重新发送到 PS3）。
+%s isn't in USRDIR.	USRDIR 中没有 %s。
+%s is %lld bytes: a ROM is 192 bytes to 32 MB.	%s 为 %lld 字节：ROM 应为 192 字节到 32 MB。
+%s couldn't be read (%lld bytes; out of memory?).	无法读取 %s（%lld 字节；内存不足？）。
+%s isn't a GBA, Game Boy or Game Boy Color ROM.	%s 不是 GBA、Game Boy 或 Game Boy Color 的 ROM。
+The launcher couldn't tell which folder it was started from (no argv[0]).	启动器无法确定自己是从哪个文件夹启动的（没有 argv[0]）。

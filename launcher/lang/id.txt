@@ -69,3 +69,26 @@ Max, hold	Maks, tahan
 ×%d, hold	×%d, tahan
 Fast-forward on	Percepat aktif
 Fast-forward off	Percepat nonaktif
+gbaforge.ini: %s = "%s" isn't a value it knows	gbaforge.ini: %s = "%s" bukan nilai yang dikenal
+gbaforge.ini: %s is longer than 127 bytes	gbaforge.ini: %s lebih dari 127 byte
+gbaforge.ini: %s is empty	gbaforge.ini: %s kosong
+gbaforge.ini: title_id "%s" isn't 4 capitals and 5 digits	gbaforge.ini: title_id "%s" bukan 4 huruf kapital dan 5 angka
+gbaforge.ini: rom = "%s" must be a plain file name	gbaforge.ini: rom = "%s" harus berupa nama file biasa
+gbaforge.ini: line %d can't be read	gbaforge.ini: baris %d tidak bisa dibaca
+gbaforge.ini: [gbaforge] format is missing	gbaforge.ini: [gbaforge] format tidak ada
+gbaforge.ini: [gbaforge] format isn't a plain number (rebuild the PKG with GBA Forge)	gbaforge.ini: [gbaforge] format bukan angka biasa (buat ulang PKG dengan GBA Forge)
+gbaforge.ini is format %d; this launcher reads format %d (rebuild the PKG with a matching GBA Forge)	gbaforge.ini berformat %d; launcher ini membaca format %d (buat ulang PKG dengan GBA Forge yang sesuai)
+gbaforge.ini: [game] title is missing	gbaforge.ini: [game] title tidak ada
+gbaforge.ini: [game] title_id is missing	gbaforge.ini: [game] title_id tidak ada
+out of memory for the ROM (%u bytes)	memori tidak cukup untuk ROM (%u byte)
+the ROM isn't a GBA, Game Boy or Game Boy Color game the emulator recognises	ROM bukan game GBA, Game Boy, atau Game Boy Color yang dikenali emulator
+the emulator core didn't start	inti emulator tidak berjalan
+the ROM isn't a game the %s emulator recognises	ROM bukan game yang dikenali emulator %s
+the emulator couldn't load the ROM	emulator tidak bisa memuat ROM
+the game's picture is %ux%u, more than %dx%d	gambar game %ux%u, lebih dari %dx%d
+gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).	gbaforge.ini tidak ada di USRDIR (instal ulang PKG, atau gunakan Kirim ke PS3 lagi).
+%s isn't in USRDIR.	%s tidak ada di USRDIR.
+%s is %lld bytes: a ROM is 192 bytes to 32 MB.	%s berukuran %lld byte: ROM berukuran 192 byte hingga 32 MB.
+%s couldn't be read (%lld bytes; out of memory?).	%s tidak bisa dibaca (%lld byte; memori tidak cukup?).
+%s isn't a GBA, Game Boy or Game Boy Color ROM.	%s bukan ROM GBA, Game Boy, atau Game Boy Color.
+The launcher couldn't tell which folder it was started from (no argv[0]).	Launcher tidak tahu dari folder mana ia dijalankan (tidak ada argv[0]).

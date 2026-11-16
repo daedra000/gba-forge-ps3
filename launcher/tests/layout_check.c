@@ -172,18 +172,48 @@ int main(int argc, char **argv)
 		snprintf(note, sizeof note, "%s %s", tr("Couldn't write the game's save. Is the PS3's hard disk full?"), tr("Couldn't restore the backup: the save is as it was."));
 		ov_clear(&ov); Begin("note-2-lines", 6, 0, OV_UW - 6, OV_UH); menu_draw_note(&ov, note, 0); End(); Save("note_long");
 		// the error screen (main_ps3.c's Error_Screen, as it draws)
-		const char *emsgs[] = {"gbaforge.ini is format 3; this launcher reads format 2 (rebuild the PKG with a matching GBA Forge)", "rom.gba isn't a GBA ROM the core recognises"};
-		for (int e = 0; e < 2; e++) {
+		// every reason, in this language, as lang_error makes it (the longest ROM name a PKG can have)
+		const char *rom = "Pocket Hero Adventure - Deluxe Edition (Europe) (En,Fr,De).gba";
+		char err[512];
+		enum { REASONS = 23 };
+		for (int e = 0; e < REASONS; e++) {
 			char line[160];
+			switch (e) {
+			case 0: lang_error(err, sizeof err, N_("gbaforge.ini: %s = \"%s\" isn't a value it knows"), "[video] filter", "very-sharp-indeed"); break;
+			case 1: lang_error(err, sizeof err, N_("gbaforge.ini: %s is longer than 127 bytes"), "[game] title", ""); break;
+			case 2: lang_error(err, sizeof err, N_("gbaforge.ini: %s is empty"), "[game] title", ""); break;
+			case 3: lang_error(err, sizeof err, N_("gbaforge.ini: title_id \"%s\" isn't 4 capitals and 5 digits"), "GBAF0001X", ""); break;
+			case 4: lang_error(err, sizeof err, N_("gbaforge.ini: rom = \"%s\" must be a plain file name"), "../roms/pocket-hero-adventure.gba", ""); break;
+			case 5: lang_error(err, sizeof err, N_("gbaforge.ini: line %d can't be read"), 12); break;
+			case 6: lang_error(err, sizeof err, N_("gbaforge.ini: [gbaforge] format is missing")); break;
+			case 7: lang_error(err, sizeof err, N_("gbaforge.ini: [gbaforge] format isn't a plain number (rebuild the PKG with GBA Forge)")); break;
+			case 8: lang_error(err, sizeof err, N_("gbaforge.ini is format %d; this launcher reads format %d (rebuild the PKG with a matching GBA Forge)"), 3, 2); break;
+			case 9: lang_error(err, sizeof err, N_("gbaforge.ini: [game] title is missing")); break;
+			case 10: lang_error(err, sizeof err, N_("gbaforge.ini: [game] title_id is missing")); break;
+			case 11: lang_error(err, sizeof err, N_("out of memory for the ROM (%u bytes)"), 33554432u); break;
+			case 12: lang_error(err, sizeof err, N_("the ROM isn't a GBA, Game Boy or Game Boy Color game the emulator recognises")); break;
+			case 13: lang_error(err, sizeof err, N_("the emulator core didn't start")); break;
+			case 14: lang_error(err, sizeof err, N_("the ROM isn't a game the %s emulator recognises"), "GBC"); break;
+			case 15: lang_error(err, sizeof err, N_("the emulator couldn't load the ROM")); break;
+			case 16: lang_error(err, sizeof err, N_("the game's picture is %ux%u, more than %dx%d"), 256u, 224u, 240, 160); break;
+			case 17: lang_error(err, sizeof err, N_("gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).")); break;
+			case 18: lang_error(err, sizeof err, N_("%s isn't in USRDIR."), rom); break;
+			case 19: lang_error(err, sizeof err, N_("%s is %lld bytes: a ROM is 192 bytes to 32 MB."), rom, 33554433LL); break;
+			case 20: lang_error(err, sizeof err, N_("%s couldn't be read (%lld bytes; out of memory?)."), rom, 33554432LL); break;
+			case 21: lang_error(err, sizeof err, N_("%s isn't a GBA, Game Boy or Game Boy Color ROM."), rom); break;
+			default: snprintf(err, sizeof err, "%s", tr("The launcher couldn't tell which folder it was started from (no argv[0]).")); break;
+			}
+			const char *shown = lang_error_shown(err);
+			if (e < REASONS - 1 && strcmp(L, "en") && lang_has(L) && !strcmp(shown, err)) Issue("error %d not translated: \"%s\"", e, err);
 			ov_clear(&ov);
 			Begin("error-screen", 16, 16, OV_UW - 16, OV_UH - 6);
 			__wrap_ov_text(&ov, 16, 22, "GBA Forge for PS3", 0xffe7ecf3, 2);
 			__wrap_ov_text(&ov, 16, 46, tr("This game can't start:"), 0xffc9d1dc, 1);
-			int y = __wrap_ov_text_wrap(&ov, 16, 60, OV_UW - 32, emsgs[e], 0xfff0b860);
+			int y = __wrap_ov_text_wrap(&ov, 16, 60, OV_UW - 32, shown, 0xfff0b860);
 			__wrap_ov_text_wrap(&ov, 16, y + 8, OV_UW - 32, tr("Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR."), 0xff95a0af);
 			snprintf(line, sizeof(line), tr("Press %s or Start to return to the XMB."), text_ok() ? "\xe2\x9c\x95" : "X");
 			__wrap_ov_text(&ov, 16, OV_UH - 22, line, 0xffc9d1dc, 1);
-			End(); if (e == 0) Save("error");
+			End(); if (e == 19) Save("error");
 		}
 	}
 	printf(issues ? "\n%d FAILED (layout)\n" : "layout: 16 languages, every screen: all passed\n", issues);

@@ -24,6 +24,7 @@ caller copies the save out and writes it (atomically, off the emulation thread).
 #include <mgba-util/vfs.h>
 
 #include "emu.h"
+#include "lang.h"
 
 extern void plat_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 
@@ -142,18 +143,18 @@ int emu_init(const uint8_t *rom, size_t rom_size, const uint8_t *bios, size_t bi
 	mLogSetDefaultLogger(&logger);
 	framebuf = calloc(EMU_STRIDE * EMU_H, sizeof(uint32_t));
 	rom_copy = malloc(rom_size);
-	if (!framebuf || !rom_copy) { snprintf(err, errlen, "out of memory for the ROM (%u bytes)", (unsigned)rom_size); return Init_Failed(0); }
+	if (!framebuf || !rom_copy) { lang_error(err, errlen, N_("out of memory for the ROM (%u bytes)"), (unsigned)rom_size); return Init_Failed(0); }
 	memcpy(rom_copy, rom, rom_size);
 
 	// the system from the ROM's header: a GBA, or a Game Boy / Game Boy Color
 	int kind = emu_rom_kind(rom_copy, rom_size);
-	if (kind == EMU_NONE) { snprintf(err, errlen, "the ROM isn't a GBA, Game Boy or Game Boy Color game the emulator recognises"); return Init_Failed(0); }
+	if (kind == EMU_NONE) { lang_error(err, errlen, N_("the ROM isn't a GBA, Game Boy or Game Boy Color game the emulator recognises")); return Init_Failed(0); }
 	if (kind == EMU_GB && bios) { plat_log("emu: a Game Boy game: gba_bios.bin isn't for it (ignored)"); bios = NULL; }
 	system_name = kind == EMU_GBA ? "GBA" : rom_size > 0x143 && (rom_copy[0x143] & 0x80) ? "GBC" : "GB";
 	is_gb = kind == EMU_GB;
 	dmg_set = 0;
 	core = mCoreCreate(kind == EMU_GBA ? mPLATFORM_GBA : mPLATFORM_GB);
-	if (!core || !core->init(core)) { snprintf(err, errlen, "the emulator core didn't start"); return Init_Failed(0); }
+	if (!core || !core->init(core)) { lang_error(err, errlen, N_("the emulator core didn't start")); return Init_Failed(0); }
 	mCoreInitConfig(core, NULL);
 	struct mCoreOptions opts = {
 		.useBios = bios != NULL,
@@ -171,12 +172,12 @@ int emu_init(const uint8_t *rom, size_t rom_size, const uint8_t *bios, size_t bi
 
 	struct VFile *rvf = VFileFromMemory(rom_copy, rom_size);
 	if (!rvf || !core->isROM(rvf)) {
-		snprintf(err, errlen, "the ROM isn't a game the %s emulator recognises", system_name);
+		lang_error(err, errlen, N_("the ROM isn't a game the %s emulator recognises"), system_name);
 		if (rvf) rvf->close(rvf);
 		return Init_Failed(1);
 	}
 	rvf->seek(rvf, 0, SEEK_SET);
-	if (!core->loadROM(core, rvf)) { snprintf(err, errlen, "the emulator couldn't load the ROM"); return Init_Failed(1); }
+	if (!core->loadROM(core, rvf)) { lang_error(err, errlen, N_("the emulator couldn't load the ROM")); return Init_Failed(1); }
 
 	if (bios) {
 		bios_copy = malloc(bios_size);
@@ -196,7 +197,7 @@ int emu_init(const uint8_t *rom, size_t rom_size, const uint8_t *bios, size_t bi
 	// the picture's size (after the reset: a Game Boy's model is chosen then)
 	unsigned w = EMU_W, h = EMU_H;
 	core->desiredVideoDimensions(core, &w, &h);
-	if (w == 0 || h == 0 || w > EMU_W || h > EMU_H) { snprintf(err, errlen, "the game's picture is %ux%u, more than %dx%d", w, h, EMU_W, EMU_H); return Init_Failed(1); }
+	if (w == 0 || h == 0 || w > EMU_W || h > EMU_H) { lang_error(err, errlen, N_("the game's picture is %ux%u, more than %dx%d"), w, h, EMU_W, EMU_H); return Init_Failed(1); }
 	vid_w = (int)w;
 	vid_h = (int)h;
 	emu_audio_rate(48000.0 * GBA_FPS / 60.0);		// (a Game Boy's frame rate is the GBA's: 4194304 / 70224 Hz)

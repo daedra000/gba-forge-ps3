@@ -68,3 +68,26 @@ Max, hold	Maks., przytrzymaj
 ×%d, hold	×%d, przytrzymaj
 Fast-forward on	Przyspieszenie włączone
 Fast-forward off	Przyspieszenie wyłączone
+gbaforge.ini: %s = "%s" isn't a value it knows	gbaforge.ini: %s = "%s" to nieznana wartość
+gbaforge.ini: %s is longer than 127 bytes	gbaforge.ini: %s jest dłuższe niż 127 bajtów
+gbaforge.ini: %s is empty	gbaforge.ini: %s jest puste
+gbaforge.ini: title_id "%s" isn't 4 capitals and 5 digits	gbaforge.ini: title_id "%s" to nie 4 wielkie litery i 5 cyfr
+gbaforge.ini: rom = "%s" must be a plain file name	gbaforge.ini: rom = "%s" musi być zwykłą nazwą pliku
+gbaforge.ini: line %d can't be read	gbaforge.ini: nie można odczytać wiersza %d
+gbaforge.ini: [gbaforge] format is missing	gbaforge.ini: brak [gbaforge] format
+gbaforge.ini: [gbaforge] format isn't a plain number (rebuild the PKG with GBA Forge)	gbaforge.ini: [gbaforge] format nie jest zwykłą liczbą (utwórz PKG ponownie w GBA Forge)
+gbaforge.ini is format %d; this launcher reads format %d (rebuild the PKG with a matching GBA Forge)	gbaforge.ini ma format %d; ten launcher czyta format %d (utwórz PKG ponownie w pasującej wersji GBA Forge)
+gbaforge.ini: [game] title is missing	gbaforge.ini: brak [game] title
+gbaforge.ini: [game] title_id is missing	gbaforge.ini: brak [game] title_id
+out of memory for the ROM (%u bytes)	brak pamięci na ROM (%u bajtów)
+the ROM isn't a GBA, Game Boy or Game Boy Color game the emulator recognises	ROM nie jest grą GBA, Game Boy ani Game Boy Color rozpoznawaną przez emulator
+the emulator core didn't start	rdzeń emulatora się nie uruchomił
+the ROM isn't a game the %s emulator recognises	ROM nie jest grą rozpoznawaną przez emulator %s
+the emulator couldn't load the ROM	emulator nie mógł wczytać ROM-u
+the game's picture is %ux%u, more than %dx%d	obraz gry ma %ux%u, więcej niż %dx%d
+gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).	gbaforge.ini nie ma w USRDIR (zainstaluj PKG ponownie lub ponownie użyj Wyślij na PS3).
+%s isn't in USRDIR.	%s nie ma w USRDIR.
+%s is %lld bytes: a ROM is 192 bytes to 32 MB.	%s ma %lld bajtów: ROM ma od 192 bajtów do 32 MB.
+%s couldn't be read (%lld bytes; out of memory?).	nie można odczytać %s (%lld bajtów; brak pamięci?).
+%s isn't a GBA, Game Boy or Game Boy Color ROM.	%s nie jest ROM-em GBA, Game Boy ani Game Boy Color.
+The launcher couldn't tell which folder it was started from (no argv[0]).	Launcher nie mógł ustalić, z którego folderu został uruchomiony (brak argv[0]).
