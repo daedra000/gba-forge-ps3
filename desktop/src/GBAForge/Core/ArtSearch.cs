@@ -90,12 +90,24 @@ public static partial class ArtSearch
         return ParseDat(await File.ReadAllTextAsync(file, ct));
     }
 
+    // accented Latin letters and their plain ones (the app runs with invariant globalization, where
+    // string.Normalize doesn't take accents apart: "Pokémon" has to match "Pokemon" all the same)
+    const string Accented = "ÀÁÂÃÄÅàáâãäåĀāĂăĄąÇçĆćČčĎďĐđÈÉÊËèéêëĒēĖėĘęĚěÌÍÎÏìíîïĪīĮįİıŁłÑñŃńŇňÒÓÔÕÖØòóôõöøŌōŐőŘřŚśŠšŞşŤťÙÚÛÜùúûüŪūŮůŰűÝýÿŸŹźŻżŽž";
+    const string Plain    = "AAAAAAaaaaaaAaAaAaCcCcCcDdDdEEEEeeeeEeEeEeEeIIIIiiiiIiIiIiLlNnNnNnOOOOOOooooooOoOoRrSsSsSsTtUUUUuuuuUuUuUuYyyYZzZzZz";
+
     static string Fold(string s)
     {
         var sb = new StringBuilder();
-        foreach (char ch in s.Normalize(NormalizationForm.FormD))
-            if (char.IsLetterOrDigit(ch)) sb.Append(char.ToLowerInvariant(ch));
+        foreach (char raw in s)
+        {
+            int a = Accented.IndexOf(raw);
+            char ch = a >= 0 ? Plain[a] : raw;
+            if (ch is 'ß') sb.Append("ss");
+            else if (ch is 'æ' or 'Æ') sb.Append("ae");
+            else if (ch is 'œ' or 'Œ') sb.Append("oe");
+            else if (char.IsLetterOrDigit(ch)) sb.Append(char.ToLowerInvariant(ch));
             else if (sb.Length > 0 && sb[^1] != ' ') sb.Append(' ');
+        }
         return sb.ToString().Trim();
     }
 
@@ -153,16 +165,7 @@ public static partial class ArtSearch
     {
         var results = new List<ArtResult>();
         if (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(query)) return results;
-        async Task<JsonElement> Get(string path)
-        {
-            using var req = new HttpRequestMessage(HttpMethod.Get, GridBase + path);
-            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key.Trim());
-            using var resp = await Http.SendAsync(req, ct);
-            if (resp.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-                throw new ArtSearchException(L.T("SteamGridDB didn't accept the API key in Settings."));
-            resp.EnsureSuccessStatusCode();
-            return JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct)).RootElement.Clone();
-        }
+        Task<JsonElement> Get(string path) => GridGet(key, path, ct);
         var found = await Get("search/autocomplete/" + Uri.EscapeDataString(query.Trim()));
         foreach (var game in Items(found).Take(3))
         {
@@ -176,6 +179,60 @@ public static partial class ArtSearch
             else results.AddRange(ParseGridItems(await Get($"heroes/game/{id}"), name, "Hero").Take(8));
         }
         return results;
+    }
+
+    static async Task<JsonElement> GridGet(string key, string path, CancellationToken ct)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, GridBase + path);
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key.Trim());
+        using var resp = await Http.SendAsync(req, ct);
+        if (resp.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            throw new ArtSearchException(L.T("SteamGridDB didn't accept the API key in Settings."));
+        resp.EnsureSuccessStatusCode();
+        return JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct)).RootElement.Clone();
+    }
+
+    /// <summary>Two names for the same game: the same words, give or take one ("Pokémon Emerald" and
+    /// "Pokemon Emerald Version"), case, accents and punctuation aside.</summary>
+    public static bool SameGame(string a, string b)
+    {
+        var x = Fold(a).Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+        var y = Fold(b).Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+        if (x.Count == 0 || y.Count == 0) return false;
+        return (x.IsSubsetOf(y) && y.Count - x.Count <= 1) || (y.IsSubsetOf(x) && x.Count - y.Count <= 1);
+    }
+
+    /// <summary>Art for a game with nobody to pick: only what's surely this game's. SteamGridDB's (with a key)
+    /// when one of its games has this title's name (SameGame): logos for an icon, heroes for a background; then
+    /// libretro's for this ROM (by its CRC32 or game code: never a guess by words). Downloaded into the art
+    /// cache; null when nothing was found. A key SteamGridDB refuses is said (ArtSearchException).</summary>
+    public static async Task<string?> Auto(RomInfo rom, string title, string key, bool forIcon, CancellationToken ct = default)
+    {
+        var tries = new List<ArtResult>();
+        if (!string.IsNullOrWhiteSpace(key) && title.Trim().Length > 0)
+        {
+            try
+            {
+                var found = await GridGet(key, "search/autocomplete/" + Uri.EscapeDataString(title.Trim()), ct);
+                foreach (var game in Items(found).Take(5))
+                {
+                    string name = game.TryGetProperty("name", out var nm) ? nm.GetString() ?? "" : "";
+                    if (!SameGame(title, name) || !game.TryGetProperty("id", out var idp)) continue;
+                    int id = idp.GetInt32();
+                    tries.AddRange(ParseGridItems(await GridGet(key, forIcon ? $"logos/game/{id}" : $"heroes/game/{id}", ct), name, forIcon ? "Logo" : "Hero").Take(3));
+                    break;
+                }
+            }
+            catch (HttpRequestException) { }		// (SteamGridDB unreachable: libretro's may still be)
+        }
+        var dat = await Dat(rom.Platform, ct);
+        tries.AddRange(Libretro(rom.Platform, Match(dat, rom.Crc32, rom.GameCode, "", 3), forIcon));
+        foreach (var r in tries.Take(10))
+        {
+            try { return await Download(r, ct); }
+            catch (Exception e) when (e is ArtSearchException or HttpRequestException && !ct.IsCancellationRequested) { }		// (not there: the next)
+        }
+        return null;
     }
 
     static IEnumerable<JsonElement> Items(JsonElement root) =>

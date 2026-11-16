@@ -376,3 +376,26 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	制
 To send to a PS3, type its IP address in Settings.	要发送到 PS3，请在“设置”中填写它的 IP 地址。
 Show the PKG in its folder	在文件夹中显示 PKG
 Remove from the list	从列表中移除
+Find art for all games	为所有游戏查找图片
+Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	列表中没有自己图标或背景的游戏，会获得在线为其 ROM 找到的图片（来自 libretro，在设置中填写密钥后也来自 SteamGridDB）。
+Add your games first.	请先添加游戏。
+Every game already has its own icon and background.	每个游戏都已有自己的图标和背景。
+Stop finding art	停止查找
+Art found for {0}.	已为 {0} 找到图片。
+No art found for {0}: pick it with Search online.	未找到 {0} 的图片：请用“在线查找”选择。
+Finding art stopped.	已停止查找图片。
+Finding art for {0} game…	正在为 {0} 个游戏查找图片…
+Finding art for {0} games…	正在为 {0} 个游戏查找图片…
+Art found for {0} game.	已为 {0} 个游戏找到图片。
+Art found for {0} games.	已为 {0} 个游戏找到图片。
+{0} had none that's surely theirs.	{0} 个游戏没有确定属于它们的图片。
+Restore saves…	恢复存档…
+Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first.	“恢复存档”会把备份放回 PS3：选择一个带日期的文件夹（其中所有游戏）或一个游戏的文件夹。PS3 上现有的存档会先备份。
+Pick a backup: a dated folder (every game in it) or one game's folder.	选择一个备份：带日期的文件夹（其中所有游戏）或一个游戏的文件夹。
+No game's saves in {0}: pick a folder made by Back up.	{0} 中没有游戏存档：请选择由“备份”创建的文件夹。
+None of the games in that backup are on the PS3.	该备份中的游戏都不在 PS3 上。
+Put the saves from this backup back on the PS3?\n\n{0}\n\nTheir saves on the PS3 now are backed up to this PC first. Quit the game on the PS3 before you go on.	要把此备份中的存档放回 PS3 吗？\n\n{0}\n\n它们在 PS3 上的现有存档会先备份到这台电脑。继续之前请在 PS3 上退出游戏。
+Restoring saves…	正在恢复存档…
+Left out (not on the PS3, or another ROM there now): {0}.	已跳过（不在 PS3 上，或那里现在是另一个 ROM）：{0}。
+{0} game's saves are back on the PS3.	{0} 个游戏的存档已回到 PS3。
+{0} games' saves are back on the PS3.	{0} 个游戏的存档已回到 PS3。

@@ -376,3 +376,26 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	Ers
 To send to a PS3, type its IP address in Settings.	Um an eine PS3 zu senden, gib ihre IP-Adresse in den Einstellungen ein.
 Show the PKG in its folder	PKG im Ordner zeigen
 Remove from the list	Aus der Liste entfernen
+Find art for all games	Art für alle Spiele suchen
+Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	Jedes Spiel in der Liste ohne eigenes Symbol oder eigenen Hintergrund bekommt online gefundene Bilder für sein ROM (von libretro und, mit einem Schlüssel in den Einstellungen, von SteamGridDB).
+Add your games first.	Füge zuerst deine Spiele hinzu.
+Every game already has its own icon and background.	Jedes Spiel hat schon ein eigenes Symbol und einen eigenen Hintergrund.
+Stop finding art	Suche beenden
+Art found for {0}.	Bilder für {0} gefunden.
+No art found for {0}: pick it with Search online.	Keine Bilder für {0} gefunden: wähle sie mit „Online suchen“.
+Finding art stopped.	Bildersuche beendet.
+Finding art for {0} game…	Suche Bilder für {0} Spiel…
+Finding art for {0} games…	Suche Bilder für {0} Spiele…
+Art found for {0} game.	Bilder für {0} Spiel gefunden.
+Art found for {0} games.	Bilder für {0} Spiele gefunden.
+{0} had none that's surely theirs.	{0} hatten keine, die sicher zu ihnen gehören.
+Restore saves…	Spielstände zurückspielen…
+Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first.	„Spielstände zurückspielen“ bringt eine Sicherung zurück auf die PS3: wähle einen datierten Ordner (alle Spiele darin) oder den Ordner eines Spiels. Die Spielstände auf der PS3 werden vorher gesichert.
+Pick a backup: a dated folder (every game in it) or one game's folder.	Wähle eine Sicherung: einen datierten Ordner (alle Spiele darin) oder den Ordner eines Spiels.
+No game's saves in {0}: pick a folder made by Back up.	In {0} sind keine Spielstände: wähle einen Ordner, den „Sichern“ angelegt hat.
+None of the games in that backup are on the PS3.	Keines der Spiele in dieser Sicherung ist auf der PS3.
+Put the saves from this backup back on the PS3?\n\n{0}\n\nTheir saves on the PS3 now are backed up to this PC first. Quit the game on the PS3 before you go on.	Die Spielstände aus dieser Sicherung zurück auf die PS3 bringen?\n\n{0}\n\nIhre jetzigen Spielstände auf der PS3 werden zuerst auf diesem PC gesichert. Beende das Spiel auf der PS3, bevor du fortfährst.
+Restoring saves…	Spielstände werden zurückgespielt…
+Left out (not on the PS3, or another ROM there now): {0}.	Ausgelassen (nicht auf der PS3, oder dort jetzt ein anderes ROM): {0}.
+{0} game's saves are back on the PS3.	Die Spielstände von {0} Spiel sind wieder auf der PS3.
+{0} games' saves are back on the PS3.	Die Spielstände von {0} Spielen sind wieder auf der PS3.

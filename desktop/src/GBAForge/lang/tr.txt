@@ -376,3 +376,26 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	PKG
 To send to a PS3, type its IP address in Settings.	Bir PS3'e göndermek için IP adresini Ayarlar'a yazın.
 Show the PKG in its folder	PKG'yi klasöründe göster
 Remove from the list	Listeden kaldır
+Find art for all games	Tüm oyunlar için görsel bul
+Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	Listede kendi simgesi ya da arka planı olmayan her oyun, ROM'u için internette bulunan görselleri alır (libretro'dan ve Ayarlar'da bir anahtarla SteamGridDB'den).
+Add your games first.	Önce oyunlarını ekle.
+Every game already has its own icon and background.	Her oyunun zaten kendi simgesi ve arka planı var.
+Stop finding art	Aramayı durdur
+Art found for {0}.	{0} için görseller bulundu.
+No art found for {0}: pick it with Search online.	{0} için görsel bulunamadı: İnternette ara ile seç.
+Finding art stopped.	Görsel arama durduruldu.
+Finding art for {0} game…	{0} oyun için görsel aranıyor…
+Finding art for {0} games…	{0} oyun için görsel aranıyor…
+Art found for {0} game.	{0} oyun için görsel bulundu.
+Art found for {0} games.	{0} oyun için görsel bulundu.
+{0} had none that's surely theirs.	{0} oyunun kesinlikle kendine ait görseli yoktu.
+Restore saves…	Kayıtları geri yükle…
+Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first.	Kayıtları geri yükle, bir yedeği PS3'e geri koyar: tarihli bir klasör (içindeki tüm oyunlar) ya da tek bir oyunun klasörünü seç. PS3'teki kayıtlar önce yedeklenir.
+Pick a backup: a dated folder (every game in it) or one game's folder.	Bir yedek seç: tarihli bir klasör (içindeki tüm oyunlar) ya da tek bir oyunun klasörü.
+No game's saves in {0}: pick a folder made by Back up.	{0} içinde oyun kaydı yok: Yedekle ile oluşturulmuş bir klasör seç.
+None of the games in that backup are on the PS3.	O yedekteki oyunların hiçbiri PS3'te değil.
+Put the saves from this backup back on the PS3?\n\n{0}\n\nTheir saves on the PS3 now are backed up to this PC first. Quit the game on the PS3 before you go on.	Bu yedekteki kayıtlar PS3'e geri konsun mu?\n\n{0}\n\nPS3'teki mevcut kayıtları önce bu bilgisayara yedeklenir. Devam etmeden önce PS3'te oyundan çık.
+Restoring saves…	Kayıtlar geri yükleniyor…
+Left out (not on the PS3, or another ROM there now): {0}.	Dışarıda bırakıldı (PS3'te yok ya da orada artık başka bir ROM var): {0}.
+{0} game's saves are back on the PS3.	{0} oyunun kayıtları PS3'e geri döndü.
+{0} games' saves are back on the PS3.	{0} oyunun kayıtları PS3'e geri döndü.

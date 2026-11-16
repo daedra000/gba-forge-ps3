@@ -377,3 +377,26 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	Bua
 To send to a PS3, type its IP address in Settings.	Untuk mengirim ke PS3, ketik alamat IP-nya di Pengaturan.
 Show the PKG in its folder	Tampilkan PKG di foldernya
 Remove from the list	Hapus dari daftar
+Find art for all games	Cari gambar untuk semua game
+Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	Setiap game di daftar yang belum punya ikon atau latar sendiri mendapat gambar yang ditemukan online untuk ROM-nya (dari libretro dan, dengan kunci di Pengaturan, dari SteamGridDB).
+Add your games first.	Tambahkan game Anda dulu.
+Every game already has its own icon and background.	Setiap game sudah punya ikon dan latar sendiri.
+Stop finding art	Hentikan pencarian
+Art found for {0}.	Gambar ditemukan untuk {0}.
+No art found for {0}: pick it with Search online.	Tidak ada gambar untuk {0}: pilih dengan Cari online.
+Finding art stopped.	Pencarian gambar dihentikan.
+Finding art for {0} game…	Mencari gambar untuk {0} game…
+Finding art for {0} games…	Mencari gambar untuk {0} game…
+Art found for {0} game.	Gambar ditemukan untuk {0} game.
+Art found for {0} games.	Gambar ditemukan untuk {0} game.
+{0} had none that's surely theirs.	{0} tidak punya gambar yang pasti miliknya.
+Restore saves…	Pulihkan simpanan…
+Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first.	Pulihkan simpanan mengembalikan cadangan ke PS3: pilih folder bertanggal (semua game di dalamnya) atau folder satu game. Simpanan yang ada di PS3 dicadangkan dulu.
+Pick a backup: a dated folder (every game in it) or one game's folder.	Pilih cadangan: folder bertanggal (semua game di dalamnya) atau folder satu game.
+No game's saves in {0}: pick a folder made by Back up.	Tidak ada simpanan game di {0}: pilih folder yang dibuat oleh Cadangkan.
+None of the games in that backup are on the PS3.	Tidak ada game dari cadangan itu di PS3.
+Put the saves from this backup back on the PS3?\n\n{0}\n\nTheir saves on the PS3 now are backed up to this PC first. Quit the game on the PS3 before you go on.	Kembalikan simpanan dari cadangan ini ke PS3?\n\n{0}\n\nSimpanan mereka yang sekarang di PS3 dicadangkan dulu ke PC ini. Keluar dari game di PS3 sebelum melanjutkan.
+Restoring saves…	Memulihkan simpanan…
+Left out (not on the PS3, or another ROM there now): {0}.	Dilewati (tidak ada di PS3, atau sekarang ada ROM lain di sana): {0}.
+{0} game's saves are back on the PS3.	Simpanan {0} game kembali ke PS3.
+{0} games' saves are back on the PS3.	Simpanan {0} game kembali ke PS3.

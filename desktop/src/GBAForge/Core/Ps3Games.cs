@@ -13,6 +13,11 @@ public static partial class Ps3Games
 
     [GeneratedRegex("^[A-Z]{4}[0-9]{5}$")]
     private static partial Regex TitleIdName();
+    [GeneratedRegex(@"\[([A-Z]{4}[0-9]{5})\]$")]
+    private static partial Regex BackupFolderName();
+
+    /// <summary>Written into each game's backup folder: which game the saves are from (never sent back).</summary>
+    public const string BackupInfo = "gbaforge-backup.txt";
 
     /// <summary>The GBA Forge games on the PS3, by title. progress: 0..1 as the folders are looked at.</summary>
     public static async Task<List<InstalledGame>> List(string host, Action<double>? progress = null, CancellationToken ct = default)
@@ -51,7 +56,11 @@ public static partial class Ps3Games
         Action<string, double>? progress = null, CancellationToken ct = default)
     {
         games ??= await List(host, f => progress?.Invoke(L.T("Reading the PS3…"), 0.3 * f), ct);
-        string folder = Path.Combine(root, DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture));
+        // (a folder of its own: two backups in the same second don't share one, so the second, finding
+        // nothing and tidying up after itself, can't take the first's away)
+        string stamp = DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture);
+        string folder = Path.Combine(root, stamp);
+        for (int n = 2; Directory.Exists(folder) || File.Exists(folder); n++) folder = Path.Combine(root, $"{stamp} ({n})");
         using var ftp = new Ps3Ftp(host);
         await ftp.Connect(ct);
         int done = 0, files = 0;
@@ -77,7 +86,12 @@ public static partial class Ps3Games
                     await File.WriteAllBytesAsync(Path.Combine(dir, name), data, ct);
                     here++;
                 }
-                if (here > 0) { done++; files += here; }
+                if (here > 0)
+                {
+                    // (which game these are from: a restore checks it's still that ROM at that title ID)
+                    await File.WriteAllTextAsync(Path.Combine(dir, BackupInfo), $"title_id={g.TitleId}\ncrc32={g.Crc32}\ntitle={g.Title}\n", ct);
+                    done++; files += here;
+                }
             }
         }
         finally
@@ -87,6 +101,85 @@ public static partial class Ps3Games
         }
         progress?.Invoke("", 1);
         return new Backup(done, files, folder);
+    }
+
+    public sealed record Restore(int Games, int Files, List<string> Skipped);
+
+    /// <summary>A backup folder's games: the folder itself if it's one game's ("Title [ID]"), else each such
+    /// folder in it (a dated backup of several). Each with its title ID and the ROM's CRC32 if the backup says.</summary>
+    public static List<(string Dir, string TitleId, string Crc32)> BackupGames(string folder)
+    {
+        var found = new List<(string, string, string)>();
+        IEnumerable<string> dirs = BackupFolderName().IsMatch(Path.GetFileName(folder.TrimEnd('\\', '/'))) ? new[] { folder }
+            : Directory.Exists(folder) ? Directory.GetDirectories(folder).OrderBy(d => d, StringComparer.OrdinalIgnoreCase) : Enumerable.Empty<string>();
+        foreach (var d in dirs)
+        {
+            var m = BackupFolderName().Match(Path.GetFileName(d.TrimEnd('\\', '/')));
+            if (!m.Success) continue;
+            string crc = "";
+            string info = Path.Combine(d, BackupInfo);
+            if (File.Exists(info))
+                foreach (var line in File.ReadAllLines(info))
+                    if (line.StartsWith("crc32=", StringComparison.Ordinal)) crc = line[6..].Trim().ToUpperInvariant();
+            found.Add((d, m.Groups[1].Value, crc));
+        }
+        return found;
+    }
+
+    /// <summary>Puts backed-up saves back on the PS3: each game in the backup (BackupGames) that's installed
+    /// (games: what's on the PS3 now) and, where the backup says, still the same ROM. Every file is uploaded
+    /// beside the old one first, then swapped in, so a transfer cut off leaves the saves as they were.
+    /// Games not on the PS3, or with another ROM now, are skipped (their names returned).</summary>
+    public static async Task<Restore> RestoreSaves(string host, string folder, IReadOnlyList<InstalledGame> games,
+        Action<string, double>? progress = null, CancellationToken ct = default)
+    {
+        var backups = BackupGames(folder);
+        var skipped = new List<string>();
+        var bad = Path.GetInvalidFileNameChars();
+        using var ftp = new Ps3Ftp(host);
+        await ftp.Connect(ct);
+        int done = 0, files = 0;
+        for (int i = 0; i < backups.Count; i++)
+        {
+            var (dir, id, crc) = backups[i];
+            string label = Path.GetFileName(dir.TrimEnd('\\', '/'));
+            var g = games.FirstOrDefault(x => x.TitleId == id);
+            if (g == null || (crc.Length > 0 && !crc.Equals(g.Crc32, StringComparison.OrdinalIgnoreCase))) { skipped.Add(label); continue; }
+            progress?.Invoke(g.Title, (double)i / Math.Max(1, backups.Count));
+            var names = Directory.GetFiles(dir).Select(Path.GetFileName).OfType<string>()
+                .Where(n => n != BackupInfo && n.IndexOfAny(bad) < 0 && !n.EndsWith(".gbaforge-new", StringComparison.OrdinalIgnoreCase)
+                    && new FileInfo(Path.Combine(dir, n)).Length <= 64 << 20)
+                .ToList();
+            if (names.Count == 0) { skipped.Add(label); continue; }
+            string saves = $"{Root}/{id}/USRDIR/saves";
+            await ftp.MakeDirectory(saves);
+            // every file up first (next to the old ones), then each swapped in: the PS3 won't rename over a file
+            var up = new List<string>();
+            try
+            {
+                foreach (var n in names)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    up.Add(n);
+                    await ftp.Upload($"{saves}/{n}.gbaforge-new", await File.ReadAllBytesAsync(Path.Combine(dir, n), ct), null, ct);
+                }
+            }
+            catch
+            {
+                // (cut off before anything was swapped: the old saves stand; the new copies go)
+                foreach (var n in up) try { await ftp.Delete($"{saves}/{n}.gbaforge-new"); } catch (Exception) { }
+                throw;
+            }
+            foreach (var n in names)
+            {
+                await ftp.Delete($"{saves}/{n}");
+                await ftp.Rename($"{saves}/{n}.gbaforge-new", $"{saves}/{n}");
+            }
+            done++;
+            files += names.Count;
+        }
+        progress?.Invoke("", 1);
+        return new Restore(done, files, skipped);
     }
 
     /// <summary>Deletes a GBA Forge game from the PS3, its saves too. Refuses a folder that isn't one of ours.</summary>

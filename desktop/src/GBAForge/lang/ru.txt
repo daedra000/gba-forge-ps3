@@ -377,3 +377,26 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	С�
 To send to a PS3, type its IP address in Settings.	Чтобы отправлять на PS3, укажите её IP-адрес в настройках.
 Show the PKG in its folder	Показать PKG в папке
 Remove from the list	Убрать из списка
+Find art for all games	Найти обложки для всех игр
+Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	Каждая игра в списке без своего значка или фона получит изображения, найденные в сети для её ROM (из libretro и, с ключом в настройках, из SteamGridDB).
+Add your games first.	Сначала добавьте игры.
+Every game already has its own icon and background.	У каждой игры уже есть свой значок и фон.
+Stop finding art	Остановить поиск
+Art found for {0}.	Изображения для {0} найдены.
+No art found for {0}: pick it with Search online.	Для {0} изображений не найдено: выберите их через «Найти в сети».
+Finding art stopped.	Поиск изображений остановлен.
+Finding art for {0} game…	Поиск изображений для игр: {0}…
+Finding art for {0} games…	Поиск изображений для игр: {0}…
+Art found for {0} game.	Изображения найдены для игр: {0}.
+Art found for {0} games.	Изображения найдены для игр: {0}.
+{0} had none that's surely theirs.	Без точно подходящих изображений: {0}.
+Restore saves…	Восстановить сохранения…
+Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first.	«Восстановить сохранения» возвращает копию на PS3: выберите папку с датой (все игры в ней) или папку одной игры. Сохранения, которые сейчас на PS3, сначала копируются.
+Pick a backup: a dated folder (every game in it) or one game's folder.	Выберите копию: папку с датой (все игры в ней) или папку одной игры.
+No game's saves in {0}: pick a folder made by Back up.	В {0} нет сохранений игр: выберите папку, созданную кнопкой «Копия».
+None of the games in that backup are on the PS3.	Ни одной игры из этой копии нет на PS3.
+Put the saves from this backup back on the PS3?\n\n{0}\n\nTheir saves on the PS3 now are backed up to this PC first. Quit the game on the PS3 before you go on.	Вернуть на PS3 сохранения из этой копии?\n\n{0}\n\nИх нынешние сохранения на PS3 сначала копируются на этот ПК. Перед продолжением выйдите из игры на PS3.
+Restoring saves…	Восстановление сохранений…
+Left out (not on the PS3, or another ROM there now): {0}.	Пропущены (нет на PS3 или там теперь другой ROM): {0}.
+{0} game's saves are back on the PS3.	Сохранения вернулись на PS3 (игр: {0}).
+{0} games' saves are back on the PS3.	Сохранения вернулись на PS3 (игр: {0}).

@@ -377,3 +377,26 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	ا�
 To send to a PS3, type its IP address in Settings.	لإرسال الألعاب إلى PS3، اكتب عنوان IP الخاص به في الإعدادات.
 Show the PKG in its folder	إظهار حزمة PKG في مجلدها
 Remove from the list	إزالة من القائمة
+Find art for all games	البحث عن صور لكل الألعاب
+Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	كل لعبة في القائمة بلا أيقونة أو خلفية خاصة بها تحصل على صور يُعثر عليها على الإنترنت لملف ROM الخاص بها (من libretro، ومن SteamGridDB مع مفتاح في الإعدادات).
+Add your games first.	أضف ألعابك أولًا.
+Every game already has its own icon and background.	لكل لعبة أيقونة وخلفية خاصة بها بالفعل.
+Stop finding art	إيقاف البحث
+Art found for {0}.	عُثر على صور لـ {0}.
+No art found for {0}: pick it with Search online.	لم يُعثر على صور لـ {0}: اخترها عبر البحث على الإنترنت.
+Finding art stopped.	توقّف البحث عن الصور.
+Finding art for {0} game…	جارٍ البحث عن صور لـ {0} لعبة…
+Finding art for {0} games…	جارٍ البحث عن صور لـ {0} ألعاب…
+Art found for {0} game.	عُثر على صور لـ {0} لعبة.
+Art found for {0} games.	عُثر على صور لـ {0} ألعاب.
+{0} had none that's surely theirs.	{0} بلا صور مؤكدة تخصّها.
+Restore saves…	استعادة ملفات الحفظ…
+Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first.	تعيد استعادة ملفات الحفظ نسخة احتياطية إلى PS3: اختر مجلدًا مؤرخًا (كل الألعاب فيه) أو مجلد لعبة واحدة. تُنسخ ملفات الحفظ الموجودة على PS3 احتياطيًا أولًا.
+Pick a backup: a dated folder (every game in it) or one game's folder.	اختر نسخة احتياطية: مجلدًا مؤرخًا (كل الألعاب فيه) أو مجلد لعبة واحدة.
+No game's saves in {0}: pick a folder made by Back up.	لا توجد ملفات حفظ ألعاب في {0}: اختر مجلدًا أنشأه النسخ الاحتياطي.
+None of the games in that backup are on the PS3.	لا توجد أي لعبة من تلك النسخة الاحتياطية على PS3.
+Put the saves from this backup back on the PS3?\n\n{0}\n\nTheir saves on the PS3 now are backed up to this PC first. Quit the game on the PS3 before you go on.	هل تريد إعادة ملفات الحفظ من هذه النسخة الاحتياطية إلى PS3؟\n\n{0}\n\nتُنسخ ملفات حفظها الحالية على PS3 احتياطيًا إلى هذا الكمبيوتر أولًا. اخرج من اللعبة على PS3 قبل المتابعة.
+Restoring saves…	جارٍ استعادة ملفات الحفظ…
+Left out (not on the PS3, or another ROM there now): {0}.	تم تخطيها (غير موجودة على PS3، أو عليه الآن ملف ROM آخر): {0}.
+{0} game's saves are back on the PS3.	عادت ملفات حفظ {0} لعبة إلى PS3.
+{0} games' saves are back on the PS3.	عادت ملفات حفظ {0} ألعاب إلى PS3.

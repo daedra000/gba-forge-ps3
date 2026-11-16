@@ -377,3 +377,26 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	Cr�
 To send to a PS3, type its IP address in Settings.	Pour envoyer à une PS3, saisissez son adresse IP dans les Paramètres.
 Show the PKG in its folder	Afficher le PKG dans son dossier
 Remove from the list	Retirer de la liste
+Find art for all games	Chercher l'art de tous les jeux
+Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	Chaque jeu de la liste sans icône ni fond à lui reçoit des images trouvées en ligne pour sa ROM (celles de libretro et, avec une clé dans les Paramètres, de SteamGridDB).
+Add your games first.	Ajoutez d'abord vos jeux.
+Every game already has its own icon and background.	Chaque jeu a déjà sa propre icône et son propre fond.
+Stop finding art	Arrêter la recherche
+Art found for {0}.	Images trouvées pour {0}.
+No art found for {0}: pick it with Search online.	Aucune image trouvée pour {0} : choisissez-la avec Chercher en ligne.
+Finding art stopped.	Recherche d'images arrêtée.
+Finding art for {0} game…	Recherche d'images pour {0} jeu…
+Finding art for {0} games…	Recherche d'images pour {0} jeux…
+Art found for {0} game.	Images trouvées pour {0} jeu.
+Art found for {0} games.	Images trouvées pour {0} jeux.
+{0} had none that's surely theirs.	{0} n'en avaient aucune qui soit sûrement la leur.
+Restore saves…	Restaurer les sauvegardes…
+Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first.	Restaurer les sauvegardes remet une copie sur la PS3 : choisissez un dossier daté (tous les jeux qu'il contient) ou le dossier d'un jeu. Les sauvegardes présentes sur la PS3 sont copiées d'abord.
+Pick a backup: a dated folder (every game in it) or one game's folder.	Choisissez une copie : un dossier daté (tous les jeux qu'il contient) ou le dossier d'un jeu.
+No game's saves in {0}: pick a folder made by Back up.	Aucune sauvegarde de jeu dans {0} : choisissez un dossier créé par Sauvegarder.
+None of the games in that backup are on the PS3.	Aucun des jeux de cette copie n'est sur la PS3.
+Put the saves from this backup back on the PS3?\n\n{0}\n\nTheir saves on the PS3 now are backed up to this PC first. Quit the game on the PS3 before you go on.	Remettre les sauvegardes de cette copie sur la PS3 ?\n\n{0}\n\nLeurs sauvegardes actuelles sur la PS3 sont d'abord copiées sur ce PC. Quittez le jeu sur la PS3 avant de continuer.
+Restoring saves…	Restauration des sauvegardes…
+Left out (not on the PS3, or another ROM there now): {0}.	Laissés de côté (pas sur la PS3, ou une autre ROM s'y trouve maintenant) : {0}.
+{0} game's saves are back on the PS3.	Les sauvegardes de {0} jeu sont de retour sur la PS3.
+{0} games' saves are back on the PS3.	Les sauvegardes de {0} jeux sont de retour sur la PS3.

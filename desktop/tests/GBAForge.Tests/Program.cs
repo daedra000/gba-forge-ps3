@@ -233,6 +233,11 @@ Check(File.Exists(mres.OutputPath) && mres.Size > nres.Size, $"SND0.AT3 goes in 
     Check(hack.Count == 2 && hack.All(n => n.Contains("FireRed")), $"art: a ROM hack is found by the game code it kept ({hack.Count})");
     var words = ArtSearch.Match(games, 0, "", "mario luigi");
     Check(words.Count == 1 && words[0].StartsWith("Mario & Luigi"), "art: and any game by the words searched for");
+    var noWords = ArtSearch.Match(games, 0x12345678, "", "");
+    Check(noWords.Count == 0, "art: with no words (finding art for every game) only the ROM's own CRC32 or game code count, never a guess");
+    Check(ArtSearch.SameGame("Pokémon Emerald", "Pokemon Emerald Version") && ArtSearch.SameGame("Mario & Luigi: Superstar Saga", "Mario and Luigi Superstar Saga")
+        && !ArtSearch.SameGame("Mario", "Mario Kart Super Circuit") && !ArtSearch.SameGame("Pokemon Emerald", "Pokemon Ruby") && !ArtSearch.SameGame("", "Pokemon"),
+        $"art: a SteamGridDB game is taken for this one only by the same name, give or take a word ({ArtSearch.SameGame("Pokémon Emerald", "Pokemon Emerald Version")} {ArtSearch.SameGame("Mario & Luigi: Superstar Saga", "Mario and Luigi Superstar Saga")} {ArtSearch.SameGame("Mario", "Mario Kart Super Circuit")} {ArtSearch.SameGame("Pokemon Emerald", "Pokemon Ruby")})");
     Check(ArtSearch.ThumbFileName("Mario & Luigi: A/B?") == "Mario _ Luigi_ A_B_", "art: libretro's file names (&*/:`<>?\\| as _)");
     var lr = ArtSearch.Libretro("GBA", new[] { "Pokemon - FireRed Version (USA, Europe) (Rev 1)" }, forIcon: true);
     Check(lr.Count == 3 && lr[0].Kind == "Title screen" && lr[0].Url.Contains("Nintendo%20-%20Game%20Boy%20Advance/Named_Titles/") && lr[0].AltUrl != null && !lr[0].AltUrl!.Contains("Rev"),
@@ -473,6 +478,32 @@ else
         $"backup: a game's saves come off the PS3 whole, in its own folder ({bk.Games} games, {bk.Files} files in {bk.Folder})");
     var none = await Ps3Games.BackUpSaves(fake, new[] { new InstalledGame("GBAF09999", "Nothing", "00000000", false) }, bkRoot);
     Check(none.Games == 0 && !Directory.Exists(none.Folder), "backup: a game with no saves leaves no empty folder behind");
+    // restore: the backup's saves put back over what's on the PS3 now (the game played on meanwhile); the
+    // backup's own note isn't sent; a game not on the PS3, or with another ROM there now, is left alone
+    const string savPath = "/dev_hdd0/game/GBAF00003/USRDIR/saves/rom.sav";
+    using (var w = new Ps3Ftp(fake)) { await w.Connect(); await w.Upload(savPath, Enumerable.Repeat((byte)0x77, 32768).ToArray()); }
+    string gameBk = Directory.GetDirectories(bk.Folder).First(d => d.EndsWith("[GBAF00003]"));
+    Check(File.Exists(Path.Combine(gameBk, Ps3Games.BackupInfo)) && File.ReadAllText(Path.Combine(gameBk, Ps3Games.BackupInfo)).Contains("crc32="),
+        "backup: each game's folder says which ROM its saves are from");
+    var rs = await Ps3Games.RestoreSaves(fake, bk.Folder, onPs3);
+    var fr = (await State()).GetProperty("files");
+    Check(rs.Games == 1 && fr.GetProperty(savPath)[1].GetString() == Sha(Enumerable.Repeat((byte)0x42, 32768).ToArray())
+        && !fr.EnumerateObject().Any(f => f.Name.EndsWith(".gbaforge-new") || f.Name.EndsWith(Ps3Games.BackupInfo)),
+        $"restore: the backup's saves are back on the PS3, nothing else left there ({rs.Games} games, {rs.Files} files)");
+    string strange = Path.Combine(bkRoot, "elsewhere", "Pocket Hero [GBAF00003]");
+    Directory.CreateDirectory(strange);
+    File.WriteAllBytes(Path.Combine(strange, "rom.sav"), Enumerable.Repeat((byte)0x99, 32768).ToArray());
+    File.WriteAllText(Path.Combine(strange, Ps3Games.BackupInfo), "title_id=GBAF00003\ncrc32=DEADBEEF\n");
+    string notThere = Path.Combine(bkRoot, "elsewhere", "Not Installed [GBAF07777]");
+    Directory.CreateDirectory(notThere);
+    File.WriteAllBytes(Path.Combine(notThere, "rom.sav"), new byte[8192]);
+    var rs2 = await Ps3Games.RestoreSaves(fake, Path.GetDirectoryName(strange)!, onPs3);
+    Check(rs2.Games == 0 && rs2.Skipped.Count == 2 && (await State()).GetProperty("files").GetProperty(savPath)[1].GetString() == Sha(Enumerable.Repeat((byte)0x42, 32768).ToArray()),
+        $"restore: another ROM's saves at that title ID, or a game not on the PS3, are skipped ({string.Join(", ", rs2.Skipped)})");
+    File.Delete(Path.Combine(strange, Ps3Games.BackupInfo));
+    var rs3 = await Ps3Games.RestoreSaves(fake, strange, onPs3);
+    Check(rs3.Games == 1 && (await State()).GetProperty("files").GetProperty(savPath)[1].GetString() == Sha(Enumerable.Repeat((byte)0x99, 32768).ToArray()),
+        "restore: one game's folder picked on its own (an older backup, without a note) goes back by its title ID");
     try { await Ps3Games.Remove(fake, "HBRW00001"); Check(false, "ps3 games: another game's folder isn't removed"); }
     catch (Ps3Exception e) { Check((await State()).GetProperty("files").TryGetProperty("/dev_hdd0/game/HBRW00001/USRDIR/EBOOT.BIN", out _), "ps3 games: another game's folder isn't removed: " + e.Message); }
     await Ps3Games.Remove(fake, "GBAF00003");

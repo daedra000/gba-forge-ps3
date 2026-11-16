@@ -376,3 +376,26 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	Byg
 To send to a PS3, type its IP address in Settings.	For at sende til en PS3 skal du skrive dens IP-adresse under Indstillinger.
 Show the PKG in its folder	Vis PKG'en i dens mappe
 Remove from the list	Fjern fra listen
+Find art for all games	Find billeder til alle spil
+Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	Hvert spil på listen uden sit eget ikon eller sin egen baggrund får billeder fundet online til sin ROM (fra libretro og, med en nøgle i Indstillinger, fra SteamGridDB).
+Add your games first.	Tilføj dine spil først.
+Every game already has its own icon and background.	Alle spil har allerede deres eget ikon og baggrund.
+Stop finding art	Stop søgningen
+Art found for {0}.	Billeder fundet til {0}.
+No art found for {0}: pick it with Search online.	Ingen billeder fundet til {0}: vælg dem med Søg online.
+Finding art stopped.	Billedsøgning stoppet.
+Finding art for {0} game…	Finder billeder til {0} spil…
+Finding art for {0} games…	Finder billeder til {0} spil…
+Art found for {0} game.	Billeder fundet til {0} spil.
+Art found for {0} games.	Billeder fundet til {0} spil.
+{0} had none that's surely theirs.	{0} havde ingen, der med sikkerhed var deres.
+Restore saves…	Gendan gemte data…
+Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first.	Gendan gemte data lægger en sikkerhedskopi tilbage på PS3'en: vælg en dateret mappe (alle spil i den) eller ét spils mappe. De gemte data på PS3'en sikkerhedskopieres først.
+Pick a backup: a dated folder (every game in it) or one game's folder.	Vælg en sikkerhedskopi: en dateret mappe (alle spil i den) eller ét spils mappe.
+No game's saves in {0}: pick a folder made by Back up.	Ingen gemte data i {0}: vælg en mappe lavet med Sikkerhedskopiér.
+None of the games in that backup are on the PS3.	Ingen af spillene i den sikkerhedskopi er på PS3'en.
+Put the saves from this backup back on the PS3?\n\n{0}\n\nTheir saves on the PS3 now are backed up to this PC first. Quit the game on the PS3 before you go on.	Læg de gemte data fra denne sikkerhedskopi tilbage på PS3'en?\n\n{0}\n\nDeres nuværende gemte data på PS3'en sikkerhedskopieres først til denne pc. Afslut spillet på PS3'en, før du fortsætter.
+Restoring saves…	Gendanner gemte data…
+Left out (not on the PS3, or another ROM there now): {0}.	Udeladt (ikke på PS3'en, eller der er nu en anden ROM): {0}.
+{0} game's saves are back on the PS3.	Gemte data for {0} spil er tilbage på PS3'en.
+{0} games' saves are back on the PS3.	Gemte data for {0} spil er tilbage på PS3'en.

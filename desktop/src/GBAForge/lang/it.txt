@@ -376,3 +376,26 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	Cre
 To send to a PS3, type its IP address in Settings.	Per inviare a una PS3, scrivi il suo indirizzo IP nelle Impostazioni.
 Show the PKG in its folder	Mostra il PKG nella sua cartella
 Remove from the list	Rimuovi dall'elenco
+Find art for all games	Cerca immagini per tutti i giochi
+Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	Ogni gioco dell'elenco senza un'icona o uno sfondo propri riceve immagini trovate online per la sua ROM (di libretro e, con una chiave nelle Impostazioni, di SteamGridDB).
+Add your games first.	Aggiungi prima i tuoi giochi.
+Every game already has its own icon and background.	Ogni gioco ha già la sua icona e il suo sfondo.
+Stop finding art	Interrompi la ricerca
+Art found for {0}.	Immagini trovate per {0}.
+No art found for {0}: pick it with Search online.	Nessuna immagine trovata per {0}: sceglila con Cerca online.
+Finding art stopped.	Ricerca immagini interrotta.
+Finding art for {0} game…	Ricerca immagini per {0} gioco…
+Finding art for {0} games…	Ricerca immagini per {0} giochi…
+Art found for {0} game.	Immagini trovate per {0} gioco.
+Art found for {0} games.	Immagini trovate per {0} giochi.
+{0} had none that's surely theirs.	{0} non ne avevano nessuna sicuramente loro.
+Restore saves…	Ripristina salvataggi…
+Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first.	Ripristina salvataggi riporta una copia sulla PS3: scegli una cartella con data (tutti i giochi al suo interno) o la cartella di un gioco. I salvataggi presenti sulla PS3 vengono copiati prima.
+Pick a backup: a dated folder (every game in it) or one game's folder.	Scegli una copia: una cartella con data (tutti i giochi al suo interno) o la cartella di un gioco.
+No game's saves in {0}: pick a folder made by Back up.	Nessun salvataggio in {0}: scegli una cartella creata con Copia.
+None of the games in that backup are on the PS3.	Nessuno dei giochi di quella copia è sulla PS3.
+Put the saves from this backup back on the PS3?\n\n{0}\n\nTheir saves on the PS3 now are backed up to this PC first. Quit the game on the PS3 before you go on.	Riportare sulla PS3 i salvataggi di questa copia?\n\n{0}\n\nI loro salvataggi attuali sulla PS3 vengono prima copiati su questo PC. Esci dal gioco sulla PS3 prima di continuare.
+Restoring saves…	Ripristino dei salvataggi…
+Left out (not on the PS3, or another ROM there now): {0}.	Esclusi (non sulla PS3, o ora c'è un'altra ROM): {0}.
+{0} game's saves are back on the PS3.	I salvataggi di {0} gioco sono di nuovo sulla PS3.
+{0} games' saves are back on the PS3.	I salvataggi di {0} giochi sono di nuovo sulla PS3.

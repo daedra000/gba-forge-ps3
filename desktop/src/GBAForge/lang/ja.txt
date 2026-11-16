@@ -376,3 +376,26 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	PKG
 To send to a PS3, type its IP address in Settings.	PS3 に送るには、設定で PS3 の IP アドレスを入力してください。
 Show the PKG in its folder	PKG をフォルダーで表示
 Remove from the list	リストから削除
+Find art for all games	すべてのゲームのアートを探す
+Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	リストのうち専用のアイコンや背景がないゲームに、その ROM 用にオンラインで見つけた画像を設定します（libretro のもの、設定でキーがあれば SteamGridDB のもの）。
+Add your games first.	先にゲームを追加してください。
+Every game already has its own icon and background.	どのゲームにも専用のアイコンと背景があります。
+Stop finding art	検索を中止
+Art found for {0}.	{0} の画像が見つかりました。
+No art found for {0}: pick it with Search online.	{0} の画像は見つかりませんでした。「オンラインで探す」で選んでください。
+Finding art stopped.	画像の検索を中止しました。
+Finding art for {0} game…	{0} 本のゲームの画像を検索中…
+Finding art for {0} games…	{0} 本のゲームの画像を検索中…
+Art found for {0} game.	{0} 本のゲームの画像が見つかりました。
+Art found for {0} games.	{0} 本のゲームの画像が見つかりました。
+{0} had none that's surely theirs.	{0} 本は確実にそのゲームのものと言える画像がありませんでした。
+Restore saves…	セーブを復元…
+Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first.	「セーブを復元」はバックアップを PS3 に戻します。日付のフォルダー（中のすべてのゲーム）か、1 本のゲームのフォルダーを選んでください。PS3 にあるセーブは先にバックアップされます。
+Pick a backup: a dated folder (every game in it) or one game's folder.	バックアップを選んでください：日付のフォルダー（中のすべてのゲーム）か、1 本のゲームのフォルダー。
+No game's saves in {0}: pick a folder made by Back up.	{0} にゲームのセーブがありません。「バックアップ」で作ったフォルダーを選んでください。
+None of the games in that backup are on the PS3.	そのバックアップのゲームは PS3 にありません。
+Put the saves from this backup back on the PS3?\n\n{0}\n\nTheir saves on the PS3 now are backed up to this PC first. Quit the game on the PS3 before you go on.	このバックアップのセーブを PS3 に戻しますか？\n\n{0}\n\nPS3 にある今のセーブは先にこの PC にバックアップされます。続ける前に PS3 でゲームを終了してください。
+Restoring saves…	セーブを復元中…
+Left out (not on the PS3, or another ROM there now): {0}.	対象外（PS3 にない、または別の ROM になっている）：{0}。
+{0} game's saves are back on the PS3.	{0} 本のゲームのセーブを PS3 に戻しました。
+{0} games' saves are back on the PS3.	{0} 本のゲームのセーブを PS3 に戻しました。

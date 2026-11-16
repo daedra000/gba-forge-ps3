@@ -376,3 +376,26 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	Maa
 To send to a PS3, type its IP address in Settings.	Om naar een PS3 te sturen, typ je het IP-adres bij Instellingen.
 Show the PKG in its folder	PKG in de map tonen
 Remove from the list	Uit de lijst verwijderen
+Find art for all games	Art zoeken voor alle games
+Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	Elke game in de lijst zonder eigen pictogram of achtergrond krijgt online gevonden afbeeldingen voor zijn ROM (van libretro en, met een sleutel in Instellingen, van SteamGridDB).
+Add your games first.	Voeg eerst je games toe.
+Every game already has its own icon and background.	Elke game heeft al een eigen pictogram en achtergrond.
+Stop finding art	Stoppen met zoeken
+Art found for {0}.	Afbeeldingen gevonden voor {0}.
+No art found for {0}: pick it with Search online.	Geen afbeeldingen gevonden voor {0}: kies ze met Online zoeken.
+Finding art stopped.	Zoeken naar afbeeldingen gestopt.
+Finding art for {0} game…	Afbeeldingen zoeken voor {0} game…
+Finding art for {0} games…	Afbeeldingen zoeken voor {0} games…
+Art found for {0} game.	Afbeeldingen gevonden voor {0} game.
+Art found for {0} games.	Afbeeldingen gevonden voor {0} games.
+{0} had none that's surely theirs.	{0} hadden er geen die zeker van hen zijn.
+Restore saves…	Saves terugzetten…
+Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first.	Saves terugzetten zet een back-up terug op de PS3: kies een map met datum (alle games erin) of de map van één game. De saves op de PS3 worden eerst geback-upt.
+Pick a backup: a dated folder (every game in it) or one game's folder.	Kies een back-up: een map met datum (alle games erin) of de map van één game.
+No game's saves in {0}: pick a folder made by Back up.	Geen saves in {0}: kies een map die Back-up heeft gemaakt.
+None of the games in that backup are on the PS3.	Geen van de games in die back-up staat op de PS3.
+Put the saves from this backup back on the PS3?\n\n{0}\n\nTheir saves on the PS3 now are backed up to this PC first. Quit the game on the PS3 before you go on.	De saves uit deze back-up terugzetten op de PS3?\n\n{0}\n\nHun huidige saves op de PS3 worden eerst naar deze pc gekopieerd. Sluit de game op de PS3 af voordat je verdergaat.
+Restoring saves…	Saves terugzetten…
+Left out (not on the PS3, or another ROM there now): {0}.	Overgeslagen (niet op de PS3, of daar nu een andere ROM): {0}.
+{0} game's saves are back on the PS3.	De saves van {0} game staan weer op de PS3.
+{0} games' saves are back on the PS3.	De saves van {0} games staan weer op de PS3.

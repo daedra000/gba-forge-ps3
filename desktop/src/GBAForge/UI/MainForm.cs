@@ -34,6 +34,8 @@ public sealed partial class MainForm : Form
     readonly Btn addButton = new(L.T("Add games…"));
     readonly Btn buildAll = new(L.T("Build all"), Btn.Kind.Primary);
     readonly Btn sendAll = new(L.T("Send all to PS3"));
+    readonly Btn artAll = new(L.T("Find art for all games"), small: true);
+    CancellationTokenSource? artCts;		// Find art for all, while it runs
     readonly Btn cancel = new(L.T("Cancel"), Btn.Kind.Danger) { Visible = false };		// (while a build or send runs)
 
     // left: games, output, activity
@@ -521,6 +523,15 @@ public sealed partial class MainForm : Form
         artRow.Controls.Add(ArtColumn(L.T("Icon  ·  ICON0  320 × 176"), icon0, icon0Note, isIcon: true));
         artRow.Controls.Add(ArtColumn(L.T("Background  ·  PIC1  1920 × 1080"), pic1, pic1Note, isIcon: false));
         a.Controls.Add(artRow);
+        // every game's at once (not in the list's heading: there's no room there in most languages)
+        var allRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(0, Theme.S(16), 0, 0) };
+        artAll.Click += async (_, _) => await ArtForAll();
+        allRow.Controls.Add(artAll);
+        var allNote = Theme.Text(L.T("Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings)."), Theme.Small, Theme.Faint);
+        allNote.Margin = new Padding(Theme.S(4), Theme.S(1), 0, 0);
+        allNote.MaximumSize = new Size(Theme.S(W - 44) - artAll.Width - Theme.S(12), 0);
+        allRow.Controls.Add(allNote);
+        a.Controls.Add(allRow);
         // XMB music
         var music = Stack();
         music.Margin = new Padding(0, Theme.S(18), 0, 0);
@@ -991,6 +1002,63 @@ public sealed partial class MainForm : Form
         if (current == null) return;
         using var f = new ArtSearchForm(current.Rom, current.Job.Title, icon, settings.SteamGridDbKey ?? "");
         if (f.ShowDialog(this) == DialogResult.OK && f.PickedPath != null) SetArt(icon, f.PickedPath);
+    }
+
+    // every game without its own icon or background: art found online for it, where it's surely that game's
+    // (ArtSearch.Auto); what was chosen stays. Pressed again while it runs, it stops
+    async Task ArtForAll()
+    {
+        if (artCts != null) { artCts.Cancel(); return; }
+        if (busy) { Toast(L.T("Wait for the build or send to finish first."), false); return; }
+        var todo = items.Where(i => i.Status != ItemStatus.Error && (i.Job.Icon0Path == null || i.Job.Pic1Path == null)).ToList();
+        if (todo.Count == 0) { Toast(items.Count == 0 ? L.T("Add your games first.") : L.T("Every game already has its own icon and background."), true); return; }
+        artCts = new CancellationTokenSource();
+        var ct = artCts.Token;
+        artAll.Text = L.T("Stop finding art");
+        string key = settings.SteamGridDbKey ?? "";
+        int found = 0, none = 0;
+        Activity(L.N(todo.Count, "Finding art for {0} game…", "Finding art for {0} games…"));
+        try
+        {
+            foreach (var it in todo)
+            {
+                ct.ThrowIfCancellationRequested();
+                string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : it.Rom.InternalTitle;
+                bool got = false;
+                if (it.Job.Icon0Path == null && await ArtSearch.Auto(it.Rom, title, key, true, ct) is string icon && it.Job.Icon0Path == null)
+                { it.Job.Icon0Path = icon; got = true; }
+                if (it.Job.Pic1Path == null && await ArtSearch.Auto(it.Rom, title, key, false, ct) is string pic && it.Job.Pic1Path == null)
+                { it.Job.Pic1Path = pic; got = true; }
+                if (!items.Contains(it)) continue;		// (taken off the list meanwhile)
+                if (got)
+                {
+                    found++;
+                    if (it.Status is ItemStatus.Built or ItemStatus.Failed or ItemStatus.OnPs3) it.Status = ItemStatus.Ready;
+                    _ = MakeThumb(it);
+                    if (it == current) _ = RefreshArt();
+                    Refresh_();
+                    Activity("✓ " + L.T("Art found for {0}.", title));
+                }
+                else { none++; Activity(L.T("No art found for {0}: pick it with Search online.", title)); }
+            }
+            string m = L.N(found, "Art found for {0} game.", "Art found for {0} games.");
+            if (none > 0) m += "  " + L.N(none, "{0} had none that's surely theirs.", "{0} had none that's surely theirs.");
+            Toast(m, found > 0);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { Activity(L.T("Finding art stopped.")); }
+        catch (Exception e) when (!ct.IsCancellationRequested)
+        {
+            string m = e is ArtSearchException ? e.Message : e is HttpRequestException or TaskCanceledException or IOException
+                ? L.T("{0} couldn't be reached ({1}).", "libretro", e.Message.TrimEnd('.')) : ErrorLog.Describe("finding art for every game", e);
+            Toast(m, false);
+            Activity("✕ " + m);
+        }
+        finally
+        {
+            artCts.Dispose();
+            artCts = null;
+            artAll.Text = L.T("Find art for all games");
+        }
     }
 
     void SetArt(bool icon, string? path)

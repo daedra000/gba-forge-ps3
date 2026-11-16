@@ -377,3 +377,26 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	Cre
 To send to a PS3, type its IP address in Settings.	Para enviar a una PS3, escribe su dirección IP en Ajustes.
 Show the PKG in its folder	Mostrar el PKG en su carpeta
 Remove from the list	Quitar de la lista
+Find art for all games	Buscar arte para todos los juegos
+Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	Cada juego de la lista sin icono o fondo propio recibe imágenes encontradas en internet para su ROM (de libretro y, con una clave en Ajustes, de SteamGridDB).
+Add your games first.	Añade primero tus juegos.
+Every game already has its own icon and background.	Todos los juegos ya tienen su propio icono y fondo.
+Stop finding art	Dejar de buscar
+Art found for {0}.	Imágenes encontradas para {0}.
+No art found for {0}: pick it with Search online.	No se encontraron imágenes para {0}: elígelas con Buscar en internet.
+Finding art stopped.	Búsqueda de imágenes detenida.
+Finding art for {0} game…	Buscando imágenes para {0} juego…
+Finding art for {0} games…	Buscando imágenes para {0} juegos…
+Art found for {0} game.	Imágenes encontradas para {0} juego.
+Art found for {0} games.	Imágenes encontradas para {0} juegos.
+{0} had none that's surely theirs.	{0} no tenían ninguna que fuera seguro suya.
+Restore saves…	Restaurar partidas…
+Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first.	Restaurar partidas devuelve una copia a la PS3: elige una carpeta con fecha (todos sus juegos) o la carpeta de un juego. Antes se copian las partidas que haya en la PS3.
+Pick a backup: a dated folder (every game in it) or one game's folder.	Elige una copia: una carpeta con fecha (todos sus juegos) o la carpeta de un juego.
+No game's saves in {0}: pick a folder made by Back up.	No hay partidas en {0}: elige una carpeta creada con Copiar.
+None of the games in that backup are on the PS3.	Ninguno de los juegos de esa copia está en la PS3.
+Put the saves from this backup back on the PS3?\n\n{0}\n\nTheir saves on the PS3 now are backed up to this PC first. Quit the game on the PS3 before you go on.	¿Devolver a la PS3 las partidas de esta copia?\n\n{0}\n\nSus partidas actuales en la PS3 se copian antes a este PC. Sal del juego en la PS3 antes de continuar.
+Restoring saves…	Restaurando partidas…
+Left out (not on the PS3, or another ROM there now): {0}.	Omitidos (no están en la PS3, o ahora hay otra ROM): {0}.
+{0} game's saves are back on the PS3.	Las partidas de {0} juego vuelven a estar en la PS3.
+{0} games' saves are back on the PS3.	Las partidas de {0} juegos vuelven a estar en la PS3.

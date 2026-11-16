@@ -369,9 +369,15 @@ public sealed partial class MainForm
         all.Click += async (_, _) => await BackUpSaves(null);
         var openBk = new Btn(L.T("Open the backups folder"), Btn.Kind.Ghost);
         openBk.Click += (_, _) => OpenFolder(Ps3Games.DefaultBackupFolder());
+        var restore = new Btn(L.T("Restore saves…"), Btn.Kind.Ghost);
+        restore.Click += async (_, _) => await RestoreSaves();
         bkRow.Controls.Add(all);
+        bkRow.Controls.Add(restore);
         bkRow.Controls.Add(openBk);
         bk.Controls.Add(bkRow);
+        var rsNote = Para(L.T("Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first."), Theme.Faint, Theme.Small);
+        rsNote.Margin = new Padding(0, Theme.S(10), 0, 0);
+        bk.Controls.Add(rsNote);
         Section(stack, L.T("Save backups"), PageW).Controls.Add(bk);
         return page;
     }
@@ -405,6 +411,67 @@ public sealed partial class MainForm
             return null;
         }
         finally { if (mine) { ps3Working = false; if (ps3Read != null) ps3Read.Enabled = true; } }
+    }
+
+    // a backup (a dated folder, or one game's) back onto the PS3, the saves there now backed up first
+    async Task RestoreSaves()
+    {
+        string host = ps3.Box.Text.Trim();
+        if (ps3Working) return;
+        if (busy) { Toast(L.T("Wait for the build or send to finish first."), false); return; }
+        if (host.Length == 0) { Toast(L.T("Type your PS3's IP address in Settings first."), false); return; }
+        string start = Ps3Games.DefaultBackupFolder();
+        using var dlg = new FolderBrowserDialog
+        {
+            Description = L.T("Pick a backup: a dated folder (every game in it) or one game's folder."),
+            UseDescriptionForTitle = true,
+            ShowNewFolderButton = false,
+            InitialDirectory = Directory.Exists(start) ? start : "",
+        };
+        if (dlg.ShowDialog(this) != DialogResult.OK) return;
+        string folder = dlg.SelectedPath;
+        var inBackup = Ps3Games.BackupGames(folder);
+        if (inBackup.Count == 0) { Toast(L.T("No game's saves in {0}: pick a folder made by Back up.", folder), false); return; }
+        ps3Working = true;
+        ps3Read!.Enabled = false;
+        ps3Status!.Text = L.T("Reading the PS3…");
+        try
+        {
+            var games = await Task.Run(() => Ps3Games.List(host));
+            var these = games.Where(g => inBackup.Any(b => b.TitleId == g.TitleId)).ToList();
+            if (these.Count == 0)
+            {
+                string none = L.T("None of the games in that backup are on the PS3.");
+                ps3Status.Text = none;
+                Toast(none, false);
+                return;
+            }
+            string list = string.Join("\n", these.Select(g => $"  •  {g.Title} ({g.TitleId})"));
+            if (Theme.Ask(this, L.T("Put the saves from this backup back on the PS3?\n\n{0}\n\nTheir saves on the PS3 now are backed up to this PC first. Quit the game on the PS3 before you go on.", list), "GBA Forge for PS3",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            {
+                ps3Status.Text = "";
+                return;
+            }
+            // (what's there now first: if it can't be copied off, nothing is replaced)
+            if (await BackUpSaves(these, quiet: true) == null) return;
+            ps3Status.Text = L.T("Restoring saves…");
+            var r = await Task.Run(() => Ps3Games.RestoreSaves(host, folder, games));
+            string m = L.N(r.Games, "{0} game's saves are back on the PS3.", "{0} games' saves are back on the PS3.");
+            if (r.Skipped.Count > 0) m += "  " + L.T("Left out (not on the PS3, or another ROM there now): {0}.", string.Join(", ", r.Skipped));
+            ps3Status.Text = m;
+            Activity((r.Games > 0 ? "✓ " : "") + m);
+            Toast(m, r.Games > 0);
+        }
+        catch (Exception e)
+        {
+            string m = ErrorLog.Describe("restoring saves to the PS3", e);
+            ps3Status.Text = m;
+            Toast(m, false);
+            Activity("✕ " + m);
+        }
+        finally { ps3Working = false; ps3Read.Enabled = true; }
+        if (ps3Rows!.Controls.Count > 0) await ReadPs3();		// (each game's "has a save" as it is now)
     }
 
     async Task ReadPs3()
