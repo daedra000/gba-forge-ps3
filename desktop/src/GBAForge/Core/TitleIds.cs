@@ -1,0 +1,102 @@
+// Title and content IDs (docs/INTERFACE.md), and the record of IDs already built so two games
+// never share one (two PKGs with one title ID install over each other).
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+namespace GBAForge.Core;
+
+public static partial class TitleIds
+{
+    public const string Prefix = "GBAF";
+
+    [GeneratedRegex("^[A-Z]{4}[0-9]{5}$")]
+    private static partial Regex IdRegex();
+
+    public static bool IsValid(string id) => IdRegex().IsMatch(id);
+
+    /// <summary>GBAF + CRC32 mod 100000: the same ROM gets the same ID, so a rebuild updates in place.</summary>
+    public static string Default(uint crc32) => $"{Prefix}{crc32 % 100000:D5}";
+
+    /// <summary>UP0001-GBAF12345_00-GBAFORGEAXVE0000 (the 16-char label: GBAFORGE + game code + 0000).</summary>
+    public static string ContentId(string titleId, string gameCode)
+    {
+        string code = new string((gameCode ?? "").ToUpperInvariant().Where(c => (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')).ToArray());
+        if (code.Length != 4) code = "XXXX";
+        return $"UP0001-{titleId}_00-GBAFORGE{code}0000";
+    }
+
+    /// <summary>The next ID after this one that isn't taken (wraps within the prefix).</summary>
+    public static string NextFree(string id, Func<string, bool> taken)
+    {
+        string prefix = id[..4];
+        int n = int.Parse(id[4..]);
+        for (int i = 1; i <= 100000; i++)
+        {
+            string c = $"{prefix}{(n + i) % 100000:D5}";
+            if (!taken(c)) return c;
+        }
+        throw new InvalidOperationException("No free title ID left.");
+    }
+}
+
+/// <summary>gbaforge-titles.json: title ID → the game it was built for (next to the exe, or in %LOCALAPPDATA%\GBAForge).</summary>
+public sealed class TitleRegistry
+{
+    public sealed class Entry
+    {
+        public string Title { get; set; } = "";
+        public string Crc32 { get; set; } = "";
+        public string Built { get; set; } = "";
+    }
+
+    readonly string path;
+    public Dictionary<string, Entry> Entries { get; private set; } = new();
+
+    public TitleRegistry(string path)
+    {
+        this.path = path;
+        try
+        {
+            if (File.Exists(path))
+                Entries = JsonSerializer.Deserialize<Dictionary<string, Entry>>(File.ReadAllText(path)) ?? new();
+        }
+        catch (Exception)
+        {
+            Entries = new();   // (a damaged file only loses the duplicate check, not any game)
+        }
+    }
+
+    public static string DefaultPath()
+    {
+        string exeDir = AppContext.BaseDirectory;
+        string beside = Path.Combine(exeDir, "gbaforge-titles.json");
+        if (CanWrite(exeDir)) return beside;
+        string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GBAForge");
+        Directory.CreateDirectory(dir);
+        return Path.Combine(dir, "gbaforge-titles.json");
+    }
+
+    static bool CanWrite(string dir)
+    {
+        try
+        {
+            string probe = Path.Combine(dir, ".gbaforge-write-test");
+            File.WriteAllText(probe, "");
+            File.Delete(probe);
+            return true;
+        }
+        catch (Exception) { return false; }
+    }
+
+    /// <summary>Taken by a different game (the same ROM may reuse its own ID: that's an update).</summary>
+    public bool TakenByOther(string titleId, uint crc32) =>
+        Entries.TryGetValue(titleId, out var e) && !string.Equals(e.Crc32, crc32.ToString("X8"), StringComparison.OrdinalIgnoreCase);
+
+    public void Record(string titleId, string title, uint crc32)
+    {
+        Entries[titleId] = new Entry { Title = title, Crc32 = crc32.ToString("X8"), Built = DateTime.Now.ToString("yyyy-MM-dd HH:mm") };
+        string tmp = path + ".tmp";
+        File.WriteAllText(tmp, JsonSerializer.Serialize(Entries, new JsonSerializerOptions { WriteIndented = true }));
+        File.Move(tmp, path, true);
+    }
+}

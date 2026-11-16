@@ -1,0 +1,44 @@
+// gbaforge.ini as the launcher reads it (docs/INTERFACE.md, format 1). No inline comments are
+// written: everything after '=' is the value, so a title may contain # and ;.
+using System.Text;
+
+namespace GBAForge.Core;
+
+public enum ScaleMode { Integer, Fit, Stretch }
+public enum FilterMode { Nearest, Smooth, Lcd }
+public enum ButtonLayout { PlayStation, Nintendo }
+
+public sealed class GameOptions
+{
+    public ScaleMode Scale = ScaleMode.Fit;          // full height, 3:2 (the default players asked for)
+    public FilterMode Filter = FilterMode.Nearest;
+    public ButtonLayout Layout = ButtonLayout.PlayStation;
+}
+
+public static class GameConfig
+{
+    public const int Format = 1;
+
+    public static string Write(string title, string titleId, uint romCrc32, string gameCode, GameOptions o)
+    {
+        // one line each: a newline in the title would end the value
+        title = title.Replace("\r", " ").Replace("\n", " ").Trim();
+        var sb = new StringBuilder();
+        sb.Append("[gbaforge]\n");
+        sb.Append($"format = {Format}\n\n");
+        sb.Append("[game]\n");
+        sb.Append($"title = {title}\n");
+        sb.Append($"title_id = {titleId}\n");
+        sb.Append("rom = rom.gba\n");
+        sb.Append($"rom_crc32 = {romCrc32:X8}\n");
+        if (!string.IsNullOrEmpty(gameCode)) sb.Append($"game_code = {gameCode}\n");
+        sb.Append("\n[video]\n");
+        sb.Append($"scale = {o.Scale switch { ScaleMode.Integer => "integer", ScaleMode.Stretch => "stretch", _ => "fit" }}\n");
+        sb.Append($"filter = {o.Filter switch { FilterMode.Smooth => "smooth", FilterMode.Lcd => "lcd", _ => "nearest" }}\n");
+        sb.Append("\n[input]\n");
+        sb.Append($"layout = {(o.Layout == ButtonLayout.Nintendo ? "nintendo" : "ps")}\n");
+        sb.Append("\n[emu]\n");
+        sb.Append("bios = auto\n");
+        return sb.ToString();
+    }
+}

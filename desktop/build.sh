@@ -1,0 +1,61 @@
+#!/bin/sh
+# GBA Forge for Windows, built from WSL with the Windows .NET 10 SDK (dotnet.exe):
+#   sh desktop/build.sh            tests, then desktop/release/GBAForge-<ver>-win-x64.zip
+#   sh desktop/build.sh notest     skip the tests
+# The project is copied to %TEMP%\gbaforge-build first (dotnet.exe on a \\wsl$ path is slow and
+# trips over the spaces in this one). Needs the launcher built: sh launcher/build.sh
+set -e
+HERE=$(cd "$(dirname "$0")/.." && pwd)
+command -v cmd.exe > /dev/null || { echo "no cmd.exe: run this in WSL on Windows"; exit 1; }
+cmd.exe /c "dotnet --list-sdks" 2>/dev/null | grep -q '^10\.' || { echo "no .NET 10 SDK on Windows: winget install Microsoft.DotNet.SDK.10"; exit 1; }
+[ -f "$HERE/launcher/release/EBOOT.BIN" ] || { echo "build the launcher first: sh launcher/build.sh"; exit 1; }
+WTEMP=$(cmd.exe /c "echo %TEMP%" 2>/dev/null | tr -d '\r')
+STAGE_W="$WTEMP\\gbaforge-build"
+STAGE=$(wslpath -u "$STAGE_W")
+case "$STAGE" in */gbaforge-build) ;; *) echo "odd stage path $STAGE"; exit 1 ;; esac
+VER=$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' "$HERE/desktop/src/GBAForge/GBAForge.csproj")
+LVER=$(sed -n 's/.*LAUNCHER_VERSION "\([^"]*\)".*/\1/p' "$HERE/launcher/src/version.h")
+
+mkdir -p "$STAGE"
+rm -rf "$STAGE/src" "$STAGE/tests" "$STAGE/out"
+cp -r "$HERE/desktop/src" "$HERE/desktop/tests" "$STAGE/"
+
+if [ "$1" != notest ]; then
+	sh "$HERE/desktop/tests/make_golden.sh" "$STAGE/golden" > /dev/null
+	echo "== tests"
+	(cd "$STAGE" && cmd.exe /c "dotnet run -c Release --project tests\\GBAForge.Tests -- \"$STAGE_W\\golden\"" 2>&1 | tr -d '\r')
+	grep -q . "$STAGE/golden/out-ICON0.PNG" || { echo "tests didn't finish"; exit 1; }
+fi
+
+echo "== publish"
+(cd "$STAGE" && cmd.exe /c "dotnet publish src\\GBAForge -c Release -o out\\app" 2>&1 | tr -d '\r' | grep -E 'error|warn|->' || true)
+[ -f "$STAGE/out/app/GBAForge.exe" ] || { echo "publish failed"; exit 1; }
+
+# the portable folder: the exe, the launcher (+ launcher.json), the licences, a readme
+PKGDIR="$STAGE/out/GBAForge-$VER"
+rm -rf "$PKGDIR"
+mkdir -p "$PKGDIR/launcher/LICENSES" "$PKGDIR/LICENSES"
+cp "$STAGE/out/app/GBAForge.exe" "$PKGDIR/"
+cp "$HERE/launcher/release/EBOOT.BIN" "$PKGDIR/launcher/"
+cp "$HERE/launcher/LICENSES/"* "$PKGDIR/launcher/LICENSES/"
+SHA=$(sha1sum "$PKGDIR/launcher/EBOOT.BIN" | cut -d' ' -f1)
+printf '{ "launcher_version": "%s", "interface_format": 1, "eboot_sha1": "%s" }\n' "$LVER" "$SHA" > "$PKGDIR/launcher/launcher.json"
+cp "$HERE/desktop/LICENSES/"* "$PKGDIR/LICENSES/"
+cp "$HERE/launcher/LICENSES/"* "$PKGDIR/LICENSES/"
+cp "$HERE/desktop/README.txt" "$PKGDIR/README.txt"
+mkdir -p "$HERE/desktop/release"
+OUTZIP="$HERE/desktop/release/GBAForge-$VER-win-x64.zip"
+rm -f "$OUTZIP"
+(cd "$STAGE/out" && python3 -I -c "
+import os, sys, zipfile
+src, out = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+    for d, _, fs in os.walk(src):
+        for f in sorted(fs):
+            p = os.path.join(d, f)
+            z.write(p, os.path.relpath(p, os.path.dirname(src)))
+" "GBAForge-$VER" "$OUTZIP")
+rm -rf "$HERE/desktop/release/GBAForge-$VER"
+cp -r "$PKGDIR" "$HERE/desktop/release/"
+ls -la "$OUTZIP"
+echo "unpacked: $HERE/desktop/release/GBAForge-$VER/GBAForge.exe"

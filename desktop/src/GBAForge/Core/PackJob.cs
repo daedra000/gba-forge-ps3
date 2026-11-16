@@ -1,0 +1,107 @@
+// PackJob: one game → one PKG. Checks everything first, builds the package in memory, writes
+// it under a temporary name and renames it, so a failed build never leaves half a PKG.
+using System.Text;
+
+namespace GBAForge.Core;
+
+public sealed class GameJob
+{
+    public string RomPath = "";
+    public string Title = "";
+    public string TitleId = "";
+    public string? Icon0Path;       // null: default art
+    public string? Pic1Path;        // null: default art
+    public GameOptions Options = new();
+}
+
+public sealed class PackResult
+{
+    public string OutputPath = "";
+    public long Size;
+    public string ContentId = "";
+    public List<string> Warnings = new();
+}
+
+public static class PackJob
+{
+    public static string OutputName(string title, string titleId)
+    {
+        var bad = Path.GetInvalidFileNameChars();
+        string t = new string(title.Select(c => bad.Contains(c) ? '_' : c).ToArray()).Trim().TrimEnd('.');
+        if (t.Length == 0) t = "GBA game";
+        if (t.Length > 80) t = t[..80].Trim();
+        return $"{t} [{titleId}].pkg";
+    }
+
+    /// <summary>The reasons this job can't be built (empty: it can).</summary>
+    public static List<string> Check(GameJob job, TitleRegistry? registry, uint crc, IEnumerable<GameJob>? others = null)
+    {
+        var e = new List<string>();
+        string title = job.Title.Trim();
+        if (title.Length == 0) e.Add("The title is empty.");
+        else if (Encoding.UTF8.GetByteCount(title) > Sfo.TitleMaxBytes) e.Add($"The title is longer than {Sfo.TitleMaxBytes} bytes.");
+        if (!TitleIds.IsValid(job.TitleId)) e.Add($"Title ID \"{job.TitleId}\" must be 4 capital letters and 5 digits (e.g. GBAF01234).");
+        else
+        {
+            if (registry != null && registry.TakenByOther(job.TitleId, crc))
+                e.Add($"Title ID {job.TitleId} was already used for \"{registry.Entries[job.TitleId].Title}\": the two would install over each other.");
+            if (others != null && others.Any(o => !ReferenceEquals(o, job) && o.TitleId == job.TitleId))
+                e.Add($"Title ID {job.TitleId} is used by another game in this list.");
+        }
+        return e;
+    }
+
+    public static PackResult Build(GameJob job, LauncherBundle launcher, string outputFolder, TitleRegistry? registry,
+        Action<string, double>? progress = null)
+    {
+        void P(string what, double f) => progress?.Invoke(what, f);
+        var result = new PackResult();
+
+        P("Reading the ROM", 0.02);
+        var rom = RomInfo.Load(job.RomPath);
+        result.Warnings.AddRange(rom.Warnings);
+        var problems = Check(job, registry, rom.Crc32);
+        if (problems.Count > 0) throw new PackException(string.Join(" ", problems));
+        string title = job.Title.Trim();
+        byte[] romData = File.ReadAllBytes(job.RomPath);
+
+        P("Making the art", 0.10);
+        byte[] icon0 = job.Icon0Path != null ? Art.FitImage(job.Icon0Path, Art.Icon0W, Art.Icon0H, result.Warnings) : Art.DefaultIcon0(title);
+        byte[] pic1 = job.Pic1Path != null ? Art.FitImage(job.Pic1Path, Art.Pic1W, Art.Pic1H, result.Warnings) : Art.DefaultPic1(title);
+
+        P("Writing PARAM.SFO and gbaforge.ini", 0.20);
+        var tree = new SortedDictionary<string, byte[]?>(StringComparer.Ordinal)
+        {
+            ["ICON0.PNG"] = icon0,
+            ["PIC1.PNG"] = pic1,
+            ["PARAM.SFO"] = Sfo.Build(title, job.TitleId),
+            ["USRDIR"] = null,
+            ["USRDIR/EBOOT.BIN"] = launcher.Eboot,
+            ["USRDIR/rom.gba"] = romData,
+            ["USRDIR/gbaforge.ini"] = Encoding.UTF8.GetBytes(GameConfig.Write(title, job.TitleId, rom.Crc32, rom.GameCode, job.Options)),
+            ["USRDIR/LICENSES"] = null,
+        };
+        foreach (var (name, data) in launcher.Licenses) tree["USRDIR/LICENSES/" + name] = data;
+
+        result.ContentId = TitleIds.ContentId(job.TitleId, rom.GameCode);
+        P("Building the PKG", 0.25);
+        byte[] pkg = PkgBuilder.Build(PkgBuilder.FromTree(tree), result.ContentId, true, f => P("Encrypting the PKG", 0.25 + 0.65 * f));
+
+        P("Saving", 0.92);
+        Directory.CreateDirectory(outputFolder);
+        string outPath = Path.Combine(outputFolder, OutputName(title, job.TitleId));
+        string tmp = outPath + ".part";
+        File.WriteAllBytes(tmp, pkg);
+        File.Move(tmp, outPath, true);
+        registry?.Record(job.TitleId, title, rom.Crc32);
+        result.OutputPath = outPath;
+        result.Size = pkg.Length;
+        P("Done", 1.0);
+        return result;
+    }
+}
+
+public sealed class PackException : Exception
+{
+    public PackException(string message) : base(message) { }
+}

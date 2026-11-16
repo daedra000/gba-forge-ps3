@@ -1,0 +1,24 @@
+GBA Forge
+=========
+
+Packs a Game Boy Advance game you own into a PS3 package (.pkg). Each game installs as its own
+XMB icon on a PS3 with HEN or custom firmware and boots straight into the game.
+
+1. Unzip this folder anywhere and run GBAForge.exe. Keep the "launcher" folder next to it.
+2. Drop a .gba file on the window (or click "Choose .gba...").
+3. Check the title and title ID. Optionally drop your own ICON0 / PIC1 images on the previews;
+   otherwise GBA Forge draws plain ones from the title.
+4. Click "Build PKG". The package goes to the output folder shown at the top.
+5. Copy the .pkg to a USB stick (or /dev_hdd0/packages/) and install it with Package Manager.
+
+On the PS3: Cross/Circle are A/B, L1/R1 are L/R, hold R2 to fast-forward, L3 shows the frame
+rate, PS button > Quit Game returns to the XMB (the game's save is written first). Saves live in
+/dev_hdd0/game/<title ID>/USRDIR/saves/.
+
+Optional BIOS: GBA Forge uses mGBA's built-in BIOS. If you have a dump of your own GBA's BIOS,
+copy it as gba_bios.bin into the game's USRDIR over FTP. It is never included in a package.
+
+Updating a game: build it again with the same title ID. Delete the old one from the XMB first
+if you can (that also deletes its saves: copy USRDIR/saves off over FTP to keep them).
+
+Licences: LICENSES/. No games, BIOS files or box art are included or downloaded.
