@@ -196,10 +196,9 @@ Start  Select	Start  Select
 Start and Select	Start وSelect
 D-pad, left stick	أزرار الاتجاهات، العصا اليسرى
 the D-pad	أزرار الاتجاهات
-hold R2	اضغط مطولًا على R2
-fast-forward	التقديم السريع
+fast-forward (hold it, or set it to on/off in the pause menu)	التقديم السريع (اضغط مطولًا، أو اجعله تشغيل/إيقاف من قائمة الإيقاف المؤقت)
 tap L2, R3, or Start + Select	اضغط L2 أو R3 أو Start + Select
-the pause menu: save and load states, picture, language, reset, quit	قائمة الإيقاف المؤقت: حفظ الحالات وتحميلها، الصورة، اللغة، إعادة التشغيل، الخروج
+the pause menu: save and load states, picture, colours, fast-forward, language, reset, quit	قائمة الإيقاف المؤقت: حفظ الحالات وتحميلها، الصورة، الألوان، التقديم السريع، اللغة، إعادة التشغيل، الخروج
 hold R3 + L1 / R1	اضغط مطولًا على R3 + L1 / R1
 quick save / quick load	حفظ سريع / تحميل سريع
 show the frame rate	إظهار معدل الإطارات

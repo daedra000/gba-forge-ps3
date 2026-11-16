@@ -195,10 +195,9 @@ Start  Select	Start  Select
 Start and Select	Start e Select
 D-pad, left stick	Tasti direzionali, levetta sinistra
 the D-pad	i tasti direzionali
-hold R2	tieni premuto R2
-fast-forward	avanti veloce
+fast-forward (hold it, or set it to on/off in the pause menu)	avanti veloce (tieni premuto, o imposta attiva/disattiva nel menu di pausa)
 tap L2, R3, or Start + Select	premi L2, R3 o Start + Select
-the pause menu: save and load states, picture, language, reset, quit	il menu di pausa: salva e carica stati, immagine, lingua, reset, esci
+the pause menu: save and load states, picture, colours, fast-forward, language, reset, quit	il menu di pausa: salva e carica stati, immagine, colori, avanti veloce, lingua, reset, esci
 hold R3 + L1 / R1	tieni premuto R3 + L1 / R1
 quick save / quick load	salvataggio rapido / caricamento rapido
 show the frame rate	mostra i fotogrammi al secondo

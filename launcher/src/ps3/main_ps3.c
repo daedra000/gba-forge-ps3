@@ -2,7 +2,7 @@
 main_ps3.c: the launcher. Boots USRDIR/rom.gba straight into the game, no menus.
 
   USRDIR is where EBOOT.BIN was started from (argv[0]): one EBOOT serves every game's PKG.
-  Each frame: the pad -> the core runs a frame (4 while R2 is held) -> its sound into the
+  Each frame: the pad -> the core runs a frame (more when fast-forwarding: R2) -> its sound into the
   audio ring, at a rate nudged to keep the ring half full -> the picture on screen at the
   next vsync. The battery save is written by a thread of its own whenever mGBA says the
   game's writes have settled, and once more on the way out.
@@ -34,6 +34,7 @@ Buttons: see docs/INTERFACE.md. L3 shows/hides the frame rate. PS button > Quit 
 #include "../lang.h"
 #include "../rewind.h"
 #include "../text.h"
+#include "../colour.h"
 #include "ps3.h"
 
 #define ROM_MAX (32 * 1024 * 1024)
@@ -377,6 +378,55 @@ static void Picture_Save(void)
 	if (!n || !fs_write_atomic(path, text, (size_t)n)) plat_log("picture: couldn't write %s", path);
 }
 
+/*
+==================
+The menu's other choices (Colours, Fast-forward), kept for the game in saves/options.txt
+==================
+*/
+static options_t opts;
+static uint32_t *lcd_table;			// Original colours (a GBA or Game Boy Color game): built when first picked
+static int lcd_on;
+
+static void Options_Path(char *out, size_t size) { snprintf(out, size, "%s/saves/options.txt", usrdir); }
+
+static void Options_Load(void)
+{
+	char path[300];
+	size_t len;
+	options_defaults(&opts);
+	Options_Path(path, sizeof(path));
+	char *d = (char *)fs_read_all(path, &len);
+	if (!d) return;
+	char *t = realloc(d, len + 1);		// (NUL-terminated for the reader)
+	if (t) { t[len] = 0; options_read(t, &opts); d = t; }
+	free(d);
+	plat_log("options: shades %d look %d fast-forward %d%s", opts.shades, opts.look, opts.ff_speed, opts.ff_toggle ? " (toggle)" : "");
+}
+
+static void Options_Save(void)
+{
+	char path[300], text[96];
+	Options_Path(path, sizeof(path));
+	int n = options_write(text, sizeof(text), &opts);
+	if (!n || !fs_write_atomic(path, text, (size_t)n)) plat_log("options: couldn't write %s", path);
+}
+
+// the game's colours as picked: an original Game Boy's shades, or a GBA / Color game's screen
+static void Colours_Apply(void)
+{
+	if (emu_palettes()) { emu_set_palette(colour_shades[opts.shades % SHADES_COUNT]); lcd_on = 0; return; }
+	lcd_on = 0;
+	if (emu_super_game_boy() || opts.look != LOOK_ORIGINAL) return;
+	if (!lcd_table) {
+		uint64_t t0 = plat_time_us();
+		lcd_table = malloc(32768 * sizeof(uint32_t));
+		if (!lcd_table) { plat_log("colours: no memory for the LCD table"); return; }
+		colour_lcd_table(lcd_table, strcmp(emu_system(), "GBC") == 0);
+		plat_log("colours: LCD table made in %.0f ms", (plat_time_us() - t0) / 1000.0);
+	}
+	lcd_on = 1;
+}
+
 static int Start_Game(char *err, int errlen)
 {
 	char path[300];
@@ -397,6 +447,7 @@ static int Start_Game(char *err, int errlen)
 	plat_log("config: \"%s\" %s, rom %s, scale %d filter %d frame blend %d layout %d bios %d", cfg.title, cfg.title_id, cfg.rom,
 		cfg.scale, cfg.filter, cfg.frame_blend, cfg.layout, cfg.bios);
 	Picture_Load();
+	Options_Load();
 	video_set_mode(cfg.scale, cfg.filter);
 
 	Path(path, sizeof(path), cfg.rom);
@@ -488,6 +539,7 @@ static int Start_Game(char *err, int errlen)
 	emu_game_code(code);
 	plat_mark("core: mGBA 0.10.5, %s game \"%s\" %s, %dx%d, BIOS %s", emu_system(), title, code, emu_width(), emu_height(), emu_bios_used());
 	emu_set_clock(Local_Now);		// cartridge clocks in the console's local time
+	Colours_Apply();
 	return 1;
 }
 
@@ -507,6 +559,9 @@ TV without it. 0x00BBGGRR: each channel halved, the lost low bits added back whe
 */
 static uint32_t prev_frame[EMU_STRIDE * EMU_H], blend_frame[EMU_STRIDE * EMU_H];
 
+static const uint32_t *shown;		// the picture last shown (the menu keeps it, dimmed, behind)
+static uint32_t lcd_frame[EMU_STRIDE * EMU_H];
+
 static const uint32_t *Blend(const uint32_t *cur)
 {
 	int w = emu_width(), h = emu_height();		// (a Game Boy's picture: only its 160x144)
@@ -517,7 +572,18 @@ static const uint32_t *Blend(const uint32_t *cur)
 			o[x] = ((a[x] >> 1) & 0x7f7f7f7f) + ((b[x] >> 1) & 0x7f7f7f7f) + (a[x] & b[x] & 0x01010101);
 	}
 	return blend_frame;
-}		// frames in the ring we aim for (50 ms)
+}
+
+// the game's frame as it's shown: blended with the one before, in the LCD's colours, as picked
+static const uint32_t *Shown(void)
+{
+	const uint32_t *f = cfg.frame_blend ? Blend(emu_frame()) : emu_frame();
+	if (lcd_on && lcd_table) {
+		colour_apply(lcd_table, f, lcd_frame, emu_width(), emu_height(), EMU_STRIDE);
+		f = lcd_frame;
+	}
+	return f;
+}
 
 static void Draw_Fps(double fps, double emu_ms)
 {
@@ -633,6 +699,11 @@ static void Menu_Open(void)
 	menu.scale = cfg.scale;
 	menu.filter = cfg.filter;
 	menu.blend = cfg.frame_blend;
+	menu.colours = emu_palettes() ? COLOURS_SHADES : emu_super_game_boy() ? COLOURS_SGB : COLOURS_LOOK;
+	menu.shades = opts.shades;
+	menu.look = opts.look;
+	menu.ff_speed = opts.ff_speed;
+	menu.ff_toggle = opts.ff_toggle;
 	menu.language = picked_lang;
 	menu.languages_ok = text_bundled();
 	menu_open(&menu);
@@ -701,8 +772,28 @@ static int Load_State(int slot)
 	return 1;
 }
 
+static int ff_on;		// fast-forward turned on by R2 (ff_toggle)
+
+// the still picture behind the menu again, in colours just picked: for new shades, the game's frame drawn
+// again (one frame on, then back as it was: the game hasn't moved)
+static void Show_Again(void)
+{
+	if (emu_palettes()) {
+		size_t size = emu_state_size();
+		void *st = size ? malloc(size) : NULL;
+		if (st && emu_state_save(st)) {
+			emu_run_frame(0);
+			emu_state_load(st);
+			emu_audio_drop();
+			if (cfg.frame_blend) memcpy(prev_frame, emu_frame(), sizeof(prev_frame));		// (not mixed with the old shades)
+		}
+		free(st);
+	}
+	shown = Shown();
+}
+
 // one frame while the menu is up: the game is still, its last picture dimmed behind
-static void Menu_Frame(uint32_t buttons, const uint32_t *still, double fps, double ms)
+static void Menu_Frame(uint32_t buttons, double fps, double ms)
 {
 	switch (menu_input(&menu, buttons)) {
 	case MENU_SAVE: Save_State(menu.slot); break;
@@ -722,15 +813,26 @@ static void Menu_Frame(uint32_t buttons, const uint32_t *still, double fps, doub
 		Picture_Save();
 		break;
 	case MENU_LANGUAGE: Language_Picked(menu.language); break;
+	case MENU_OPTIONS: {
+		int recolour = opts.shades != menu.shades || opts.look != menu.look;
+		opts.shades = menu.shades;
+		opts.look = menu.look;
+		opts.ff_speed = menu.ff_speed;
+		if (opts.ff_toggle != menu.ff_toggle) ff_on = 0;
+		opts.ff_toggle = menu.ff_toggle;
+		if (recolour) { Colours_Apply(); Show_Again(); menu_last[0] = 0; }
+		Options_Save();
+		break;
+	}
 	default: break;
 	}
 	if (menu.open) {
 		char now[128];
-		snprintf(now, sizeof(now), "%d %d %d %d %d %d %s %.0f %s", menu.cursor, menu.slot, menu.reset_armed, menu.scale * 9 + menu.filter * 3 + menu.blend,
-			slots[menu.slot].used, (int)slots[menu.slot].saved, menu.msg, fps * 10, lang_code(0));
+		snprintf(now, sizeof(now), "%d %d %d %d %d %d %d %d %s %.0f %s", menu.cursor, menu.slot, menu.reset_armed, menu.scale * 9 + menu.filter * 3 + menu.blend,
+			menu.shades * 2 + menu.look, menu.ff_speed * 2 + menu.ff_toggle, slots[menu.slot].used, (int)slots[menu.slot].saved, menu.msg, fps * 10, lang_code(0));
 		if (strcmp(now, menu_last) || !ov.visible) { menu_draw(&menu, &ov, cfg.title, slots, tz_seconds, fps, ms); snprintf(menu_last, sizeof(menu_last), "%s", now); }
 	}
-	if (!video_frame(still, &ov)) usleep(1000000 / video_refresh_hz());
+	if (!video_frame(shown ? shown : emu_frame(), &ov)) usleep(1000000 / video_refresh_hz());
 }
 
 // returns how many frames were played
@@ -754,7 +856,7 @@ static unsigned Run(void)
 	double shown_fps = 0, shown_ms = 0;
 	uint64_t sec_start = win_start, sec_mark_us = 0;
 	unsigned sec_mark_drawn = 0, sec_mark_emu = 0;
-	const uint32_t *last_shown = NULL;
+	shown = NULL;
 	int hold_off = 1, r3_combo = 0, prev_r3 = 0;		// (hold_off: the button that answered a prompt isn't the game's)
 	// L2: a tap (let go within REWIND_HOLD frames) opens the menu; held, it rewinds (as R2 held
 	// fast-forwards). l2_block: an L2 that closed the menu does neither until it's let go
@@ -836,7 +938,7 @@ static unsigned Run(void)
 		int start_select = !menu.open && menu_combo(&combo, b, pressed, &game_b);
 		if (!menu.open && (l2_tap || (r3_released && !r3_combo) || start_select)) Menu_Open();
 		if (menu.open) {
-			Menu_Frame(b, last_shown ? last_shown : emu_frame(), shown_fps, shown_ms);
+			Menu_Frame(b, shown_fps, shown_ms);
 			if (!menu.open) {
 				ov_clear(&ov);
 				ov.visible = show_fps;
@@ -855,7 +957,12 @@ static unsigned Run(void)
 		else b = game_b;		// (a lone Start or Select held back a moment: menu_combo)
 		if (b & PAD_R3) b &= ~(PAD_L1 | PAD_R1);		// (the combo's L1/R1 aren't the game's L/R)
 
-		int ff = (b & PAD_R2) != 0;
+		// fast-forward: while R2 is held, or turned on and off by it (the menu's Fast-forward)
+		if (opts.ff_toggle && (pressed & b & PAD_R2)) {
+			ff_on = !ff_on;
+			Note(ff_on ? tr("Fast-forward on") : tr("Fast-forward off"), 1);
+		}
+		int ff = opts.ff_toggle ? ff_on : (b & PAD_R2) != 0;
 		// L2 held: the game steps back, a snapshot every other vsync (about twice as fast as it was
 		// played), silent; "Rewinding" shows while it does. Where it's let go, the game goes on from
 		int rewinding = rewind_ok && l2_frames >= REWIND_HOLD && !l2_block;
@@ -873,10 +980,16 @@ static unsigned Run(void)
 		frames_due += per_vsync;
 		int runs = (int)frames_due;
 		frames_due -= runs;
-		if (ff) runs *= 4;
-		if (rewinding) runs = 0;
+		// fast-forward: x2, x3, or as many as there's time for (Max); never more than ~14 ms of them a
+		// vsync, past the frames due, so the picture keeps up (a frame takes ~5 ms on a PS3)
+		int due = runs;
+		if (ff) runs *= opts.ff_speed ? opts.ff_speed : 16;
+		if (rewinding) runs = due = 0;
+		uint64_t run_start = plat_time_us();
 		for (int i = 0; i < runs; i++) {
-			if (cfg.frame_blend && i == runs - 1) memcpy(prev_frame, emu_frame(), sizeof(prev_frame));	// (the frame before the one shown)
+			if (ff && i >= due && plat_time_us() - run_start > 14000) { runs = i; break; }
+			// (the frame before the one shown; fast-forwarding, which one that is isn't known ahead)
+			if (cfg.frame_blend && (ff || i == runs - 1)) memcpy(prev_frame, emu_frame(), sizeof(prev_frame));
 			uint64_t t0 = plat_time_us();
 			emu_run_frame(keys);
 			uint64_t dt = plat_time_us() - t0;
@@ -929,8 +1042,8 @@ static unsigned Run(void)
 			if (note_frames > 0) menu_draw_note(&ov, note_text, note_ok);
 			ov.visible = show_fps || note_frames > 0;
 		}
-		last_shown = cfg.frame_blend ? Blend(emu_frame()) : emu_frame();
-		if (video_frame(last_shown, &ov)) {
+		shown = Shown();
+		if (video_frame(shown, &ov)) {
 			win_drawn++;
 		} else {
 			// not drawn (the system holds the display): keep to the display's rate ourselves

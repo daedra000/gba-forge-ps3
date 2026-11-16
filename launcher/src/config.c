@@ -134,6 +134,37 @@ int picture_write(char *out, int size, const int pick[3], int scale, int filter,
 	return n < size ? n : 0;
 }
 
+void options_defaults(options_t *o)
+{
+	o->shades = 0;
+	o->look = 0;
+	o->ff_speed = 0;		// (as before there was a choice: as fast as it goes, while R2 is held)
+	o->ff_toggle = 0;
+}
+
+void options_read(const char *text, options_t *o)
+{
+	while (text && *text) {
+		char name[16];
+		int v, used = 0;
+		if (sscanf(text, "%15s %d%n", name, &v, &used) == 2 && used > 0) {
+			if (!strcmp(name, "shades") && v >= 0 && v <= 2) o->shades = v;
+			else if (!strcmp(name, "look") && v >= 0 && v <= 1) o->look = v;
+			else if (!strcmp(name, "ff_speed") && (v == 2 || v == 3 || v == 0)) o->ff_speed = v;
+			else if (!strcmp(name, "ff_toggle") && (v == 0 || v == 1)) o->ff_toggle = v;
+		}
+		const char *nl = strchr(text, '\n');
+		if (!nl) break;
+		text = nl + 1;
+	}
+}
+
+int options_write(char *out, int size, const options_t *o)
+{
+	int n = snprintf(out, size, "shades %d\nlook %d\nff_speed %d\nff_toggle %d\n", o->shades, o->look, o->ff_speed, o->ff_toggle);
+	return n > 0 && n < size ? n : 0;
+}
+
 void config_defaults(config_t *c)
 {
 	memset(c, 0, sizeof(*c));

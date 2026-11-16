@@ -56,3 +56,16 @@ the emulator refused it	el emulador lo rechazó
 Language	Idioma
 Console's own	El de la consola
 Rewinding	Rebobinando
+Colours	Colores
+Fast-forward	Avance rápido
+Grey	Gris
+Green	Verde
+Pocket	Pocket
+Vivid	Vivos
+Original	Originales
+Max, toggle	Máx., alternar
+Max, hold	Máx., mantener
+×%d, toggle	×%d, alternar
+×%d, hold	×%d, mantener
+Fast-forward on	Avance rápido activado
+Fast-forward off	Avance rápido desactivado

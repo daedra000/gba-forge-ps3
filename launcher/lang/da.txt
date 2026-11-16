@@ -55,3 +55,16 @@ the emulator refused it	emulatoren afviste den
 Language	Sprog
 Console's own	Konsollens eget
 Rewinding	Spoler tilbage
+Colours	Farver
+Fast-forward	Hurtigt frem
+Grey	Grå
+Green	Grøn
+Pocket	Pocket
+Vivid	Levende
+Original	Original
+Max, toggle	Maks., til/fra
+Max, hold	Maks., hold
+×%d, toggle	×%d, til/fra
+×%d, hold	×%d, hold
+Fast-forward on	Hurtigt frem til
+Fast-forward off	Hurtigt frem fra

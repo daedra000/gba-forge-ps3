@@ -9,6 +9,7 @@ PC against tests/make_test_rom.py's ROM. Built and run by tests/run_host_tests.s
 
 #include "emu.h"
 #include "config.h"
+#include "colour.h"
 #include "ring.h"
 #include "statefile.h"
 #include "menu.h"
@@ -85,6 +86,36 @@ static void Test_Config(void)
 		CHECK(!picture_read(t, SCALE_INTEGER, FILTER_NEAREST, 1, got), "picture: a PKG rebuilt with other options wins over the old pick");
 		CHECK(!picture_read("7 0 1\n1 0 1\n", SCALE_FIT, FILTER_NEAREST, 1, got) && !picture_read("garbage", 1, 0, 1, got) && !picture_read("", 1, 0, 1, got),
 			"picture: a damaged file is ignored");
+	}
+	{
+		// saves/options.txt: written and read back; a damaged or out-of-range line keeps the default
+		options_t o, back;
+		char t[96];
+		options_defaults(&o);
+		CHECK(o.shades == SHADES_GREY && o.look == LOOK_VIVID && o.ff_speed == 0 && !o.ff_toggle, "options: defaults (grey, vivid, fast-forward as fast as it goes while held)");
+		o.shades = SHADES_POCKET; o.look = LOOK_ORIGINAL; o.ff_speed = 3; o.ff_toggle = 1;
+		int n = options_write(t, sizeof(t), &o);
+		options_defaults(&back);
+		options_read(t, &back);
+		CHECK(n > 0 && !memcmp(&o, &back, sizeof(o)), "options: kept for the game (%s)", t);
+		options_defaults(&back);
+		options_read("shades 7\nlook -1\nff_speed 4\nff_toggle 2\nnonsense\n\nfuture 3\nff_speed 2", &back);
+		CHECK(back.shades == 0 && back.look == 0 && back.ff_speed == 2 && back.ff_toggle == 0, "options: values out of range skipped, the good ones read");
+		options_read(NULL, &back);
+		options_read("", &back);
+	}
+	{
+		// the LCD's colours: black stays black, white is dimmed, a pure red is softened; a picture through the table
+		static uint32_t lut[32768], in[EMU_STRIDE * 2], out[EMU_STRIDE * 2];
+		colour_lcd_table(lut, 0);
+		uint32_t white = lut[32767], red = lut[31], mid = lut[16 | 16 << 5 | 16 << 10];
+		CHECK(lut[0] == 0 && white != 0xffffff && (white & 0xff) > 0xe0 && (mid & 0xff) < 0x60 && ((red >> 8) & 0xff) > 0 && (red & 0xff) > ((red >> 8) & 0xff),
+			"colour: a GBA's LCD: mid-tones darker, colours mixed (white %06x, grey %06x, red %06x)", (unsigned)white, (unsigned)mid, (unsigned)red);
+		colour_lcd_table(lut, 1);
+		CHECK(lut[0] == 0 && lut[32767] == 0xffffff, "colour: a Game Boy Color's LCD (white %06x)", (unsigned)lut[32767]);
+		in[0] = 0x00f8f8f8; in[1] = 0x000000f8; in[EMU_STRIDE] = 0x00f80000;
+		colour_apply(lut, in, out, 2, 2, EMU_STRIDE);
+		CHECK(out[0] == lut[32767] && out[1] == lut[31] && out[EMU_STRIDE] == lut[31 << 10], "colour: each pixel through the table (0x00BBGGRR)");
 	}
 	CHECK(!config_parse(&c, "[gbaforge]\nformat = 1abc\n[game]\ntitle = x\ntitle_id = GBAF00001\n", err, sizeof(err)), "config: format = 1abc refused: %s", err);
 	static const char *const crcs[] = {"0x1234567", "-1", "123456789", " 1234567", "1234567"};
@@ -189,10 +220,31 @@ static void Test_GameBoy(const char *gb_path, const char *gbc_path, const uint8_
 	CHECK(got && info.thumb[26 * THUMB_W + 2] == 0xff11161du && info.thumb[26 * THUMB_W + THUMB_W - 3] == 0xff11161du && info.thumb[26 * THUMB_W + THUMB_W / 2] != 0xff11161du,
 		"gb: the state's thumbnail is the picture in its own shape, bars beside it");
 	free(file);
+	// its shades: the picture (all the lightest, a blank screen) in the ones picked, at once and after a
+	// state loads (the state holds the shades it was saved with)
+	{
+		#define SHADE_IS(c, rgb) ((((c) >> 3) & 31) == (((rgb) >> 19) & 31) && (((c) >> 11) & 31) == (((rgb) >> 11) & 31) && (((c) >> 19) & 31) == (((rgb) >> 3) & 31))
+		CHECK(emu_palettes() && !emu_super_game_boy(), "gb: an original Game Boy game's shades can be picked");
+		emu_set_palette(colour_shades[SHADES_GREEN]);
+		emu_run_frame(0);
+		uint32_t c = emu_frame()[70 * EMU_STRIDE + 80];
+		CHECK(SHADE_IS(c, colour_shades[SHADES_GREEN][0]), "gb: green shades show (%08x)", (unsigned)c);
+		emu_set_palette(colour_shades[SHADES_POCKET]);
+		CHECK(emu_state_load(st), "gb: a state loads over picked shades");
+		emu_run_frame(0);
+		c = emu_frame()[70 * EMU_STRIDE + 80];
+		CHECK(SHADE_IS(c, colour_shades[SHADES_POCKET][0]), "gb: the picked shades stay after a state loads (%08x)", (unsigned)c);
+		emu_reset();
+		emu_run_frame(0);
+		c = emu_frame()[70 * EMU_STRIDE + 80];
+		CHECK(SHADE_IS(c, colour_shades[SHADES_POCKET][0]), "gb: and after a reset (%08x)", (unsigned)c);
+		#undef SHADE_IS
+	}
 	free(st);
 	emu_shutdown();
 	// a Game Boy Color game
 	CHECK(emu_init(gbc, n2, NULL, 0, NULL, 0, err, sizeof(err)) && !strcmp(emu_system(), "GBC") && emu_width() == 160, "gb: a Game Boy Color game starts, the system GBC (%s)", err);
+	CHECK(!emu_palettes() && !emu_super_game_boy(), "gb: a Color game has its own colours (no shades to pick)");
 	for (int f = 0; f < 10; f++) emu_run_frame(0);
 	emu_shutdown();
 	// a GBA BIOS given to a Game Boy game is left out, not refused
@@ -351,7 +403,7 @@ int main(int argc, char **argv)
 	menu_input(&m, 0);
 	menu_input(&m, PAD_RIGHT); menu_input(&m, 0);
 	CHECK(m.slot == 1, "menu: right picks slot 2");
-	for (int i = 0; i < 6; i++) { menu_input(&m, PAD_DOWN); menu_input(&m, 0); }
+	for (int i = 0; i < 8; i++) { menu_input(&m, PAD_DOWN); menu_input(&m, 0); }
 	CHECK(menu_input(&m, PAD_CROSS) == MENU_NOTHING && m.reset_armed, "menu: Reset asks first");
 	menu_input(&m, 0);
 	CHECK(menu_input(&m, PAD_CROSS) == MENU_RESET && !m.open, "menu: Reset on the second press, menu closed");
@@ -392,8 +444,26 @@ int main(int argc, char **argv)
 		#undef FRAME
 	}
 
+	// Colours: an original Game Boy game's three shades round; a GBA / Color game's Vivid, Original;
+	// a Super Game Boy game's own (nothing to change)
+	m.open = 1; m.cursor = 6; m.colours = COLOURS_SHADES; m.shades = 0;
+	menu_input(&m, 0);
+	CHECK(menu_input(&m, PAD_LEFT) == MENU_OPTIONS && m.shades == SHADES_POCKET, "menu: Colours left wraps to Pocket");
+	menu_input(&m, 0);
+	m.colours = COLOURS_LOOK; m.look = 0;
+	CHECK(menu_input(&m, PAD_CROSS) == MENU_OPTIONS && m.look == LOOK_ORIGINAL, "menu: Colours: Original");
+	menu_input(&m, 0);
+	m.colours = COLOURS_SGB;
+	CHECK(menu_input(&m, PAD_RIGHT) == MENU_NOTHING && m.look == LOOK_ORIGINAL, "menu: a Super Game Boy game's colours stay");
+	menu_input(&m, 0);
+	// Fast-forward: x2, x3, Max while held, then toggled
+	m.cursor = 7; m.ff_speed = 0; m.ff_toggle = 0;
+	CHECK(menu_input(&m, PAD_RIGHT) == MENU_OPTIONS && m.ff_speed == 2 && m.ff_toggle, "menu: Fast-forward after Max-hold: x2, toggle");
+	menu_input(&m, 0);
+	CHECK(menu_input(&m, PAD_LEFT) == MENU_OPTIONS && m.ff_speed == 0 && !m.ff_toggle, "menu: and back");
+	menu_input(&m, 0);
 	// Language: the console's, then each of the sixteen, round and round; inert without the fonts
-	m.cursor = 6; m.languages_ok = 1; m.language = 0;
+	m.cursor = 8; m.languages_ok = 1; m.language = 0;
 	menu_input(&m, 0);
 	CHECK(menu_input(&m, PAD_RIGHT) == MENU_LANGUAGE && m.language == 1, "menu: Language right picks the first language");
 	menu_input(&m, 0); menu_input(&m, PAD_LEFT); menu_input(&m, 0);

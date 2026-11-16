@@ -18,6 +18,9 @@ caller copies the save out and writes it (atomically, off the emulation thread).
 #include <mgba/core/blip_buf.h>
 #include <mgba/gba/core.h>
 #include <mgba/gb/core.h>
+#include <mgba/internal/gb/gb.h>
+#include <mgba/internal/gb/io.h>
+#include <mgba/internal/gb/video.h>
 #include <mgba-util/vfs.h>
 
 #include "emu.h"
@@ -116,6 +119,9 @@ static int Init_Failed(int inited)
 
 static int vid_w = EMU_W, vid_h = EMU_H;
 static const char *system_name = "GBA";
+static int is_gb;					// the core is mGBA's Game Boy one
+static int dmg_set;					// emu_set_palette was called: kept after a state loads too
+static uint32_t dmg_colours[4];
 
 int emu_rom_kind(const uint8_t *rom, size_t size)
 {
@@ -144,6 +150,8 @@ int emu_init(const uint8_t *rom, size_t rom_size, const uint8_t *bios, size_t bi
 	if (kind == EMU_NONE) { snprintf(err, errlen, "the ROM isn't a GBA, Game Boy or Game Boy Color game the emulator recognises"); return Init_Failed(0); }
 	if (kind == EMU_GB && bios) { plat_log("emu: a Game Boy game: gba_bios.bin isn't for it (ignored)"); bios = NULL; }
 	system_name = kind == EMU_GBA ? "GBA" : rom_size > 0x143 && (rom_copy[0x143] & 0x80) ? "GBC" : "GB";
+	is_gb = kind == EMU_GB;
+	dmg_set = 0;
 	core = mCoreCreate(kind == EMU_GBA ? mPLATFORM_GBA : mPLATFORM_GB);
 	if (!core || !core->init(core)) { snprintf(err, errlen, "the emulator core didn't start"); return Init_Failed(0); }
 	mCoreInitConfig(core, NULL);
@@ -226,6 +234,44 @@ void emu_game_code(char out[16])
 
 /*
 ==================
+An original Game Boy's four shades: the 12 entries mGBA keeps (background, then the two sprite
+palettes), each 0xRRGGBB. They're looked up when the game writes BGP / OBP0 / OBP1, so those are
+written again with what they hold now: the change shows at once
+==================
+*/
+static struct GB *Gb(void) { return core && is_gb ? (struct GB *)core->board : NULL; }
+
+int emu_palettes(void)
+{
+	struct GB *gb = Gb();
+	return gb && gb->model < GB_MODEL_SGB;		// (a Super Game Boy or a Color game has its own colours)
+}
+
+int emu_super_game_boy(void)
+{
+	struct GB *gb = Gb();
+	return gb && (gb->model & GB_MODEL_SGB) && gb->model < GB_MODEL_CGB;
+}
+
+static void Dmg_Refresh(void)
+{
+	struct GB *gb = Gb();
+	if (!dmg_set || !emu_palettes()) return;
+	for (unsigned i = 0; i < 12; i++) GBVideoSetPalette(&gb->video, i, dmg_colours[i & 3]);
+	GBVideoWritePalette(&gb->video, GB_REG_BGP, gb->memory.io[GB_REG_BGP]);
+	GBVideoWritePalette(&gb->video, GB_REG_OBP0, gb->memory.io[GB_REG_OBP0]);
+	GBVideoWritePalette(&gb->video, GB_REG_OBP1, gb->memory.io[GB_REG_OBP1]);
+}
+
+void emu_set_palette(const uint32_t colours[4])
+{
+	memcpy(dmg_colours, colours, sizeof(dmg_colours));
+	dmg_set = 1;
+	Dmg_Refresh();
+}
+
+/*
+==================
 Frames and sound
 ==================
 */
@@ -237,7 +283,7 @@ void emu_run_frame(uint32_t keys)
 
 const uint32_t *emu_frame(void) { return framebuf; }
 
-void emu_reset(void) { if (core) core->reset(core); }
+void emu_reset(void) { if (core) { core->reset(core); Dmg_Refresh(); } }
 
 static int64_t (*clock_fn)(void);
 static time_t Clock_Now(struct mRTCSource *src) { (void)src; return clock_fn ? (time_t)clock_fn() : time(0); }
@@ -310,4 +356,10 @@ Save states
 */
 size_t emu_state_size(void) { return core ? core->stateSize(core) : 0; }
 int emu_state_save(void *buf) { return core && core->saveState(core, buf); }
-int emu_state_load(const void *buf) { return core && core->loadState(core, buf); }
+// (a state holds the colours it was saved with: the picked shades again over them)
+int emu_state_load(const void *buf)
+{
+	if (!core || !core->loadState(core, buf)) return 0;
+	Dmg_Refresh();
+	return 1;
+}

@@ -195,10 +195,9 @@ Start  Select	Start  Select
 Start and Select	Start en Select
 D-pad, left stick	Richtingstoetsen, linker joystick
 the D-pad	de richtingstoetsen
-hold R2	R2 ingedrukt houden
-fast-forward	vooruitspoelen
+fast-forward (hold it, or set it to on/off in the pause menu)	vooruitspoelen (ingedrukt houden, of in het pauzemenu op aan/uit zetten)
 tap L2, R3, or Start + Select	tik L2, R3 of Start + Select
-the pause menu: save and load states, picture, language, reset, quit	het pauzemenu: states opslaan en laden, beeld, taal, resetten, afsluiten
+the pause menu: save and load states, picture, colours, fast-forward, language, reset, quit	het pauzemenu: states opslaan en laden, beeld, kleuren, vooruitspoelen, taal, resetten, afsluiten
 hold R3 + L1 / R1	R3 + L1 / R1 ingedrukt houden
 quick save / quick load	snel opslaan / snel laden
 show the frame rate	de framerate tonen

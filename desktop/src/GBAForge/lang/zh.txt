@@ -195,10 +195,9 @@ Start  Select	Start  Select
 Start and Select	Start 和 Select
 D-pad, left stick	方向键、左摇杆
 the D-pad	方向键
-hold R2	按住 R2
-fast-forward	快进
+fast-forward (hold it, or set it to on/off in the pause menu)	快进（按住，或在暂停菜单中设为开/关切换）
 tap L2, R3, or Start + Select	轻按 L2、R3 或 Start + Select
-the pause menu: save and load states, picture, language, reset, quit	暂停菜单：保存和读取即时存档、画面、语言、重置、退出
+the pause menu: save and load states, picture, colours, fast-forward, language, reset, quit	暂停菜单：保存和读取即时存档、画面、颜色、快进、语言、重置、退出
 hold R3 + L1 / R1	按住 R3 + L1 / R1
 quick save / quick load	快速保存 / 快速读取
 show the frame rate	显示帧率

@@ -56,3 +56,16 @@ the emulator refused it	رفضها المحاكي
 Language	اللغة
 Console's own	لغة الجهاز
 Rewinding	ترجيع
+Colours	الألوان
+Fast-forward	التقديم السريع
+Grey	رمادي
+Green	أخضر
+Pocket	Pocket
+Vivid	زاهية
+Original	الأصلية
+Max, toggle	الأقصى، تبديل
+Max, hold	الأقصى، ضغط مستمر
+×%d, toggle	×%d، تبديل
+×%d, hold	×%d، ضغط مستمر
+Fast-forward on	التقديم السريع مفعّل
+Fast-forward off	التقديم السريع متوقف

@@ -109,9 +109,9 @@ int main(int argc, char **argv)
 			for (int t = 0; t < 2; t++) for (int sc = 0; sc < 3; sc++) for (int fi = 0; fi < 3; fi++) for (int bl = 0; bl < 2; bl++)
 			for (int slot = 0; slot < 2; slot++) for (int arm = 0; arm < 2; arm++) for (int msg = 0; msg < 2; msg++) {
 				m.languages_ok = 1;
-				m.scale = sc; m.filter = fi; m.blend = bl; m.slot = slot; m.reset_armed = arm; m.cursor = arm ? 7 : 3;
+				m.scale = sc; m.filter = fi; m.blend = bl; m.slot = slot; m.reset_armed = arm; m.cursor = arm ? 9 : 3;
 				m.msg[0] = 0; if (msg) menu_message(&m, tr("Couldn't save the state"), 0);
-				Begin("menu", 22, 14, 298, 166);
+				Begin("menu", 22, 6, 298, 172);
 				menu_draw(&m, &ov, titles[t], sl, 0, 59.9, 13.2);
 				// (a long title is meant to be cut)
 				for (int i = 0; i < nb; i++) if (t == 1 && strstr(boxes[i].s, "The Legend")) boxes[i].s[0] = 0;
@@ -120,10 +120,19 @@ int main(int argc, char **argv)
 			}
 			// the Language item with each choice as its value (the console's, then the sixteen names)
 			for (int lg = 0; lg <= lang_choice_count; lg++) {
-				menu_t lm = {0}; lm.circle_confirms = circle; lm.languages_ok = 1; lm.language = lg; lm.cursor = 6;
-				Begin("menu-language", 22, 14, 298, 166);
+				menu_t lm = {0}; lm.circle_confirms = circle; lm.languages_ok = 1; lm.language = lg; lm.cursor = 8;
+				Begin("menu-language", 22, 6, 298, 172);
 				menu_draw(&lm, &ov, titles[0], sl, 0, 59.9, 13.2);
 				End();
+			}
+			// Colours and Fast-forward with each of their values (each item picked in turn)
+			for (int k = 0; k < 3; k++) for (int v = 0; v < 3; v++) for (int sp = 0; sp < 3; sp++) for (int tg = 0; tg < 2; tg++) {
+				menu_t om = {0}; om.circle_confirms = circle; om.languages_ok = 1;
+				om.colours = k; om.shades = v; om.look = v % 2; om.ff_speed = sp == 2 ? 0 : sp + 2; om.ff_toggle = tg; om.cursor = 6 + (v & 1);
+				Begin("menu-options", 22, 6, 298, 172);
+				menu_draw(&om, &ov, titles[0], sl, 0, 59.9, 13.2);
+				End();
+				if (!circle && k == COLOURS_SHADES && v == 1 && sp == 2 && !tg) Save("menu_options");
 			}
 			static uint32_t thumb[THUMB_W * THUMB_H];
 			char left[120], backup[120];
@@ -158,7 +167,7 @@ int main(int argc, char **argv)
 			menu_draw_note(&ov, note, 0);
 			End();
 			if (i == 2 || i == 11) Save(i == 2 ? "note" : "note_load");
-			{ menu_t m = {0}; menu_message(&m, note, 0); Begin("menu-message", 22, 14, 298, 166); menu_draw(&m, &ov, "Pocket Hero Adventure", sl, 0, 59.9, 13.2); End(); }
+			{ menu_t m = {0}; menu_message(&m, note, 0); Begin("menu-message", 22, 6, 298, 172); menu_draw(&m, &ov, "Pocket Hero Adventure", sl, 0, 59.9, 13.2); End(); }
 		}
 		snprintf(note, sizeof note, "%s %s", tr("Couldn't write the game's save. Is the PS3's hard disk full?"), tr("Couldn't restore the backup: the save is as it was."));
 		ov_clear(&ov); Begin("note-2-lines", 6, 0, OV_UW - 6, OV_UH); menu_draw_note(&ov, note, 0); End(); Save("note_long");

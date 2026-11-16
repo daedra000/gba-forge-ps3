@@ -215,7 +215,7 @@ These are fully specified in [`INTERFACE.md`](INTERFACE.md). In summary:
   | B | ○ | ✕ |
   | L / R | L1 / R1 | L1 / R1 |
   | Start / Select | Start / Select | Start / Select |
-  | Fast-forward | hold R2 (up to ×4, audio muted) | same |
+  | Fast-forward | R2, held or on/off (×2, ×3 or Max; audio muted) | same |
   | Pause menu | **L2** or **R3** (the PS button stays the system's own menu, and its Quit Game saves first) | same |
 
   (□/△ are unused by default rather than being turbo, since turbo isn't on the list.)

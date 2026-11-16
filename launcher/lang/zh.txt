@@ -55,3 +55,16 @@ the emulator refused it	模拟器拒绝加载
 Language	语言
 Console's own	主机语言
 Rewinding	倒带中
+Colours	颜色
+Fast-forward	快进
+Grey	灰色
+Green	绿色
+Pocket	Pocket
+Vivid	鲜艳
+Original	原始
+Max, toggle	最大，切换
+Max, hold	最大，按住
+×%d, toggle	×%d，切换
+×%d, hold	×%d，按住
+Fast-forward on	快进已开启
+Fast-forward off	快进已关闭

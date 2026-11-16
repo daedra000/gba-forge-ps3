@@ -196,10 +196,9 @@ Start  Select	Start  Select
 Start and Select	Start dan Select
 D-pad, left stick	D-pad, stik kiri
 the D-pad	D-pad
-hold R2	tahan R2
-fast-forward	percepat
+fast-forward (hold it, or set it to on/off in the pause menu)	percepat (tahan, atau atur ke aktif/nonaktif di menu jeda)
 tap L2, R3, or Start + Select	ketuk L2, R3, atau Start + Select
-the pause menu: save and load states, picture, language, reset, quit	menu jeda: simpan dan muat state, tampilan, bahasa, mulai ulang, keluar
+the pause menu: save and load states, picture, colours, fast-forward, language, reset, quit	menu jeda: simpan dan muat state, tampilan, warna, percepat, bahasa, mulai ulang, keluar
 hold R3 + L1 / R1	tahan R3 + L1 / R1
 quick save / quick load	simpan cepat / muat cepat
 show the frame rate	tampilkan frame rate

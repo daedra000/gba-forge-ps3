@@ -37,4 +37,15 @@ int config_parse(config_t *c, const char *text, char *err, int errlen);
 int picture_read(const char *text, int scale, int filter, int blend, int pick[3]);
 int picture_write(char *out, int size, const int pick[3], int scale, int filter, int blend);
 
+// saves/options.txt: the pause menu's other choices, kept for the game. "name value" lines (an unknown
+// name, or a value out of range, is skipped: its default stays)
+//   shades 0..2    an original Game Boy game's (colour.h's SHADES_*)
+//   look 0..1      a GBA or Game Boy Color game's (LOOK_*)
+//   ff_speed 2|3|0 fast-forward: the game's frames a frame shown (0: as many as there's time for)
+//   ff_toggle 0|1  R2 turns it on and off (else: while held)
+typedef struct { int shades, look, ff_speed, ff_toggle; } options_t;
+void options_defaults(options_t *o);
+void options_read(const char *text, options_t *o);
+int options_write(char *out, int size, const options_t *o);
+
 #endif

@@ -137,10 +137,32 @@ static void Stress_Menu(void)
 		menu_action_t a = menu_input(&m, b);
 		actions += a != MENU_NOTHING;
 		if (!m.open) menu_open(&m);
-		if (m.cursor < 0 || m.cursor >= 9 || m.slot < 0 || m.slot >= STATE_SLOTS || m.scale < 0 || m.scale > 2 || m.filter < 0 || m.filter > 2
-			|| m.language < 0 || m.language > lang_choice_count) bad++;
+		if (m.cursor < 0 || m.cursor >= 11 || m.slot < 0 || m.slot >= STATE_SLOTS || m.scale < 0 || m.scale > 2 || m.filter < 0 || m.filter > 2
+			|| m.language < 0 || m.language > lang_choice_count || m.shades < 0 || m.shades > 2 || m.look < 0 || m.look > 1
+			|| (m.ff_speed != 0 && m.ff_speed != 2 && m.ff_speed != 3) || (m.ff_toggle & ~1)) bad++;
+		if (f % 20000 == 0) m.colours = (f / 20000) % 3;
 	}
 	CHECK(bad == 0, "menu: 200000 random frames, cursor/slot/options always in range (%d actions)", actions);
+	{
+		// saves/options.txt: random text, every value always in range
+		static char txt[512];
+		int wrong = 0;
+		static const char *const words[] = {"shades ", "look ", "ff_speed ", "ff_toggle ", "-", "\n", "9999999999", "2", "3", " ", "\t"};
+		for (int i = 0; i < 20000; i++) {
+			int n = 0, len = R() % 500;
+			while (n < len) {
+				const char *w = (R() & 1) ? words[R() % (sizeof(words) / sizeof(words[0]))] : NULL;
+				if (w) { int k = (int)strlen(w); if (n + k >= len) break; memcpy(txt + n, w, k); n += k; }
+				else txt[n++] = (char)(R() % 255 + 1);
+			}
+			txt[n] = 0;
+			options_t o;
+			options_defaults(&o);
+			options_read(txt, &o);
+			if (o.shades < 0 || o.shades > 2 || o.look < 0 || o.look > 1 || (o.ff_speed != 0 && o.ff_speed != 2 && o.ff_speed != 3) || (o.ff_toggle & ~1)) wrong++;
+		}
+		CHECK(wrong == 0, "options: 20000 random files, every value in range");
+	}
 	{
 		// rewind: random pushes, pops and clears against a model of what should come back
 		enum { SZ = 8192, KEEP = 64 };

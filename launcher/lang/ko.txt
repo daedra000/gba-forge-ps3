@@ -55,3 +55,16 @@ the emulator refused it	에뮬레이터가 거부했습니다
 Language	언어
 Console's own	본체 언어
 Rewinding	되감는 중
+Colours	색상
+Fast-forward	빨리 감기
+Grey	회색
+Green	녹색
+Pocket	포켓
+Vivid	생생하게
+Original	원본
+Max, toggle	최대, 전환
+Max, hold	최대, 누르는 동안
+×%d, toggle	×%d, 전환
+×%d, hold	×%d, 누르는 동안
+Fast-forward on	빨리 감기 켜기
+Fast-forward off	빨리 감기 끄기

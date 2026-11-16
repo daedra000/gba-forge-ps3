@@ -55,3 +55,16 @@ the emulator refused it	エミュレーターが読み込めませんでした
 Language	言語
 Console's own	本体の言語
 Rewinding	巻き戻し中
+Colours	色
+Fast-forward	早送り
+Grey	グレー
+Green	グリーン
+Pocket	ポケット
+Vivid	鮮やか
+Original	オリジナル
+Max, toggle	最大・切り替え
+Max, hold	最大・長押し
+×%d, toggle	×%d・切り替え
+×%d, hold	×%d・長押し
+Fast-forward on	早送り オン
+Fast-forward off	早送り オフ

@@ -56,3 +56,16 @@ the emulator refused it	o emulador o recusou
 Language	Idioma
 Console's own	O do console
 Rewinding	Retrocedendo
+Colours	Cores
+Fast-forward	Avanço rápido
+Grey	Cinza
+Green	Verde
+Pocket	Pocket
+Vivid	Vivas
+Original	Originais
+Max, toggle	Máx., alternar
+Max, hold	Máx., segurar
+×%d, toggle	×%d, alternar
+×%d, hold	×%d, segurar
+Fast-forward on	Avanço rápido ligado
+Fast-forward off	Avanço rápido desligado

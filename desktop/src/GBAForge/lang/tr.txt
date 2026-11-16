@@ -195,10 +195,9 @@ Start  Select	Start  Select
 Start and Select	Start ve Select
 D-pad, left stick	Yön tuşları, sol çubuk
 the D-pad	yön tuşları
-hold R2	R2'yi basılı tutun
-fast-forward	hızlı ileri
+fast-forward (hold it, or set it to on/off in the pause menu)	hızlı ileri (basılı tutun ya da duraklatma menüsünden aç/kapa yapın)
 tap L2, R3, or Start + Select	L2'ye dokunun, R3 veya Start + Select
-the pause menu: save and load states, picture, language, reset, quit	duraklatma menüsü: durum kaydetme ve yükleme, görüntü, dil, yeniden başlatma, çıkış
+the pause menu: save and load states, picture, colours, fast-forward, language, reset, quit	duraklatma menüsü: durum kaydetme ve yükleme, görüntü, renkler, hızlı ileri, dil, yeniden başlatma, çıkış
 hold R3 + L1 / R1	R3 + L1 / R1'i basılı tutun
 quick save / quick load	hızlı kayıt / hızlı yükleme
 show the frame rate	kare hızını göster

@@ -196,10 +196,9 @@ Start  Select	Start  Select
 Start and Select	Start y Select
 D-pad, left stick	Botones de dirección, joystick izquierdo
 the D-pad	la cruceta
-hold R2	mantén R2
-fast-forward	avance rápido
+fast-forward (hold it, or set it to on/off in the pause menu)	avance rápido (mantenlo, o ponlo en activar/desactivar en el menú de pausa)
 tap L2, R3, or Start + Select	pulsa L2, R3 o Start + Select
-the pause menu: save and load states, picture, language, reset, quit	el menú de pausa: guardar y cargar estados, imagen, idioma, reiniciar, salir
+the pause menu: save and load states, picture, colours, fast-forward, language, reset, quit	el menú de pausa: guardar y cargar estados, imagen, colores, avance rápido, idioma, reiniciar, salir
 hold R3 + L1 / R1	mantén R3 + L1 / R1
 quick save / quick load	guardado rápido / carga rápida
 show the frame rate	mostrar los FPS

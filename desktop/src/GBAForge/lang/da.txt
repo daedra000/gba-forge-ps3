@@ -195,10 +195,9 @@ Start  Select	Start  Select
 Start and Select	Start og Select
 D-pad, left stick	Retningsknapper, venstre stik
 the D-pad	retningsknapperne
-hold R2	hold R2
-fast-forward	spol frem
+fast-forward (hold it, or set it to on/off in the pause menu)	spol frem (hold den, eller sæt den til til/fra i pausemenuen)
 tap L2, R3, or Start + Select	tryk L2, R3 eller Start + Select
-the pause menu: save and load states, picture, language, reset, quit	pausemenuen: gem og indlæs tilstande, billede, sprog, genstart, afslut
+the pause menu: save and load states, picture, colours, fast-forward, language, reset, quit	pausemenuen: gem og indlæs tilstande, billede, farver, spol frem, sprog, genstart, afslut
 hold R3 + L1 / R1	hold R3 + L1 / R1
 quick save / quick load	hurtig gem / hurtig indlæsning
 show the frame rate	vis billedhastigheden

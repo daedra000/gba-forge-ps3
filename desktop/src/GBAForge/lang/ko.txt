@@ -195,10 +195,9 @@ Start  Select	Start  Select
 Start and Select	Start와 Select
 D-pad, left stick	방향 버튼, 왼쪽 스틱
 the D-pad	방향 버튼
-hold R2	R2 길게 누르기
-fast-forward	빨리 감기
+fast-forward (hold it, or set it to on/off in the pause menu)	빨리 감기 (길게 누르기, 또는 일시 정지 메뉴에서 켜기/끄기로 설정)
 tap L2, R3, or Start + Select	L2 짧게 누르기, R3 또는 Start + Select
-the pause menu: save and load states, picture, language, reset, quit	일시 정지 메뉴: 상태 저장/불러오기, 화면, 언어, 리셋, 종료
+the pause menu: save and load states, picture, colours, fast-forward, language, reset, quit	일시 정지 메뉴: 상태 저장/불러오기, 화면, 색상, 빨리 감기, 언어, 리셋, 종료
 hold R3 + L1 / R1	R3 + L1 / R1 길게 누르기
 quick save / quick load	빠른 저장 / 빠른 불러오기
 show the frame rate	프레임 레이트 표시

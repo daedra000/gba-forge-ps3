@@ -125,9 +125,9 @@ public sealed partial class MainForm
             ("L1  R1", L.T("L and R")),
             (L.T("Start  Select"), L.T("Start and Select")),
             (L.T("D-pad, left stick"), L.T("the D-pad")),
-            (L.T("hold R2"), L.T("fast-forward")),
+            ("R2", L.T("fast-forward (hold it, or set it to on/off in the pause menu)")),
             (L.T("hold L2"), L.T("rewind (back a little way)")),
-            (L.T("tap L2, R3, or Start + Select"), L.T("the pause menu: save and load states, picture, language, reset, quit")),
+            (L.T("tap L2, R3, or Start + Select"), L.T("the pause menu: save and load states, picture, colours, fast-forward, language, reset, quit")),
             (L.T("hold R3 + L1 / R1"), L.T("quick save / quick load")),
             ("L3", L.T("show the frame rate")),
             (L.T("PS button > Quit Game"), L.T("back to the XMB (the game saves first)"))));

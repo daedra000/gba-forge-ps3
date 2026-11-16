@@ -268,12 +268,11 @@ Start  Select	Start  Select
 Start and Select	Start and Select
 D-pad, left stick	D-pad, left stick
 the D-pad	the D-pad
-hold R2	hold R2
-fast-forward	fast-forward
+fast-forward (hold it, or set it to on/off in the pause menu)	fast-forward (hold it, or set it to on/off in the pause menu)
 hold L2	hold L2
 rewind (back a little way)	rewind (back a little way)
 tap L2, R3, or Start + Select	tap L2, R3, or Start + Select
-the pause menu: save and load states, picture, language, reset, quit	the pause menu: save and load states, picture, language, reset, quit
+the pause menu: save and load states, picture, colours, fast-forward, language, reset, quit	the pause menu: save and load states, picture, colours, fast-forward, language, reset, quit
 hold R3 + L1 / R1	hold R3 + L1 / R1
 quick save / quick load	quick save / quick load
 show the frame rate	show the frame rate

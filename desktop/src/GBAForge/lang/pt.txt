@@ -196,10 +196,9 @@ Start  Select	Start  Select
 Start and Select	Start e Select
 D-pad, left stick	Botões direcionais, analógico esquerdo
 the D-pad	o direcional
-hold R2	segure R2
-fast-forward	avançar rápido
+fast-forward (hold it, or set it to on/off in the pause menu)	avançar rápido (segure, ou defina como liga/desliga no menu de pausa)
 tap L2, R3, or Start + Select	toque em L2, R3 ou Start + Select
-the pause menu: save and load states, picture, language, reset, quit	o menu de pausa: salvar e carregar estados, imagem, idioma, reiniciar, sair
+the pause menu: save and load states, picture, colours, fast-forward, language, reset, quit	o menu de pausa: salvar e carregar estados, imagem, cores, avançar rápido, idioma, reiniciar, sair
 hold R3 + L1 / R1	segure R3 + L1 / R1
 quick save / quick load	salvar rápido / carregar rápido
 show the frame rate	mostrar os FPS

@@ -195,10 +195,9 @@ Start  Select	Start  Select
 Start and Select	Start und Select
 D-pad, left stick	Steuerkreuz, linker Stick
 the D-pad	das Steuerkreuz
-hold R2	R2 halten
-fast-forward	Vorspulen
+fast-forward (hold it, or set it to on/off in the pause menu)	Vorspulen (halten, oder im Pausenmenü auf an/aus stellen)
 tap L2, R3, or Start + Select	L2 antippen, R3 oder Start + Select
-the pause menu: save and load states, picture, language, reset, quit	das Pausenmenü: Zustände speichern und laden, Bild, Sprache, Neustart, Beenden
+the pause menu: save and load states, picture, colours, fast-forward, language, reset, quit	das Pausenmenü: Zustände speichern und laden, Bild, Farben, Vorspulen, Sprache, Neustart, Beenden
 hold R3 + L1 / R1	R3 + L1 / R1 halten
 quick save / quick load	Schnellspeichern / Schnellladen
 show the frame rate	Bildrate anzeigen

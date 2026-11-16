@@ -195,10 +195,9 @@ Start  Select	Start  Select
 Start and Select	Start i Select
 D-pad, left stick	Krzyżak, lewa gałka
 the D-pad	krzyżak
-hold R2	przytrzymaj R2
-fast-forward	przyspieszenie
+fast-forward (hold it, or set it to on/off in the pause menu)	przyspieszenie (przytrzymaj albo ustaw włącz/wyłącz w menu pauzy)
 tap L2, R3, or Start + Select	stuknij L2, R3 lub Start + Select
-the pause menu: save and load states, picture, language, reset, quit	menu pauzy: zapis i wczytanie stanów, obraz, język, restart, wyjście
+the pause menu: save and load states, picture, colours, fast-forward, language, reset, quit	menu pauzy: zapis i wczytanie stanów, obraz, kolory, przyspieszenie, język, restart, wyjście
 hold R3 + L1 / R1	przytrzymaj R3 + L1 / R1
 quick save / quick load	szybki zapis / szybkie wczytanie
 show the frame rate	pokaż liczbę klatek na sekundę

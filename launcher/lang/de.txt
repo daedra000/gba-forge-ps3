@@ -55,3 +55,16 @@ the emulator refused it	der Emulator hat ihn abgelehnt
 Language	Sprache
 Console's own	Wie die Konsole
 Rewinding	Zurückspulen
+Colours	Farben
+Fast-forward	Vorspulen
+Grey	Grau
+Green	Grün
+Pocket	Pocket
+Vivid	Kräftig
+Original	Original
+Max, toggle	Max, umschalten
+Max, hold	Max, halten
+×%d, toggle	×%d, umschalten
+×%d, hold	×%d, halten
+Fast-forward on	Vorspulen an
+Fast-forward off	Vorspulen aus

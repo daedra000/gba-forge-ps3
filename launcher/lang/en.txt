@@ -6,6 +6,8 @@ Load state	Load state
 Picture	Picture
 Filter	Filter
 Frame blending	Frame blending
+Colours	Colours
+Fast-forward	Fast-forward
 Language	Language
 Reset game	Reset game
 Quit to XMB	Quit to XMB
@@ -15,10 +17,19 @@ Stretch	Stretch
 Sharp	Sharp
 Smooth	Smooth
 LCD grid	LCD grid
+Grey	Grey
+Green	Green
+Pocket	Pocket
+Vivid	Vivid
+Original	Original
 Paused	Paused
 Press again to reset	Press again to reset
 On	On
 Off	Off
+Max, toggle	Max, toggle
+Max, hold	Max, hold
+×%d, toggle	×%d, toggle
+×%d, hold	×%d, hold
 Console's own	Console's own
 Empty	Empty
 Slot %d	Slot %d
@@ -55,4 +66,6 @@ Slot %d is empty	Slot %d is empty
 the emulator refused it	the emulator refused it
 Slot %d can't be loaded: %s	Slot %d can't be loaded: %s
 Loaded slot %d	Loaded slot %d
+Fast-forward on	Fast-forward on
+Fast-forward off	Fast-forward off
 Rewinding	Rewinding

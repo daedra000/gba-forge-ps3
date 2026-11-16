@@ -55,3 +55,16 @@ the emulator refused it	emülatör kabul etmedi
 Language	Dil
 Console's own	Konsolunki
 Rewinding	Geri sarılıyor
+Colours	Renkler
+Fast-forward	Hızlı ileri
+Grey	Gri
+Green	Yeşil
+Pocket	Pocket
+Vivid	Canlı
+Original	Orijinal
+Max, toggle	Maks., aç/kapa
+Max, hold	Maks., basılı tut
+×%d, toggle	×%d, aç/kapa
+×%d, hold	×%d, basılı tut
+Fast-forward on	Hızlı ileri açık
+Fast-forward off	Hızlı ileri kapalı

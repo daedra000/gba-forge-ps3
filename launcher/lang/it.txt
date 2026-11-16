@@ -55,3 +55,16 @@ the emulator refused it	l'emulatore l'ha rifiutato
 Language	Lingua
 Console's own	Quella della console
 Rewinding	Riavvolgimento
+Colours	Colori
+Fast-forward	Avanti veloce
+Grey	Grigio
+Green	Verde
+Pocket	Pocket
+Vivid	Vividi
+Original	Originali
+Max, toggle	Max, alterna
+Max, hold	Max, tenuto
+×%d, toggle	×%d, alterna
+×%d, hold	×%d, tenuto
+Fast-forward on	Avanti veloce attivo
+Fast-forward off	Avanti veloce disattivato

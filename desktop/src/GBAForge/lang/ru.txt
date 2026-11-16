@@ -196,10 +196,9 @@ Start  Select	Start  Select
 Start and Select	Start и Select
 D-pad, left stick	Крестовина, левый стик
 the D-pad	крестовина
-hold R2	удерживать R2
-fast-forward	ускорение
+fast-forward (hold it, or set it to on/off in the pause menu)	ускорение (удерживать или включать/выключать — настраивается в меню паузы)
 tap L2, R3, or Start + Select	нажать L2, R3 или Start + Select
-the pause menu: save and load states, picture, language, reset, quit	меню паузы: сохранение и загрузка состояний, изображение, язык, сброс, выход
+the pause menu: save and load states, picture, colours, fast-forward, language, reset, quit	меню паузы: сохранение и загрузка состояний, изображение, цвета, ускорение, язык, сброс, выход
 hold R3 + L1 / R1	удерживать R3 + L1 / R1
 quick save / quick load	быстрое сохранение / быстрая загрузка
 show the frame rate	показать частоту кадров

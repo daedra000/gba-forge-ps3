@@ -56,3 +56,16 @@ the emulator refused it	эмулятор его отклонил
 Language	Язык
 Console's own	Как на консоли
 Rewinding	Перемотка назад
+Colours	Цвета
+Fast-forward	Ускорение
+Grey	Серый
+Green	Зелёный
+Pocket	Pocket
+Vivid	Яркие
+Original	Оригинал
+Max, toggle	Макс., вкл/выкл
+Max, hold	Макс., удерживать
+×%d, toggle	×%d, вкл/выкл
+×%d, hold	×%d, удерживать
+Fast-forward on	Ускорение включено
+Fast-forward off	Ускорение выключено

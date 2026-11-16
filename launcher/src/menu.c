@@ -26,13 +26,16 @@ menu.c: menu.h, in PS3 World Deployer's colours (night theme), on the 320x180 ov
 #define C_LIVE   0xff52c98eu
 #define C_BAD    0xffffa39bu
 
-enum { IT_RESUME, IT_SAVE, IT_LOAD, IT_PICTURE, IT_FILTER, IT_BLEND, IT_LANGUAGE, IT_RESET, IT_QUIT, IT_COUNT };
+enum { IT_RESUME, IT_SAVE, IT_LOAD, IT_PICTURE, IT_FILTER, IT_BLEND, IT_COLOURS, IT_FASTFWD, IT_LANGUAGE, IT_RESET, IT_QUIT, IT_COUNT };
 static const char *const labels[IT_COUNT] = {
-	N_("Resume"), N_("Save state"), N_("Load state"), N_("Picture"), N_("Filter"), N_("Frame blending"), N_("Language"), N_("Reset game"), N_("Quit to XMB"),
+	N_("Resume"), N_("Save state"), N_("Load state"), N_("Picture"), N_("Filter"), N_("Frame blending"), N_("Colours"),
+	N_("Fast-forward"), N_("Language"), N_("Reset game"), N_("Quit to XMB"),
 };
-#define ITEM_H 12		// units from one item to the next (nine of them above the bottom line)
+#define ITEM_H 11		// units from one item to the next (eleven of them above the bottom line)
 static const char *const scales[] = {N_("Integer"), N_("Fit"), N_("Stretch")};
 static const char *const filters[] = {N_("Sharp"), N_("Smooth"), N_("LCD grid")};
+static const char *const shade_names[] = {N_("Grey"), N_("Green"), N_("Pocket")};
+static const char *const look_names[] = {N_("Vivid"), N_("Original")};
 
 void menu_open(menu_t *m)
 {
@@ -124,6 +127,24 @@ menu_action_t menu_input(menu_t *m, uint32_t held)
 		break;
 	case IT_BLEND:
 		if (step || (pressed & ok)) { m->blend = !m->blend; return MENU_DISPLAY; }
+		break;
+	case IT_COLOURS:
+		if (step || (pressed & ok)) {
+			int d = step ? step : 1;
+			if (m->colours == COLOURS_SHADES) { m->shades = (m->shades + 3 + d) % 3; return MENU_OPTIONS; }
+			if (m->colours == COLOURS_LOOK) { m->look = !m->look; return MENU_OPTIONS; }
+		}
+		break;
+	case IT_FASTFWD:
+		// x2, x3, as fast as it goes, while R2 is held; then the same with R2 turning it on and off
+		if (step || (pressed & ok)) {
+			static const int speeds[3] = {2, 3, 0};
+			int i = (m->ff_speed == 2 ? 0 : m->ff_speed == 3 ? 1 : 2) + (m->ff_toggle ? 3 : 0);
+			i = (i + 6 + (step ? step : 1)) % 6;
+			m->ff_speed = speeds[i % 3];
+			m->ff_toggle = i >= 3;
+			return MENU_OPTIONS;
+		}
 		break;
 	case IT_LANGUAGE:
 		// the console's, then each language in turn (only with the fonts that have every one's letters)
@@ -239,7 +260,7 @@ void menu_draw(const menu_t *m, overlay_t *ov, const char *title, const slot_inf
 	ov_clear(ov);
 	ov_rect(ov, 0, 0, OV_UW, OV_UH, 0xb8000000);		// the game, dimmed behind
 
-	const int px = 22, py = 14, pw = 276, ph = 152;
+	const int px = 22, py = 6, pw = 276, ph = 166;
 	Frame(ov, px, py, pw, ph, C_PAPER, C_RULE2);
 	// the title bar
 	ov_rect(ov, px + 1, py + 1, pw - 2, 17, C_SUNK);
@@ -264,6 +285,14 @@ void menu_draw(const menu_t *m, overlay_t *ov, const char *title, const slot_inf
 		if (i == IT_PICTURE) v = tr(scales[m->scale % 3]);
 		if (i == IT_FILTER) v = tr(filters[m->filter % 3]);
 		if (i == IT_BLEND) v = m->blend ? tr("On") : tr("Off");
+		if (i == IT_COLOURS) v = m->colours == COLOURS_SGB ? "Super Game Boy" : m->colours == COLOURS_SHADES ? tr(shade_names[m->shades % 3]) : tr(look_names[m->look % 2]);
+		if (i == IT_FASTFWD) {
+			// (the multiplication sign with the fonts; an x in the built-in one)
+			if (!m->ff_speed) snprintf(s, sizeof(s), "%s", m->ff_toggle ? tr("Max, toggle") : tr("Max, hold"));
+			else if (text_ok()) snprintf(s, sizeof(s), m->ff_toggle ? tr("\xc3\x97%d, toggle") : tr("\xc3\x97%d, hold"), m->ff_speed);
+			else snprintf(s, sizeof(s), m->ff_toggle ? "x%d, toggle" : "x%d, hold", m->ff_speed);
+			v = s;
+		}
 		if (i == IT_LANGUAGE) v = !m->languages_ok ? "English" : m->language > 0 && m->language <= lang_choice_count ? lang_choices[m->language - 1].native : tr("Console's own");
 		int vw = v ? ov_text_width(v, 1) + 6 : 0;
 		ov_text(ov, lx + 2, y - 1, Fit(tr(labels[i]), 158 - vw), c, 1);

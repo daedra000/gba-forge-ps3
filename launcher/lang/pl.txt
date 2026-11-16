@@ -55,3 +55,16 @@ the emulator refused it	emulator go odrzucił
 Language	Język
 Console's own	Jak w konsoli
 Rewinding	Przewijanie
+Colours	Kolory
+Fast-forward	Przyspieszenie
+Grey	Szary
+Green	Zielony
+Pocket	Pocket
+Vivid	Żywe
+Original	Oryginalne
+Max, toggle	Maks., przełącz
+Max, hold	Maks., przytrzymaj
+×%d, toggle	×%d, przełącz
+×%d, hold	×%d, przytrzymaj
+Fast-forward on	Przyspieszenie włączone
+Fast-forward off	Przyspieszenie wyłączone

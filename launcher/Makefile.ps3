@@ -54,7 +54,7 @@ MGBA_SOURCES := \
 	$(MGBA)/src/util/vfs/vfs-mem.c \
 	$(MGBA)/src/third-party/blip_buf/blip_buf.c $(MGBA)/src/third-party/inih/ini.c
 
-APP_SOURCES := src/emu.c src/config.c src/overlay.c src/menu.c src/statefile.c src/savecheck.c src/text.c src/lang.c src/lang_data.c src/rewind.c src/mgba_glue.c src/pad/pad_ps3.c \
+APP_SOURCES := src/emu.c src/config.c src/colour.c src/overlay.c src/menu.c src/statefile.c src/savecheck.c src/text.c src/lang.c src/lang_data.c src/rewind.c src/mgba_glue.c src/pad/pad_ps3.c \
 	src/ps3/main_ps3.c src/ps3/sys_ps3.c src/ps3/audio_ps3.c src/ps3/video_ps3.c
 
 MGBA_OBJECTS := $(patsubst %.c,$(OBJDIR)/%.o,$(MGBA_SOURCES))

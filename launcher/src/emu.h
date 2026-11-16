@@ -42,6 +42,12 @@ const char *emu_system(void);			// "GBA", "GB" or "GBC"
 void emu_game_title(char out[16]);		// the ROM header's, as the core reads it
 void emu_game_code(char out[16]);		// e.g. "AGB-AXVE"
 
+// an original Game Boy game's four shades, lightest first (0xRRGGBB each), for the background and the
+// sprites alike. emu_palettes(): 1 if they apply (not a Super Game Boy, Color or GBA game)
+int emu_palettes(void);
+int emu_super_game_boy(void);			// a Game Boy game in the Super Game Boy's colours
+void emu_set_palette(const uint32_t colours[4]);
+
 void emu_run_frame(uint32_t keys);
 void emu_reset(void);
 // cartridge clocks (Pokemon Ruby/Sapphire/Emerald, Boktai...): seconds since 1970 in the console's

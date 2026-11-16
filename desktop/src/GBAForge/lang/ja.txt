@@ -195,10 +195,9 @@ Start  Select	Start  Select
 Start and Select	Start と Select
 D-pad, left stick	方向キー、左スティック
 the D-pad	方向キー
-hold R2	R2 を押し続ける
-fast-forward	早送り
+fast-forward (hold it, or set it to on/off in the pause menu)	早送り（押し続ける、またはポーズメニューでオン／オフ切り替えに設定）
 tap L2, R3, or Start + Select	L2 を押す、R3 または Start + Select
-the pause menu: save and load states, picture, language, reset, quit	ポーズメニュー：ステートセーブ／ロード、画面、言語、リセット、終了
+the pause menu: save and load states, picture, colours, fast-forward, language, reset, quit	ポーズメニュー：ステートセーブ／ロード、画面、色、早送り、言語、リセット、終了
 hold R3 + L1 / R1	R3 + L1 / R1 を押し続ける
 quick save / quick load	クイックセーブ／クイックロード
 show the frame rate	フレームレートを表示

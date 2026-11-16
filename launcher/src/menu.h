@@ -9,7 +9,8 @@ on the overlay; main_ps3.c does what it asks (save, load, reset, quit).
 #include "overlay.h"
 #include "statefile.h"
 
-typedef enum { MENU_NOTHING, MENU_RESUME, MENU_SAVE, MENU_LOAD, MENU_RESET, MENU_QUIT, MENU_DISPLAY, MENU_LANGUAGE } menu_action_t;
+enum { COLOURS_SHADES, COLOURS_LOOK, COLOURS_SGB };
+typedef enum { MENU_NOTHING, MENU_RESUME, MENU_SAVE, MENU_LOAD, MENU_RESET, MENU_QUIT, MENU_DISPLAY, MENU_LANGUAGE, MENU_OPTIONS } menu_action_t;
 
 typedef struct {
 	int open;
@@ -18,6 +19,9 @@ typedef struct {
 	int reset_armed;			// Reset pressed once: press again to reset
 	int circle_confirms;		// the console's setting (Japanese/Asian consoles confirm with O)
 	int scale, filter, blend;	// the picture (config.h's values; kept for the game by main_ps3.c)
+	int colours;				// what Colours offers: COLOURS_SHADES, COLOURS_LOOK or COLOURS_SGB (fixed)
+	int shades, look;			// colour.h's SHADES_*, LOOK_*
+	int ff_speed, ff_toggle;	// fast-forward: 2 or 3 frames a frame, 0 as many as there's time for; R2 toggles it (else while held)
 	int language;				// 0: the console's; n: lang_choices[n - 1] (remembered by main_ps3.c)
 	int languages_ok;			// the bundled fonts are there: any language can be drawn (else English only)
 	char msg[160];			// (a reason in Japanese is over 100 bytes)
@@ -39,7 +43,7 @@ typedef struct { uint32_t waiting; int frames; uint32_t tap; int tap_frames; } m
 int menu_combo(menu_combo_t *c, uint32_t held, uint32_t pressed, uint32_t *game);
 #define COMBO_GRACE 3		// frames a lone Start or Select waits (50 ms)
 // buttons: the pad's PAD_* held now. Returns what to do (MENU_DISPLAY: scale/filter/blend changed;
-// MENU_LANGUAGE: language changed)
+// MENU_OPTIONS: shades/look/fast-forward changed; MENU_LANGUAGE: language changed)
 menu_action_t menu_input(menu_t *m, uint32_t buttons);
 void menu_message(menu_t *m, const char *text, int ok);
 // tz: seconds to add to UTC for the console's local time

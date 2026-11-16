@@ -56,3 +56,16 @@ the emulator refused it	emulator menolaknya
 Language	Bahasa
 Console's own	Bahasa konsol
 Rewinding	Memutar mundur
+Colours	Warna
+Fast-forward	Percepat
+Grey	Abu-abu
+Green	Hijau
+Pocket	Pocket
+Vivid	Cerah
+Original	Asli
+Max, toggle	Maks, alihkan
+Max, hold	Maks, tahan
+×%d, toggle	×%d, alihkan
+×%d, hold	×%d, tahan
+Fast-forward on	Percepat aktif
+Fast-forward off	Percepat nonaktif
