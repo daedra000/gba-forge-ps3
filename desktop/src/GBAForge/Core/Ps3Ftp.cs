@@ -5,6 +5,10 @@
 // Every wait has a limit: a PS3 that stops answering (webMAN stuck, the console asleep, the
 // network gone) is a Ps3Exception after TimeoutMs, never a window waiting forever. (Socket
 // timeouts only apply to blocking calls, so each async read and write carries its own.)
+//
+// A command or transfer that fails part way (a timeout, a cut connection, a cancel) leaves the
+// control connection out of step (a reply still to come, a reader cut off mid-line): it's closed,
+// and the next command connects again, so it never reads an earlier command's reply as its own.
 using System.Net.Sockets;
 using System.Text;
 
@@ -12,7 +16,7 @@ namespace GBAForge.Core;
 
 public sealed class Ps3Ftp : IDisposable
 {
-    readonly TcpClient control = new();
+    TcpClient control = new();
     StreamReader? reader;
     NetworkStream? stream;
     readonly string host;
@@ -23,6 +27,7 @@ public sealed class Ps3Ftp : IDisposable
 
     public async Task Connect(CancellationToken ct = default)
     {
+        Drop();
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(TimeoutMs);
         try { await control.ConnectAsync(host, 21, cts.Token); }
@@ -34,11 +39,26 @@ public sealed class Ps3Ftp : IDisposable
         control.ReceiveTimeout = control.SendTimeout = TimeoutMs;
         stream = control.GetStream();
         reader = new StreamReader(stream, Encoding.UTF8);
-        Expect(await Reply(), 220, "greeting");
-        var user = await Command("USER anonymous");
-        if (user.code == 331) Expect(await Command("PASS gbaforge"), 230, "login");
-        else Expect(user, 230, "login");
-        Expect(await Command("TYPE I"), 200, "binary mode");
+        try
+        {
+            Expect(await Reply(), 220, L.T("greeting"));
+            var user = await Command("USER anonymous");
+            if (user.code == 331) Expect(await Command("PASS gbaforge"), 230, L.T("login"));
+            else Expect(user, 230, L.T("login"));
+            Expect(await Command("TYPE I"), 200, L.T("binary mode"));
+        }
+        catch (Exception) { Drop(); throw; }
+    }
+
+    /// <summary>Closes the control connection: the next command connects again.</summary>
+    void Drop()
+    {
+        bool was = stream != null;
+        stream = null;
+        reader = null;
+        if (!was && !control.Connected) return;
+        try { control.Dispose(); } catch (Exception) { }
+        control = new TcpClient();
     }
 
     static Ps3Exception Stopped(int ms) =>
@@ -47,15 +67,18 @@ public sealed class Ps3Ftp : IDisposable
     async Task<(int code, string text)> Reply(int timeoutMs = TimeoutMs)
     {
         using var cts = new CancellationTokenSource(timeoutMs);
-        try { return await ReplyCore(cts.Token); }
-        catch (OperationCanceledException) { throw Stopped(timeoutMs); }
+        // (a reply not read whole, or not at all: the next one can't be trusted, so the connection goes)
+        try { return await ReplyLines(cts.Token); }
+        catch (OperationCanceledException) { Drop(); throw Stopped(timeoutMs); }
         catch (Exception e) when (e is IOException or SocketException or ObjectDisposedException)
         {
+            Drop();
             throw new Ps3Exception(L.T("The PS3 closed the FTP connection ({0}). Try again; if it keeps happening, restart webMAN MOD or the PS3.", e.Message.TrimEnd('.')));
         }
+        catch (Exception) { Drop(); throw; }
     }
 
-    async Task<(int code, string text)> ReplyCore(CancellationToken ct)
+    async Task<(int code, string text)> ReplyLines(CancellationToken ct)
     {
         string? line = await reader!.ReadLineAsync(ct);
         if (line == null || line.Length < 3 || !int.TryParse(line[..3], out int code)) throw new Ps3Exception(L.T("The PS3's FTP server closed the connection."));
@@ -71,12 +94,14 @@ public sealed class Ps3Ftp : IDisposable
 
     async Task<(int code, string text)> Command(string cmd)
     {
+        if (stream == null) await Connect();		// (closed after a failure: a fresh connection)
         byte[] b = Encoding.UTF8.GetBytes(cmd + "\r\n");
         using var cts = new CancellationTokenSource(TimeoutMs);
         try { await stream!.WriteAsync(b, cts.Token); }
-        catch (OperationCanceledException) { throw Stopped(TimeoutMs); }
+        catch (OperationCanceledException) { Drop(); throw Stopped(TimeoutMs); }
         catch (Exception e) when (e is IOException or SocketException or ObjectDisposedException)
         {
+            Drop();
             throw new Ps3Exception(L.T("The PS3 closed the FTP connection ({0}).", e.Message.TrimEnd('.')));
         }
         return await Reply();
@@ -108,14 +133,14 @@ public sealed class Ps3Ftp : IDisposable
     /// <summary>Renames a file (the PS3 won't rename over one that exists: delete that first).</summary>
     public async Task Rename(string from, string to)
     {
-        Expect(await Command($"RNFR {from}"), 350, $"rename of {from}");
-        Expect(await Command($"RNTO {to}"), 250, $"rename to {to}");
+        Expect(await Command($"RNFR {from}"), 350, L.T("rename of {0}", from));
+        Expect(await Command($"RNTO {to}"), 250, L.T("rename to {0}", to));
     }
 
     async Task<TcpClient> Passive()
     {
         var r = await Command("PASV");
-        Expect(r, 227, "passive mode");
+        Expect(r, 227, L.T("passive mode"));
         // "227 Entering Passive Mode (h1,h2,h3,h4,p1,p2)"
         int a = r.text.IndexOf('('), z = a < 0 ? -1 : r.text.IndexOf(')', a + 1);
         int[]? n = null;
@@ -125,7 +150,7 @@ public sealed class Ps3Ftp : IDisposable
             if (parts.Length == 6 && parts.All(p => int.TryParse(p.Trim(), out int v) && v is >= 0 and <= 255))
                 n = parts.Select(p => int.Parse(p.Trim())).ToArray();
         }
-        if (n == null) throw new Ps3Exception(L.T("The PS3's FTP server refused the {0}: {1}", "passive mode", r.text));
+        if (n == null) throw new Ps3Exception(L.T("The PS3's FTP server refused the {0}: {1}", L.T("passive mode"), r.text));
         var data = new TcpClient();
         // (the address the PS3 names is its own: use the one we reached it on, in case of NAT)
         using var cts = new CancellationTokenSource(TimeoutMs);
@@ -144,13 +169,17 @@ public sealed class Ps3Ftp : IDisposable
         using var conn = await Passive();
         var r = await Command($"STOR {path}");
         if (r.code != 150 && r.code != 125) throw new Ps3Exception(L.T("The PS3 refused to receive {0}: {1}", path, r.text));
-        try { await SendData(conn, data, progress, ct); }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw Stopped(TimeoutMs); }
-        catch (Exception e) when (e is IOException or SocketException)
+        try
         {
-            throw new Ps3Exception(L.T("Sending {0} to the PS3 was cut off ({1}).", path, e.Message.TrimEnd('.')));
+            try { await SendData(conn, data, progress, ct); }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw Stopped(TimeoutMs); }
+            catch (Exception e) when (e is IOException or SocketException)
+            {
+                throw new Ps3Exception(L.T("Sending {0} to the PS3 was cut off ({1}).", path, e.Message.TrimEnd('.')));
+            }
+            Expect(await Reply(ReplyAfterDataMs), 226, L.T("upload of {0}", path));
         }
-        Expect(await Reply(ReplyAfterDataMs), 226, $"upload of {path}");
+        catch (Exception) { Drop(); throw; }		// (its 226 or 426 still to come: the next command would read it)
     }
 
     static async Task SendData(TcpClient conn, byte[] data, Action<double>? progress, CancellationToken ct)
@@ -192,20 +221,24 @@ public sealed class Ps3Ftp : IDisposable
         var buf = new byte[64 * 1024];
         try
         {
-            while (true)
+            try
             {
-                using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                cts.CancelAfter(TimeoutMs);
-                int got = await ds.ReadAsync(buf, cts.Token);
-                if (got == 0) break;
-                if (ms.Length + got > max) throw new Ps3Exception(L.T("{0} on the PS3 is bigger than expected.", path));
-                ms.Write(buf, 0, got);
+                while (true)
+                {
+                    using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                    cts.CancelAfter(TimeoutMs);
+                    int got = await ds.ReadAsync(buf, cts.Token);
+                    if (got == 0) break;
+                    if (ms.Length + got > max) throw new Ps3Exception(L.T("{0} on the PS3 is bigger than expected.", path));
+                    ms.Write(buf, 0, got);
+                }
             }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw Stopped(TimeoutMs); }
+            catch (Exception e) when (e is IOException or SocketException) { throw new Ps3Exception(L.T("The PS3 closed the FTP connection ({0}).", e.Message.TrimEnd('.'))); }
+            conn.Close();
+            Expect(await Reply(), 226, L.T("download of {0}", path));
         }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw Stopped(TimeoutMs); }
-        catch (Exception e) when (e is IOException or SocketException) { throw new Ps3Exception(L.T("The PS3 closed the FTP connection ({0}).", e.Message.TrimEnd('.'))); }
-        conn.Close();
-        Expect(await Reply(), 226, $"download of {path}");
+        catch (Exception) { Drop(); throw; }		// (a transfer left half way: its reply still to come)
         return ms.ToArray();
     }
 

@@ -44,6 +44,42 @@ public static class PkgBuilder
         return list;
     }
 
+    public sealed record Item(string Name, ulong Size, bool IsDirectory, bool IsSelf);
+
+    /// <summary>A PKG's items as it lists them (the order a PS3 installs them in), read back from its encrypted
+    /// item table: this app's PKGs (finalized or not). InvalidDataException if it isn't one.</summary>
+    public static List<Item> Items(byte[] pkg)
+    {
+        if (pkg.Length < 0x140 || BinaryPrimitives.ReadUInt32BigEndian(pkg) != 0x7F504B47) throw new InvalidDataException("not a PKG");
+        uint n = BinaryPrimitives.ReadUInt32BigEndian(pkg.AsSpan(0x14));
+        ulong dataOff = BinaryPrimitives.ReadUInt64BigEndian(pkg.AsSpan(0x20)), dataSize = BinaryPrimitives.ReadUInt64BigEndian(pkg.AsSpan(0x28));
+        if (dataOff > (ulong)pkg.Length || dataSize > (ulong)pkg.Length - dataOff || (ulong)n * 0x20 > dataSize) throw new InvalidDataException("a damaged PKG header");
+        bool finalized = pkg[4] == 0x80;
+        byte[] Plain(int len)
+        {
+            var o = new byte[len];
+            var input = pkg.AsSpan((int)dataOff, len).ToArray();
+            if (finalized) AesCtr(RetailPkgAesKey, pkg[0x70..0x80], input, o, null);
+            else o = Crypt(KeyToContext(pkg[0x60..0x70], 0), input);
+            return o;
+        }
+        var table = Plain((int)n * 0x20);
+        ulong end = (ulong)n * 0x20;
+        for (int i = 0; i < n; i++)
+            end = Math.Max(end, BinaryPrimitives.ReadUInt32BigEndian(table.AsSpan(i * 0x20)) + (ulong)BinaryPrimitives.ReadUInt32BigEndian(table.AsSpan(i * 0x20 + 4)));
+        if (end > dataSize) throw new InvalidDataException("a damaged PKG item table");
+        var plain = Plain((int)end);
+        var items = new List<Item>();
+        for (int i = 0; i < n; i++)
+        {
+            var e = plain.AsSpan(i * 0x20, 0x20);
+            int nameOff = (int)BinaryPrimitives.ReadUInt32BigEndian(e), nameLen = (int)BinaryPrimitives.ReadUInt32BigEndian(e[4..]);
+            uint type = BinaryPrimitives.ReadUInt32BigEndian(e[24..]) & 0xFF;
+            items.Add(new Item(Encoding.UTF8.GetString(plain, nameOff, nameLen), BinaryPrimitives.ReadUInt64BigEndian(e[16..]), type == TypeDirectory, type == TypeNpdrmSelf));
+        }
+        return items;
+    }
+
     /// <param name="progress">0..1 as the data is encrypted</param>
     public static byte[] Build(IReadOnlyList<PkgEntry> files, string contentId, bool finalize = true, Action<double>? progress = null)
     {
@@ -186,6 +222,7 @@ public static class PkgBuilder
         uint appType = BinaryPrimitives.ReadUInt32BigEndian(fd.AsSpan((int)appInfo + 0x0C));
         bool found = false;
         long d = (long)digest;
+        if (digest > (ulong)fd.Length) return (false, 0);
         while (!found)
         {
             if (d + 0x10 > fd.Length) return (false, 0);
@@ -193,6 +230,7 @@ public static class PkgBuilder
             uint size = BinaryPrimitives.ReadUInt32BigEndian(fd.AsSpan((int)d + 4));
             ulong isNext = BinaryPrimitives.ReadUInt64BigEndian(fd.AsSpan((int)d + 8));
             if (type == 3) found = true;
+            else if (size == 0) return (false, 0);		// (a header of no size would be read again forever)
             else d += size;
             if (isNext != 1) break;
         }

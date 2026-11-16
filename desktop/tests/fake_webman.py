@@ -2,10 +2,12 @@
 """A stand-in for webMAN MOD on a PS3, for the desktop app's Send to PS3 tests: an FTP server
 (port 21: USER PASS TYPE CWD MKD SIZE DELE RNFR RNTO PASV STOR RETR QUIT) on an in-memory
 /dev_hdd0, and the web server (port 80): GET /install.ps3/<pkg path> "installs" it (makes the
-game's folder from the title ID in the PKG's name: EBOOT.BIN at once, then, as a real install's
-last file, rom.gba 2 s later; the PKG isn't decrypted, so the test says beforehand what the
-ROM's size and CRC are: GET /fake-next-install/<size>/<crc>), GET /fake-state lists every file
-with its size and SHA-1. Like lv2, RNTO won't rename over a file that exists.
+game's folder from the title ID in the PKG's name, then writes the PKG's files one by one, in the
+PKG's order, as a real install does; the PKG isn't decrypted, so the test says beforehand what's
+in it: POST /fake-next-install {"crc": rom_crc32, "files": [[name, size or -1 for a folder]...]};
+the files are zeros but gbaforge.ini, which names the CRC). GET /fake-install-fails: the next
+install is refused (404). GET /fake-state lists every file with its size and SHA-1, the installs,
+and every RNTO's target in order ("renames"). Like lv2, RNTO won't rename over a file that exists.
     python -I desktop/tests/fake_webman.py [bind address]
 build.sh runs it with Windows' Python on 127.0.0.1 (no WSL relay in between) and stops it with
 GET /fake-quit; it also stops by itself after 5 minutes.
@@ -16,7 +18,9 @@ files = {}                       # path -> bytes
 dirs = {"/", "/dev_hdd0", "/dev_hdd0/game"}
 lock = threading.Lock()
 installs = []
-next_install = (0, "00000000")
+renames = []
+next_install = {"crc": "00000000", "files": []}
+fail_next = False
 
 def parent(p): return p.rsplit("/", 1)[0] or "/"
 
@@ -52,7 +56,7 @@ class Ftp(socketserver.StreamRequestHandler):
                 elif cmd == "RNTO":
                     if rnfr is None: self.send("503 RNFR first")
                     elif arg in files or parent(arg) not in dirs: self.send("550 can't")
-                    else: files[arg] = files.pop(rnfr); rnfr = None; self.send("250 renamed")
+                    else: files[arg] = files.pop(rnfr); rnfr = None; renames.append(arg); self.send("250 renamed")
                 elif cmd == "QUIT": self.send("221 bye"); return
             if cmd == "PASV":
                 pasv = socket.socket(); pasv.bind((BIND, 0)); pasv.listen(1)
@@ -82,29 +86,42 @@ class Ftp(socketserver.StreamRequestHandler):
 
 class Web(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
-    def do_GET(self):
+    def do_POST(self):
         global next_install
+        body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        if self.path == "/fake-next-install":
+            next_install = json.loads(body)
+            self.send_response(200); self.end_headers()
+        else:
+            self.send_response(404); self.end_headers()
+    def do_GET(self):
+        global fail_next
         if self.path.startswith("/install.ps3/"):
             pkg = self.path[len("/install.ps3"):]
             m = re.search(r"/([A-Z]{4}[0-9]{5})\.pkg$", pkg)
             with lock:
-                ok = pkg in files and m
+                ok = pkg in files and m and not fail_next
+                fail_next = False
                 if ok:
                     game = "/dev_hdd0/game/" + m.group(1)
-                    for d in (game, game + "/USRDIR"): dirs.add(d)
-                    files[game + "/USRDIR/EBOOT.BIN"] = b"installed from " + pkg.encode()
+                    dirs.add(game)
                     installs.append(pkg)
-                    size, crc = next_install
-                    def rest(game=game, size=size, crc=crc):
-                        with lock:
-                            files[game + "/USRDIR/gbaforge.ini"] = ("[gbaforge]\nformat = 1\n\n[game]\ntitle = Installed\nrom_crc32 = %s\n" % crc).encode()
-                            files[game + "/USRDIR/rom.gba"] = b"\0" * size
-                    threading.Timer(2.0, rest).start()
+                    crc, items = next_install["crc"].upper(), list(next_install["files"])
+                    # the PKG's items in its order, a little apart (so a check for the wrong last file shows)
+                    def install(game=game, crc=crc, items=items):
+                        for name, size in items:
+                            path = game + "/" + name
+                            with lock:
+                                if size < 0: dirs.add(path)
+                                elif name == "USRDIR/gbaforge.ini":
+                                    files[path] = ("[gbaforge]\nformat = 1\n\n[game]\ntitle = Installed\nrom_crc32 = %s\n" % crc).encode()
+                                else: files[path] = b"\0" * size
+                            threading.Event().wait(0.3)
+                    threading.Timer(1.0, install).start()
             self.send_response(200 if ok else 404); self.end_headers()
             self.wfile.write(b"installing" if ok else b"no such pkg")
-        elif self.path.startswith("/fake-next-install/"):
-            size, crc = self.path.split("/")[2:4]
-            next_install = (int(size), crc.upper())
+        elif self.path == "/fake-install-fails":
+            fail_next = True
             self.send_response(200); self.end_headers()
         elif self.path.startswith("/fake-seed-game/"):
             # a folder that isn't a GBA Forge game (a disc game's update, say): no gbaforge.ini
@@ -118,7 +135,7 @@ class Web(http.server.BaseHTTPRequestHandler):
             threading.Thread(target=lambda: (web.shutdown(), ftp.shutdown()), daemon=True).start()
         elif self.path == "/fake-state":
             with lock:
-                st = {"dirs": sorted(dirs), "installs": installs,
+                st = {"dirs": sorted(dirs), "installs": installs, "renames": renames,
                       "files": {p: [len(d), hashlib.sha1(d).hexdigest()] for p, d in files.items()}}
             body = json.dumps(st).encode()
             self.send_response(200); self.end_headers(); self.wfile.write(body)

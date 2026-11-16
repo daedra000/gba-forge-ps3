@@ -282,3 +282,30 @@ Wait for the build or send to finish, then change the language.	Oluşturma veya 
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	PS3'teki {0} başka bir GBA oyunu ("{1}"). O oyunun ve kayıtlarının üzerine yazılmaması için buna farklı bir Title ID verin.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	PS3'teki {0}, GBA Forge for PS3 ile yapılmamış başka bir oyun. Üzerine yazılmaması için bu oyuna farklı bir Title ID verin.
 {0} on the PS3 is bigger than expected.	PS3'teki {0} beklenenden büyük.
+an MP3	bir MP3
+not a RIFF/WAVE file	RIFF/WAVE dosyası değil
+a WAV of format 0x{0:X4}	0x{0:X4} biçiminde bir WAV
+a WAV without a format	biçimi olmayan bir WAV
+greeting	karşılama
+login	oturum açma
+binary mode	ikili mod
+rename of {0}	{0} yeniden adlandırma
+rename to {0}	{0} olarak yeniden adlandırma
+passive mode	pasif mod
+upload of {0}	{0} yükleme
+download of {0}	{0} indirme
+The PS3 wouldn't delete {0}.	PS3 {0} dosyasını silmedi.
+The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.	Güncelleme yarıda kaldı ({0}). Bitirmek için oyunu yeniden gönderin: yeni dosyaları zaten PS3'te.
+webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN PKG'yi yüklemedi (HTTP {0}). PKG, PS3'te {1} konumunda: Package Manager > Install Package Files > Standard üzerinden yükleyin.
+Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	{0} başlık kimliği, gerçek PS3 oyunlarının kullandığı türden (disk veya PlayStation Store): başka bir tane seçin, örneğin GBAF ile başlayan.
+Cancel	İptal
+GBA ROMs	GBA ROM'ları
+Add GBA games	GBA oyunları ekle
+(no title)	(başlık yok)
+Images	Görüntüler
+Icon (ICON0)	Simge (ICON0)
+Background (PIC1)	Arka plan (PIC1)
+Stopped: {0} built.	Durduruldu: {0} oluşturuldu.
+Stopped.	Durduruldu.
+Stopped: {0} sent.	Durduruldu: {0} gönderildi.
+Stopping…	Durduruluyor…

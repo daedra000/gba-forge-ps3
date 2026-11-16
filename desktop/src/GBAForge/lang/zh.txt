@@ -282,3 +282,30 @@ Wait for the build or send to finish, then change the language.	请等待创建�
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	PS3 上的 {0} 是另一款 GBA 游戏（“{1}”）。请为此游戏使用其他 Title ID，以免覆盖该游戏及其存档。
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	PS3 上的 {0} 是另一款游戏，并非由 GBA Forge for PS3 制作。请为此游戏使用其他 Title ID，以免覆盖它。
 {0} on the PS3 is bigger than expected.	PS3 上的 {0} 比预期的大。
+an MP3	MP3 文件
+not a RIFF/WAVE file	不是 RIFF/WAVE 文件
+a WAV of format 0x{0:X4}	格式为 0x{0:X4} 的 WAV
+a WAV without a format	没有格式信息的 WAV
+greeting	欢迎信息
+login	登录
+binary mode	二进制模式
+rename of {0}	重命名 {0}
+rename to {0}	重命名为 {0}
+passive mode	被动模式
+upload of {0}	上传 {0}
+download of {0}	下载 {0}
+The PS3 wouldn't delete {0}.	PS3 无法删除 {0}。
+The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.	更新在中途停止（{0}）。请再次发送该游戏以完成更新：新文件已在 PS3 上。
+webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN 未能安装 PKG（HTTP {0}）。它在 PS3 的 {1}：请从 Package Manager > Install Package Files > Standard 安装。
+Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	标题 ID {0} 属于正式 PS3 游戏使用的类型（光盘或 PlayStation Store）：请换一个，例如以 GBAF 开头的 ID。
+Cancel	取消
+GBA ROMs	GBA ROM
+Add GBA games	添加 GBA 游戏
+(no title)	（无标题）
+Images	图片
+Icon (ICON0)	图标 (ICON0)
+Background (PIC1)	背景 (PIC1)
+Stopped: {0} built.	已停止：已生成 {0} 个。
+Stopped.	已停止。
+Stopped: {0} sent.	已停止：已发送 {0} 个。
+Stopping…	正在停止…

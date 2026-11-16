@@ -15,19 +15,25 @@ refuse a format they don't know, with a clear message.
     ├── gbaforge.ini            config (below)
     ├── rom.gba                 the user's ROM, always this name
     ├── LICENSES/               copied unchanged from the launcher build
+    │   ├── launcher-GPL-2.0.txt
+    │   ├── mGBA-MPL-2.0.txt
+    │   ├── blip_buf-LGPL-2.1.txt
+    │   ├── inih-BSD.txt
+    │   ├── NOTICE.txt
+    │   └── SOURCE-OFFER.txt
     └── fonts/                  DejaVuSans.ttf, DejaVuSans-Bold.ttf, DejaVu.LICENSE (the launcher's text;
                                 Japanese, Korean and Chinese come from the console's /dev_flash fonts)
-        ├── launcher-GPL-2.0.txt
-        ├── mGBA-MPL-2.0.txt
-        └── SOURCE-OFFER.txt
 ```
+
+In the PKG a folder's files come before its subfolders, so `LICENSES/` and `fonts/` are installed
+after `rom.gba`: the last file installed is the last entry of `fonts/`.
 
 The launcher creates these at runtime. They're never in the PKG, so reinstalling or updating a PKG keeps them:
 
 ```
 USRDIR/saves/rom.sav            (named after [game] rom) battery save (SRAM / Flash / EEPROM, raw, mGBA format = standard .sav)
 USRDIR/saves/slotN.ss           save state N = 1..9: "GBFS" header (the ROM's CRC32, when, an 80×53
-                                thumbnail), then mGBA's state (launcher/src/statefile.h)
+                                thumbnail, a CRC32 of the state), then mGBA's state (launcher/src/statefile.h)
 USRDIR/saves/auto.ss            where the player left off (same format), offered as "Continue" at the next start
 USRDIR/saves/rom.sav.bak        the battery save as it was when the last session started (offered back if
                                 rom.sav is missing, the wrong size or blank)
@@ -40,6 +46,9 @@ USRDIR/gbaforge_gpu_log.txt     the RSX start-up self-test, each step synced fir
 USRDIR/gpu_trying               there until 120 frames were drawn: a freeze leaves it, and the next start
                                 renames it gpu_failed and uses the CPU (hold R1 at start to try the RSX
                                 again, L1 to use the CPU once)
+USRDIR/saves/<file>.part, .tmp  a write in progress: written as .part, synced, renamed .tmp, then over the
+                                file. A .tmp with no file beside it is finished at the next read; a .part is
+                                never used
 USRDIR/gba_bios.bin             OPTIONAL, placed by the user via FTP; 16384 bytes; never shipped
 ```
 
@@ -48,20 +57,23 @@ USRDIR/gba_bios.bin             OPTIONAL, placed by the user via FTP; 16384 byte
 The file is UTF-8 with no BOM and LF line endings. It uses `[section]` and `key = value`. Lines starting with `#` or `;` are comments.
 There are **no inline comments**: everything after `=` is the value, so titles may contain `#` and `;`. (The comments in the example
 below are documentation only; the desktop app writes none.)
-Unknown keys are ignored and logged. A missing optional key falls back to its default. A missing required key, or a bad
-value, is a fatal config error on the launcher's error screen.
+Unknown keys are ignored and logged. A missing optional key falls back to its default. A missing `gbaforge.ini`, a
+missing required key, or a bad value is a fatal config error on the launcher's error screen.
+A line is at most 1024 bytes, `key = value` only (inih built with `INI_ALLOW_MULTILINE=0`: an indented line is a
+key of its own, never more of the one before).
 
 ```ini
 [gbaforge]
 format = 1                      # required; launcher refuses anything else
 
 [game]
-title     = Pocket Hero Adventure   # required; shown in the pause menu and log (UTF-8, ≤ 127 bytes)
-title_id  = GBAF04121               # required; ^[A-Z]{4}[0-9]{5}$ ; must equal PARAM.SFO TITLE_ID
-rom       = rom.gba                 # optional, default rom.gba; a bare filename only, no paths
+title     = Pocket Hero Adventure   # required, not empty; shown in the pause menu and log (UTF-8, ≤ 127 bytes)
+title_id  = GBAF04121               # required; ^[A-Z]{4}[0-9]{5}$ ; must equal PARAM.SFO TITLE_ID (a game folder
+                                    # named otherwise logs a warning)
+rom       = rom.gba                 # optional, default rom.gba; a bare filename only, no paths, not starting with "."
 rom_crc32 = 9A3F11C2                # optional; exactly 8 hex digits (else ignored); checked at boot, a mismatch logs a warning (not fatal).
                                     # The app's Send to PS3 also reads it: it only updates an installed game whose rom_crc32 is this ROM's
-game_code = AXYE                    # optional, informational (ROM header 0xAC)
+game_code = AXYE                    # optional, informational (ROM header 0xAC; up to 7 bytes kept)
 
 [video]
 scale  = fit                    # integer | fit (full height, 3:2) | stretch (whole screen)   default fit
@@ -75,7 +87,9 @@ layout = ps                     # ps (A=✕ B=○) | nintendo (A=○ B=✕) defa
 bios = auto                     # auto (use USRDIR/gba_bios.bin if valid, else HLE) | hle   default auto
 ```
 
-Values are case-insensitive and trimmed.
+Keys and section names are case-insensitive. The values that are one of a list (`scale`, `filter`, `frame_blend`,
+`layout`, `bios`) are too. `title_id` must be capitals, and `rom` is a file name on the PS3's disk, matched exactly. Every
+value is trimmed. A UTF-8 BOM is tolerated.
 
 ## IDs
 
@@ -116,9 +130,12 @@ differs from the EBOOT's: that's `GBAF00002`.)
 | D-pad or left stick | D-pad |
 | hold R2 | fast-forward ×4 (sound muted) |
 | L3 | show/hide the frame rate and emulation time |
-| L2, R3 pressed alone, or Start + Select | the pause menu (a lone Start or Select reaches the game 3 frames late: the other may be on its way) |
+| L2, R3 pressed alone, or Start + Select | the pause menu (a lone Start or Select reaches the game 3 frames late: the other may be on its way). With ✕ or ○ held, Start and Select are the game's at once and never open the menu: A + B + Start + Select is many games' soft reset |
 | hold R3 + L1 / R1 | quick save / quick load (the menu's current slot) |
-| PS button → Quit Game | back to the XMB (the save is written first) |
+| PS button → Quit Game | back to the XMB (the battery save is written first, then where the game was left: `auto.ss`) |
+
+On a 50 Hz display (576i/576p, or HD set to 50 Hz) the game still runs at its own speed: 1.2 GBA frames a
+vsync (one, then now and again two).
 
 Pause menu (the game waits): Resume · Save state ◀ slot ▶ · Load state ◀ slot ▶ · Picture · Filter ·
 Frame blending (these three for this session) · Language (the console's, or any of the 16, each in its
@@ -129,7 +146,15 @@ beside. ✕ chooses and ○ goes back (swapped on consoles set to confirm with �
 ## Send to PS3: updating an installed game
 
 The app updates `/dev_hdd0/game/<title ID>/` over FTP only when that folder's `USRDIR/gbaforge.ini`
-names the same ROM (`rom_crc32`). It uploads every file as `<name>.gbaforge-new` first, then deletes
-each old file and renames the new one in (lv2 won't rename over a file). A transfer cut off before
+names the same ROM (`rom_crc32`; the ini read as the launcher reads it: a BOM and any case in names
+tolerated). It uploads every file as `<name>.gbaforge-new` first, then deletes each old file and
+renames the new one in (lv2 won't rename over a file), `gbaforge.ini` last. A transfer cut off before
 the swap leaves the game as it was (and the `.gbaforge-new` files are deleted when possible); the
-launcher ignores any that remain. `USRDIR/saves/` is never touched.
+launcher ignores any that remain. One cut off during the swap is finished by sending again: a folder
+with no `gbaforge.ini` but a `gbaforge.ini.gbaforge-new` naming the same ROM still counts as this
+game's (and that copy is kept until the swap is done). `USRDIR/saves/` is never touched.
+
+A title ID not yet on the PS3 is installed from the PKG through webMAN (`/install.ps3`); the install
+is done once the PKG's last file (not `rom.gba`: see the layout above) is there at its full size, and
+only then is the uploaded PKG deleted. Title IDs in Sony's ranges (`BC`/`BL`/`NP`/`NL`/`SC`/`SL`/`UC`/`UL`
++ two letters: disc games, PSN titles and their updates) are refused by Build and Send alike.

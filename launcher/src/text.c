@@ -276,7 +276,9 @@ static const uint8_t ar_joins[] = {
 static int Ar_Letter(uint32_t c) { return c >= 0x621 && c <= 0x64a; }
 static int Ar_Joins(uint32_t c) { return Ar_Letter(c) ? ar_joins[c - 0x621] : 0; }
 static int Ar_Mark(uint32_t c) { return (c >= 0x64b && c <= 0x65f) || c == 0x670; }		// harakat: don't break a join
-static int Rtl(uint32_t c) { return (c >= 0x600 && c <= 0x6ff) || (c >= 0xfb50 && c <= 0xfdff) || (c >= 0xfe70 && c <= 0xfefc); }
+// Arabic-Indic digits (U+0660.., U+06F0..): a number in them reads left to right, as any number
+static int Ar_Digit(uint32_t c) { return (c >= 0x660 && c <= 0x669) || (c >= 0x6f0 && c <= 0x6f9); }
+static int Rtl(uint32_t c) { return ((c >= 0x600 && c <= 0x6ff) && !Ar_Digit(c)) || (c >= 0xfb50 && c <= 0xfdff) || (c >= 0xfe70 && c <= 0xfefc); }
 
 static void Shape(const uint32_t *in, int n, uint32_t *out, int *nout)
 {
@@ -299,7 +301,8 @@ static void Shape(const uint32_t *in, int n, uint32_t *out, int *nout)
 		}
 		int after = Ar_Joins(c) == 2 && q < n && Ar_Joins(in[q]) >= 1;
 		if (Ar_Joins(c) == 2) out[k++] = iso + (before && after ? 3 : before ? 1 : after ? 2 : 0);
-		else out[k++] = iso + (before ? 1 : 0);
+		else if (Ar_Joins(c) == 1) out[k++] = iso + (before ? 1 : 0);
+		else out[k++] = iso;		// (hamza: never joins, its one form)
 	}
 	*nout = k;
 }
@@ -319,7 +322,7 @@ static uint32_t Mirror(uint32_t c)
 // U+2000..U+2BFF, the button marks among them, take the direction around them)
 static int Ltr(uint32_t c)
 {
-	if (c >= '0' && c <= '9') return 1;
+	if ((c >= '0' && c <= '9') || Ar_Digit(c)) return 1;
 	if ((c | 32) >= 'a' && (c | 32) <= 'z') return 1;
 	return c >= 0xc0 && !Rtl(c) && !(c >= 0x2000 && c <= 0x2bff) && !(c >= 0x3000 && c <= 0x303f);
 }

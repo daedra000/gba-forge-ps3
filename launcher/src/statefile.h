@@ -2,13 +2,13 @@
 statefile.h: save state files (USRDIR/saves/slotN.ss, N = 1..9). Platform-free.
 
   0x00  "GBFS"
-  0x04  u32 version (1)
+  0x04  u32 version (2; 1 had no checksum, still read)
   0x08  u32 the ROM's CRC32 (a state only loads into the game that made it)
   0x0C  u32 0
   0x10  u64 when it was saved: seconds since 1970, UTC
   0x18  u32 thumbnail width, u32 height (80 x 53)
   0x20  u32 core state size
-  0x24  u32 0
+  0x24  u32 CRC32 of mGBA's state (version 2)
   0x28  thumbnail, 0xAARRGGBB, rows top first
   ....  mGBA's state (core->saveState)
 All numbers big-endian.
@@ -19,6 +19,7 @@ All numbers big-endian.
 #include <stdint.h>
 #include <stddef.h>
 
+#define STATE_VERSION 2
 #define STATE_SLOTS 9
 #define THUMB_W 80
 #define THUMB_H 53

@@ -282,3 +282,30 @@ Wait for the build or send to finish, then change the language.	Poczekaj na koni
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} na PS3 to inna gra GBA („{1}”). Nadaj tej grze inne ID tytułu, żeby nie nadpisać tamtej gry i jej zapisów.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} na PS3 to inna gra, nie utworzona przez GBA Forge for PS3. Nadaj tej grze inne ID tytułu, żeby jej nie nadpisać.
 {0} on the PS3 is bigger than expected.	{0} na PS3 jest większy, niż oczekiwano.
+an MP3	plik MP3
+not a RIFF/WAVE file	nie plik RIFF/WAVE
+a WAV of format 0x{0:X4}	plik WAV w formacie 0x{0:X4}
+a WAV without a format	plik WAV bez formatu
+greeting	powitanie
+login	logowanie
+binary mode	tryb binarny
+rename of {0}	zmiana nazwy {0}
+rename to {0}	zmiana nazwy na {0}
+passive mode	tryb pasywny
+upload of {0}	wysyłanie {0}
+download of {0}	pobieranie {0}
+The PS3 wouldn't delete {0}.	PS3 nie chciało usunąć {0}.
+The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.	Aktualizacja zatrzymała się w połowie ({0}). Wyślij grę ponownie, aby ją dokończyć: nowe pliki są już na PS3.
+webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN nie chciał zainstalować PKG (HTTP {0}). Jest na PS3 w {1}: zainstaluj go z Package Manager > Install Package Files > Standard.
+Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	ID tytułu {0} jest takiego rodzaju, jakiego używają prawdziwe gry na PS3 (płyta lub PlayStation Store): wybierz inny, np. zaczynający się od GBAF.
+Cancel	Anuluj
+GBA ROMs	ROM-y GBA
+Add GBA games	Dodaj gry GBA
+(no title)	(bez tytułu)
+Images	Obrazy
+Icon (ICON0)	Ikona (ICON0)
+Background (PIC1)	Tło (PIC1)
+Stopped: {0} built.	Zatrzymano: zbudowano {0}.
+Stopped.	Zatrzymano.
+Stopped: {0} sent.	Zatrzymano: wysłano {0}.
+Stopping…	Zatrzymywanie…

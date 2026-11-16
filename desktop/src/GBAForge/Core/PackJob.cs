@@ -75,6 +75,7 @@ public static class PackJob
         if (title.Length == 0) e.Add(new(Field.Title, L.T("The title is empty.")));
         else if (Encoding.UTF8.GetByteCount(title) > Sfo.TitleMaxBytes) e.Add(new(Field.Title, L.T("The title is longer than {0} bytes.", Sfo.TitleMaxBytes)));
         if (!TitleIds.IsValid(job.TitleId)) e.Add(new(Field.TitleId, L.T("Title ID \"{0}\" must be 4 capital letters and 5 digits (e.g. GBAF01234).", job.TitleId)));
+        else if (TitleIds.IsReserved(job.TitleId)) e.Add(new(Field.TitleId, TitleIds.ReservedMessage(job.TitleId)));
         else
         {
             if (registry != null && registry.TakenByOther(job.TitleId, crc))
@@ -123,12 +124,13 @@ public static class PackJob
         return tree;
     }
 
+    /// <param name="ct">stops the build (OperationCanceledException) at its next step or progress report</param>
     public static PackResult Build(GameJob job, LauncherBundle launcher, string outputFolder, TitleRegistry? registry,
-        Action<string, double>? progress = null)
+        Action<string, double>? progress = null, CancellationToken ct = default)
     {
-        void P(string what, double f) => progress?.Invoke(what, f);
+        void P(string what, double f) { ct.ThrowIfCancellationRequested(); progress?.Invoke(what, f); }
         var result = new PackResult();
-        var tree = MakeTree(job, launcher, registry, result, progress);
+        var tree = MakeTree(job, launcher, registry, result, P);
         string title = job.Title.Trim();
 
         P(L.T("Building the PKG"), 0.25);
@@ -140,14 +142,14 @@ public static class PackJob
         string tmp = outPath + ".part";
         try
         {
+            ct.ThrowIfCancellationRequested();
             File.WriteAllBytes(tmp, pkg);
             File.Move(tmp, outPath, true);
         }
-        catch (Exception)
+        finally
         {
-            // (disk full, the old PKG open in another program...): no half-written .part left behind
-            try { File.Delete(tmp); } catch (Exception) { }
-            throw;
+            // (disk full, the old PKG open in another program, cancelled...): no half-written .part left behind
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch (Exception) { }
         }
         registry?.Record(job.TitleId, title, result.Crc32);
         result.OutputPath = outPath;

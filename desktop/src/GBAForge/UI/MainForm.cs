@@ -14,6 +14,7 @@ sealed class GameItem
     public required RomInfo Rom;
     public required GameJob Job;
     public Image? Thumb;
+    public int ThumbVersion;				// (a newer thumbnail asked for: an older one finishing late is dropped)
     public GameJob? Built;				// the job its PKG (Output) was built from
     public ItemStatus Status = ItemStatus.Ready;
     public string Message = "";
@@ -33,6 +34,7 @@ public sealed partial class MainForm : Form
     readonly Btn addButton = new(L.T("Add games…"));
     readonly Btn buildAll = new(L.T("Build all"), Btn.Kind.Primary);
     readonly Btn sendAll = new(L.T("Send all to PS3"));
+    readonly Btn cancel = new(L.T("Cancel"), Btn.Kind.Danger) { Visible = false };		// (while a build or send runs)
 
     // left: games, output, activity
     readonly ListBox list = new() { DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = Theme.S(74), BorderStyle = BorderStyle.None, IntegralHeight = false, Dock = DockStyle.Fill, BackColor = Theme.Paper };
@@ -74,7 +76,10 @@ public sealed partial class MainForm : Form
     readonly System.Windows.Forms.Timer artTimer = new() { Interval = 350 };
     LauncherBundle? launcher;
     GameItem? current;
-    bool loading, busy, relisting, sendingAfterBuild;
+    bool loading, busy, relisting, sendingAfterBuild, closeWhenDone;
+    CancellationTokenSource? jobCts;		// the build or send going on (Cancel, or closing the window, stops it)
+    readonly HashSet<string> adding = new(StringComparer.OrdinalIgnoreCase);		// ROMs being read, not in the list yet
+    int artVersion;		// (the art previews: only the newest render is shown)
 
     /// <summary>Set when the window should be built again (a language change): makes the new one.</summary>
     public Func<MainForm>? Relaunch { get; private set; }
@@ -110,13 +115,17 @@ public sealed partial class MainForm : Form
         }
         FormClosing += (_, e) =>
         {
-            if (busy && e.CloseReason == CloseReason.UserClosing && Relaunch == null
-                && Theme.Ask(this, L.T("A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?"), "GBA Forge for PS3",
-                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            if (busy && e.CloseReason == CloseReason.UserClosing && Relaunch == null)
             {
+                // stopped first, cleanly (no half-written PKG, no temporary files on the PS3); the window closes once it has
                 e.Cancel = true;
+                if (closeWhenDone || Theme.Ask(this, L.T("A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?"), "GBA Forge for PS3",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                closeWhenDone = true;
+                CancelJob();
                 return;
             }
+            if (busy) jobCts?.Cancel();		// (Windows shutting down: no waiting)
             var b = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
             (settings.WindowX, settings.WindowY, settings.WindowW, settings.WindowH) = (b.X, b.Y, b.Width, b.Height);
             settings.Maximized = WindowState == FormWindowState.Maximized;
@@ -170,16 +179,17 @@ public sealed partial class MainForm : Form
         filter.Changed += (_, _) => SetOption(o => o.Filter = (FilterMode)filter.Selected);
         buttons.Changed += (_, _) => SetOption(o => o.Layout = (ButtonLayout)buttons.Selected);
         blend.Changed += (_, _) => SetOption(o => o.FrameBlend = blend.On);
-        artTimer.Tick += (_, _) => { artTimer.Stop(); RefreshArt(); };
+        artTimer.Tick += (_, _) => { artTimer.Stop(); _ = RefreshArt(); };
         addButton.Click += async (_, _) =>
         {
-            using var d = new OpenFileDialog { Filter = "GBA ROMs (*.gba)|*.gba", Multiselect = true, Title = "Add GBA games" };
+            using var d = new OpenFileDialog { Filter = L.T("GBA ROMs") + " (*.gba)|*.gba", Multiselect = true, Title = L.T("Add GBA games") };
             if (d.ShowDialog(this) == DialogResult.OK) await AddRoms(d.FileNames);
         };
         buildAll.Click += async (_, _) => await Build(items.ToList());
         sendAll.Click += async (_, _) => await Send(items.ToList());
         sendOne.Click += async (_, _) => { if (current != null) await Send(new List<GameItem> { current }); };
         buildOne.Click += async (_, _) => { if (current != null) await Build(new List<GameItem> { current }); };
+        cancel.Click += (_, _) => CancelJob();
 
         output.Box.Text = !string.IsNullOrWhiteSpace(settings.OutputFolder) ? settings.OutputFolder : PackJob.DefaultOutputFolder();
         ps3.Box.Text = settings.Ps3Address ?? "";
@@ -190,7 +200,7 @@ public sealed partial class MainForm : Form
         if (carry != null)
         {
             items.AddRange(carry);
-            foreach (var it in items) MakeThumb(it);
+            foreach (var it in items) _ = MakeThumb(it);
             Refresh_();
             if (items.Count > 0) Pick(items[0]);
         }
@@ -285,6 +295,7 @@ public sealed partial class MainForm : Form
         hero.Controls.Add(lead);
         var acts = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.Transparent };
         buildAll.Margin = new Padding(0);
+        acts.Controls.Add(cancel);
         acts.Controls.Add(addButton);
         acts.Controls.Add(sendAll);
         acts.Controls.Add(buildAll);
@@ -580,9 +591,13 @@ public sealed partial class MainForm : Form
         var r = e.Bounds;
         using (var bg = new SolidBrush(sel ? Theme.BlueSoft : e.Index == hoverIndex ? Theme.Hover : Theme.Paper)) g.FillRectangle(bg, r);
         int S(float v) => Theme.S(v);
-        if (sel) using (var b = new SolidBrush(Theme.Blue)) g.FillRectangle(b, r.X, r.Y + S(10), S(3), r.Height - S(20));
+        // laid out from the left, then mirrored in Arabic (the window doesn't mirror what's drawn: the
+        // thumbnail at the right, the status at the left, text aligned right)
+        Rectangle M(Rectangle x) => Theme.Mirror(r, x);
+        TextFormatFlags F(string text, TextFormatFlags f) => Theme.TextFlags(list, text, f);
+        if (sel) using (var b = new SolidBrush(Theme.Blue)) g.FillRectangle(b, M(new Rectangle(r.X, r.Y + S(10), S(3), r.Height - S(20))));
 
-        var thumb = new Rectangle(r.X + S(16), r.Y + S(12), S(91), S(50));
+        var thumb = M(new Rectangle(r.X + S(16), r.Y + S(12), S(91), S(50)));
         using (var clip = Theme.Rounded(thumb, Theme.F(6)))
         {
             var state = g.Save();
@@ -591,7 +606,7 @@ public sealed partial class MainForm : Form
             else using (var b = new SolidBrush(Theme.Sunk)) g.FillRectangle(b, thumb);
             g.Restore(state);
         }
-        int x = thumb.Right + S(14), w = r.Right - x - S(14);
+        int x = r.X + S(16) + S(91) + S(14), w = r.Right - x - S(14);
         var (word, colour) = it.Status switch
         {
             ItemStatus.Ready => (L.T("Ready"), Theme.Live),
@@ -604,19 +619,18 @@ public sealed partial class MainForm : Form
             _ => (L.T("Failed"), Theme.Bad),
         };
         int wordW = TextRenderer.MeasureText(word, Theme.Bold).Width;
-        string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : "(no title)";
-        // (the list is mirrored by Windows, as a native control: only the reading order is the app's to say)
-        TextRenderer.DrawText(g, title, Theme.RowTitle, new Rectangle(x, r.Y + S(10), w - wordW - S(12), S(28)), Theme.Ink, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | Theme.Reading(title));
-        TextRenderer.DrawText(g, word, Theme.Bold, new Rectangle(r.Right - S(14) - wordW, r.Y + S(12), wordW, S(26)), colour, TextFormatFlags.NoPrefix | Theme.Reading(word));
+        string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : L.T("(no title)");
+        TextRenderer.DrawText(g, title, Theme.RowTitle, M(new Rectangle(x, r.Y + S(10), w - wordW - S(12), S(28))), Theme.Ink, F(title, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | Theme.Reading(title)));
+        TextRenderer.DrawText(g, word, Theme.Bold, M(new Rectangle(r.Right - S(14) - wordW, r.Y + S(12), wordW, S(26))), colour, F(word, TextFormatFlags.NoPrefix | Theme.Reading(word)));
         string sub = it.Status is ItemStatus.Error or ItemStatus.Failed or ItemStatus.Warning && it.Message.Length > 0
             ? it.Message
             : $"{it.Job.TitleId}  ·  {(it.Rom.GameCode.Length > 0 ? it.Rom.GameCode : L.T("no code"))}  ·  {SizeText(it.Rom.Size)}";
         var subColour = it.Status is ItemStatus.Error or ItemStatus.Failed ? Theme.Bad : it.Status == ItemStatus.Warning ? Theme.Wait : Theme.Slate;
-        TextRenderer.DrawText(g, sub, Theme.Small, new Rectangle(x, r.Y + S(39), w, S(24)), subColour, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | Theme.Reading(sub));
+        TextRenderer.DrawText(g, sub, Theme.Small, M(new Rectangle(x, r.Y + S(39), w, S(24))), subColour, F(sub, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | Theme.Reading(sub)));
         if (it.Status is ItemStatus.Building or ItemStatus.Sending)
         {
             using (var b = new SolidBrush(Theme.Rule)) g.FillRectangle(b, r.X, r.Bottom - S(3), r.Width, S(3));
-            using (var b = new SolidBrush(Theme.Blue)) g.FillRectangle(b, r.X, r.Bottom - S(3), (int)(r.Width * it.Progress), S(3));
+            using (var b = new SolidBrush(Theme.Blue)) g.FillRectangle(b, M(new Rectangle(r.X, r.Bottom - S(3), (int)(r.Width * it.Progress), S(3))));
         }
         else if (e.Index < list.Items.Count - 1)
             using (var p = new Pen(Theme.Rule)) g.DrawLine(p, r.X + S(16), r.Bottom - 1, r.Right - S(16), r.Bottom - 1);
@@ -627,14 +641,17 @@ public sealed partial class MainForm : Form
         if (busy || paths.Length == 0) return;
         Activity(L.N(paths.Length, "Reading {0} file…", "Reading {0} files…"));
         GameItem? last = null;
+        bool InList(string p) => items.Any(i => string.Equals(i.Rom.Path, p, StringComparison.OrdinalIgnoreCase));
         foreach (var p in paths)
         {
-            if (items.Any(i => string.Equals(i.Rom.Path, p, StringComparison.OrdinalIgnoreCase))) { Activity(L.T("{0} is already in the list.", Path.GetFileName(p))); continue; }
+            // (one being read for an earlier drop counts too: two quick drops don't add it twice)
+            if (InList(p) || !adding.Add(p)) { Activity(L.T("{0} is already in the list.", Path.GetFileName(p))); continue; }
             RomInfo rom;
             GameItem it;
             try
             {
                 rom = await Task.Run(() => RomInfo.Load(p));
+                if (InList(p)) { Activity(L.T("{0} is already in the list.", Path.GetFileName(p))); continue; }
                 it = new GameItem { Rom = rom, Job = new GameJob { RomPath = p, Title = rom.SuggestedTitle(), Options = settings.DefaultOptions() } };
                 it.Job.TitleId = SuggestId(rom, it);
             }
@@ -645,8 +662,9 @@ public sealed partial class MainForm : Form
                 Toast(m, false);
                 continue;
             }
+            finally { adding.Remove(p); }
             items.Add(it);
-            MakeThumb(it);
+            _ = MakeThumb(it);
             last = it;
             Activity(L.T("Added {0}: \"{1}\" {2}, {3}", Path.GetFileName(p), rom.InternalTitle, rom.GameCode, it.Job.TitleId));
         }
@@ -671,19 +689,28 @@ public sealed partial class MainForm : Form
         return Taken(id) ? TitleIds.NextFree(id, Taken) : id;
     }
 
-    void MakeThumb(GameItem it)
+    /// <summary>The list's thumbnail of a game's icon, made off the window's thread.</summary>
+    async Task MakeThumb(GameItem it)
     {
-        try
+        int version = ++it.ThumbVersion;
+        string? path = it.Job.Icon0Path;
+        string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : L.T("GBA game");
+        var thumb = await Task.Run(() =>
         {
-            var warnings = new List<string>();
-            string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : L.T("GBA game");
-            byte[] png = it.Job.Icon0Path != null ? Art.FitImage(it.Job.Icon0Path, Art.Icon0W, Art.Icon0H, warnings) : Art.DefaultIcon0(title);
-            var old = it.Thumb;
-            it.Thumb = Image.FromStream(new MemoryStream(png));
-            old?.Dispose();
-        }
-        catch (ArtException) { }		// (the art section says what's wrong with the picture)
-        catch (Exception e) { ErrorLog.Write("the list's thumbnail", e); }
+            try
+            {
+                byte[] png = path != null ? Art.FitImage(path, Art.Icon0W, Art.Icon0H, new List<string>()) : Art.DefaultIcon0(title);
+                return Image.FromStream(new MemoryStream(png));
+            }
+            catch (ArtException) { return null; }		// (the art section says what's wrong with the picture)
+            catch (Exception e) { ErrorLog.Write("the list's thumbnail", e); return null; }
+        });
+        if (thumb == null) return;
+        if (version != it.ThumbVersion || IsDisposed) { thumb.Dispose(); return; }		// (a newer one is on its way)
+        var old = it.Thumb;
+        it.Thumb = thumb;
+        old?.Dispose();
+        list.Invalidate();
     }
 
     /// <summary>Re-checks every game (IDs must differ across the list), redraws, and says what's next.</summary>
@@ -719,6 +746,8 @@ public sealed partial class MainForm : Form
         countLabel.Text = items.Count == 0 ? "" : L.N(items.Count, "{0} game", "{0} games");
         buildAll.Text = items.Count > 1 ? L.T("Build all {0}", ready) : L.T("Build PKG");
         buildAll.Enabled = !busy && launcher != null && ready > 0;
+        cancel.Visible = jobCts != null;
+        cancel.Enabled = jobCts != null && !jobCts.IsCancellationRequested;
         buildOne.Enabled = !busy && launcher != null && current != null && current.Status != ItemStatus.Error;
         buildOne.Visible = items.Count > 1;
         bool canSend = !busy && launcher != null && ps3.Box.Text.Trim().Length > 0;
@@ -772,7 +801,7 @@ public sealed partial class MainForm : Form
         buttons.Selected = (int)it.Job.Options.Layout;
         blend.On = it.Job.Options.FrameBlend;
         loading = false;
-        RefreshArt();
+        _ = RefreshArt();
         RefreshMusic();
         Refresh_();
     }
@@ -819,7 +848,7 @@ public sealed partial class MainForm : Form
 
     void ChooseArt(bool icon)
     {
-        using var d = new OpenFileDialog { Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif", Title = icon ? "Icon (ICON0)" : "Background (PIC1)" };
+        using var d = new OpenFileDialog { Filter = L.T("Images") + "|*.png;*.jpg;*.jpeg;*.bmp;*.gif", Title = icon ? L.T("Icon (ICON0)") : L.T("Background (PIC1)") };
         if (d.ShowDialog(this) == DialogResult.OK) SetArt(icon, d.FileName);
     }
 
@@ -828,40 +857,71 @@ public sealed partial class MainForm : Form
         if (current == null) return;
         if (icon) current.Job.Icon0Path = path; else current.Job.Pic1Path = path;
         Edited(art: false);
-        RefreshArt();
+        _ = RefreshArt();
     }
 
-    void RefreshArt()
+    sealed record Preview(Image? Image, Exception? Error, Image? Fallback);
+
+    /// <summary>The art previews, rendered off the window's thread (a 1920x1080 background takes a while); a render
+    /// overtaken by a newer one (another game picked, the title typed on) is thrown away.</summary>
+    async Task RefreshArt()
     {
         if (current == null) return;
         var it = current;
+        int version = ++artVersion;
+        _ = MakeThumb(it);
         string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : L.T("GBA game");
+        string? iconPath = it.Job.Icon0Path, picPath = it.Job.Pic1Path;
         var warnings = new List<string>();
-        Show(icon0, icon0Note, it.Job.Icon0Path, p => Art.FitImage(p, Art.Icon0W, Art.Icon0H, warnings), () => Art.DefaultIcon0(title), v => it.Job.Icon0Path = v);
-        Show(pic1, pic1Note, it.Job.Pic1Path, p => Art.FitImage(p, Art.Pic1W, Art.Pic1H, warnings), () => Art.DefaultPic1(title), v => it.Job.Pic1Path = v);
-        foreach (var w in warnings) { Activity("▲ " + w); Toast(w, false); }
-        MakeThumb(it);
-        list.Invalidate();
-
-        void Show(PictureBox box, Label note, string? path, Func<string, byte[]> fit, Func<byte[]> make, Action<string?> reset)
+        Preview icon, pic;
+        try
         {
-            try
-            {
-                var old = box.Image;
-                box.Image = Image.FromStream(new MemoryStream(path != null ? fit(path) : make()));
-                old?.Dispose();
-                note.Text = path == null ? L.T("Built-in, made from the title") : Path.GetFileName(path);
-                note.ForeColor = Theme.Faint;
-            }
-            catch (Exception e)
-            {
-                // the picture can't be used (ArtException says why; anything else is logged): the built-in one instead
-                note.Text = ErrorLog.Describe("the art preview", e);
-                note.ForeColor = Theme.Bad;
-                reset(null);
-                if (path != null) try { var old = box.Image; box.Image = Image.FromStream(new MemoryStream(make())); old?.Dispose(); } catch (Exception e2) { ErrorLog.Write("the built-in art", e2); }
-            }
+            (icon, pic) = await Task.Run(() => (
+                Render(iconPath, p => Art.FitImage(p, Art.Icon0W, Art.Icon0H, warnings), () => Art.DefaultIcon0(title)),
+                Render(picPath, p => Art.FitImage(p, Art.Pic1W, Art.Pic1H, warnings), () => Art.DefaultPic1(title))));
         }
+        catch (Exception e) { ErrorLog.Write("the art preview", e); return; }
+        if (version != artVersion || current != it || IsDisposed)
+        {
+            foreach (var x in new[] { icon, pic }) { x.Image?.Dispose(); x.Fallback?.Dispose(); }
+            return;
+        }
+        foreach (var w in warnings) { Activity("▲ " + w); Toast(w, false); }
+        bool cleared = Show(icon0, icon0Note, iconPath, icon, () => it.Job.Icon0Path, v => it.Job.Icon0Path = v);
+        cleared |= Show(pic1, pic1Note, picPath, pic, () => it.Job.Pic1Path, v => it.Job.Pic1Path = v);
+        if (cleared) { Edited(art: false); _ = MakeThumb(it); }
+    }
+
+    static Preview Render(string? path, Func<string, byte[]> fit, Func<byte[]> make)
+    {
+        static Image Load(byte[] png) => Image.FromStream(new MemoryStream(png));
+        if (path == null) return new(Load(make()), null, null);
+        try { return new(Load(fit(path)), null, null); }
+        catch (Exception e)
+        {
+            Image? fallback = null;
+            try { fallback = Load(make()); } catch (Exception e2) { ErrorLog.Write("the built-in art", e2); }
+            return new(null, e, fallback);
+        }
+    }
+
+    /// <summary>A preview in its box. A file that isn't a picture is dropped for the built-in art (true: the game
+    /// changed); one that can't be read just now (open elsewhere, a drive asleep) stays chosen, the error shown.</summary>
+    bool Show(PictureBox box, Label note, string? path, Preview p, Func<string?> chosen, Action<string?> set)
+    {
+        var old = box.Image;
+        box.Image = p.Image ?? p.Fallback;
+        if (box.Image != old) old?.Dispose();
+        if (p.Error == null)
+        {
+            note.Text = path == null ? L.T("Built-in, made from the title") : Path.GetFileName(path);
+            note.ForeColor = Theme.Faint;
+            return false;
+        }
+        note.Text = ErrorLog.Describe("the art preview", p.Error);
+        note.ForeColor = Theme.Bad;
+        if (p.Error is ArtException { NotAnImage: true } && chosen() == path) { set(null); return true; }
+        return false;
     }
 
     void ApplyOptionsToAll()
@@ -902,12 +962,15 @@ public sealed partial class MainForm : Form
         string outDir = output.Box.Text.Trim();
         if (outDir.Length == 0) { Toast(L.T("Choose where the PKGs go."), false); return; }
         busy = true;
+        bool own = jobCts == null;
+        jobCts ??= new CancellationTokenSource();
+        var ct = jobCts.Token;
         Refresh_();
         var sw = Stopwatch.StartNew();
         int done = 0, failed = 0;
         try
         {
-        for (int n = 0; n < todo.Count; n++)
+        for (int n = 0; n < todo.Count && !ct.IsCancellationRequested; n++)
         {
             var it = todo[n];
             it.Status = ItemStatus.Building;
@@ -923,7 +986,7 @@ public sealed partial class MainForm : Form
             try
             {
                 var job = it.Job.Copy();		// (what's built: edits made meanwhile don't reach it)
-                var r = await Task.Run(() => PackJob.Build(job, launcher, outDir, registry, (_, f) => ((IProgress<double>)report).Report(f)));
+                var r = await Task.Run(() => PackJob.Build(job, launcher, outDir, registry, (_, f) => ((IProgress<double>)report).Report(f), ct));
                 foreach (var w in r.Warnings) Activity($"▲ {job.Title.Trim()}: {w}");
                 Activity("✓ " + L.T("{0}  ({1:0.0} MB)", Path.GetFileName(r.OutputPath), r.Size / 1048576.0));
                 it.Output = r.OutputPath;
@@ -932,6 +995,7 @@ public sealed partial class MainForm : Form
                 it.Status = it.Job.SameAs(job) ? ItemStatus.Built : ItemStatus.Ready;
                 done++;
             }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { it.Status = ItemStatus.Ready; }
             catch (Exception e)		// (one game failing never stops the others)
             {
                 it.Status = ItemStatus.Failed;
@@ -947,11 +1011,14 @@ public sealed partial class MainForm : Form
             // whatever happened, the window is usable again and nothing is left marked as in progress
             foreach (var it in todo) if (it.Status == ItemStatus.Building) it.Status = ItemStatus.Ready;
             busy = false;
+            if (own) EndJob();
             Refresh_();
         }
+        if (ct.IsCancellationRequested) { Activity(L.T("Stopped: {0} built.", done)); if (own) Toast(L.T("Stopped."), false); return; }
         if (failed == 0) Toast(L.N(done, "{0} PKG built in {1:0} s.", "{0} PKGs built in {1:0} s.", sw.Elapsed.TotalSeconds), true);
         else Toast(L.T("{0} built, {1} failed. The failed ones say why.", done, failed), false);
         // Settings > Send to the PS3 right after building
+        if (closeWhenDone) return;
         if (settings.AutoSend && !sendingAfterBuild && ps3.Box.Text.Trim().Length > 0)
         {
             var built = todo.Where(i => i.Status == ItemStatus.Built).ToList();
@@ -983,15 +1050,18 @@ public sealed partial class MainForm : Form
         // build what isn't built yet (or was changed since)
         var need = todo.Where(i => i.Status != ItemStatus.Error && (i.Status is not (ItemStatus.Built or ItemStatus.OnPs3) || i.Output == null || !File.Exists(i.Output)
             || i.Built == null || !i.Job.SameAs(i.Built))).ToList();
-        if (need.Count > 0) { sendingAfterBuild = true; try { await Build(need); } finally { sendingAfterBuild = false; } }
-        todo = todo.Where(i => i.Status is ItemStatus.Built or ItemStatus.OnPs3 && i.Output != null).ToList();
-        if (todo.Count == 0) return;
-        busy = true;
-        Refresh_();
+        // (one job from here: Cancel stops the builds and the sending both)
+        jobCts = new CancellationTokenSource();
+        var ct = jobCts.Token;
         int installed = 0, updated = 0, failed = 0;
         try
         {
-        for (int n = 0; n < todo.Count; n++)
+        if (need.Count > 0) { sendingAfterBuild = true; try { await Build(need); } finally { sendingAfterBuild = false; } }
+        todo = todo.Where(i => i.Status is ItemStatus.Built or ItemStatus.OnPs3 && i.Output != null).ToList();
+        if (todo.Count == 0 || ct.IsCancellationRequested) return;
+        busy = true;
+        Refresh_();
+        for (int n = 0; n < todo.Count && !ct.IsCancellationRequested; n++)
         {
             var it = todo[n];
             it.Status = ItemStatus.Sending;
@@ -1009,11 +1079,12 @@ public sealed partial class MainForm : Form
                 var job = it.Built ?? it.Job.Copy();		// (the job the PKG was built from)
                 string pkg = it.Output!;
                 bool remove = settings.RemoveUploadedPkg;
-                var outcome = await Task.Run(() => Ps3Sender.Send(host, job, launcher, pkg, (w, f) => ((IProgress<(string, double)>)report).Report((w, f)), default, remove));
+                var outcome = await Task.Run(() => Ps3Sender.Send(host, job, launcher, pkg, (w, f) => ((IProgress<(string, double)>)report).Report((w, f)), ct, remove));
                 it.Status = it.Job.SameAs(job) ? ItemStatus.OnPs3 : ItemStatus.Ready;		// (changed meanwhile: the PS3 has the old version)
                 if (outcome == Ps3Sender.Outcome.Installed) { installed++; Activity("✓ " + L.T("{0}: installed on the PS3 ({1})", job.Title.Trim(), job.TitleId)); }
                 else { updated++; Activity("✓ " + L.T("{0}: updated on the PS3, saves kept ({1})", job.Title.Trim(), job.TitleId)); }
             }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { it.Status = ItemStatus.Built; }
             catch (Exception e)		// (one game failing never stops the others)
             {
                 it.Status = ItemStatus.Failed;
@@ -1028,11 +1099,30 @@ public sealed partial class MainForm : Form
         {
             foreach (var it in todo) if (it.Status == ItemStatus.Sending) it.Status = ItemStatus.Built;
             busy = false;
+            EndJob();
             Refresh_();
         }
+        if (ct.IsCancellationRequested) { Activity(L.T("Stopped: {0} sent.", installed + updated)); Toast(L.T("Stopped."), false); return; }
         string what = string.Join(", ", new[] { installed > 0 ? L.T("{0} installed", installed) : null, updated > 0 ? L.T("{0} updated (saves kept)", updated) : null }.Where(x => x != null));
         if (failed == 0) Toast(L.T("On your PS3: {0}.", what), true);
         else Toast((what.Length > 0 ? what + "; " : "") + L.T("{0} couldn't be sent. Activity says why.", failed), false);
+    }
+
+    void CancelJob()
+    {
+        if (jobCts == null || jobCts.IsCancellationRequested) return;
+        jobCts.Cancel();
+        cancel.Enabled = false;
+        SetPill(L.T("Stopping…"), Theme.Wait, -1);
+        Activity(L.T("Stopping…"));
+    }
+
+    /// <summary>The job is over: its token goes, and a close asked for meanwhile happens now.</summary>
+    void EndJob()
+    {
+        jobCts?.Dispose();
+        jobCts = null;
+        if (closeWhenDone && !IsDisposed) BeginInvoke(new Action(Close));
     }
 
     // ================================================================ messages

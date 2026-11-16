@@ -94,6 +94,8 @@ static class Theme
     public static bool Rtl(Control c) => L.Rtl;
     public static RectangleF Mirror(Control c, RectangleF r) => Rtl(c) ? new RectangleF(c.Width - r.Right, r.Y, r.Width, r.Height) : r;
     public static Rectangle Mirror(Control c, Rectangle r) => Rtl(c) ? new Rectangle(c.Width - r.Right, r.Y, r.Width, r.Height) : r;
+    /// <summary>Mirrored within an area (a list's row: its client width, not the control's, which counts the scrollbar).</summary>
+    public static Rectangle Mirror(Rectangle area, Rectangle r) => L.Rtl ? new Rectangle(area.Left + area.Right - r.Right, r.Y, r.Width, r.Height) : r;
     public static TextFormatFlags TextFlags(Control c, string text, TextFormatFlags f) => Rtl(c) ? f | TextFormatFlags.Right | Reading(text) : f;
 
     /// <summary>Right-to-left reading for text with Arabic in it (only: "A = ✕   B = ○" read right to left comes out jumbled).</summary>

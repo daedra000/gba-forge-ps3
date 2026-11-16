@@ -66,6 +66,9 @@ typedef struct {
 
 int pad_init(void);					// 0 if libpad wouldn't start
 void pad_poll(void);				// reads every port once (the thread does it, if started)
+// what's held is let go of (the XMB took the pads: their reports stop, the last one would stay
+// held until the next): released until a new report says otherwise
+void pad_forget(void);
 // polls by itself every interval_us (e.g. 2000) on a thread of its own: presses shorter
 // than a frame are still counted. prio: PS3 style (0 highest; the main thread ~1000)
 int pad_thread_start(unsigned interval_us, int prio);

@@ -282,3 +282,30 @@ Wait for the build or send to finish, then change the language.	Vent til opbygni
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} på PS3'en er et andet GBA-spil ("{1}"). Giv dette et andet titel-ID, så det spil og dets gemte data ikke overskrives.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} på PS3'en er et andet spil, ikke lavet med GBA Forge for PS3. Giv dette spil et andet titel-ID, så det ikke overskrives.
 {0} on the PS3 is bigger than expected.	{0} på PS3'en er større end forventet.
+an MP3	en MP3
+not a RIFF/WAVE file	ikke en RIFF/WAVE-fil
+a WAV of format 0x{0:X4}	en WAV i formatet 0x{0:X4}
+a WAV without a format	en WAV uden format
+greeting	velkomst
+login	login
+binary mode	binær tilstand
+rename of {0}	omdøbning af {0}
+rename to {0}	omdøbning til {0}
+passive mode	passiv tilstand
+upload of {0}	upload af {0}
+download of {0}	download af {0}
+The PS3 wouldn't delete {0}.	PS3'en ville ikke slette {0}.
+The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.	Opdateringen stoppede halvvejs ({0}). Send spillet igen for at gøre den færdig: de nye filer er allerede på PS3'en.
+webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN ville ikke installere PKG'en (HTTP {0}). Den ligger på PS3'en i {1}: installer den fra Package Manager > Install Package Files > Standard.
+Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	Titel-ID {0} er af den slags, rigtige PS3-spil bruger (disk eller PlayStation Store): vælg et andet, f.eks. et der starter med GBAF.
+Cancel	Annuller
+GBA ROMs	GBA-ROM'er
+Add GBA games	Tilføj GBA-spil
+(no title)	(ingen titel)
+Images	Billeder
+Icon (ICON0)	Ikon (ICON0)
+Background (PIC1)	Baggrund (PIC1)
+Stopped: {0} built.	Stoppet: {0} bygget.
+Stopped.	Stoppet.
+Stopped: {0} sent.	Stoppet: {0} sendt.
+Stopping…	Stopper…

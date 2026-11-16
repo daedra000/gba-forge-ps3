@@ -282,3 +282,30 @@ Wait for the build or send to finish, then change the language.	Warte, bis das E
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} auf der PS3 ist ein anderes GBA-Spiel („{1}“). Gib diesem eine andere Titel-ID, damit das Spiel und seine Spielstände nicht überschrieben werden.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} auf der PS3 ist ein anderes Spiel, nicht mit GBA Forge for PS3 erstellt. Gib diesem Spiel eine andere Titel-ID, damit es nicht überschrieben wird.
 {0} on the PS3 is bigger than expected.	{0} auf der PS3 ist größer als erwartet.
+an MP3	eine MP3
+not a RIFF/WAVE file	keine RIFF/WAVE-Datei
+a WAV of format 0x{0:X4}	eine WAV im Format 0x{0:X4}
+a WAV without a format	eine WAV ohne Format
+greeting	Begrüßung
+login	Anmeldung
+binary mode	Binärmodus
+rename of {0}	Umbenennen von {0}
+rename to {0}	Umbenennen in {0}
+passive mode	Passivmodus
+upload of {0}	Hochladen von {0}
+download of {0}	Herunterladen von {0}
+The PS3 wouldn't delete {0}.	Die PS3 wollte {0} nicht löschen.
+The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.	Das Update wurde mittendrin abgebrochen ({0}). Sende das Spiel noch einmal, um es abzuschließen: Die neuen Dateien sind schon auf der PS3.
+webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN wollte das PKG nicht installieren (HTTP {0}). Es liegt auf der PS3 unter {1}: Installiere es über Package Manager > Install Package Files > Standard.
+Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	Die Title-ID {0} ist von der Art, die echte PS3-Spiele verwenden (Disc oder PlayStation Store): Wähle eine andere, etwa eine, die mit GBAF beginnt.
+Cancel	Abbrechen
+GBA ROMs	GBA-ROMs
+Add GBA games	GBA-Spiele hinzufügen
+(no title)	(kein Titel)
+Images	Bilder
+Icon (ICON0)	Symbol (ICON0)
+Background (PIC1)	Hintergrund (PIC1)
+Stopped: {0} built.	Gestoppt: {0} erstellt.
+Stopped.	Gestoppt.
+Stopped: {0} sent.	Gestoppt: {0} gesendet.
+Stopping…	Wird gestoppt…

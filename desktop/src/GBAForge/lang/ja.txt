@@ -282,3 +282,30 @@ Wait for the build or send to finish, then change the language.	作成または�
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	PS3 の {0} は別の GBA ゲーム（「{1}」）です。そのゲームとセーブデータを上書きしないよう、別のタイトル ID にしてください。
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	PS3 の {0} は GBA Forge for PS3 で作成されていない別のゲームです。上書きしないよう、別のタイトル ID にしてください。
 {0} on the PS3 is bigger than expected.	PS3 の {0} が予想より大きくなっています。
+an MP3	MP3
+not a RIFF/WAVE file	RIFF/WAVE ファイルではありません
+a WAV of format 0x{0:X4}	フォーマット 0x{0:X4} の WAV
+a WAV without a format	フォーマット情報のない WAV
+greeting	接続時の応答
+login	ログイン
+binary mode	バイナリモード
+rename of {0}	{0} の名前変更
+rename to {0}	{0} への名前変更
+passive mode	パッシブモード
+upload of {0}	{0} のアップロード
+download of {0}	{0} のダウンロード
+The PS3 wouldn't delete {0}.	PS3 が {0} を削除できませんでした。
+The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.	更新が途中で止まりました（{0}）。ゲームをもう一度送信すると完了します。新しいファイルはすでに PS3 にあります。
+webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN が PKG をインストールしませんでした（HTTP {0}）。PKG は PS3 の {1} にあります。Package Manager > Install Package Files > Standard からインストールしてください。
+Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	タイトル ID {0} は本物の PS3 ゲーム（ディスクまたは PlayStation Store）が使う形式です。GBAF で始まるものなど、別の ID を選んでください。
+Cancel	キャンセル
+GBA ROMs	GBA ROM
+Add GBA games	GBA ゲームを追加
+(no title)	（タイトルなし）
+Images	画像
+Icon (ICON0)	アイコン (ICON0)
+Background (PIC1)	背景 (PIC1)
+Stopped: {0} built.	停止しました：{0} 本作成済み。
+Stopped.	停止しました。
+Stopped: {0} sent.	停止しました：{0} 本送信済み。
+Stopping…	停止中…

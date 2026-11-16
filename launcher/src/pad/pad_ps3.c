@@ -154,7 +154,7 @@ static void Read_Port(int p, uint64_t now)
 {
 	pad_state_t *s = &live[p];
 	padData d;
-	if (ioPadGetData(p, &d) != 0 || d.len <= 0) return;
+	if (ioPadGetData(p, &d) != 0 || d.len < 4) return;		// (the buttons are halfwords 2 and 3)
 	if (!s->packets) PAD_LOG("pad %d: first report, %d halfwords", p + 1, (int)d.len);
 	s->packets++;
 	s->last_change_us = now;
@@ -165,10 +165,14 @@ static void Read_Port(int p, uint64_t now)
 			if (down & (1u << i)) { s->presses[i]++; s->total_presses++; }
 	}
 	s->buttons = b;
-	s->rx = d.button[4] & 0xff;
-	s->ry = d.button[5] & 0xff;
-	s->lx = d.button[6] & 0xff;
-	s->ly = d.button[7] & 0xff;
+	if (d.len >= 8) {
+		s->rx = d.button[4] & 0xff;
+		s->ry = d.button[5] & 0xff;
+		s->lx = d.button[6] & 0xff;
+		s->ly = d.button[7] & 0xff;
+	} else {		// (a short report, a BD remote's: no sticks, centred, not pushed)
+		s->lx = s->ly = s->rx = s->ry = 128;
+	}
 	// pressure: from the pad when the mode's on and the report carries it. A pad that says it's on
 	// but sends 0 for every button held, report after report, isn't measuring: on/off it is
 	int carried = s->press_mode && d.len >= 20 && !press_dead[p];
@@ -228,6 +232,19 @@ static void Poll(void)
 	}
 	Lock();
 	memcpy(pub, live, sizeof(pub));
+	Unlock();
+}
+
+void pad_forget(void)
+{
+	Lock();
+	for (int p = 0; p < PAD_PORTS; p++) {
+		pad_state_t *s = &live[p];
+		s->buttons = 0;
+		s->lx = s->ly = s->rx = s->ry = 128;
+		memset(s->press, 0, sizeof(s->press));
+		pub[p] = *s;
+	}
 	Unlock();
 }
 

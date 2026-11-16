@@ -48,6 +48,12 @@ int menu_combo(menu_combo_t *c, uint32_t held, uint32_t pressed, uint32_t *game)
 {
 	const uint32_t both = PAD_START | PAD_SELECT;
 	*game = held;
+	// A + B + Start + Select is the GBA's soft reset in many games: with Cross or Circle held,
+	// Start and Select are the game's, at once and together (nothing held back, no menu)
+	if (held & (PAD_CROSS | PAD_CIRCLE)) {
+		memset(c, 0, sizeof(*c));
+		return 0;
+	}
 	if ((held & both) == both && (pressed & both)) {
 		memset(c, 0, sizeof(*c));
 		*game = held & ~both;

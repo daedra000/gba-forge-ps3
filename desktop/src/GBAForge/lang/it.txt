@@ -282,3 +282,30 @@ Wait for the build or send to finish, then change the language.	Attendi la fine 
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} sulla PS3 è un altro gioco GBA ("{1}"). Dai a questo un altro Title ID, così quel gioco e i suoi salvataggi non vengono sovrascritti.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} sulla PS3 è un altro gioco, non creato con GBA Forge for PS3. Dai a questo gioco un altro Title ID, così non viene sovrascritto.
 {0} on the PS3 is bigger than expected.	{0} sulla PS3 è più grande del previsto.
+an MP3	un MP3
+not a RIFF/WAVE file	non è un file RIFF/WAVE
+a WAV of format 0x{0:X4}	un WAV di formato 0x{0:X4}
+a WAV without a format	un WAV senza formato
+greeting	saluto
+login	accesso
+binary mode	modalità binaria
+rename of {0}	rinomina di {0}
+rename to {0}	rinomina in {0}
+passive mode	modalità passiva
+upload of {0}	caricamento di {0}
+download of {0}	download di {0}
+The PS3 wouldn't delete {0}.	La PS3 non ha voluto eliminare {0}.
+The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.	L'aggiornamento si è fermato a metà ({0}). Invia di nuovo il gioco per completarlo: i suoi nuovi file sono già sulla PS3.
+webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN non ha voluto installare il PKG (HTTP {0}). Si trova sulla PS3 in {1}: installalo da Package Manager > Install Package Files > Standard.
+Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	L'ID titolo {0} è del tipo usato dai veri giochi PS3 (disco o PlayStation Store): scegline un altro, ad esempio uno che inizia con GBAF.
+Cancel	Annulla
+GBA ROMs	ROM GBA
+Add GBA games	Aggiungi giochi GBA
+(no title)	(senza titolo)
+Images	Immagini
+Icon (ICON0)	Icona (ICON0)
+Background (PIC1)	Sfondo (PIC1)
+Stopped: {0} built.	Interrotto: {0} creati.
+Stopped.	Interrotto.
+Stopped: {0} sent.	Interrotto: {0} inviati.
+Stopping…	Interruzione…

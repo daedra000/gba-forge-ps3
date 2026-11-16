@@ -58,7 +58,7 @@ MGBA_OBJECTS := $(patsubst %.c,$(OBJDIR)/%.o,$(MGBA_SOURCES))
 APP_OBJECTS  := $(patsubst %.c,$(OBJDIR)/%.o,$(APP_SOURCES))
 
 MGBA_DEFINES := -DM_CORE_GBA -DMINIMAL_CORE=2 -DDISABLE_THREADING -DHAVE_STRDUP -DBUILD_STATIC \
-	-U__STRICT_ANSI__ -DPATH_MAX=4096 -DINI_ALLOW_INLINE_COMMENTS=0
+	-U__STRICT_ANSI__ -DPATH_MAX=4096 -DINI_ALLOW_INLINE_COMMENTS=0 -DINI_ALLOW_MULTILINE=0 -DINI_MAX_LINE=1024
 INCLUDES := -Isrc -Isrc/ps3 -I$(MGBA)/include -I$(MGBA)/src -I$(MGBA)/src/third-party/inih $(LIBPSL1GHT_INC)
 
 COMMON   := -mcpu=cell -mtune=cell -mno-altivec -mminimal-toc $(MACHDEP) -std=gnu99 -fwrapv -fsigned-char \

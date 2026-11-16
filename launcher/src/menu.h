@@ -20,7 +20,7 @@ typedef struct {
 	int scale, filter, blend;	// the picture, changeable for this session (config.h's values)
 	int language;				// 0: the console's; n: lang_choices[n - 1] (remembered by main_ps3.c)
 	int languages_ok;			// the bundled fonts are there: any language can be drawn (else English only)
-	char msg[80];
+	char msg[160];			// (a reason in Japanese is over 100 bytes)
 	int msg_ok;
 	int msg_frames;
 	uint32_t held_prev;
@@ -33,6 +33,7 @@ void menu_open(menu_t *m);
 // Start + Select together open the menu too. So that the game doesn't see whichever came first
 // (and open its own pause screen under ours), a lone Start or Select is held back for a few frames
 // while the other may follow; a tap shorter than that still reaches the game, just late.
+// With Cross or Circle held (A + B + Start + Select: the soft reset) it's all the game's.
 typedef struct { uint32_t waiting; int frames; uint32_t tap; int tap_frames; } menu_combo_t;
 // held/pressed: the pad's PAD_* now and newly; *game: what the game gets. 1: open the menu
 int menu_combo(menu_combo_t *c, uint32_t held, uint32_t pressed, uint32_t *game);

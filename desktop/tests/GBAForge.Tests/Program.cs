@@ -119,6 +119,41 @@ var madeTree = PackJob.MakeTree(job, launcher, null, new PackResult());
 Check(madeTree.ContainsKey("USRDIR/fonts/DejaVuSans.ttf") && madeTree.ContainsKey("USRDIR/fonts/DejaVuSans-Bold.ttf") && madeTree.ContainsKey("USRDIR/fonts/DejaVu.LICENSE")
     && madeTree.ContainsKey("USRDIR/LICENSES/NOTICE.txt") && madeTree.ContainsKey("USRDIR/EBOOT.BIN") && madeTree.ContainsKey("USRDIR/gbaforge.ini"),
     $"the game's files include the launcher's fonts and licences ({madeTree.Count} items)");
+// the PKG's own list read back: the order a PS3 installs it in (a folder's files before its folders: the ROM isn't last)
+{
+    var want = PkgBuilder.FromTree(madeTree);
+    var got = PkgBuilder.Items(made);
+    Check(got.Select(i => i.Name).SequenceEqual(want.Select(i => i.Name)) && got.Where(i => !i.IsDirectory && !i.IsSelf).All(i => (int)i.Size == madeTree[i.Name]!.Length),
+        $"the PKG's item list reads back, in order, sizes right (last: {got.Last(i => !i.IsDirectory).Name})");
+    Check(got.Last(i => !i.IsDirectory).Name != "USRDIR/rom.gba" && got.FindIndex(i => i.Name == "USRDIR/rom.gba") < got.FindIndex(i => i.Name.StartsWith("USRDIR/fonts/")),
+        "the PKG's last file isn't rom.gba: the launcher's licences and fonts install after it");
+    Check(PkgBuilder.Items(debug).Select(i => i.Name).SequenceEqual(entries.Select(e => e.Name)), "the item list of an unfinalized PKG reads back too");
+}
+// an NPDRM SELF whose header chain has a header of size 0 (pointing at itself) isn't read forever
+{
+    var self = new byte[0x200];
+    new byte[] { (byte)'S', (byte)'C', (byte)'E', 0, 0, 0, 0, 2, 0x80 }.CopyTo(self, 0);
+    System.Buffers.Binary.BinaryPrimitives.WriteUInt64BigEndian(self.AsSpan(0x28), 0x70);		// app info
+    System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(self.AsSpan(0x70 + 0x0C), 8);	// app type: NPDRM
+    System.Buffers.Binary.BinaryPrimitives.WriteUInt64BigEndian(self.AsSpan(0x58), 0x100);		// the headers
+    System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(self.AsSpan(0x100), 1);		// type 1, size 0, another follows
+    System.Buffers.Binary.BinaryPrimitives.WriteUInt64BigEndian(self.AsSpan(0x108), 1);
+    var npd = Task.Run(() => PkgBuilder.InstalledEboot(self, contentId));
+    Check(npd.Wait(5000) && npd.Result.AsSpan().SequenceEqual(self), "a SELF with a header of size 0 is left as it is, not read forever");
+}
+// title IDs real games use are refused (a GBA game installed there would share their folder)
+Check(TitleIds.IsReserved("BLUS30443") && TitleIds.IsReserved("BCES00001") && TitleIds.IsReserved("NPEB00001") && TitleIds.IsReserved("NPUA80001") && TitleIds.IsReserved("SLUS20946")
+    && !TitleIds.IsReserved("GBAF00001") && !TitleIds.IsReserved("HBRW00001"), "title IDs: disc and PlayStation Store prefixes are Sony's");
+Check(PackJob.Check(new GameJob { RomPath = job.RomPath, Title = "T", TitleId = "BLUS30443" }, null, 0).Any(p => p.Field == PackJob.Field.TitleId && p.Message.Contains("BLUS30443")),
+    "a title ID like a real game's (BLUS30443) can't be built");
+try { PackJob.Build(new GameJob { RomPath = job.RomPath, Title = "T", TitleId = "NPEB00001" }, launcher, outDir, null); Check(false, "building with a Store-style ID is refused"); }
+catch (PackException e) { Check(e.Message.Contains("NPEB00001"), "building with a Store-style ID is refused: " + e.Message); }
+// a cancelled build stops, leaving no .part
+{
+    using var cts = new CancellationTokenSource();
+    try { PackJob.Build(job, launcher, Path.Combine(golden, "out-cancel"), null, (w, f) => { if (f > 0.5) cts.Cancel(); }, cts.Token); Check(false, "a cancelled build stops"); }
+    catch (OperationCanceledException) { Check(!Directory.Exists(Path.Combine(golden, "out-cancel")) || !Directory.GetFiles(Path.Combine(golden, "out-cancel")).Any(), "a cancelled build stops, nothing left in the folder"); }
+}
 // a missing launcher is a clear error
 try { LauncherBundle.Load(Path.Combine(golden, "no-launcher")); Check(false, "a missing launcher is refused"); }
 catch (LauncherException e) { Check(e.Message.Contains("missing") && e.Message.Contains("GBAForgeForPS3.exe"), "a missing launcher is refused: " + e.Message); }
@@ -194,6 +229,18 @@ Check(File.Exists(mres.OutputPath) && mres.Size > nres.Size, $"SND0.AT3 goes in 
     var rg = new TitleRegistry(reg);
     Check(rg.Has("GBAF00002") && !rg.Has("GBAF00001") && rg.TakenByOther("GBAF00002", 1) && !rg.TakenByOther("GBAF00001", 1), "the title registry skips null entries instead of crashing");
     File.Delete(reg);
+    // two copies of the app, each with its own registry in memory: neither loses the other's builds
+    var ra = new TitleRegistry(reg);
+    var rb = new TitleRegistry(reg);
+    ra.Record("GBAF00011", "A", 0x11111111);
+    rb.Record("GBAF00022", "B", 0x22222222);
+    var rboth = new TitleRegistry(reg);
+    Check(rboth.Has("GBAF00011") && rboth.Has("GBAF00022") && rb.Has("GBAF00011"), "the title registry merges with what another copy of the app recorded since");
+    File.Delete(reg);
+    // gbaforge.ini as the launcher reads it: a BOM, names in any case
+    var ib = Ps3Sender.ReadIni(Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes("[GBAForge]\r\nFormat = 1\r\n[Game]\r\nTitle = X\r\nROM_CRC32 = 9a3f11c2\r\n")).ToArray());
+    Check(ib.ours && ib.crc == "9A3F11C2" && ib.title == "X", $"a gbaforge.ini with a BOM and capitals is still GBA Forge's ({ib.ours}, {ib.crc})");
+    Check(!Ps3Sender.ReadIni(Encoding.UTF8.GetBytes("[game]\nrom_crc32 = 9A3F11C2\n")).ours, "an ini without [gbaforge] isn't");
     try { Art.FitImage(Path.Combine(golden, "gone", "moved.png"), Art.Icon0W, Art.Icon0H, new List<string>()); Check(false, "a moved picture is an ArtException"); }
     catch (ArtException e) { Check(e.Message.Contains("moved.png"), "a picture that was moved or deleted is a clear art error, not a crash: " + e.Message); }
     L.Use("pt-BR");
@@ -210,8 +257,15 @@ else
     async Task<System.Text.Json.JsonElement> State() => System.Text.Json.JsonDocument.Parse(await http.GetStringAsync($"http://{fake}/fake-state")).RootElement;
     static string Sha(byte[] d) => Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(d)).ToLowerInvariant();
     Check(await Ps3Sender.Test(fake), "send: the PS3 answers over FTP");
-    async Task NextInstall(string romPath) => (await http.GetAsync($"http://{fake}/fake-next-install/{new FileInfo(romPath).Length}/{RomInfo.Load(romPath).Crc32:X8}")).Dispose();
-    await NextInstall(job.RomPath);
+    // what the fake installs: the game's files in the PKG's order (made here from the tree, not read from the PKG)
+    async Task NextInstall(GameJob j)
+    {
+        var t = PackJob.MakeTree(j, launcher, null, new PackResult());
+        var list = PkgBuilder.FromTree(t).Select(e => new object[] { e.Name, e.IsDirectory ? -1 : e.Data!.Length }).ToArray();
+        string body = System.Text.Json.JsonSerializer.Serialize(new { crc = RomInfo.Load(j.RomPath).Crc32.ToString("X8"), files = list });
+        (await http.PostAsync($"http://{fake}/fake-next-install", new StringContent(body))).Dispose();
+    }
+    await NextInstall(job);
     var steps = new List<string>();
     var o1 = await Ps3Sender.Send(fake, job, launcher, res.OutputPath, (w, f) => { if (steps.Count == 0 || steps[^1] != w) steps.Add(w); });
     var st1 = await State();
@@ -219,8 +273,9 @@ else
     Check(o1 == Ps3Sender.Outcome.Installed && st1.GetProperty("installs").EnumerateArray().Any(e => e.GetString() == "/dev_hdd0/packages/GBAF00003.pkg"),
         $"send: a new game is uploaded and installed by webMAN ({string.Join(" > ", steps)})");
     Check(!files1.TryGetProperty("/dev_hdd0/packages/GBAF00003.pkg", out _), "send: the uploaded PKG is removed after the install");
-    Check(files1.TryGetProperty("/dev_hdd0/game/GBAF00003/USRDIR/rom.gba", out var rg) && rg[0].GetInt64() == new FileInfo(job.RomPath).Length,
-        "send: Installed only once the PKG's last file (rom.gba) is all there");
+    var missing = PkgBuilder.FromTree(madeTree).Where(e => !e.IsDirectory && e.Name != "USRDIR/gbaforge.ini")
+        .Where(e => !files1.TryGetProperty("/dev_hdd0/game/GBAF00003/" + e.Name, out var v) || v[0].GetInt64() != e.Data!.Length).Select(e => e.Name).ToList();
+    Check(missing.Count == 0, $"send: Installed only once the PKG's last file is all there (the fonts after rom.gba too){(missing.Count > 0 ? ": missing " + string.Join(", ", missing) : "")}");
     // the game is there now, with a save: sending again updates it in place
     (await http.GetAsync($"http://{fake}/fake-seed-save/dev_hdd0/game/GBAF00003")).Dispose();
     var o2 = await Ps3Sender.Send(fake, job, launcher, res.OutputPath);
@@ -233,16 +288,60 @@ else
     Check(G("USRDIR/EBOOT.BIN") == Sha(wantEboot), $"send: the EBOOT is the one a PKG install leaves, whole ({files2.GetProperty("/dev_hdd0/game/GBAF00003/USRDIR/EBOOT.BIN")[0]} bytes)");
     Check(G("USRDIR/saves/rom.sav") == Sha(Enumerable.Repeat((byte)0x42, 32768).ToArray()), "send: the game's save is left alone");
     Check(!files2.EnumerateObject().Any(f => f.Name.EndsWith(".gbaforge-new")), "send: the update leaves no temporary files");
-    // never someone else's folder
-    (await http.GetAsync($"http://{fake}/fake-seed-game/dev_hdd0/game/BLUS30443")).Dispose();
-    var other = new GameJob { RomPath = job.RomPath, Title = "Clash", TitleId = "BLUS30443" };
+    var renames = (await State()).GetProperty("renames").EnumerateArray().Select(r => r.GetString()!).ToList();
+    Check(renames.Count > 1 && renames[^1] == "/dev_hdd0/game/GBAF00003/USRDIR/gbaforge.ini", $"send: gbaforge.ini is swapped in last ({renames.Count} renames, the last {renames.LastOrDefault()})");
+    // a drop between deleting gbaforge.ini and renaming its new copy: still this game's folder, and sending again finishes it
+    using (var ftp = new Ps3Ftp(fake))
+    {
+        await ftp.Connect();
+        await ftp.Rename("/dev_hdd0/game/GBAF00003/USRDIR/gbaforge.ini", "/dev_hdd0/game/GBAF00003/USRDIR/gbaforge.ini.gbaforge-new");
+    }
+    try
+    {
+        var o3 = await Ps3Sender.Send(fake, job, launcher, res.OutputPath);
+        var f5 = (await State()).GetProperty("files");
+        Check(o3 == Ps3Sender.Outcome.Updated && f5.TryGetProperty("/dev_hdd0/game/GBAF00003/USRDIR/gbaforge.ini", out _) && !f5.EnumerateObject().Any(f => f.Name.EndsWith(".gbaforge-new")),
+            "send: an update cut off between gbaforge.ini's delete and rename is recognised and finished");
+    }
+    catch (Ps3Exception e) { Check(false, "send: an update cut off half way through swapping gbaforge.ini is recognised: " + e.Message); }
+    // an ini written by hand: a BOM and capitals (the launcher reads it), still this game
+    using (var ftp = new Ps3Ftp(fake))
+    {
+        await ftp.Connect();
+        await ftp.Delete("/dev_hdd0/game/GBAF00003/USRDIR/gbaforge.ini");
+        await ftp.Upload("/dev_hdd0/game/GBAF00003/USRDIR/gbaforge.ini", Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes($"[GBAFORGE]\r\nFORMAT = 1\r\n[GAME]\r\nROM_CRC32 = {res.Crc32:x8}\r\n")).ToArray());
+    }
+    try { Check(await Ps3Sender.Send(fake, job, launcher, res.OutputPath) == Ps3Sender.Outcome.Updated, "send: a gbaforge.ini with a BOM and capitals is still this game's"); }
+    catch (Ps3Exception e) { Check(false, "send: a gbaforge.ini with a BOM and capitals is still this game's: " + e.Message); }
+    // a transfer cut off part way (cancelled): the connection is opened again, not left a reply behind
+    using (var ftp = new Ps3Ftp(fake))
+    {
+        await ftp.Connect();
+        using var cts = new CancellationTokenSource();
+        try { await ftp.Upload("/dev_hdd0/packages/cut.bin", new byte[16 * 1024 * 1024], f => { if (f > 0.1) cts.Cancel(); }, cts.Token); }
+        catch (OperationCanceledException) { }
+        Check(await ftp.DirectoryExists("/dev_hdd0/game") && await ftp.DirectoryExists("/dev_hdd0/packages") && !await ftp.DirectoryExists("/dev_hdd0/nothing"),
+            "ftp: after a transfer cut off part way, the next commands get their own replies");
+    }
+    // never someone else's folder (another homebrew's, at an ID like ours)
+    (await http.GetAsync($"http://{fake}/fake-seed-game/dev_hdd0/game/HBRW00001")).Dispose();
+    var other = new GameJob { RomPath = job.RomPath, Title = "Clash", TitleId = "HBRW00001" };
     try { await Ps3Sender.Send(fake, other, launcher, res.OutputPath); Check(false, "send: another game's folder is refused"); }
     catch (Ps3Exception e)
     {
         var f3 = (await State()).GetProperty("files");
-        Check(e.Message.Contains("BLUS30443") && f3.GetProperty("/dev_hdd0/game/BLUS30443/USRDIR/EBOOT.BIN")[0].GetInt32() == "someone else's game".Length && !f3.TryGetProperty("/dev_hdd0/game/BLUS30443/PARAM.SFO", out _),
+        Check(e.Message.Contains("HBRW00001") && f3.GetProperty("/dev_hdd0/game/HBRW00001/USRDIR/EBOOT.BIN")[0].GetInt32() == "someone else's game".Length && !f3.TryGetProperty("/dev_hdd0/game/HBRW00001/PARAM.SFO", out _),
             "send: a title ID used by a game not made by GBA Forge for PS3 is refused, its folder untouched: " + e.Message);
     }
+    // nor a real game's ID: refused before anything is sent
+    (await http.GetAsync($"http://{fake}/fake-seed-game/dev_hdd0/game/BLUS30443")).Dispose();
+    try { await Ps3Sender.Send(fake, new GameJob { RomPath = job.RomPath, Title = "Clash", TitleId = "BLUS30443" }, launcher, res.OutputPath); Check(false, "send: a real game's title ID is refused"); }
+    catch (Ps3Exception e) { Check(e.Message.Contains("BLUS30443") && !(await State()).GetProperty("files").TryGetProperty("/dev_hdd0/game/BLUS30443/PARAM.SFO", out _), "send: a real game's title ID is refused: " + e.Message); }
+    // webMAN refusing the install is said at once, not after a 90 s wait
+    (await http.GetAsync($"http://{fake}/fake-install-fails")).Dispose();
+    var swFail = System.Diagnostics.Stopwatch.StartNew();
+    try { await Ps3Sender.Send(fake, new GameJob { RomPath = job.RomPath, Title = "Refused", TitleId = "GBAF00006" }, launcher, res.OutputPath); Check(false, "send: webMAN refusing the install is an error"); }
+    catch (Ps3Exception e) { Check(e.Message.Contains("404") && swFail.Elapsed.TotalSeconds < 30, $"send: webMAN refusing the install (404) is said at once ({swFail.Elapsed.TotalSeconds:0} s): " + e.Message); }
     string otherRom = Path.Combine(golden, "other.gba");
     var ob = File.ReadAllBytes(job.RomPath); ob[^1] ^= 0xFF; File.WriteAllBytes(otherRom, ob);
     try { await Ps3Sender.Send(fake, new GameJob { RomPath = otherRom, Title = "Other", TitleId = "GBAF00003" }, launcher, res.OutputPath); Check(false, "send: a different GBA game at the same ID is refused"); }
@@ -362,7 +461,11 @@ if (Environment.GetEnvironmentVariable("GBAFORGE_STRESS") == "1")
     {
         using var http2 = new HttpClient();
         sw32.Restart();
-        (await http2.GetAsync($"http://{fake}/fake-next-install/{romBytes.Length}/{Crc32.Compute(romBytes):X8}")).Dispose();
+        {
+            var t = PackJob.MakeTree(bigJob, launcher, null, new PackResult());
+            var list = PkgBuilder.FromTree(t).Select(e => new object[] { e.Name, e.IsDirectory ? -1 : e.Data!.Length }).ToArray();
+            (await http2.PostAsync($"http://{fake}/fake-next-install", new StringContent(System.Text.Json.JsonSerializer.Serialize(new { crc = Crc32.Compute(romBytes).ToString("X8"), files = list })))).Dispose();
+        }
         var o = await Ps3Sender.Send(fake, bigJob, launcher, bigRes.OutputPath);
         (await http2.GetAsync($"http://{fake}/fake-seed-save/dev_hdd0/game/GBAF00999")).Dispose();
         var o2 = await Ps3Sender.Send(fake, bigJob, launcher, bigRes.OutputPath);

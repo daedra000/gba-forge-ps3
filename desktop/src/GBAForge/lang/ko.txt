@@ -282,3 +282,30 @@ Wait for the build or send to finish, then change the language.	만들기 또는
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	PS3의 {0}은(는) 다른 GBA 게임("{1}")입니다. 그 게임과 세이브를 덮어쓰지 않도록 이 게임에 다른 타이틀 ID를 지정하세요.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	PS3의 {0}은(는) GBA Forge for PS3로 만들지 않은 다른 게임입니다. 덮어쓰지 않도록 이 게임에 다른 타이틀 ID를 지정하세요.
 {0} on the PS3 is bigger than expected.	PS3의 {0}이(가) 예상보다 큽니다.
+an MP3	MP3 파일
+not a RIFF/WAVE file	RIFF/WAVE 파일이 아님
+a WAV of format 0x{0:X4}	형식 0x{0:X4}의 WAV
+a WAV without a format	형식 정보가 없는 WAV
+greeting	접속 인사
+login	로그인
+binary mode	바이너리 모드
+rename of {0}	{0} 이름 바꾸기
+rename to {0}	{0}(으)로 이름 바꾸기
+passive mode	패시브 모드
+upload of {0}	{0} 업로드
+download of {0}	{0} 다운로드
+The PS3 wouldn't delete {0}.	PS3가 {0}을(를) 삭제하지 않았습니다.
+The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.	업데이트가 중간에 멈췄습니다({0}). 완료하려면 게임을 다시 보내세요. 새 파일은 이미 PS3에 있습니다.
+webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN이 PKG를 설치하지 않았습니다(HTTP {0}). PKG는 PS3의 {1}에 있습니다. Package Manager > Install Package Files > Standard에서 설치하세요.
+Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	타이틀 ID {0}은(는) 실제 PS3 게임(디스크 또는 PlayStation Store)이 쓰는 형식입니다. GBAF로 시작하는 ID 등 다른 것을 고르세요.
+Cancel	취소
+GBA ROMs	GBA ROM
+Add GBA games	GBA 게임 추가
+(no title)	(제목 없음)
+Images	이미지
+Icon (ICON0)	아이콘 (ICON0)
+Background (PIC1)	배경 (PIC1)
+Stopped: {0} built.	중지됨: {0}개 빌드함.
+Stopped.	중지됨.
+Stopped: {0} sent.	중지됨: {0}개 보냄.
+Stopping…	중지하는 중…

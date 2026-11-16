@@ -63,7 +63,7 @@ public static class Art
         }
         catch (Exception e) when (e is ArgumentException or OutOfMemoryException or ExternalException)
         {
-            throw new ArtException(L.T("{0} isn't an image Windows can read (PNG, JPG, BMP or GIF).", Path.GetFileName(path)));
+            throw new ArtException(L.T("{0} isn't an image Windows can read (PNG, JPG, BMP or GIF).", Path.GetFileName(path)), notAnImage: true);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException)
         {
@@ -333,5 +333,7 @@ public static class Art
 
 public sealed class ArtException : Exception
 {
-    public ArtException(string message) : base(message) { }
+    /// <summary>The file was read but isn't a picture (not: it couldn't be read, which may pass).</summary>
+    public bool NotAnImage { get; }
+    public ArtException(string message, bool notAnImage = false) : base(message) { NotAnImage = notAnImage; }
 }

@@ -23,7 +23,12 @@ typedef struct {
 	uint32_t px[OV_W * OV_H];		// 0xAARRGGBB; alpha 0 shows the game
 	int visible;
 	int changed;					// redrawn since the screen last took it
+	// pixel rows [y0, y1) (empty when y0 >= y1): dirty, changed since the screen last took them
+	// (only those are copied again); ink, drawn on since the last ov_clear (the rest is clear)
+	int dirty_y0, dirty_y1, ink_y0, ink_y1;
 } overlay_t;
+
+void ov_taken(overlay_t *o);		// the screen has the dirty rows: none are dirty now
 
 void ov_clear(overlay_t *o);
 void ov_rect(overlay_t *o, int x, int y, int w, int h, uint32_t argb);

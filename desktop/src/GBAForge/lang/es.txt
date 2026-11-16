@@ -283,3 +283,30 @@ Wait for the build or send to finish, then change the language.	Espera a que ter
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} en la PS3 es otro juego de GBA («{1}»). Dale a este otro Title ID para no sobrescribir ese juego ni sus partidas.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} en la PS3 es otro juego, no creado con GBA Forge for PS3. Dale a este juego otro Title ID para no sobrescribirlo.
 {0} on the PS3 is bigger than expected.	{0} en la PS3 es más grande de lo esperado.
+an MP3	un MP3
+not a RIFF/WAVE file	no es un archivo RIFF/WAVE
+a WAV of format 0x{0:X4}	un WAV de formato 0x{0:X4}
+a WAV without a format	un WAV sin formato
+greeting	saludo
+login	inicio de sesión
+binary mode	modo binario
+rename of {0}	cambio de nombre de {0}
+rename to {0}	cambio de nombre a {0}
+passive mode	modo pasivo
+upload of {0}	subida de {0}
+download of {0}	descarga de {0}
+The PS3 wouldn't delete {0}.	La PS3 no quiso borrar {0}.
+The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.	La actualización se detuvo a medias ({0}). Envía el juego otra vez para terminarla: sus archivos nuevos ya están en la PS3.
+webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN no quiso instalar el PKG (HTTP {0}). Está en la PS3 en {1}: instálalo desde Package Manager > Install Package Files > Standard.
+Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	El ID de título {0} es del tipo que usan los juegos reales de PS3 (disco o PlayStation Store): elige otro, por ejemplo uno que empiece por GBAF.
+Cancel	Cancelar
+GBA ROMs	ROM de GBA
+Add GBA games	Añadir juegos de GBA
+(no title)	(sin título)
+Images	Imágenes
+Icon (ICON0)	Icono (ICON0)
+Background (PIC1)	Fondo (PIC1)
+Stopped: {0} built.	Detenido: {0} creados.
+Stopped.	Detenido.
+Stopped: {0} sent.	Detenido: {0} enviados.
+Stopping…	Deteniendo…

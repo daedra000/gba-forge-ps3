@@ -74,6 +74,7 @@ static int Handler(void *user, const char *section, const char *name, const char
 		p->have_format = 1;
 	} else if (Eq(section, "game") && Eq(name, "title")) {
 		if (strlen(value) > 127) return Fail(p, "gbaforge.ini: %s is longer than 127 bytes%s", key, "");
+		if (!*value) return Fail(p, "gbaforge.ini: %s is empty%s", key, "");
 		Copy(c->title, sizeof(c->title), value);
 		p->have_title = 1;
 	} else if (Eq(section, "game") && Eq(name, "title_id")) {
@@ -81,7 +82,8 @@ static int Handler(void *user, const char *section, const char *name, const char
 		Copy(c->title_id, sizeof(c->title_id), value);
 		p->have_id = 1;
 	} else if (Eq(section, "game") && Eq(name, "rom")) {
-		if (!*value || strchr(value, '/') || strchr(value, '\\') || strlen(value) >= sizeof(c->rom))
+		// (not ".", "..", or a hidden ".gba" whose save would be saves/.sav)
+		if (!*value || value[0] == '.' || strchr(value, '/') || strchr(value, '\\') || strlen(value) >= sizeof(c->rom))
 			return Fail(p, "gbaforge.ini: rom = \"%s\" must be a plain file name%s", value, "");
 		Copy(c->rom, sizeof(c->rom), value);
 	} else if (Eq(section, "game") && Eq(name, "rom_crc32")) {
@@ -98,6 +100,7 @@ static int Handler(void *user, const char *section, const char *name, const char
 		c->rom_crc32 = c->have_crc ? v : 0;
 		if (!c->have_crc) plat_log("config: rom_crc32 \"%s\" isn't 8 hex digits: ignored", value);
 	} else if (Eq(section, "game") && Eq(name, "game_code")) {
+		if (strlen(value) >= sizeof(c->game_code)) plat_log("config: game_code \"%s\" is longer than %d: cut", value, (int)sizeof(c->game_code) - 1);
 		Copy(c->game_code, sizeof(c->game_code), value);
 	} else if (Eq(section, "video") && Eq(name, "scale")) {
 		return Pick(p, key, value, scales, &c->scale);

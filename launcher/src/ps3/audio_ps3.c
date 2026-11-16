@@ -56,6 +56,16 @@ static void Audio_Thread(void *arg)
 	sysThreadExit(0);
 }
 
+// a start-up that failed after the port's queue was set up: everything let go of again
+static void Undo(int started)
+{
+	if (started) audioPortStop(port_id);
+	audioRemoveNotifyEventQueue(port_key);
+	sysEventQueueDestroy(port_queue, 0);
+	audioPortClose(port_id);
+	audioQuit();
+}
+
 int ps3_audio_init(void)
 {
 	audioPortParam params;
@@ -89,6 +99,7 @@ int ps3_audio_init(void)
 	sysEventQueueDrain(port_queue);
 	if (audioPortStart(port_id) != 0) {
 		plat_log("audio: audioPortStart failed");
+		Undo(0);
 		return 0;
 	}
 	feed_quit = 0;
@@ -96,6 +107,7 @@ int ps3_audio_init(void)
 	ret = sysThreadCreate(&feed_thread, Audio_Thread, NULL, 100, 64 * 1024, THREAD_JOINABLE, (char *)"audio");
 	if (ret != 0) {
 		plat_log("audio: sysThreadCreate = 0x%08x", (unsigned)ret);
+		Undo(1);
 		return 0;
 	}
 	running = 1;

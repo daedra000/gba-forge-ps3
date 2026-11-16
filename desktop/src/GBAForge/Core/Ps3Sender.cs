@@ -6,7 +6,9 @@
 // Never someone else's folder: a title ID already on the PS3 is only updated when its
 // gbaforge.ini says it's this same game (another game's, or a disc game's update folder, is
 // refused). An update uploads every file under a temporary name first and only then swaps them
-// in, so a connection lost half way leaves the installed game as it was.
+// in, so a connection lost half way leaves the installed game as it was. gbaforge.ini, which says
+// whose folder it is, is swapped in last; until it is, its new copy (gbaforge.ini.gbaforge-new)
+// counts as the folder's, so a drop half way through the swap never makes the game a stranger.
 namespace GBAForge.Core;
 
 public static class Ps3Sender
@@ -14,6 +16,7 @@ public static class Ps3Sender
     public enum Outcome { Installed, Updated }
 
     const string Temp = ".gbaforge-new";
+    const string Ini = "USRDIR/gbaforge.ini";
 
     public static async Task<bool> Test(string host, CancellationToken ct = default)
     {
@@ -22,24 +25,38 @@ public static class Ps3Sender
         return await ftp.DirectoryExists("/dev_hdd0/game");
     }
 
+    /// <summary>A gbaforge.ini read as the launcher reads it (inih: a BOM, any case in names): whether it's a GBA Forge
+    /// game's ([gbaforge] in it), and its rom_crc32 (capitals) and title.</summary>
+    public static (bool ours, string crc, string title) ReadIni(byte[] ini)
+    {
+        string crc = "", title = "";
+        bool ours = false;
+        foreach (var raw in System.Text.Encoding.UTF8.GetString(ini).TrimStart('\uFEFF').Split('\n'))
+        {
+            string line = raw.Trim();
+            if (line.Length == 0 || line[0] is ';' or '#') continue;
+            if (line[0] == '[' && line[^1] == ']')
+            {
+                if (line[1..^1].Trim().Equals("gbaforge", StringComparison.OrdinalIgnoreCase)) ours = true;
+                continue;
+            }
+            int eq = line.IndexOf('=');
+            if (eq <= 0) continue;
+            string k = line[..eq].Trim(), v = line[(eq + 1)..].Trim();
+            if (k.Equals("rom_crc32", StringComparison.OrdinalIgnoreCase)) crc = v.ToUpperInvariant();
+            else if (k.Equals("title", StringComparison.OrdinalIgnoreCase)) title = v;
+        }
+        return (ours, crc, title);
+    }
+
     /// <summary>What's installed at a title ID: (false, "") for nothing; (true, rom_crc32 or "") for a folder.</summary>
     static async Task<(bool there, string crc, string title)> Installed(Ps3Ftp ftp, string game, CancellationToken ct)
     {
         if (!await ftp.DirectoryExists(game)) return (false, "", "");
-        byte[]? ini = await ftp.Download($"{game}/USRDIR/gbaforge.ini", 64 * 1024, ct);
+        // (no gbaforge.ini but its new copy: an update stopped between the two halves of swapping it in)
+        byte[]? ini = await ftp.Download($"{game}/{Ini}", 64 * 1024, ct) ?? await ftp.Download($"{game}/{Ini}{Temp}", 64 * 1024, ct);
         if (ini == null) return (true, "", "");
-        string crc = "", title = "";
-        bool ours = false;
-        foreach (var raw in System.Text.Encoding.UTF8.GetString(ini).Split('\n'))
-        {
-            string line = raw.Trim();
-            if (line == "[gbaforge]") ours = true;
-            int eq = line.IndexOf('=');
-            if (eq <= 0) continue;
-            string k = line[..eq].Trim(), v = line[(eq + 1)..].Trim();
-            if (k == "rom_crc32") crc = v.ToUpperInvariant();
-            else if (k == "title") title = v;
-        }
+        var (ours, crc, title) = ReadIni(ini);
         return (true, ours ? crc : "", title);
     }
 
@@ -47,6 +64,7 @@ public static class Ps3Sender
         Action<string, double>? progress = null, CancellationToken ct = default, bool removePkg = true)
     {
         void P(string what, double f) => progress?.Invoke(what, f);
+        if (TitleIds.IsReserved(job.TitleId)) throw new Ps3Exception(TitleIds.ReservedMessage(job.TitleId));
         using var ftp = new Ps3Ftp(host);
         P(L.T("Connecting"), 0.01);
         await ftp.Connect(ct);
@@ -56,15 +74,16 @@ public static class Ps3Sender
         if (there)
         {
             // already installed: this same game only (its saves are this ROM's)
+            if (crc.Length == 0)
+                throw new Ps3Exception(L.T("{0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.", job.TitleId));
             var result = new PackResult();
             var tree = PackJob.MakeTree(job, launcher, null, result);
             string mine = result.Crc32.ToString("X8");
-            if (crc.Length == 0)
-                throw new Ps3Exception(L.T("{0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.", job.TitleId));
             if (crc != mine)
                 throw new Ps3Exception(L.T("{0} on the PS3 is a different GBA game (\"{1}\"). Give this one a different title ID, so that game and its saves aren't overwritten.", job.TitleId, title));
             tree["USRDIR/EBOOT.BIN"] = PkgBuilder.InstalledEboot(launcher.Eboot, result.ContentId);
-            var files = tree.Where(kv => kv.Value != null).ToList();
+            // gbaforge.ini last (OrderBy keeps the rest in order)
+            var files = tree.Where(kv => kv.Value != null).OrderBy(kv => kv.Key == Ini ? 1 : 0).ToList();
             long total = files.Sum(kv => (long)kv.Value!.Length), done = 0;
             foreach (var (name, _) in tree.Where(kv => kv.Value == null)) await ftp.MakeDirectory($"{game}/{name}");
             try
@@ -72,6 +91,7 @@ public static class Ps3Sender
                 // 1. every file beside its old self, under a temporary name (the game untouched so far)
                 foreach (var (name, data) in files)
                 {
+                    ct.ThrowIfCancellationRequested();
                     long before = done;
                     await ftp.Upload($"{game}/{name}{Temp}", data!, f => P(L.T("Updating {0}", name), 0.05 + 0.90 * (before + f * data!.Length) / total), ct);
                     done += data!.Length;
@@ -79,40 +99,69 @@ public static class Ps3Sender
             }
             catch (Exception)
             {
-                foreach (var (name, _) in files) { try { await ftp.Delete($"{game}/{name}{Temp}"); } catch (Exception) { break; } }
+                // (the connection is opened again if the failure closed it). The ini's new copy stays while
+                // there's no ini: it's what says this folder is ours (an earlier update stopped mid-swap)
+                try
+                {
+                    bool keepIni = await ftp.Size($"{game}/{Ini}") < 0;
+                    foreach (var (name, _) in files)
+                        if (!(keepIni && name == Ini)) await ftp.Delete($"{game}/{name}{Temp}");
+                }
+                catch (Exception) { }
                 throw;
             }
-            // 2. swapped in, one by one (the PS3 won't rename over a file: the old one goes first)
-            foreach (var (name, _) in files)
+            // 2. swapped in, one by one (the PS3 won't rename over a file: the old one goes first). Not
+            // cancelled half way; a file that won't go stops it, said plainly (sending again finishes it)
+            try
             {
-                await ftp.Delete($"{game}/{name}");
-                await ftp.Rename($"{game}/{name}{Temp}", $"{game}/{name}");
+                foreach (var (name, _) in files)
+                {
+                    string path = $"{game}/{name}";
+                    if (!await ftp.Delete(path) && await ftp.Size(path) >= 0)
+                        throw new Ps3Exception(L.T("The PS3 wouldn't delete {0}.", path));
+                    await ftp.Rename(path + Temp, path);
+                }
+            }
+            catch (Ps3Exception e)
+            {
+                throw new Ps3Exception(L.T("The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.", e.Message.TrimEnd('.')));
             }
             P(L.T("Updated"), 1.0);
             return Outcome.Updated;
         }
 
         // not there: the PKG, then webMAN installs it
-        long romLength = new FileInfo(job.RomPath).Length;
         byte[] pkg = await File.ReadAllBytesAsync(pkgPath, ct);
+        // the install is done once the PKG's last file is all there (its own list, in the order the PS3
+        // installs it: the ROM isn't last, the launcher's licences and fonts come after it)
+        var last = PkgBuilder.Items(pkg).Last(i => !i.IsDirectory);
         await ftp.MakeDirectory("/dev_hdd0/packages");
         string remote = $"/dev_hdd0/packages/{job.TitleId}.pkg";
-        await ftp.Upload(remote, pkg, f => P(L.T("Uploading the PKG"), 0.02 + 0.80 * f), ct);
+        try { await ftp.Upload(remote, pkg, f => P(L.T("Uploading the PKG"), 0.02 + 0.80 * f), ct); }
+        catch (OperationCanceledException) { try { await ftp.Delete(remote); } catch (Exception) { } throw; }		// (no half a PKG left)
         P(L.T("Installing"), 0.85);
+        int status;
         using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) })
         {
-            try { (await http.GetAsync($"http://{host}/install.ps3{remote}", ct)).Dispose(); }
-            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or UriFormatException or InvalidOperationException)
+            try
+            {
+                using var answer = await http.GetAsync($"http://{host}/install.ps3{remote}", ct);
+                status = (int)answer.StatusCode;
+            }
+            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or UriFormatException or InvalidOperationException && !ct.IsCancellationRequested)
             {
                 throw new Ps3Exception(L.T("The PKG is on the PS3 ({0}) but webMAN didn't answer to install it ({1}). Install it from Package Manager > Install Package Files > Standard.", remote, e.Message));
             }
         }
-        // the install takes a few seconds; rom.gba is the PKG's last file, so the game is whole
-        // once it's all there (only then is the PKG deleted)
+        if (status is < 200 or > 299)
+            throw new Ps3Exception(L.T("webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.", status, remote));
+        string lastPath = $"{game}/{last.Name}";
         for (int i = 0; i < 90; i++)
         {
             await Task.Delay(1000, ct);
-            if (await ftp.Size($"{game}/USRDIR/rom.gba") == romLength)
+            long size = await ftp.Size(lastPath);
+            // (an EBOOT's size in the list is padded: there, being there is enough)
+            if (last.IsSelf ? size >= 0 : size == (long)last.Size)
             {
                 await Task.Delay(1000, ct);
                 if (removePkg) await ftp.Delete(remote);

@@ -283,3 +283,30 @@ Wait for the build or send to finish, then change the language.	انتظر حت�
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} على PS3 لعبة GBA مختلفة ("{1}"). امنح هذه اللعبة Title ID مختلفًا حتى لا تُستبدل تلك اللعبة وحفظها.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} على PS3 لعبة أخرى لم تُصنع باستخدام GBA Forge for PS3. امنح هذه اللعبة Title ID مختلفًا حتى لا تُستبدل تلك اللعبة.
 {0} on the PS3 is bigger than expected.	{0} على PS3 أكبر من المتوقع.
+an MP3	ملف MP3
+not a RIFF/WAVE file	ليس ملف RIFF/WAVE
+a WAV of format 0x{0:X4}	ملف WAV بتنسيق 0x{0:X4}
+a WAV without a format	ملف WAV بلا تنسيق
+greeting	الترحيب
+login	تسجيل الدخول
+binary mode	الوضع الثنائي
+rename of {0}	إعادة تسمية {0}
+rename to {0}	إعادة التسمية إلى {0}
+passive mode	الوضع السلبي
+upload of {0}	رفع {0}
+download of {0}	تنزيل {0}
+The PS3 wouldn't delete {0}.	رفض PS3 حذف {0}.
+The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.	توقف التحديث في منتصفه ({0}). أرسل اللعبة مرة أخرى لإكماله: ملفاتها الجديدة موجودة بالفعل على PS3.
+webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	رفض webMAN تثبيت ملف PKG (HTTP {0}). إنه على PS3 في {1}: ثبّته من Package Manager > Install Package Files > Standard.
+Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	معرّف العنوان {0} من النوع الذي تستخدمه ألعاب PS3 الحقيقية (قرص أو PlayStation Store): اختر معرّفًا آخر، مثل معرّف يبدأ بـ GBAF.
+Cancel	إلغاء
+GBA ROMs	ملفات GBA ROM
+Add GBA games	إضافة ألعاب GBA
+(no title)	(بلا عنوان)
+Images	الصور
+Icon (ICON0)	الأيقونة (ICON0)
+Background (PIC1)	الخلفية (PIC1)
+Stopped: {0} built.	توقف: تم إنشاء {0}.
+Stopped.	توقف.
+Stopped: {0} sent.	توقف: تم إرسال {0}.
+Stopping…	جارٍ الإيقاف…

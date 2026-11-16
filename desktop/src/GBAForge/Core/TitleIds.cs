@@ -14,6 +14,17 @@ public static partial class TitleIds
 
     public static bool IsValid(string id) => IdRegex().IsMatch(id);
 
+    // Sony's own prefixes: BLUS30443, BCES00001 (discs, and their updates' folders), NPEB00001, NPUA80001 (the
+    // PlayStation Store), SLUS, ULUS... (PS1/PS2/PSP). A game installed under one would share a real game's folder.
+    [GeneratedRegex("^(B[CL]|N[PL]|S[CL]|U[CL])[A-Z]{2}")]
+    private static partial Regex SonyRegex();
+
+    /// <summary>An ID of the kind real PS3 games use (disc or PlayStation Store): never used for a GBA game.</summary>
+    public static bool IsReserved(string id) => SonyRegex().IsMatch(id);
+
+    public static string ReservedMessage(string id) =>
+        L.T("Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.", id);
+
     /// <summary>GBAF + CRC32 mod 100000: the same ROM gets the same ID, so a rebuild updates in place.</summary>
     public static string Default(uint crc32) => $"{Prefix}{crc32 % 100000:D5}";
 
@@ -71,18 +82,21 @@ public sealed class TitleRegistry
         this.path = path;
         try
         {
-            if (File.Exists(path))
-            {
-                var d = JsonSerializer.Deserialize<Dictionary<string, Entry?>>(File.ReadAllText(path)) ?? new();
-                // (hand-edited: entries that are null or missing their CRC are left out)
-                entries = d.Where(kv => kv.Value != null && kv.Value.Crc32 != null && kv.Value.Title != null).ToDictionary(kv => kv.Key, kv => kv.Value!);
-            }
+            entries = Read(path);
         }
         catch (Exception e)
         {
             entries = new();   // (a damaged file only loses the duplicate check, not any game)
             ErrorLog.Write("reading " + Path.GetFileName(path), e);
         }
+    }
+
+    static Dictionary<string, Entry> Read(string path)
+    {
+        if (!File.Exists(path)) return new();
+        var d = JsonSerializer.Deserialize<Dictionary<string, Entry?>>(File.ReadAllText(path)) ?? new();
+        // (hand-edited: entries that are null or missing their CRC are left out)
+        return d.Where(kv => kv.Value != null && kv.Value.Crc32 != null && kv.Value.Title != null).ToDictionary(kv => kv.Key, kv => kv.Value!);
     }
 
     public bool Has(string titleId) { lock (gate) return entries.ContainsKey(titleId); }
@@ -117,22 +131,39 @@ public sealed class TitleRegistry
         lock (gate) return entries.TryGetValue(titleId, out var e) && !string.Equals(e.Crc32, crc32.ToString("X8"), StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>Remembers a build. Not being able to write the file doesn't fail the build (the PKG is made): it's logged.</summary>
+    /// <summary>Remembers a build. Not being able to write the file doesn't fail the build (the PKG is made): it's logged.
+    /// The file is read again first, under a lock all the app's windows share, so a build recorded by another copy
+    /// of the app since this one started isn't lost.</summary>
     public void Record(string titleId, string title, uint crc32)
     {
-        string json;
-        lock (gate)
-        {
-            entries[titleId] = new Entry { Title = title, Crc32 = crc32.ToString("X8"), Built = DateTime.Now.ToString("yyyy-MM-dd HH:mm") };
-            json = JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true });
-        }
+        var entry = new Entry { Title = title, Crc32 = crc32.ToString("X8"), Built = DateTime.Now.ToString("yyyy-MM-dd HH:mm") };
+        lock (gate) entries[titleId] = entry;
         try
         {
             lock (fileGate)
             {
-                string tmp = path + ".tmp";
-                File.WriteAllText(tmp, json);
-                File.Move(tmp, path, true);
+                // (one mutex per file: its name from the path, which a mutex name can't hold as it is)
+                string name = "GBAForgeTitles-" + Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(Path.GetFullPath(path).ToUpperInvariant())));
+                using var mutex = new Mutex(false, name);
+                bool held;
+                try { held = mutex.WaitOne(TimeSpan.FromSeconds(10)); }
+                catch (AbandonedMutexException) { held = true; }		// (the other copy closed without letting go: ours now)
+                try
+                {
+                    Dictionary<string, Entry> disk;
+                    try { disk = Read(path); }
+                    catch (JsonException) { disk = new(); }		// (damaged: the constructor logged it; written anew)
+                    string json;
+                    lock (gate)
+                    {
+                        foreach (var (k, v) in disk) if (k != titleId) entries[k] = v;
+                        json = JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true });
+                    }
+                    string tmp = path + ".tmp";
+                    File.WriteAllText(tmp, json);
+                    File.Move(tmp, path, true);
+                }
+                finally { if (held) mutex.ReleaseMutex(); }
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { ErrorLog.Write("saving " + Path.GetFileName(path), e); }

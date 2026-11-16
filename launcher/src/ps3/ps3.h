@@ -17,6 +17,7 @@ int video_frame(const uint32_t *src, overlay_t *ov);	// 0: not drawn (the system
 int video_forced_flips(void);
 void video_reflip(void);
 int video_gpu(void);
+int video_refresh_hz(void);		// the display's: 50 or 60
 int video_width(void);
 int video_height(void);
 void video_shutdown(void);

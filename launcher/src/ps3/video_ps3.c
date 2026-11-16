@@ -88,6 +88,10 @@ static int cur;
 static volatile u32 flips_done;
 static u32 flips_queued;
 static int ready;
+static int refresh_hz = 60;		// the display's (50 on a PAL mode)
+// every flip queued has happened (counted so a wrap or an extra flip from the system can't
+// leave it never equal again)
+#define FLIPPED() ((s32)(flips_done - flips_queued) >= 0)
 
 static void FlipHandler(const u32 head)
 {
@@ -97,7 +101,7 @@ static void FlipHandler(const u32 head)
 
 static void Wait_Flips(void)
 {
-	for (int waited = 0; flips_done != flips_queued && waited < 2000; waited++)
+	for (int waited = 0; !FLIPPED() && waited < 2000; waited++)
 		usleep(100);
 }
 
@@ -785,9 +789,11 @@ static void Layout(void)
 
 	// the LCD grid: each GBA pixel's last row and column darker
 	mask_ok = 0;
-	// (the RSX may still be drawing the last frame with the old grid: it finishes before it's freed)
-	if (gpu_mode && ready && tex_mask.px) Fence_Done();
-	if (gpu_mode && filter_mode == FILTER_LCD && !sd_smooth) {
+	// (the RSX may still be drawing the last frame with the old grid: it finishes before it's freed;
+	// if it doesn't in time, the old one is kept (not drawn with) rather than written over)
+	int mask_free = !(gpu_mode && ready && tex_mask.px) || Fence_Done();
+	if (!mask_free) plat_log("video: the RSX hasn't finished with the LCD grid: it's kept, sharp instead");
+	if (gpu_mode && filter_mode == FILTER_LCD && !sd_smooth && mask_free) {
 		if (tex_mask.px) gpu_tex_free(&tex_mask);
 		if (gpu_tex_alloc(&tex_mask, dst_w, dst_h)) {
 			for (int y = 0; y < dst_h; y++) {
@@ -858,6 +864,7 @@ writes a label after each frame's last draw: textures and vertices aren't touche
 #define FRAME_LABEL 252
 static u32 frame_seq;
 static int held_frames, forced_run, forced_total, fence_skips;
+static u32 seen_done;		// flips_done when the gate last looked
 
 static int Fence_Done(void)
 {
@@ -870,10 +877,15 @@ static int Fence_Done(void)
 
 static int Frame_Gate(void)
 {
-	for (int t = 0; t < 60 && flips_done != flips_queued; t++) usleep(250);	// up to a vsync
-	if (flips_done == flips_queued) {
+	// up to a whole vsync and a bit (a 50 Hz one too): a frame emulated quickly waits for its
+	// flip here rather than being dropped and the game run twice in one vsync
+	int wait = (1000000 / refresh_hz + 2000) / 250;
+	for (int t = 0; t < wait && !FLIPPED(); t++) usleep(250);
+	if (flips_done != seen_done) { seen_done = flips_done; forced_run = 0; }	// (flips are happening again)
+	if (FLIPPED()) {
 		forced_run = 0;
 		held_frames = 0;
+		flips_queued = flips_done;		// (back in step, if the system flipped more than we asked)
 	} else {
 		if (held_frames < 60) {
 			if (++held_frames == 30) plat_log("video: the system is holding our flip (a screenshot?)");
@@ -917,12 +929,13 @@ static void Gpu_Frame(const uint32_t *src, overlay_t *ov)
 	tex_game.nearest = filter_mode != FILTER_SMOOTH && !sd_smooth;
 	int show_ov = ov && ov->visible;
 	if (show_ov && ov->changed) {
-		for (int y = 0; y < OV_H; y++) {
+		// only the rows that changed (a whole 1280x720 copy into RSX memory costs a vsync)
+		for (int y = ov->dirty_y0; y < ov->dirty_y1; y++) {
 			volatile u32 *d = (volatile u32 *)((u8 *)tex_ov.px + y * tex_ov.pitch);
 			const uint32_t *s = ov->px + y * OV_W;
 			for (int x = 0; x < OV_W; x++) d[x] = s[x];
 		}
-		ov->changed = 0;
+		ov_taken(ov);
 	}
 	__sync_synchronize();
 
@@ -938,21 +951,45 @@ static void Gpu_Frame(const uint32_t *src, overlay_t *ov)
 	Gpu_Draw();
 }
 
+// the display rows the overlay's pixel rows [y0, y1) land on
+static void Ov_Rows(int y0, int y1, int *d0, int *d1)
+{
+	if (y0 >= y1) { *d0 = *d1 = 0; return; }
+	*d0 = y0 * disp_h / OV_H;
+	*d1 = (y1 * disp_h + OV_H - 1) / OV_H;
+	if (*d1 > disp_h) *d1 = disp_h;
+}
+
 static void Cpu_Frame(const uint32_t *src, overlay_t *ov)
 {
 	static u32 row[1920];
+	static int inked0[FB_COUNT], inked1[FB_COUNT];		// display rows each framebuffer had the overlay blended on
 	u32 *dst = fb[cur];
 	int show_ov = ov && ov->visible;
+	int r0 = 0, r1 = 0;			// display rows the overlay has anything on
+	if (show_ov) Ov_Rows(ov->ink_y0, ov->ink_y1, &r0, &r1);
 	int gen = layout_gen * 2 + show_ov;		// (the border is cleared again when the overlay goes)
 	if (cleared[cur] != gen) {
 		memset(dst, 0, disp_pitch * disp_h);
 		cleared[cur] = gen;
+		inked0[cur] = inked1[cur] = 0;
 	}
 	if (!xmap) return;
-	// with the overlay up, the border is cleared every frame: the overlay is blended onto it afresh
-	// (nothing left over from the last one, a translucent box not darkening frame after frame)
+	// with the overlay up, the border is cleared again where it was or will be blended on: the
+	// overlay goes onto it afresh (nothing left over from the last one, a translucent box not
+	// darkening frame after frame); the rest of the border is still black
+	int c0 = r0, c1 = r1;		// (now's rows and the ones blended on last time, together)
+	if (inked0[cur] < inked1[cur]) {
+		if (c0 >= c1) { c0 = inked0[cur]; c1 = inked1[cur]; }
+		else {
+			if (inked0[cur] < c0) c0 = inked0[cur];
+			if (inked1[cur] > c1) c1 = inked1[cur];
+		}
+	}
+	inked0[cur] = r0;
+	inked1[cur] = r1;
 	if (show_ov)
-		for (int y = 0; y < disp_h; y++) {
+		for (int y = c0; y < c1; y++) {
 			u32 *d = dst + y * (disp_pitch / 4);
 			if (y < dst_y || y >= dst_y + dst_h) memset(d, 0, disp_w * 4);
 			else {
@@ -969,7 +1006,7 @@ static void Cpu_Frame(const uint32_t *src, overlay_t *ov)
 		memcpy(dst + (dst_y + y) * (disp_pitch / 4) + dst_x, row, dst_w * 4);
 	}
 	if (show_ov) {
-		for (int y = 0; y < disp_h; y++) {
+		for (int y = r0; y < r1; y++) {
 			const uint32_t *o = ov->px + (y * OV_H / disp_h) * OV_W;
 			u32 *d = dst + y * (disp_pitch / 4);
 			for (int x = 0; x < disp_w; x++) {
@@ -1009,6 +1046,17 @@ void video_reflip(void)
 	if (!Frame_Gate()) return;
 	if (gpu_mode) Gpu_Draw();
 	else Cpu_Frame(last_src, last_ov);
+}
+
+// the display's refresh: 50 Hz on PAL modes (576, or HD set to 50 Hz), else 60
+static void Read_Refresh(void)
+{
+	videoState state;
+	refresh_hz = 60;
+	if (videoGetState(0, 0, &state) != 0) return;
+	u16 r = state.displayMode.refreshRates;
+	if (state.displayMode.resolution == VIDEO_RESOLUTION_576 || (r & VIDEO_REFRESH_50HZ && !(r & (VIDEO_REFRESH_59_94HZ | VIDEO_REFRESH_60HZ))))
+		refresh_hz = 50;
 }
 
 /*
@@ -1069,6 +1117,7 @@ int video_init(const char *usrdir)
 	if (!Setup_Display(vid_res, vid_aspect))
 		return 0;
 	gcmSetFlipHandler(FlipHandler);
+	Read_Refresh();
 	flips_done = flips_queued = 0;
 
 	if (try_gpu) {
@@ -1093,17 +1142,19 @@ int video_init(const char *usrdir)
 				Finish(300000);
 				if (!Setup_Display(VIDEO_RESOLUTION_720, VIDEO_ASPECT_16_9))
 					return 0;
+				Read_Refresh();
 			}
 		}
 	}
 	if (disp_w > 1920) { plat_log("video: %d wide: not supported", disp_w); return 0; }
 	ready = 1;
-	plat_log("video: %dx%d, drawn by the %s", disp_w, disp_h, gpu_mode ? "RSX" : "CPU");
+	plat_log("video: %dx%d %d Hz, drawn by the %s", disp_w, disp_h, refresh_hz, gpu_mode ? "RSX" : "CPU");
 	Layout();
 	return 1;
 }
 
 int video_gpu(void) { return gpu_mode; }
+int video_refresh_hz(void) { return refresh_hz; }
 int video_width(void) { return disp_w; }
 int video_height(void) { return disp_h; }
 
@@ -1112,7 +1163,8 @@ void video_shutdown(void)
 	if (!ready) return;
 	ready = 0;
 	if (gpu_mode) sysLv2FsUnlink(GPU_TRYING);		// it got to a clean quit: no freeze
-	gcmSetFlipHandler(NULL);
-	for (int waited = 0; flips_done != flips_queued && waited < 2000; waited++)
-		usleep(100);
+	gcmSetFlipHandler(NULL);		// (first: see the top)
+	// then the RSX's last work, the flip it queued included (the handler can't count it any more)
+	if (gpu_mode) Finish(200000);
+	else usleep(1000000 / refresh_hz + 2000);
 }

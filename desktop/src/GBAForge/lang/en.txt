@@ -16,6 +16,10 @@ The launcher's fonts folder is missing ({0}): the PS3 menus need it. Unpack the 
 {0} is {1}, not ATRAC3: the PS3 only plays .at3 (ATRAC3 / ATRAC3plus) as XMB music.	{0} is {1}, not ATRAC3: the PS3 only plays .at3 (ATRAC3 / ATRAC3plus) as XMB music.
 {0} is {1} Hz: the PS3 plays SND0 at 48000 Hz, so it will sound too fast or slow.	{0} is {1} Hz: the PS3 plays SND0 at 48000 Hz, so it will sound too fast or slow.
 {0} is {1:0.0} MB: XMB music is usually a short loop under 1 MB.	{0} is {1:0.0} MB: XMB music is usually a short loop under 1 MB.
+an MP3	an MP3
+not a RIFF/WAVE file	not a RIFF/WAVE file
+a WAV of format 0x{0:X4}	a WAV of format 0x{0:X4}
+a WAV without a format	a WAV without a format
 The title is empty.	The title is empty.
 The title is longer than {0} bytes.	The title is longer than {0} bytes.
 Title ID "{0}" must be 4 capital letters and 5 digits (e.g. GBAF01234).	Title ID "{0}" must be 4 capital letters and 5 digits (e.g. GBAF01234).
@@ -29,24 +33,35 @@ Encrypting the PKG	Encrypting the PKG
 Saving	Saving
 Done	Done
 No FTP server at {0}:21. Is the PS3 on, on this network, with webMAN MOD running?	No FTP server at {0}:21. Is the PS3 on, on this network, with webMAN MOD running?
+greeting	greeting
+login	login
+binary mode	binary mode
 The PS3 stopped answering (nothing for {0} s). Check that it's on and webMAN MOD is running, then try again.	The PS3 stopped answering (nothing for {0} s). Check that it's on and webMAN MOD is running, then try again.
 The PS3 closed the FTP connection ({0}). Try again; if it keeps happening, restart webMAN MOD or the PS3.	The PS3 closed the FTP connection ({0}). Try again; if it keeps happening, restart webMAN MOD or the PS3.
 The PS3's FTP server closed the connection.	The PS3's FTP server closed the connection.
 The PS3 closed the FTP connection ({0}).	The PS3 closed the FTP connection ({0}).
 The PS3's FTP server refused the {0}: {1}	The PS3's FTP server refused the {0}: {1}
 Couldn't make {0} on the PS3: {1}	Couldn't make {0} on the PS3: {1}
+rename of {0}	rename of {0}
+rename to {0}	rename to {0}
+passive mode	passive mode
 The PS3 didn't accept the data connection ({0}).	The PS3 didn't accept the data connection ({0}).
 The PS3 refused to receive {0}: {1}	The PS3 refused to receive {0}: {1}
 Sending {0} to the PS3 was cut off ({1}).	Sending {0} to the PS3 was cut off ({1}).
+upload of {0}	upload of {0}
 {0} on the PS3 is bigger than expected.	{0} on the PS3 is bigger than expected.
+download of {0}	download of {0}
 Connecting	Connecting
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.
 Updating {0}	Updating {0}
+The PS3 wouldn't delete {0}.	The PS3 wouldn't delete {0}.
+The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.	The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.
 Updated	Updated
 Uploading the PKG	Uploading the PKG
 Installing	Installing
 The PKG is on the PS3 ({0}) but webMAN didn't answer to install it ({1}). Install it from Package Manager > Install Package Files > Standard.	The PKG is on the PS3 ({0}) but webMAN didn't answer to install it ({1}). Install it from Package Manager > Install Package Files > Standard.
+webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.
 Installed	Installed
 webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check the PS3's screen; the PKG is at {1}.	webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check the PS3's screen; the PKG is at {1}.
 {0}: the file isn't there.	{0}: the file isn't there.
@@ -57,11 +72,13 @@ webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check th
 Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).	Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).
 Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).
 The size isn't a usual cartridge size (trimmed or padded dump?).	The size isn't a usual cartridge size (trimmed or padded dump?).
+Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.
 Idle	Idle
 Games	Games
 Add games…	Add games…
 Build all	Build all
 Send all to PS3	Send all to PS3
+Cancel	Cancel
 Drop .gba files anywhere on this window\nor click Add games	Drop .gba files anywhere on this window\nor click Add games
 Add a game, then pick it to check its name, art and options.	Add a game, then pick it to check its name, art and options.
 Fit	Fit
@@ -75,6 +92,8 @@ Build this game	Build this game
 Send to PS3	Send to PS3
 A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?	A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?
 Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.	Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.
+GBA ROMs	GBA ROMs
+Add GBA games	Add GBA games
 GBA Forge for PS3. App icon: "Game boy advance" by Marcus Christensen, Flaticon (flaticon.com).	GBA Forge for PS3. App icon: "Game boy advance" by Marcus Christensen, Flaticon (flaticon.com).
 Wait for the build or send to finish, then change the language.	Wait for the build or send to finish, then change the language.
 App icon: Game boy advance icon by Marcus Christensen, Flaticon	App icon: Game boy advance icon by Marcus Christensen, Flaticon
@@ -116,6 +135,7 @@ Built	Built
 Sending {0:0}%	Sending {0:0}%
 On PS3	On PS3
 Failed	Failed
+(no title)	(no title)
 no code	no code
 {0} is already in the list.	{0} is already in the list.
 Added {0}: "{1}" {2}, {3}	Added {0}: "{1}" {2}, {3}
@@ -140,12 +160,17 @@ Wrong	Wrong
 Same as your last build of this game: it installs as an update	Same as your last build of this game: it installs as an update
 Not used by any other game	Not used by any other game
 None: the icon is silent	None: the icon is silent
+Images	Images
+Icon (ICON0)	Icon (ICON0)
+Background (PIC1)	Background (PIC1)
 Built-in, made from the title	Built-in, made from the title
 These options are now set for all {0} games.	These options are now set for all {0} games.
 Nothing to build: fix the games marked Can't build first.	Nothing to build: fix the games marked Can't build first.
 Choose where the PKGs go.	Choose where the PKGs go.
 Building {0} of {1}  ·  {2}	Building {0} of {1}  ·  {2}
 {0}  ({1:0.0} MB)	{0}  ({1:0.0} MB)
+Stopped: {0} built.	Stopped: {0} built.
+Stopped.	Stopped.
 {0} built, {1} failed. The failed ones say why.	{0} built, {1} failed. The failed ones say why.
 Type your PS3's IP address first.	Type your PS3's IP address first.
 Connecting to {0}…	Connecting to {0}…
@@ -158,10 +183,12 @@ Sending {0} of {1}  ·  {2}	Sending {0} of {1}  ·  {2}
 {0}: installed on the PS3 ({1})	{0}: installed on the PS3 ({1})
 {0}: updated on the PS3, saves kept ({1})	{0}: updated on the PS3, saves kept ({1})
 The connection to the PS3 dropped: {0}	The connection to the PS3 dropped: {0}
+Stopped: {0} sent.	Stopped: {0} sent.
 {0} installed	{0} installed
 {0} updated (saves kept)	{0} updated (saves kept)
 On your PS3: {0}.	On your PS3: {0}.
 {0} couldn't be sent. Activity says why.	{0} couldn't be sent. Activity says why.
+Stopping…	Stopping…
 Reading {0} file…	Reading {0} file…
 Reading {0} files…	Reading {0} files…
 {0} game	{0} game

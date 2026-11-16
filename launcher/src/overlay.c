@@ -13,10 +13,37 @@ static int Mirrored(void) { return text_ok() && lang_rtl(); }
 #define U OV_UNIT
 #define TEXT_PX(scale) ((scale) > 1 ? 58 : 30)		// TrueType sizes for scale 1 and 2, in pixels
 
+static void Span(int *a0, int *a1, int y0, int y1)
+{
+	if (y0 >= y1) return;
+	if (*a0 >= *a1) { *a0 = y0; *a1 = y1; return; }
+	if (y0 < *a0) *a0 = y0;
+	if (y1 > *a1) *a1 = y1;
+}
+
+// rows y0..y1 (pixels) drawn on
+static void Touch(overlay_t *o, int y0, int y1)
+{
+	if (y0 < 0) y0 = 0;
+	if (y1 > OV_H) y1 = OV_H;
+	Span(&o->ink_y0, &o->ink_y1, y0, y1);
+	Span(&o->dirty_y0, &o->dirty_y1, y0, y1);
+	o->changed = 1;
+}
+
 void ov_clear(overlay_t *o)
 {
-	memset(o->px, 0, sizeof(o->px));
+	// (only the rows drawn on since the last clear hold anything)
+	if (o->ink_y0 < o->ink_y1) memset(o->px + o->ink_y0 * OV_W, 0, (size_t)(o->ink_y1 - o->ink_y0) * OV_W * sizeof(uint32_t));
+	Span(&o->dirty_y0, &o->dirty_y1, o->ink_y0, o->ink_y1);
+	o->ink_y0 = o->ink_y1 = 0;
 	o->changed = 1;
+}
+
+void ov_taken(overlay_t *o)
+{
+	o->dirty_y0 = o->dirty_y1 = 0;
+	o->changed = 0;
 }
 
 static void Rect_Px(overlay_t *o, int x, int y, int w, int h, uint32_t argb)
@@ -25,6 +52,8 @@ static void Rect_Px(overlay_t *o, int x, int y, int w, int h, uint32_t argb)
 	if (y < 0) { h += y; y = 0; }
 	if (x + w > OV_W) w = OV_W - x;
 	if (y + h > OV_H) h = OV_H - y;
+	if (w <= 0 || h <= 0) return;
+	Touch(o, y, y + h);
 	for (int j = 0; j < h; j++) {
 		uint32_t *row = o->px + (y + j) * OV_W + x;
 		for (int i = 0; i < w; i++) row[i] = argb;
@@ -52,6 +81,7 @@ static int Text(overlay_t *o, int x, int y, const char *s, uint32_t argb, int sc
 {
 	o->changed = 1;
 	if (text_ok()) {
+		Touch(o, y * U - TEXT_PX(scale), y * U + 2 * TEXT_PX(scale));		// (accents above, descenders below)
 		int px = x * U;
 		if (Mirrored()) px = OV_W - px - text_width(bold, TEXT_PX(scale), s);		// (its start at the right)
 		int w = text_draw(o->px, OV_W, OV_W, OV_H, bold, TEXT_PX(scale), px, y * U, s, argb, 0);
@@ -109,10 +139,12 @@ static int Wrap(overlay_t *o, int x, int y, int w, const char *s, uint32_t argb)
 			fit = n;
 		}
 		int take = (s[fit] && s[fit] != '\n' && space > 0) ? space : fit;
-		if (take == 0) take = Char_Len(s);
-		memcpy(line, s, take);
-		line[take] = 0;
-		if (o) ov_text(o, x, y, line, argb, 1);
+		if (take == 0 && *s != '\n') take = Char_Len(s);
+		if (take > 0) {		// (none: a blank line, "a\n\nb")
+			memcpy(line, s, take);
+			line[take] = 0;
+			if (o) ov_text(o, x, y, line, argb, 1);
+		}
 		y += OV_LINE;
 		s += take;
 		while (*s == ' ') s++;
@@ -128,6 +160,7 @@ void ov_image(overlay_t *o, int x, int y, int w, int h, const uint32_t *src, int
 {
 	if (Mirrored()) x = OV_UW - x - w;		// (placed mirrored, not flipped)
 	int px = x * U, py = y * U, pw = w * U, ph = h * U;
+	Touch(o, py, py + ph);
 	for (int j = 0; j < ph; j++) {
 		int yy = py + j;
 		if (yy < 0 || yy >= OV_H) continue;

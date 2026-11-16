@@ -95,17 +95,35 @@ static struct VFile *Save_VF(struct VFile *mem)
 Start and stop
 ==================
 */
+// a start that failed part way: what it had made let go of (inited: core->init and its config done)
+static int Init_Failed(int inited)
+{
+	if (core) {
+		if (inited) {
+			mCoreConfigDeinit(&core->config);
+			core->deinit(core);		// (frees the core too)
+		} else {
+			free(core);
+		}
+		core = NULL;
+	}
+	free(framebuf); framebuf = NULL;
+	free(rom_copy); rom_copy = NULL;
+	free(bios_copy); bios_copy = NULL;
+	return 0;
+}
+
 int emu_init(const uint8_t *rom, size_t rom_size, const uint8_t *bios, size_t bios_size,
 	const uint8_t *save, size_t save_size, char *err, int errlen)
 {
 	mLogSetDefaultLogger(&logger);
 	framebuf = calloc(EMU_STRIDE * EMU_H, sizeof(uint32_t));
 	rom_copy = malloc(rom_size);
-	if (!framebuf || !rom_copy) { snprintf(err, errlen, "out of memory for the ROM (%u bytes)", (unsigned)rom_size); return 0; }
+	if (!framebuf || !rom_copy) { snprintf(err, errlen, "out of memory for the ROM (%u bytes)", (unsigned)rom_size); return Init_Failed(0); }
 	memcpy(rom_copy, rom, rom_size);
 
 	core = GBACoreCreate();
-	if (!core || !core->init(core)) { snprintf(err, errlen, "the emulator core didn't start"); core = NULL; return 0; }
+	if (!core || !core->init(core)) { snprintf(err, errlen, "the emulator core didn't start"); return Init_Failed(0); }
 	mCoreInitConfig(core, NULL);
 	struct mCoreOptions opts = {
 		.useBios = bios != NULL,
@@ -123,10 +141,10 @@ int emu_init(const uint8_t *rom, size_t rom_size, const uint8_t *bios, size_t bi
 	if (!rvf || !core->isROM(rvf)) {
 		snprintf(err, errlen, "rom.gba isn't a GBA ROM the core recognises");
 		if (rvf) rvf->close(rvf);
-		return 0;
+		return Init_Failed(1);
 	}
 	rvf->seek(rvf, 0, SEEK_SET);
-	if (!core->loadROM(core, rvf)) { snprintf(err, errlen, "the core couldn't load rom.gba"); return 0; }
+	if (!core->loadROM(core, rvf)) { snprintf(err, errlen, "the core couldn't load rom.gba"); return Init_Failed(1); }
 
 	if (bios) {
 		bios_copy = malloc(bios_size);

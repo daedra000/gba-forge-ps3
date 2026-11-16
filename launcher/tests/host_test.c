@@ -86,6 +86,17 @@ static void Test_Config(void)
 	config_parse(&c, "[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\nrom_crc32 = 89abCDEF\n", err, sizeof(err));
 	CHECK(crc_bad == 0 && c.have_crc && c.rom_crc32 == 0x89ABCDEF, "config: rom_crc32 is exactly 8 hex digits (0x.., -1, 9 digits, spaces refused)");
 
+	// no line continues the one before (an indented key is a key of its own), and a long line is one line
+	config_defaults(&c);
+	CHECK(config_parse(&c, "[gbaforge]\nformat = 1\n[game]\ntitle = x\nrom = r.gba\n  title_id = GBAF00001\n", err, sizeof(err)) && !strcmp(c.rom, "r.gba") && !strcmp(c.title_id, "GBAF00001"),
+		"config: an indented line is a key, not more of the one before (%s)", err);
+	{
+		char t[700];
+		snprintf(t, sizeof(t), "; %0500d\n[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\n", 0);
+		config_defaults(&c);
+		CHECK(config_parse(&c, t, err, sizeof(err)), "config: a 500-byte comment line is one line (%s)", err);
+	}
+
 	static const char *const bad[] = {
 		"[gbaforge]\nformat = 2\n[game]\ntitle = x\ntitle_id = GBAF00001\n",
 		"[gbaforge]\nformat = 1\n[game]\ntitle_id = GBAF00001\n",
@@ -93,6 +104,9 @@ static void Test_Config(void)
 		"[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\nrom = ../x.gba\n",
 		"[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\n[video]\nscale = huge\n",
 		"[game]\ntitle = x\ntitle_id = GBAF00001\n",
+		"[gbaforge]\nformat = 1\n[game]\ntitle =\ntitle_id = GBAF00001\n",
+		"[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\nrom = ..\n",
+		"[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\nrom = .gba\n",
 	};
 	for (unsigned i = 0; i < sizeof(bad) / sizeof(bad[0]); i++) {
 		config_defaults(&c);
@@ -190,6 +204,17 @@ int main(int argc, char **argv)
 	CHECK(!strcmp(statefile_why(), "saved from another game"), "state file: the player's reason for it: %s", statefile_why());
 	CHECK(!statefile_state(file, flen - 10, 0x12345678, ss, &inner, serr, sizeof(serr)), "state file: a cut-short file is refused: %s", serr);
 	CHECK(!strcmp(statefile_why(), "the file is damaged"), "state file: the player's reason for it: %s", statefile_why());
+	// format 2: a checksum over the core state; format 1 (none) still loads; format 0 is damage
+	file[STATE_HEAD_BYTES + ss / 2] ^= 0x40;
+	CHECK(!statefile_state(file, flen, 0x12345678, ss, &inner, serr, sizeof(serr)) && !strcmp(statefile_why(), "the file is damaged"), "state file: a changed byte in the state is refused: %s", serr);
+	file[7] = 1;
+	CHECK(statefile_state(file, flen, 0x12345678, ss, &inner, serr, sizeof(serr)), "state file: a format 1 state (no checksum) still loads");
+	file[STATE_HEAD_BYTES + ss / 2] ^= 0x40;
+	file[7] = 0;
+	CHECK(!statefile_info(file, flen, 0x12345678, &info, serr, sizeof(serr)) && !strcmp(statefile_why(), "the file is damaged"), "state file: format 0 is damage, not a newer launcher's: %s", serr);
+	file[7] = 3;
+	CHECK(!statefile_info(file, flen, 0x12345678, &info, serr, sizeof(serr)) && !strcmp(statefile_why(), "made by a newer launcher"), "state file: format 3 is a newer launcher's");
+	file[7] = STATE_VERSION;
 	free(file);
 	emu_run_frame(0);
 	CHECK((emu_frame()[0] & 0xffffff) == 0x0000ff, "emu: red after loading the state");
@@ -257,8 +282,14 @@ int main(int argc, char **argv)
 		CHECK(!opened && (seen & PAD_START), "combo: a one-frame Start tap still reaches the game");
 		memset(&c, 0, sizeof(c)); prev = seen = 0; opened = 0;
 		int first = -1;
-		for (int f = 0; f < 10; f++) { FRAME(PAD_START | PAD_CROSS); if ((g & PAD_START) && first < 0) first = f; }
-		CHECK(!opened && first == COMBO_GRACE && (g & PAD_CROSS), "combo: Start held alone reaches the game after %d frames (at %d), other buttons at once", COMBO_GRACE, first);
+		for (int f = 0; f < 10; f++) { FRAME(PAD_START | PAD_SQUARE); if ((g & PAD_START) && first < 0) first = f; }
+		CHECK(!opened && first == COMBO_GRACE && (g & PAD_SQUARE), "combo: Start held alone reaches the game after %d frames (at %d), other buttons at once", COMBO_GRACE, first);
+		// A + B + Start + Select (the soft reset): no menu, the game gets all four at once
+		memset(&c, 0, sizeof(c)); prev = seen = 0; opened = 0;
+		FRAME(PAD_CROSS | PAD_CIRCLE); FRAME(PAD_CROSS | PAD_CIRCLE | PAD_START);
+		CHECK(!opened && (g & PAD_START), "combo: with A + B held, Start is the game's at once");
+		FRAME(PAD_CROSS | PAD_CIRCLE | PAD_START | PAD_SELECT);
+		CHECK(!opened && (g & (PAD_START | PAD_SELECT)) == (PAD_START | PAD_SELECT), "combo: A + B + Start + Select reach the game (its soft reset), no menu");
 		#undef FRAME
 	}
 
@@ -277,7 +308,9 @@ int main(int argc, char **argv)
 	menu_open(&m);
 	// slot 1 holds the state saved above (its thumbnail), slot 2 is picked and empty
 	{
-		uint8_t *f2 = statefile_make(emu_frame(), 1, 1763300000, st, ss, &flen);
+		static uint32_t frame[EMU_STRIDE * EMU_H];		// (the core is shut down: its picture is gone)
+		for (int i = 0; i < EMU_STRIDE * EMU_H; i++) frame[i] = 0x0000ff00 + (i & 0xff);
+		uint8_t *f2 = statefile_make(frame, 1, 1763300000, st, ss, &flen);
 		statefile_info(f2, flen, 1, &sl[0], serr, sizeof(serr));
 		free(f2);
 	}

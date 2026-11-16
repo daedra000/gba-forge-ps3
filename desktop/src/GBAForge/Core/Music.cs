@@ -27,12 +27,12 @@ public static class Music
         return d;
     }
 
-    /// <summary>What a RIFF/WAVE file holds ("ATRAC3", "ATRAC3plus", "PCM WAV"...), and its sample rate.</summary>
+    /// <summary>What a RIFF/WAVE file holds ("ATRAC3", "ATRAC3plus", "PCM WAV": format names, as they are; anything else in words, translated), and its sample rate.</summary>
     public static string Describe(byte[] d, out int sampleRate)
     {
         sampleRate = 0;
-        if (d.Length >= 3 && d[0] == 'I' && d[1] == 'D' && d[2] == '3' || d.Length >= 2 && d[0] == 0xFF && (d[1] & 0xE0) == 0xE0) return "an MP3";
-        if (d.Length < 12 || Encoding.ASCII.GetString(d, 0, 4) != "RIFF" || Encoding.ASCII.GetString(d, 8, 4) != "WAVE") return "not a RIFF/WAVE file";
+        if (d.Length >= 3 && d[0] == 'I' && d[1] == 'D' && d[2] == '3' || d.Length >= 2 && d[0] == 0xFF && (d[1] & 0xE0) == 0xE0) return L.T("an MP3");
+        if (d.Length < 12 || Encoding.ASCII.GetString(d, 0, 4) != "RIFF" || Encoding.ASCII.GetString(d, 8, 4) != "WAVE") return L.T("not a RIFF/WAVE file");
         int p = 12;
         while (p + 8 <= d.Length)
         {
@@ -47,11 +47,11 @@ public static class Music
                 if (tag == 0x0270) return "ATRAC3";
                 if (tag == 0xFFFE && size >= 40 && f.Slice(24, 16).SequenceEqual(Atrac3PlusGuid)) return "ATRAC3plus";
                 if (tag == 1) return "PCM WAV";
-                return $"a WAV of format 0x{tag:X4}";
+                return L.T("a WAV of format 0x{0:X4}", tag);
             }
             p += 8 + size + (size & 1);
         }
-        return "a WAV without a format";
+        return L.T("a WAV without a format");
     }
 }
 

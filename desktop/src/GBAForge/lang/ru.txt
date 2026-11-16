@@ -283,3 +283,30 @@ Wait for the build or send to finish, then change the language.	Дождитес
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} на PS3 — другая игра GBA («{1}»). Задайте этой игре другой Title ID, чтобы не перезаписать ту игру и её сохранения.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} на PS3 — другая игра, созданная не в GBA Forge for PS3. Задайте этой игре другой Title ID, чтобы не перезаписать её.
 {0} on the PS3 is bigger than expected.	{0} на PS3 больше, чем ожидалось.
+an MP3	MP3
+not a RIFF/WAVE file	не файл RIFF/WAVE
+a WAV of format 0x{0:X4}	WAV в формате 0x{0:X4}
+a WAV without a format	WAV без формата
+greeting	приветствие
+login	вход
+binary mode	двоичный режим
+rename of {0}	переименование {0}
+rename to {0}	переименование в {0}
+passive mode	пассивный режим
+upload of {0}	загрузку {0}
+download of {0}	скачивание {0}
+The PS3 wouldn't delete {0}.	PS3 не удалила {0}.
+The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.	Обновление остановилось на полпути ({0}). Отправьте игру ещё раз, чтобы завершить его: новые файлы уже на PS3.
+webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN отказался устанавливать PKG (HTTP {0}). Он на PS3 в {1}: установите его через Package Manager > Install Package Files > Standard.
+Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	ID {0} такого вида, как у настоящих игр PS3 (диск или PlayStation Store): выберите другой, например начинающийся с GBAF.
+Cancel	Отмена
+GBA ROMs	ROM-файлы GBA
+Add GBA games	Добавить игры GBA
+(no title)	(без названия)
+Images	Изображения
+Icon (ICON0)	Значок (ICON0)
+Background (PIC1)	Фон (PIC1)
+Stopped: {0} built.	Остановлено: собрано {0}.
+Stopped.	Остановлено.
+Stopped: {0} sent.	Остановлено: отправлено {0}.
+Stopping…	Остановка…

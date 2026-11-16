@@ -5,6 +5,8 @@ statefile.c: statefile.h.
 #include <stdlib.h>
 #include <string.h>
 
+#include <mgba-util/crc32.h>
+
 #include "statefile.h"
 #include "emu.h"
 #include "lang.h"
@@ -22,13 +24,14 @@ uint8_t *statefile_make(const uint32_t *frame, uint32_t rom_crc, uint64_t saved,
 	uint8_t *f = calloc(1, len);
 	if (!f) return NULL;
 	memcpy(f, "GBFS", 4);
-	Put32(f + 0x04, 1);
+	Put32(f + 0x04, STATE_VERSION);
 	Put32(f + 0x08, rom_crc);
 	Put32(f + 0x10, (uint32_t)(saved >> 32));
 	Put32(f + 0x14, (uint32_t)saved);
 	Put32(f + 0x18, THUMB_W);
 	Put32(f + 0x1C, THUMB_H);
 	Put32(f + 0x20, (uint32_t)state_size);
+	Put32(f + 0x24, doCrc32(state, state_size));
 	// the thumbnail: each pixel the average of a 3x3 block of the GBA's picture
 	uint8_t *t = f + STATE_HEADER;
 	for (int y = 0; y < THUMB_H; y++)
@@ -49,7 +52,9 @@ uint8_t *statefile_make(const uint32_t *frame, uint32_t rom_crc, uint64_t saved,
 static int Header(const uint8_t *d, size_t len, uint32_t rom_crc, char *err, int errlen)
 {
 	if (len < STATE_HEADER || memcmp(d, "GBFS", 4) != 0) { why = N_("not a save state"); snprintf(err, errlen, "not a save state"); return 0; }
-	if (Get32(d + 4) != 1) { why = N_("made by a newer launcher"); snprintf(err, errlen, "a save state from a newer launcher (format %u)", (unsigned)Get32(d + 4)); return 0; }
+	uint32_t v = Get32(d + 4);
+	if (v > STATE_VERSION) { why = N_("made by a newer launcher"); snprintf(err, errlen, "a save state from a newer launcher (format %u)", (unsigned)v); return 0; }
+	if (v < 1) { why = N_("the file is damaged"); snprintf(err, errlen, "damaged save state (format %u)", (unsigned)v); return 0; }
 	if (Get32(d + 8) != rom_crc) { why = N_("saved from another game"); snprintf(err, errlen, "saved from another game (ROM %08X)", (unsigned)Get32(d + 8)); return 0; }
 	if (Get32(d + 0x18) != THUMB_W || Get32(d + 0x1C) != THUMB_H) { why = N_("the file is damaged"); snprintf(err, errlen, "damaged save state"); return 0; }
 	return 1;
@@ -72,6 +77,12 @@ int statefile_state(const uint8_t *d, size_t len, uint32_t rom_crc, size_t expec
 	size_t size = Get32(d + 0x20);
 	if (size != expect_size) { why = N_("made by another launcher version"); snprintf(err, errlen, "save state from another emulator version (%u bytes, want %u)", (unsigned)size, (unsigned)expect_size); return 0; }
 	if (len < STATE_HEAD_BYTES + size) { why = N_("the file is damaged"); snprintf(err, errlen, "save state is cut short"); return 0; }
+	// (format 1 had no checksum)
+	if (Get32(d + 4) >= 2 && doCrc32(d + STATE_HEAD_BYTES, size) != Get32(d + 0x24)) {
+		why = N_("the file is damaged");
+		snprintf(err, errlen, "save state's checksum doesn't match (damaged)");
+		return 0;
+	}
 	*state = d + STATE_HEAD_BYTES;
 	return 1;
 }

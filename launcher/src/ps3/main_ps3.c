@@ -8,7 +8,7 @@ main_ps3.c: the launcher. Boots USRDIR/rom.gba straight into the game, no menus.
   game's writes have settled, and once more on the way out.
 
 Buttons: see docs/INTERFACE.md. L3 shows/hides the frame rate. PS button > Quit Game leaves
-(the save is written first).
+(the battery save is written first, then the resume state).
 */
 #include <stdio.h>
 #include <stdlib.h>
@@ -70,6 +70,18 @@ static int Find_Usrdir(int argc, char **argv)
 	return 1;
 }
 
+// the game's folder: /dev_hdd0/game/<this>/USRDIR (NULL if USRDIR isn't in one)
+static const char *Game_Folder(void)
+{
+	static char name[64];
+	const char *end = strrchr(usrdir, '/'), *start = end;
+	if (!end || strcmp(end, "/USRDIR")) return NULL;
+	while (start > usrdir && start[-1] != '/') start--;
+	if (start == end || end - start >= (int)sizeof(name)) return NULL;
+	snprintf(name, sizeof(name), "%.*s", (int)(end - start), start);
+	return name;
+}
+
 static void Path(char *out, size_t size, const char *name)
 {
 	snprintf(out, size, "%s/%s", usrdir, name);
@@ -103,7 +115,7 @@ static void Error_Screen(const char *msg)
 		uint32_t b = pad_buttons_any();
 		if ((b & ~was) & (PAD_CROSS | PAD_START | PAD_CIRCLE)) break;
 		was = b;
-		if (!video_frame(black, &ov)) usleep(16000);
+		if (!video_frame(black, &ov)) usleep(1000000 / video_refresh_hz());
 	}
 }
 
@@ -197,7 +209,7 @@ static int Prompt(const char *title, const char *line1, const char *line2, const
 		was = b;
 		if (pressed & okb) { plat_log("prompt: yes"); ov_clear(&ov); ov.visible = 0; return 1; }
 		if (pressed & backb) { plat_log("prompt: no"); ov_clear(&ov); ov.visible = 0; return 0; }
-		if (!video_frame(black, &ov)) usleep(16000);
+		if (!video_frame(black, &ov)) usleep(1000000 / video_refresh_hz());
 	}
 	return 0;
 }
@@ -282,17 +294,8 @@ static void Save_Stop(void)
 	Save_Queue();
 }
 
-static uint8_t *Load_Save(size_t *len)
-{
-	char tmp[320];
-	uint8_t *d = fs_read_all(save_path, len);
-	if (d) return d;
-	// a write cut off between its unlink and rename leaves only the .tmp (complete: it was synced first)
-	snprintf(tmp, sizeof(tmp), "%s.tmp", save_path);
-	d = fs_read_all(tmp, len);
-	if (d) plat_mark("save: recovered %s from its .tmp", save_path);
-	return d;
-}
+// (a write cut off between its unlink and rename is finished by fs_read_all: plat.h)
+static uint8_t *Load_Save(size_t *len) { return fs_read_all(save_path, len); }
 
 /*
 ==================
@@ -345,13 +348,15 @@ static int Start_Game(char *err, int errlen)
 	Path(path, sizeof(path), "gbaforge.ini");
 	unsigned char *text = fs_read_all(path, &len);
 	config_defaults(&cfg);
-	if (text) {
-		int ok = config_parse(&cfg, (char *)text, err, errlen);
-		free(text);
-		if (!ok) return 0;
-	} else {
-		plat_log("config: no gbaforge.ini: defaults (title GBA game, rom.gba, fit, sharp, A=X)");
-	}
+	// (none: an install or a Send to PS3 cut off; INTERFACE.md: its required keys are)
+	if (!text) { snprintf(err, errlen, "gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again)."); return 0; }
+	int parsed = config_parse(&cfg, (char *)text, err, errlen);
+	free(text);
+	if (!parsed) return 0;
+	// the folder it's installed in is named after its title ID (INTERFACE.md)
+	const char *game_dir = Game_Folder();
+	if (game_dir && strcmp(game_dir, cfg.title_id))
+		plat_log("config: WARNING: title_id %s, but the game's folder is %s", cfg.title_id, game_dir);
 	plat_log("config: \"%s\" %s, rom %s, scale %d filter %d frame blend %d layout %d bios %d", cfg.title, cfg.title_id, cfg.rom,
 		cfg.scale, cfg.filter, cfg.frame_blend, cfg.layout, cfg.bios);
 	video_set_mode(cfg.scale, cfg.filter);
@@ -587,13 +592,14 @@ static void Menu_Open(void)
 	menu.language = picked_lang;
 	menu.languages_ok = text_bundled();
 	menu_open(&menu);
+	memset(&combo, 0, sizeof(combo));		// (a lone Start held back for the combo isn't the game's after it)
 	ps3_audio_mute(1);
 	plat_log("menu: opened");
 }
 
 static void Save_State(int slot)
 {
-	char path[300], msg[80];
+	char path[300], msg[sizeof(menu.msg)];
 	size_t size = emu_state_size(), len = 0;
 	void *state = size ? malloc(size) : NULL;
 	uint64_t t0 = plat_time_us();
@@ -617,7 +623,7 @@ static void Save_State(int slot)
 
 static int Load_State(int slot)
 {
-	char path[300], err[128] = "", msg[96];
+	char path[300], err[128] = "", msg[sizeof(menu.msg)];
 	size_t len;
 	const uint8_t *state;
 	Slot_Path(path, sizeof(path), slot);
@@ -655,7 +661,12 @@ static void Menu_Frame(uint32_t buttons, const uint32_t *still, double fps, doub
 {
 	switch (menu_input(&menu, buttons)) {
 	case MENU_SAVE: Save_State(menu.slot); break;
-	case MENU_LOAD: if (Load_State(menu.slot)) menu.open = 0; break;
+	case MENU_LOAD:
+		if (Load_State(menu.slot)) {
+			menu.open = 0;
+			if (cfg.frame_blend) memcpy(prev_frame, emu_frame(), sizeof(prev_frame));	// (not blended with the old picture)
+		}
+		break;
 	case MENU_RESET: emu_reset(); emu_audio_drop(); plat_mark("menu: game reset"); break;
 	case MENU_QUIT: plat_mark("menu: quit to the XMB"); quit_requested = 1; break;
 	case MENU_DISPLAY:
@@ -673,13 +684,21 @@ static void Menu_Frame(uint32_t buttons, const uint32_t *still, double fps, doub
 			slots[menu.slot].used, (int)slots[menu.slot].saved, menu.msg, fps * 10, lang_code(0));
 		if (strcmp(now, menu_last) || !ov.visible) { menu_draw(&menu, &ov, cfg.title, slots, tz_seconds, fps, ms); snprintf(menu_last, sizeof(menu_last), "%s", now); }
 	}
-	if (!video_frame(still, &ov)) usleep(16000);
+	if (!video_frame(still, &ov)) usleep(1000000 / video_refresh_hz());
 }
 
-static void Run(void)
+// returns how many frames were played
+static unsigned Run(void)
 {
 	static int16_t pcm[4096 * 2];
-	const double base_rate = 48000.0 * GBA_FPS / 60.0;	// one GBA frame's sound per 60 Hz display frame
+	// the game runs at 60 frames a second, whatever the display: one a vsync at 60 Hz, 1.2 at
+	// 50 Hz (now one, now two); one GBA frame's sound in each 60th of a second
+	const double base_rate = 48000.0 * GBA_FPS / 60.0;
+	const int hz = video_refresh_hz();
+	const double per_vsync = 60.0 / hz;
+	const uint64_t vsync_us = 1000000 / hz;
+	double frames_due = 0;
+	int was_open = 0;			// the XMB
 	int show_fps = 0;
 	double rate_trim = 0;
 	uint32_t prev_buttons = 0;
@@ -699,13 +718,21 @@ static void Run(void)
 		if (xmb_open) {
 			// the XMB gets the machine: the last frame flipped again ~30 times a second (the
 			// system draws the XMB on our flips); the game waits
-			static int was_open;
 			if (!was_open) { plat_log("XMB open: paused"); was_open = 1; if (emu_save_pending()) Save_Queue(); }
 			video_reflip();
 			usleep(33000);
-			if (!xmb_open) { plat_log("XMB closed"); was_open = 0; }
 			last_frame = plat_time_us();
 			continue;
+		}
+		int back_from_xmb = was_open;
+		if (was_open) {
+			// what was held as it opened was let go of in the XMB (its reports went to the system);
+			// what's held now is the game's only once let go of and pressed again
+			plat_log("XMB closed");
+			was_open = 0;
+			pad_forget();
+			hold_off = 1;
+			memset(&combo, 0, sizeof(combo));
 		}
 
 		pad_poll();
@@ -731,13 +758,14 @@ static void Run(void)
 					}
 			b = p.buttons;
 		}
+		if (back_from_xmb) prev_buttons = b;		// (nothing held now is a fresh press)
 		uint32_t pressed = b & ~prev_buttons;
 		prev_buttons = b;
 		if (pressed & PAD_L3) { show_fps = !show_fps; ov.visible = show_fps; ov_clear(&ov); ov_dirty = 1; menu_last[0] = 0; }
 
 		// R3 held: + L1 saves to the menu's slot, + R1 loads it; R3 let go alone opens the menu
 		if (pressed & PAD_R3) r3_combo = 0;
-		if (b & PAD_R3) {
+		if ((b & PAD_R3) && !menu.open) {		// (in the menu L1/R1 change its slot)
 			if (pressed & PAD_L1) { r3_combo = 1; Save_State(menu.slot); }
 			if (pressed & PAD_R1) { r3_combo = 1; if (Load_State(menu.slot) && cfg.frame_blend) memcpy(prev_frame, emu_frame(), sizeof(prev_frame)); }
 		}
@@ -762,14 +790,19 @@ static void Run(void)
 			last_frame = plat_time_us();
 			continue;
 		}
-		if (hold_off) { if (b) b = 0; else hold_off = 0; }
+		// (the stick too: one held as the menu closed isn't the game's until let go)
+		int stick = port < PAD_PORTS;
+		if (hold_off) { if (stick && Pad_Touched(&p)) { b = 0; stick = 0; } else hold_off = 0; }
 		else b = game_b;		// (a lone Start or Select held back a moment: menu_combo)
 		if (b & PAD_R3) b &= ~(PAD_L1 | PAD_R1);		// (the combo's L1/R1 aren't the game's L/R)
 
 		int ff = (b & PAD_R2) != 0;
 		ps3_audio_mute(ff);
-		uint32_t keys = Keys(b, port < PAD_PORTS ? &p : NULL);
-		int runs = ff ? 4 : 1;
+		uint32_t keys = Keys(b, stick ? &p : NULL);
+		frames_due += per_vsync;
+		int runs = (int)frames_due;
+		frames_due -= runs;
+		if (ff) runs *= 4;
 		for (int i = 0; i < runs; i++) {
 			if (cfg.frame_blend && i == runs - 1) memcpy(prev_frame, emu_frame(), sizeof(prev_frame));	// (the frame before the one shown)
 			uint64_t t0 = plat_time_us();
@@ -823,9 +856,9 @@ static void Run(void)
 		if (video_frame(last_shown, &ov)) {
 			win_drawn++;
 		} else {
-			// not drawn (the system holds the display): keep to ~60 Hz ourselves
+			// not drawn (the system holds the display): keep to the display's rate ourselves
 			uint64_t now = plat_time_us();
-			if (now - last_frame < 16600) usleep(16600 - (now - last_frame));
+			if (now - last_frame < vsync_us) usleep(vsync_us - (now - last_frame));
 		}
 		last_frame = plat_time_us();
 		win_frames++;
@@ -854,7 +887,7 @@ static void Run(void)
 		}
 	}
 	plat_mark("leaving after %u frames", total_frames);
-	Auto_Save(total_frames);
+	return total_frames;
 }
 
 int main(int argc, char **argv)
@@ -884,9 +917,12 @@ int main(int argc, char **argv)
 	} else {
 		Offer_Continue();
 		plat_mark("running");
-		Run();
+		unsigned played = Run();
+		// the battery save first: the console gives a quitting game only a few seconds, and the
+		// game's own save matters more than where it was left
 		Save_Stop();
 		plat_log("save: %u written, %u failed", saves_written, saves_failed);
+		Auto_Save(played);
 		emu_shutdown();
 	}
 

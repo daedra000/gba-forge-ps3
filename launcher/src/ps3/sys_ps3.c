@@ -115,9 +115,10 @@ void ps3_log_close(void)
 Files
 ==================
 */
-// a write cut off between its unlink and its rename (power lost) leaves the new file whole as
-// path.tmp (it was synced first) and no path: finish the rename, so no slot, auto.ss or backup is
-// lost. Every read goes through here
+// A write goes to path.part, is synced, then renamed path.tmp: so a path.tmp is always whole. A
+// write cut off between its unlink and its rename (power lost) leaves path.tmp and no path: the
+// rename is finished here, so no slot, auto.ss or backup is lost. (A path.part is one cut off
+// while it was written: never used.) Every read goes through here
 static void Recover(const char *path)
 {
 	sysFSStat st;
@@ -173,10 +174,11 @@ unsigned char *fs_read_part(const char *path, size_t max, size_t *len)
 
 int fs_write_atomic(const char *path, const void *data, size_t len)
 {
-	char tmp[320];
+	char part[320], tmp[320];
 	s32 fd = -1;
+	snprintf(part, sizeof(part), "%s.part", path);
 	snprintf(tmp, sizeof(tmp), "%s.tmp", path);
-	if (sysLv2FsOpen(tmp, SYS_O_WRONLY | SYS_O_CREAT | SYS_O_TRUNC, &fd, 0666, NULL, 0) != 0 || fd < 0)
+	if (sysLv2FsOpen(part, SYS_O_WRONLY | SYS_O_CREAT | SYS_O_TRUNC, &fd, 0666, NULL, 0) != 0 || fd < 0)
 		return 0;
 	u64 done = 0;
 	while (done < len) {
@@ -184,10 +186,13 @@ int fs_write_atomic(const char *path, const void *data, size_t len)
 		if (sysLv2FsWrite(fd, (const char *)data + done, len - done, &w) != 0 || w == 0) break;
 		done += w;
 	}
-	sysLv2FsFsync(fd);
+	int synced = sysLv2FsFsync(fd) == 0;
 	sysLv2FsClose(fd);
-	if (done != len) { sysLv2FsUnlink(tmp); return 0; }
-	sysLv2FsUnlink(path);		// (lv2's rename won't replace a file)
+	if (done != len || !synced) { sysLv2FsUnlink(part); return 0; }
+	// (lv2's rename won't replace a file)
+	sysLv2FsUnlink(tmp);
+	if (sysLv2FsRename(part, tmp) != 0) { sysLv2FsUnlink(part); return 0; }
+	sysLv2FsUnlink(path);
 	return sysLv2FsRename(tmp, path) == 0;
 }
 

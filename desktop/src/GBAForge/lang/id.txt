@@ -283,3 +283,30 @@ Wait for the build or send to finish, then change the language.	Tunggu pembuatan
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} di PS3 adalah game GBA lain ("{1}"). Beri game ini Title ID lain agar game itu dan simpanannya tidak tertimpa.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} di PS3 adalah game lain yang tidak dibuat dengan GBA Forge for PS3. Beri game ini Title ID lain agar game itu tidak tertimpa.
 {0} on the PS3 is bigger than expected.	{0} di PS3 lebih besar dari yang diharapkan.
+an MP3	sebuah MP3
+not a RIFF/WAVE file	bukan file RIFF/WAVE
+a WAV of format 0x{0:X4}	WAV berformat 0x{0:X4}
+a WAV without a format	WAV tanpa format
+greeting	sapaan
+login	login
+binary mode	mode biner
+rename of {0}	penggantian nama {0}
+rename to {0}	penggantian nama menjadi {0}
+passive mode	mode pasif
+upload of {0}	unggahan {0}
+download of {0}	unduhan {0}
+The PS3 wouldn't delete {0}.	PS3 tidak mau menghapus {0}.
+The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.	Pembaruan berhenti di tengah jalan ({0}). Kirim game lagi untuk menyelesaikannya: file barunya sudah ada di PS3.
+webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN tidak mau memasang PKG (HTTP {0}). PKG ada di PS3 di {1}: pasang dari Package Manager > Install Package Files > Standard.
+Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	ID judul {0} adalah jenis yang dipakai game PS3 asli (disk atau PlayStation Store): pilih yang lain, misalnya yang diawali GBAF.
+Cancel	Batal
+GBA ROMs	ROM GBA
+Add GBA games	Tambah game GBA
+(no title)	(tanpa judul)
+Images	Gambar
+Icon (ICON0)	Ikon (ICON0)
+Background (PIC1)	Latar (PIC1)
+Stopped: {0} built.	Dihentikan: {0} dibuat.
+Stopped.	Dihentikan.
+Stopped: {0} sent.	Dihentikan: {0} dikirim.
+Stopping…	Menghentikan…

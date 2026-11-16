@@ -283,3 +283,30 @@ Wait for the build or send to finish, then change the language.	Espere a criaç�
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} no PS3 é outro jogo de GBA ("{1}"). Dê a este outro Title ID para não sobrescrever aquele jogo e seus saves.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} no PS3 é outro jogo, não criado pelo GBA Forge for PS3. Dê a este jogo outro Title ID para não sobrescrevê-lo.
 {0} on the PS3 is bigger than expected.	{0} no PS3 é maior do que o esperado.
+an MP3	um MP3
+not a RIFF/WAVE file	não é um arquivo RIFF/WAVE
+a WAV of format 0x{0:X4}	um WAV de formato 0x{0:X4}
+a WAV without a format	um WAV sem formato
+greeting	saudação
+login	login
+binary mode	modo binário
+rename of {0}	renomeação de {0}
+rename to {0}	renomeação para {0}
+passive mode	modo passivo
+upload of {0}	envio de {0}
+download of {0}	download de {0}
+The PS3 wouldn't delete {0}.	O PS3 não quis apagar {0}.
+The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.	A atualização parou no meio ({0}). Envie o jogo de novo para terminá-la: os arquivos novos já estão no PS3.
+webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	O webMAN não quis instalar o PKG (HTTP {0}). Ele está no PS3 em {1}: instale-o pelo Package Manager > Install Package Files > Standard.
+Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	O ID de título {0} é do tipo que jogos reais de PS3 usam (disco ou PlayStation Store): escolha outro, por exemplo um que comece com GBAF.
+Cancel	Cancelar
+GBA ROMs	ROMs de GBA
+Add GBA games	Adicionar jogos de GBA
+(no title)	(sem título)
+Images	Imagens
+Icon (ICON0)	Ícone (ICON0)
+Background (PIC1)	Fundo (PIC1)
+Stopped: {0} built.	Parado: {0} criados.
+Stopped.	Parado.
+Stopped: {0} sent.	Parado: {0} enviados.
+Stopping…	Parando…
