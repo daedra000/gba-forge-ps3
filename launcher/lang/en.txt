@@ -34,6 +34,8 @@ This game's save looks damaged.	This game's save looks damaged.
 Restore your save?	Restore your save?
 Restore the backup	Restore the backup
 Keep it as it is	Keep it as it is
+Couldn't restore the backup: the save is as it was.	Couldn't restore the backup: the save is as it was.
+Couldn't write the game's save. Is the PS3's hard disk full?	Couldn't write the game's save. Is the PS3's hard disk full?
 Left on %s.	Left on %s.
 Continue where you left off?	Continue where you left off?
 Continue	Continue

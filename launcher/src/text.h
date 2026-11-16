@@ -4,8 +4,9 @@ text.h: TrueType text on the overlay, in any of the launcher's languages. PS3 Wo
 into the overlay's pixels.
 
 Fonts: DejaVu Sans (regular and bold) from USRDIR/fonts for Latin, Cyrillic, Greek and Arabic;
-the console's own /dev_flash fonts for Japanese, Korean and Chinese. Without fonts (the PC
-tests) text_ok() is 0 and the overlay falls back to its 5x7 pixel font.
+the console's own /dev_flash fonts for Japanese, Korean and Chinese. Without USRDIR/fonts, the
+console's own Latin font draws everything (English). Only with no font at all (the PC tests,
+an emulator without /dev_flash) is text_ok() 0 and the overlay's 5x7 pixel font the last resort.
 */
 #ifndef TEXT_H
 #define TEXT_H
@@ -13,6 +14,9 @@ tests) text_ok() is 0 and the overlay falls back to its 5x7 pixel font.
 #include <stdint.h>
 
 int text_init(const char *fonts_dir);		// 1 if the fonts loaded
+// 1 if the fonts that came with the launcher (DejaVu: every language) are the ones drawing;
+// 0 if the console's own stand in (Latin and CJK only) or none could be read
+int text_bundled(void);
 int text_ok(void);
 // draws UTF-8 at (x, y) = the top of the line, px tall; cut with "…" past maxw (0: no limit).
 // Returns the width drawn. dst: 0xAARRGGBB pixels, stride pixels a row, w x h

@@ -14,6 +14,7 @@ sealed class GameItem
     public required RomInfo Rom;
     public required GameJob Job;
     public Image? Thumb;
+    public GameJob? Built;				// the job its PKG (Output) was built from
     public ItemStatus Status = ItemStatus.Ready;
     public string Message = "";
     public string? Output;
@@ -69,7 +70,7 @@ public sealed partial class MainForm : Form
 
     readonly List<GameItem> items = new();
     readonly TitleRegistry registry = new(TitleRegistry.DefaultPath());
-    readonly Settings settings = Settings.Load();
+    readonly Settings settings;
     readonly System.Windows.Forms.Timer artTimer = new() { Interval = 350 };
     LauncherBundle? launcher;
     GameItem? current;
@@ -77,11 +78,14 @@ public sealed partial class MainForm : Form
 
     /// <summary>Set when the window should be built again (a language change): makes the new one.</summary>
     public Func<MainForm>? Relaunch { get; private set; }
+    public string? Language => settings.Language;
 
-    public MainForm() : this(null) { }
+    public MainForm() : this(null, null) { }
 
-    MainForm(List<GameItem>? carry)
+    // (a language change: the games and the settings in memory carried over, saved to disk or not)
+    MainForm(List<GameItem>? carry, Settings? keepSettings)
     {
+        settings = keepSettings ?? Settings.Load();
         string ver = Application.ProductVersion.Split('+')[0];
         Text = $"GBA Forge for PS3 {ver}";
         Font = Theme.Body;
@@ -99,14 +103,23 @@ public sealed partial class MainForm : Form
             if (Screen.AllScreens.Any(sc => sc.WorkingArea.IntersectsWith(r))) { StartPosition = FormStartPosition.Manual; Bounds = r; }
             if (settings.Maximized) WindowState = FormWindowState.Maximized;
         }
-        FormClosing += (_, _) =>
+        FormClosing += (_, e) =>
         {
+            if (busy && e.CloseReason == CloseReason.UserClosing && Relaunch == null
+                && MessageBox.Show(this, L.T("A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?"), "GBA Forge for PS3",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+            {
+                e.Cancel = true;
+                return;
+            }
             var b = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
             (settings.WindowX, settings.WindowY, settings.WindowW, settings.WindowH) = (b.X, b.Y, b.Width, b.Height);
             settings.Maximized = WindowState == FormWindowState.Maximized;
             settings.OutputFolder = output.Box.Text.Trim();
             settings.Ps3Address = ps3.Box.Text.Trim();
-            settings.Save();
+            if (!settings.Save() && Relaunch == null)
+                MessageBox.Show(L.T("Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.", Settings.Path_(), ErrorLog.Path_()),
+                    "GBA Forge for PS3", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         };
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
 
@@ -140,10 +153,13 @@ public sealed partial class MainForm : Form
         idField.Box.CharacterCasing = CharacterCasing.Upper;
         idField.Box.MaxLength = 9;
         idField.Box.TextChanged += (_, _) => { if (!loading && current != null) { current.Job.TitleId = idField.Box.Text.Trim(); Edited(art: false); } };
-        scale.Changed += (_, _) => { if (!loading && current != null) current.Job.Options.Scale = new[] { ScaleMode.Fit, ScaleMode.Integer, ScaleMode.Stretch }[scale.Selected]; settings.RememberOptions(current.Job.Options); };
-        filter.Changed += (_, _) => { if (!loading && current != null) current.Job.Options.Filter = (FilterMode)filter.Selected; settings.RememberOptions(current.Job.Options); };
-        buttons.Changed += (_, _) => { if (!loading && current != null) current.Job.Options.Layout = (ButtonLayout)buttons.Selected; settings.RememberOptions(current.Job.Options); };
-        blend.Changed += (_, _) => { if (!loading && current != null) current.Job.Options.FrameBlend = blend.On; settings.RememberOptions(current.Job.Options); };
+        // an option changed by the player (not by picking a game): this game needs building again, and
+        // the choice is what new games start with
+        void SetOption(Action<GameOptions> set) { if (loading || current == null) return; set(current.Job.Options); settings.RememberOptions(current.Job.Options); Edited(art: false); }
+        scale.Changed += (_, _) => SetOption(o => o.Scale = new[] { ScaleMode.Fit, ScaleMode.Integer, ScaleMode.Stretch }[scale.Selected]);
+        filter.Changed += (_, _) => SetOption(o => o.Filter = (FilterMode)filter.Selected);
+        buttons.Changed += (_, _) => SetOption(o => o.Layout = (ButtonLayout)buttons.Selected);
+        blend.Changed += (_, _) => SetOption(o => o.FrameBlend = blend.On);
         artTimer.Tick += (_, _) => { artTimer.Stop(); RefreshArt(); };
         addButton.Click += async (_, _) =>
         {
@@ -172,9 +188,11 @@ public sealed partial class MainForm : Form
 
     void RebuildInLanguage(string code)
     {
+        if (busy) { Toast(L.T("Wait for the build or send to finish, then change the language."), false); return; }
         settings.Language = code;
         var keep = items.ToList();
-        Relaunch = () => new MainForm(keep);
+        var s = settings;
+        Relaunch = () => new MainForm(keep, s);
         Close();		// (FormClosing saves the settings; Program builds the window again)
     }
 
@@ -381,7 +399,7 @@ public sealed partial class MainForm : Form
         {
             if (current == null) return;
             var self = current;
-            idField.Box.Text = TitleIds.Random(id => registry.Entries.ContainsKey(id) || items.Any(o => !ReferenceEquals(o, self) && o.Job.TitleId == id));
+            idField.Box.Text = TitleIds.Random(id => registry.Has(id) || items.Any(o => !ReferenceEquals(o, self) && o.Job.TitleId == id));
         };
         idRow.Controls.Add(idField);
         idRow.Controls.Add(reset);
@@ -583,15 +601,20 @@ public sealed partial class MainForm : Form
         {
             if (items.Any(i => string.Equals(i.Rom.Path, p, StringComparison.OrdinalIgnoreCase))) { Activity(L.T("{0} is already in the list.", Path.GetFileName(p))); continue; }
             RomInfo rom;
-            try { rom = await Task.Run(() => RomInfo.Load(p)); }
-            catch (Exception e) when (e is RomException or IOException or UnauthorizedAccessException)
+            GameItem it;
+            try
             {
-                Activity("✕ " + e.Message);
-                Toast(e.Message, false);
+                rom = await Task.Run(() => RomInfo.Load(p));
+                it = new GameItem { Rom = rom, Job = new GameJob { RomPath = p, Title = rom.SuggestedTitle(), Options = settings.DefaultOptions() } };
+                it.Job.TitleId = SuggestId(rom, it);
+            }
+            catch (Exception e)
+            {
+                string m = ErrorLog.Describe("adding " + Path.GetFileName(p), e);
+                Activity("✕ " + m);
+                Toast(m, false);
                 continue;
             }
-            var it = new GameItem { Rom = rom, Job = new GameJob { RomPath = p, Title = rom.SuggestedTitle(), Options = settings.DefaultOptions() } };
-            it.Job.TitleId = SuggestId(rom, it);
             items.Add(it);
             MakeThumb(it);
             last = it;
@@ -629,7 +652,8 @@ public sealed partial class MainForm : Form
             it.Thumb = Image.FromStream(new MemoryStream(png));
             old?.Dispose();
         }
-        catch (ArtException) { }
+        catch (ArtException) { }		// (the art section says what's wrong with the picture)
+        catch (Exception e) { ErrorLog.Write("the list's thumbnail", e); }
     }
 
     /// <summary>Re-checks every game (IDs must differ across the list), redraws, and says what's next.</summary>
@@ -734,7 +758,7 @@ public sealed partial class MainForm : Form
         titleNote.ForeColor = tp != null ? Theme.Bad : Theme.Faint;
         titleField.Problem = tp != null;
         titleField.Invalidate();
-        bool update = ip == null && registry.Entries.ContainsKey(current.Job.TitleId);
+        bool update = ip == null && registry.Has(current.Job.TitleId);
         idNote.Text = ip ?? (update ? L.T("Same as your last build of this game: it installs as an update") : L.T("Not used by any other game"));
         idNote.ForeColor = ip != null ? Theme.Bad : Theme.Live;
         idField.Problem = ip != null;
@@ -748,10 +772,11 @@ public sealed partial class MainForm : Form
         {
             var warnings = new List<string>();
             try { Music.Load(path, warnings); }
-            catch (MusicException e) { Toast(e.Message, false); Activity("✕ " + e.Message); return; }
+            catch (Exception e) { string m = ErrorLog.Describe("choosing music", e); Toast(m, false); Activity("✕ " + m); return; }
             foreach (var w in warnings) { Toast(w, false); Activity("▲ " + w); }
         }
         current.Job.Snd0Path = path;
+        Edited(art: false);
         RefreshMusic();
     }
 
@@ -772,6 +797,7 @@ public sealed partial class MainForm : Form
     {
         if (current == null) return;
         if (icon) current.Job.Icon0Path = path; else current.Job.Pic1Path = path;
+        Edited(art: false);
         RefreshArt();
     }
 
@@ -797,11 +823,13 @@ public sealed partial class MainForm : Form
                 note.Text = path == null ? L.T("Built-in, made from the title") : Path.GetFileName(path);
                 note.ForeColor = Theme.Faint;
             }
-            catch (ArtException e)
+            catch (Exception e)
             {
-                note.Text = e.Message;
+                // the picture can't be used (ArtException says why; anything else is logged): the built-in one instead
+                note.Text = ErrorLog.Describe("the art preview", e);
                 note.ForeColor = Theme.Bad;
                 reset(null);
+                if (path != null) try { var old = box.Image; box.Image = Image.FromStream(new MemoryStream(make())); old?.Dispose(); } catch (Exception e2) { ErrorLog.Write("the built-in art", e2); }
             }
         }
     }
@@ -810,7 +838,12 @@ public sealed partial class MainForm : Form
     {
         if (current == null) return;
         var o = current.Job.Options;
-        foreach (var it in items) it.Job.Options = new GameOptions { Scale = o.Scale, Filter = o.Filter, Layout = o.Layout, FrameBlend = o.FrameBlend };
+        foreach (var it in items)
+        {
+            it.Job.Options = new GameOptions { Scale = o.Scale, Filter = o.Filter, Layout = o.Layout, FrameBlend = o.FrameBlend };
+            if (it.Status is ItemStatus.Built or ItemStatus.Failed or ItemStatus.OnPs3) it.Status = ItemStatus.Ready;		// (built with the old ones)
+        }
+        Refresh_();
         Toast(L.T("These options are now set for all {0} games.", items.Count), true);
     }
 
@@ -842,6 +875,8 @@ public sealed partial class MainForm : Form
         Refresh_();
         var sw = Stopwatch.StartNew();
         int done = 0, failed = 0;
+        try
+        {
         for (int n = 0; n < todo.Count; n++)
         {
             var it = todo[n];
@@ -857,25 +892,33 @@ public sealed partial class MainForm : Form
             });
             try
             {
-                var job = it.Job;
+                var job = it.Job.Copy();		// (what's built: edits made meanwhile don't reach it)
                 var r = await Task.Run(() => PackJob.Build(job, launcher, outDir, registry, (_, f) => ((IProgress<double>)report).Report(f)));
-                foreach (var w in r.Warnings) Activity($"▲ {it.Job.Title.Trim()}: {w}");
+                foreach (var w in r.Warnings) Activity($"▲ {job.Title.Trim()}: {w}");
                 Activity("✓ " + L.T("{0}  ({1:0.0} MB)", Path.GetFileName(r.OutputPath), r.Size / 1048576.0));
-                it.Status = ItemStatus.Built;
                 it.Output = r.OutputPath;
+                it.Built = job;
+                // changed while it was building: the PKG is the old version, so it's built again next time
+                it.Status = it.Job.SameAs(job) ? ItemStatus.Built : ItemStatus.Ready;
                 done++;
             }
-            catch (Exception e) when (e is PackException or RomException or ArtException or MusicException or IOException or UnauthorizedAccessException)
+            catch (Exception e)		// (one game failing never stops the others)
             {
                 it.Status = ItemStatus.Failed;
-                it.Message = e.Message;
-                Activity($"✕ {it.Job.Title.Trim()}: {e.Message}");
+                it.Message = ErrorLog.Describe("building " + it.Job.TitleId, e);
+                Activity($"✕ {it.Job.Title.Trim()}: {it.Message}");
                 failed++;
             }
             list.Invalidate();
         }
-        busy = false;
-        Refresh_();
+        }
+        finally
+        {
+            // whatever happened, the window is usable again and nothing is left marked as in progress
+            foreach (var it in todo) if (it.Status == ItemStatus.Building) it.Status = ItemStatus.Ready;
+            busy = false;
+            Refresh_();
+        }
         if (failed == 0) Toast(L.N(done, "{0} PKG built in {1:0} s.", "{0} PKGs built in {1:0} s.", sw.Elapsed.TotalSeconds), true);
         else Toast(L.T("{0} built, {1} failed. The failed ones say why.", done, failed), false);
         // Settings > Send to the PS3 right after building
@@ -898,7 +941,7 @@ public sealed partial class MainForm : Form
             Toast(ok ? L.T("Connected to the PS3 at {0}.", host) : L.T("Connected to {0}, but it has no /dev_hdd0/game: is it a PS3 with webMAN MOD?", host), ok);
             Activity(ok ? "✓ " + L.T("PS3 at {0}: FTP works", host) : "▲ " + L.T("{0}: FTP answered but no /dev_hdd0/game", host));
         }
-        catch (Ps3Exception e) { Toast(e.Message, false); Activity("✕ " + e.Message); }
+        catch (Exception e) { string m = ErrorLog.Describe("testing the PS3", e); Toast(m, false); Activity("✕ " + m); }
         Refresh_();
     }
 
@@ -908,13 +951,16 @@ public sealed partial class MainForm : Form
         if (launcher == null || busy) return;
         if (host.Length == 0) { Toast(L.T("Type your PS3's IP address in Settings first."), false); return; }
         // build what isn't built yet (or was changed since)
-        var need = todo.Where(i => i.Status != ItemStatus.Error && (i.Status is not (ItemStatus.Built or ItemStatus.OnPs3) || i.Output == null || !File.Exists(i.Output))).ToList();
+        var need = todo.Where(i => i.Status != ItemStatus.Error && (i.Status is not (ItemStatus.Built or ItemStatus.OnPs3) || i.Output == null || !File.Exists(i.Output)
+            || i.Built == null || !i.Job.SameAs(i.Built))).ToList();
         if (need.Count > 0) { sendingAfterBuild = true; try { await Build(need); } finally { sendingAfterBuild = false; } }
         todo = todo.Where(i => i.Status is ItemStatus.Built or ItemStatus.OnPs3 && i.Output != null).ToList();
         if (todo.Count == 0) return;
         busy = true;
         Refresh_();
         int installed = 0, updated = 0, failed = 0;
+        try
+        {
         for (int n = 0; n < todo.Count; n++)
         {
             var it = todo[n];
@@ -930,25 +976,30 @@ public sealed partial class MainForm : Form
             });
             try
             {
-                var job = it.Job;
+                var job = it.Built ?? it.Job.Copy();		// (the job the PKG was built from)
                 string pkg = it.Output!;
                 bool remove = settings.RemoveUploadedPkg;
                 var outcome = await Task.Run(() => Ps3Sender.Send(host, job, launcher, pkg, (w, f) => ((IProgress<(string, double)>)report).Report((w, f)), default, remove));
-                it.Status = ItemStatus.OnPs3;
+                it.Status = it.Job.SameAs(job) ? ItemStatus.OnPs3 : ItemStatus.Ready;		// (changed meanwhile: the PS3 has the old version)
                 if (outcome == Ps3Sender.Outcome.Installed) { installed++; Activity("✓ " + L.T("{0}: installed on the PS3 ({1})", job.Title.Trim(), job.TitleId)); }
                 else { updated++; Activity("✓ " + L.T("{0}: updated on the PS3, saves kept ({1})", job.Title.Trim(), job.TitleId)); }
             }
-            catch (Exception e) when (e is Ps3Exception or PackException or RomException or ArtException or MusicException or IOException or System.Net.Sockets.SocketException)
+            catch (Exception e)		// (one game failing never stops the others)
             {
                 it.Status = ItemStatus.Failed;
-                it.Message = e.Message;
-                Activity($"✕ {it.Job.Title.Trim()}: {e.Message}");
+                it.Message = e is System.Net.Sockets.SocketException ? L.T("The connection to the PS3 dropped: {0}", e.Message) : ErrorLog.Describe("sending " + it.Job.TitleId, e);
+                Activity($"✕ {it.Job.Title.Trim()}: {it.Message}");
                 failed++;
             }
             list.Invalidate();
         }
-        busy = false;
-        Refresh_();
+        }
+        finally
+        {
+            foreach (var it in todo) if (it.Status == ItemStatus.Sending) it.Status = ItemStatus.Built;
+            busy = false;
+            Refresh_();
+        }
         string what = string.Join(", ", new[] { installed > 0 ? L.T("{0} installed", installed) : null, updated > 0 ? L.T("{0} updated (saves kept)", updated) : null }.Where(x => x != null));
         if (failed == 0) Toast(L.T("On your PS3: {0}.", what), true);
         else Toast((what.Length > 0 ? what + "; " : "") + L.T("{0} couldn't be sent. Activity says why.", failed), false);

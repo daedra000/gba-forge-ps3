@@ -45,3 +45,5 @@ Couldn't write slot %d	Não foi possível gravar o slot %d
 Slot %d is empty	O slot %d está vazio
 Slot %d can't be loaded: %s	O slot %d não pode ser carregado: %s
 Loaded slot %d	Slot %d carregado
+Couldn't restore the backup: the save is as it was.	Não foi possível restaurar o backup: o save continua como estava.
+Couldn't write the game's save. Is the PS3's hard disk full?	Não foi possível gravar o save. O HD do PS3 está cheio?

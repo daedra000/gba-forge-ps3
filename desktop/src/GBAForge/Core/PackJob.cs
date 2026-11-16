@@ -13,6 +13,17 @@ public sealed class GameJob
     public string? Pic1Path;        // null: default art
     public string? Snd0Path;        // XMB music (.at3), or null for none
     public GameOptions Options = new();
+
+    /// <summary>A copy to build from: edits made while it's building don't reach a half-built PKG.</summary>
+    public GameJob Copy() => new()
+    {
+        RomPath = RomPath, Title = Title, TitleId = TitleId, Icon0Path = Icon0Path, Pic1Path = Pic1Path, Snd0Path = Snd0Path,
+        Options = new GameOptions { Scale = Options.Scale, Filter = Options.Filter, FrameBlend = Options.FrameBlend, Layout = Options.Layout },
+    };
+
+    /// <summary>Whether a PKG built from other would be this one's.</summary>
+    public bool SameAs(GameJob o) => RomPath == o.RomPath && Title == o.Title && TitleId == o.TitleId && Icon0Path == o.Icon0Path && Pic1Path == o.Pic1Path
+        && Snd0Path == o.Snd0Path && Options.Scale == o.Options.Scale && Options.Filter == o.Options.Filter && Options.FrameBlend == o.Options.FrameBlend && Options.Layout == o.Options.Layout;
 }
 
 public sealed class PackResult
@@ -67,7 +78,7 @@ public static class PackJob
         else
         {
             if (registry != null && registry.TakenByOther(job.TitleId, crc))
-                e.Add(new(Field.TitleId, L.T("Title ID {0} was already used for \"{1}\": the two would install over each other.", job.TitleId, registry.Entries[job.TitleId].Title)));
+                e.Add(new(Field.TitleId, L.T("Title ID {0} was already used for \"{1}\": the two would install over each other.", job.TitleId, registry.TitleOf(job.TitleId))));
             if (others != null && others.Any(o => !ReferenceEquals(o, job) && o.TitleId == job.TitleId))
                 e.Add(new(Field.TitleId, L.T("Title ID {0} is used by another game in this list.", job.TitleId)));
         }
@@ -127,8 +138,17 @@ public static class PackJob
         Directory.CreateDirectory(outputFolder);
         string outPath = Path.Combine(outputFolder, OutputName(title, job.TitleId));
         string tmp = outPath + ".part";
-        File.WriteAllBytes(tmp, pkg);
-        File.Move(tmp, outPath, true);
+        try
+        {
+            File.WriteAllBytes(tmp, pkg);
+            File.Move(tmp, outPath, true);
+        }
+        catch (Exception)
+        {
+            // (disk full, the old PKG open in another program...): no half-written .part left behind
+            try { File.Delete(tmp); } catch (Exception) { }
+            throw;
+        }
         registry?.Record(job.TitleId, title, result.Crc32);
         result.OutputPath = outPath;
         result.Size = pkg.Length;

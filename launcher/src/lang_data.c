@@ -47,6 +47,8 @@ static const char *const tx_ar[] = {
 	"Slot %d is empty", "الخانة %d فارغة",
 	"Slot %d can't be loaded: %s", "تعذر تحميل الخانة %d: %s",
 	"Loaded slot %d", "تم تحميل الخانة %d",
+	"Couldn't restore the backup: the save is as it was.", "تعذّرت استعادة النسخة الاحتياطية: الحفظ كما كان.",
+	"Couldn't write the game's save. Is the PS3's hard disk full?", "تعذّرت كتابة حفظ اللعبة. هل القرص الصلب في PS3 ممتلئ؟",
 };
 static const char *const tx_da[] = {
 	"Resume", "Genoptag",
@@ -94,6 +96,8 @@ static const char *const tx_da[] = {
 	"Slot %d is empty", "Plads %d er tom",
 	"Slot %d can't be loaded: %s", "Plads %d kan ikke indlæses: %s",
 	"Loaded slot %d", "Indlæste plads %d",
+	"Couldn't restore the backup: the save is as it was.", "Sikkerhedskopien kunne ikke gendannes: gemt spil er uændret.",
+	"Couldn't write the game's save. Is the PS3's hard disk full?", "Spillet kunne ikke gemmes. Er PS3'ens harddisk fuld?",
 };
 static const char *const tx_de[] = {
 	"Resume", "Fortsetzen",
@@ -141,6 +145,8 @@ static const char *const tx_de[] = {
 	"Slot %d is empty", "Slot %d ist leer",
 	"Slot %d can't be loaded: %s", "Slot %d kann nicht geladen werden: %s",
 	"Loaded slot %d", "Slot %d geladen",
+	"Couldn't restore the backup: the save is as it was.", "Sicherung nicht wiederhergestellt: Der Spielstand ist unverändert.",
+	"Couldn't write the game's save. Is the PS3's hard disk full?", "Spielstand nicht geschrieben. Ist die PS3-Festplatte voll?",
 };
 static const char *const tx_es[] = {
 	"Resume", "Reanudar",
@@ -188,6 +194,8 @@ static const char *const tx_es[] = {
 	"Slot %d is empty", "La ranura %d está vacía",
 	"Slot %d can't be loaded: %s", "No se puede cargar la ranura %d: %s",
 	"Loaded slot %d", "Ranura %d cargada",
+	"Couldn't restore the backup: the save is as it was.", "No se pudo restaurar la copia: la partida sigue como estaba.",
+	"Couldn't write the game's save. Is the PS3's hard disk full?", "No se pudo escribir la partida. ¿Está llena la unidad de la PS3?",
 };
 static const char *const tx_fr[] = {
 	"Resume", "Reprendre",
@@ -235,6 +243,8 @@ static const char *const tx_fr[] = {
 	"Slot %d is empty", "L'emplacement %d est vide",
 	"Slot %d can't be loaded: %s", "Impossible de charger l'emplacement %d : %s",
 	"Loaded slot %d", "Emplacement %d chargé",
+	"Couldn't restore the backup: the save is as it was.", "Impossible de restaurer la copie : la sauvegarde est inchangée.",
+	"Couldn't write the game's save. Is the PS3's hard disk full?", "Impossible d'écrire la sauvegarde. Le disque dur de la PS3 est-il plein ?",
 };
 static const char *const tx_id[] = {
 	"Resume", "Lanjutkan",
@@ -282,6 +292,8 @@ static const char *const tx_id[] = {
 	"Slot %d is empty", "Slot %d kosong",
 	"Slot %d can't be loaded: %s", "Slot %d tidak bisa dimuat: %s",
 	"Loaded slot %d", "Slot %d dimuat",
+	"Couldn't restore the backup: the save is as it was.", "Cadangan tidak dapat dipulihkan: simpanan tetap seperti semula.",
+	"Couldn't write the game's save. Is the PS3's hard disk full?", "Simpanan game tidak dapat ditulis. Apakah hard disk PS3 penuh?",
 };
 static const char *const tx_it[] = {
 	"Resume", "Riprendi",
@@ -329,6 +341,8 @@ static const char *const tx_it[] = {
 	"Slot %d is empty", "Lo slot %d è vuoto",
 	"Slot %d can't be loaded: %s", "Impossibile caricare lo slot %d: %s",
 	"Loaded slot %d", "Slot %d caricato",
+	"Couldn't restore the backup: the save is as it was.", "Impossibile ripristinare il backup: il salvataggio è invariato.",
+	"Couldn't write the game's save. Is the PS3's hard disk full?", "Impossibile scrivere il salvataggio. Il disco della PS3 è pieno?",
 };
 static const char *const tx_ja[] = {
 	"Resume", "ゲームに戻る",
@@ -376,6 +390,8 @@ static const char *const tx_ja[] = {
 	"Slot %d is empty", "スロット %d は空です",
 	"Slot %d can't be loaded: %s", "スロット %d をロードできません：%s",
 	"Loaded slot %d", "スロット %d をロードしました",
+	"Couldn't restore the backup: the save is as it was.", "バックアップを復元できませんでした。セーブデータはそのままです。",
+	"Couldn't write the game's save. Is the PS3's hard disk full?", "セーブデータを書き込めませんでした。PS3のHDDがいっぱいではありませんか？",
 };
 static const char *const tx_ko[] = {
 	"Resume", "계속하기",
@@ -423,6 +439,8 @@ static const char *const tx_ko[] = {
 	"Slot %d is empty", "슬롯 %d이(가) 비어 있습니다",
 	"Slot %d can't be loaded: %s", "슬롯 %d을(를) 불러올 수 없습니다: %s",
 	"Loaded slot %d", "슬롯 %d을(를) 불러왔습니다",
+	"Couldn't restore the backup: the save is as it was.", "백업을 복원하지 못했습니다. 세이브는 그대로입니다.",
+	"Couldn't write the game's save. Is the PS3's hard disk full?", "게임 세이브를 쓰지 못했습니다. PS3 하드 디스크가 가득 찼나요?",
 };
 static const char *const tx_nl[] = {
 	"Resume", "Hervatten",
@@ -470,6 +488,8 @@ static const char *const tx_nl[] = {
 	"Slot %d is empty", "Slot %d is leeg",
 	"Slot %d can't be loaded: %s", "Slot %d kan niet worden geladen: %s",
 	"Loaded slot %d", "Slot %d geladen",
+	"Couldn't restore the backup: the save is as it was.", "Back-up niet hersteld: de save is ongewijzigd.",
+	"Couldn't write the game's save. Is the PS3's hard disk full?", "Save niet geschreven. Is de harde schijf van de PS3 vol?",
 };
 static const char *const tx_pl[] = {
 	"Resume", "Wznów",
@@ -517,6 +537,8 @@ static const char *const tx_pl[] = {
 	"Slot %d is empty", "Slot %d jest pusty",
 	"Slot %d can't be loaded: %s", "Nie można wczytać slotu %d: %s",
 	"Loaded slot %d", "Wczytano slot %d",
+	"Couldn't restore the backup: the save is as it was.", "Nie udało się przywrócić kopii: zapis bez zmian.",
+	"Couldn't write the game's save. Is the PS3's hard disk full?", "Nie udało się zapisać gry. Czy dysk PS3 jest pełny?",
 };
 static const char *const tx_pt[] = {
 	"Resume", "Continuar",
@@ -564,6 +586,8 @@ static const char *const tx_pt[] = {
 	"Slot %d is empty", "O slot %d está vazio",
 	"Slot %d can't be loaded: %s", "O slot %d não pode ser carregado: %s",
 	"Loaded slot %d", "Slot %d carregado",
+	"Couldn't restore the backup: the save is as it was.", "Não foi possível restaurar o backup: o save continua como estava.",
+	"Couldn't write the game's save. Is the PS3's hard disk full?", "Não foi possível gravar o save. O HD do PS3 está cheio?",
 };
 static const char *const tx_ru[] = {
 	"Resume", "Продолжить",
@@ -611,6 +635,8 @@ static const char *const tx_ru[] = {
 	"Slot %d is empty", "Слот %d пуст",
 	"Slot %d can't be loaded: %s", "Слот %d не загружается: %s",
 	"Loaded slot %d", "Загружен слот %d",
+	"Couldn't restore the backup: the save is as it was.", "Не удалось восстановить копию: сохранение не изменилось.",
+	"Couldn't write the game's save. Is the PS3's hard disk full?", "Не удалось записать сохранение. Жёсткий диск PS3 заполнен?",
 };
 static const char *const tx_tr[] = {
 	"Resume", "Sürdür",
@@ -658,6 +684,8 @@ static const char *const tx_tr[] = {
 	"Slot %d is empty", "Yuva %d boş",
 	"Slot %d can't be loaded: %s", "Yuva %d yüklenemiyor: %s",
 	"Loaded slot %d", "Yüklendi: yuva %d",
+	"Couldn't restore the backup: the save is as it was.", "Yedek geri yüklenemedi: kayıt olduğu gibi duruyor.",
+	"Couldn't write the game's save. Is the PS3's hard disk full?", "Oyun kaydı yazılamadı. PS3'ün sabit diski dolu mu?",
 };
 static const char *const tx_zh[] = {
 	"Resume", "继续游戏",
@@ -705,22 +733,24 @@ static const char *const tx_zh[] = {
 	"Slot %d is empty", "存档位 %d 是空的",
 	"Slot %d can't be loaded: %s", "无法读取存档位 %d：%s",
 	"Loaded slot %d", "已读取存档位 %d",
+	"Couldn't restore the backup: the save is as it was.", "无法恢复备份：存档保持原样。",
+	"Couldn't write the game's save. Is the PS3's hard disk full?", "无法写入游戏存档。PS3 的硬盘是否已满？",
 };
 const lang_data_t lang_data[] = {
-	{"ar", tx_ar, 45},
-	{"da", tx_da, 45},
-	{"de", tx_de, 45},
-	{"es", tx_es, 45},
-	{"fr", tx_fr, 45},
-	{"id", tx_id, 45},
-	{"it", tx_it, 45},
-	{"ja", tx_ja, 45},
-	{"ko", tx_ko, 45},
-	{"nl", tx_nl, 45},
-	{"pl", tx_pl, 45},
-	{"pt", tx_pt, 45},
-	{"ru", tx_ru, 45},
-	{"tr", tx_tr, 45},
-	{"zh", tx_zh, 45},
+	{"ar", tx_ar, 47},
+	{"da", tx_da, 47},
+	{"de", tx_de, 47},
+	{"es", tx_es, 47},
+	{"fr", tx_fr, 47},
+	{"id", tx_id, 47},
+	{"it", tx_it, 47},
+	{"ja", tx_ja, 47},
+	{"ko", tx_ko, 47},
+	{"nl", tx_nl, 47},
+	{"pl", tx_pl, 47},
+	{"pt", tx_pt, 47},
+	{"ru", tx_ru, 47},
+	{"tr", tx_tr, 47},
+	{"zh", tx_zh, 47},
 };
 const int lang_data_count = 15;

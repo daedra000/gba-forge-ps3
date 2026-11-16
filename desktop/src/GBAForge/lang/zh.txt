@@ -269,3 +269,16 @@ Licences and source	许可证和源代码
 The launcher's fonts folder is missing ({0}): the PS3 menus need it. Unpack the GBA Forge for PS3 zip again.	找不到启动器的字体文件夹（{0}）：PS3 菜单需要它。请重新解压 GBA Forge for PS3 的 zip 文件。
 draws the launcher's text on the PS3, by Sean Barrett · public domain / MIT	在 PS3 上绘制启动器的文字，作者 Sean Barrett · 公有领域 / MIT
 the launcher's font (Japanese, Korean and Chinese use the PS3's own) · DejaVu fonts team · Bitstream Vera licence	启动器的字体（日文、韩文和中文使用 PS3 自带字体）· DejaVu 字体团队 · Bitstream Vera 许可证
+Couldn't open {0}: {1}	无法打开 {0}：{1}
+GBA Forge for PS3 carries on; if something looks wrong, restart it.	GBA Forge for PS3 会继续运行；如果有异常，请重新启动它。
+GBA Forge for PS3 hit a problem it can't recover from and has to close.\n\n{0}: {1}\n\nThe details are in {2}.	GBA Forge for PS3 遇到无法恢复的问题，必须关闭。\n\n{0}：{1}\n\n详细信息在 {2}。
+Something unexpected went wrong ({0}: {1}). The details are in {2}.	发生了意外错误（{0}：{1}）。详细信息在 {2}。
+The connection to the PS3 dropped: {0}	与 PS3 的连接中断：{0}
+Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.	无法将设置保存到 {0}，下次启动时将恢复原样。详细信息在 {1}。
+A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?	仍在创建或发送到 PS3。现在关闭会使其中途停止。仍要关闭吗？
+The PS3 stopped answering (nothing for {0} s). Check that it's on and webMAN MOD is running, then try again.	PS3 停止响应（{0} 秒内没有回应）。请确认它已开机且 webMAN MOD 正在运行，然后重试。
+Updated	已更新
+Wait for the build or send to finish, then change the language.	请等待创建或发送完成后再更改语言。
+{0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	PS3 上的 {0} 是另一款 GBA 游戏（“{1}”）。请为此游戏使用其他 Title ID，以免覆盖该游戏及其存档。
+{0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	PS3 上的 {0} 是另一款游戏，并非由 GBA Forge for PS3 制作。请为此游戏使用其他 Title ID，以免覆盖它。
+{0} on the PS3 is bigger than expected.	PS3 上的 {0} 比预期的大。

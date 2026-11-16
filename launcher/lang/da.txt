@@ -44,3 +44,5 @@ Couldn't write slot %d	Kunne ikke skrive plads %d
 Slot %d is empty	Plads %d er tom
 Slot %d can't be loaded: %s	Plads %d kan ikke indlæses: %s
 Loaded slot %d	Indlæste plads %d
+Couldn't restore the backup: the save is as it was.	Sikkerhedskopien kunne ikke gendannes: gemt spil er uændret.
+Couldn't write the game's save. Is the PS3's hard disk full?	Spillet kunne ikke gemmes. Er PS3'ens harddisk fuld?

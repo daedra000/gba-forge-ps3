@@ -32,7 +32,8 @@ if [ "$1" != notest ]; then
 	(cd "$STAGE" && cmd.exe /c "python -I fake_webman.py 127.0.0.1" > "$STAGE/fake_webman.log" 2>&1 &)
 	sleep 2
 	FAKEENV=""
-	grep -q "fake webMAN" "$STAGE/fake_webman.log" && FAKEENV="set GBAFORGE_FAKE_PS3=127.0.0.1&&"
+	grep -q "fake webMAN" "$STAGE/fake_webman.log" || { echo "the fake PS3 didn't start (the Send to PS3 tests need it):"; cat "$STAGE/fake_webman.log"; exit 1; }
+	FAKEENV="set GBAFORGE_FAKE_PS3=127.0.0.1&&"
 	# (GBAFORGE_STRESS=1 ./build.sh: the stress tests too: hostile ROMs, titles and art, big PKGs, a 32 MB game)
 	[ "$GBAFORGE_STRESS" = 1 ] && FAKEENV="$FAKEENV set GBAFORGE_STRESS=1&&"
 	(cd "$STAGE" && cmd.exe /c "$DN $FAKEENV dotnet run -c Release --project tests\\GBAForge.Tests -- golden" 2>&1 | tr -d '\r') | tee "$STAGE/tests.log"

@@ -151,7 +151,7 @@ public sealed partial class MainForm
         // the language
         var lg = Col();
         var lrow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
-        string Native(string code) => L.All.First(l => l.Code == code).Native;
+        string Native(string code) => L.All.FirstOrDefault(l => l.Code == code)?.Native ?? L.All[0].Native;		// (an unknown code in settings.json: English, as L.Use does)
         string label = settings.Language == "auto" || string.IsNullOrEmpty(settings.Language)
             ? L.T("Automatic ({0})", Native(L.SystemLanguage())) : Native(settings.Language);
         var pick = new Btn(label + "   ▾");
@@ -326,8 +326,9 @@ public sealed partial class MainForm
         src.Click += (_, _) =>
         {
             string f = Path.Combine(AppContext.BaseDirectory, "LICENSES", "SOURCE-OFFER.txt");
-            if (File.Exists(f)) Process.Start(new ProcessStartInfo(f) { UseShellExecute = true });
-            else Toast(L.T("SOURCE-OFFER.txt isn't next to the app: unpack the zip again."), false);
+            if (!File.Exists(f)) { Toast(L.T("SOURCE-OFFER.txt isn't next to the app: unpack the zip again."), false); return; }
+            try { Process.Start(new ProcessStartInfo(f) { UseShellExecute = true }); }
+            catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException) { Toast(L.T("Couldn't open {0}: {1}", Path.GetFileName(f), e.Message), false); }
         };
         row.Controls.Add(lic);
         row.Controls.Add(src);

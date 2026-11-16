@@ -130,8 +130,9 @@ static void Read_Console_Settings(void)
 	char fonts[300];
 	snprintf(fonts, sizeof(fonts), "%s/fonts", usrdir);
 	text_init(fonts);
-	plat_log("console: language %d -> %s%s", (int)l, lang_code(0), text_ok() ? "" : " (no fonts: English)");
-	if (!text_ok()) lang_set("en");		// (the pixel font is ASCII only)
+	plat_log("console: language %d -> %s%s", (int)l, lang_code(0), text_bundled() ? "" : " (no USRDIR/fonts: English)");
+	// without DejaVu, Arabic and Cyrillic have no letters to draw: English then (in the console's font)
+	if (!text_bundled()) lang_set("en");
 }
 
 static uint64_t Now_Utc(void)
@@ -184,7 +185,8 @@ static size_t save_next_len;
 static volatile int save_quit;
 static sys_ppu_thread_t save_thread;
 static int save_thread_on;
-static unsigned saves_written, saves_failed;
+static volatile unsigned saves_written, saves_failed;	// (the save thread counts; the main loop tells the player)
+static const char *start_note;		// something the player must know, shown once the game is running
 
 static void Write_Save(uint8_t *buf, size_t len)
 {
@@ -365,12 +367,23 @@ static int Start_Game(char *err, int errlen)
 		snprintf(line, sizeof(line), tr("A backup from %s is there."), when);
 		const char *what = st == SAVE_MISSING ? tr("This game's save is missing.") : st == SAVE_BLANK ? tr("This game's save is empty.") : tr("This game's save looks damaged.");
 		if (Prompt(tr("Restore your save?"), what, line, NULL, tr("Restore the backup"), tr("Keep it as it is"))) {
-			free(save);
-			save = malloc(bak_len);
-			if (save) { memcpy(save, bak, bak_len); save_len = bak_len; }
-			if (save && fs_write_atomic(save_path, save, save_len)) plat_mark("save: restored from the backup");
-			else plat_mark("save: RESTORE FAILED");
-			st = SAVE_OK;
+			uint8_t *copy = malloc(bak_len);
+			if (!copy) {
+				plat_mark("save: RESTORE FAILED (no memory for %u bytes)", (unsigned)bak_len);
+				start_note = tr("Couldn't restore the backup: the save is as it was.");
+			} else {
+				memcpy(copy, bak, bak_len);
+				free(save);
+				save = copy;
+				save_len = bak_len;
+				st = SAVE_OK;
+				// the game plays from the backup either way; the next in-game save writes it again
+				if (fs_write_atomic(save_path, save, save_len)) plat_mark("save: restored from the backup");
+				else {
+					plat_mark("save: RESTORE WRITE FAILED (%s)", save_path);
+					start_note = tr("Couldn't write the game's save. Is the PS3's hard disk full?");
+				}
+			}
 		}
 	}
 	// the backup: the save as it was when this session started (kept until the next good one)
@@ -628,7 +641,9 @@ static void Run(void)
 	unsigned sec_mark_drawn = 0, sec_mark_emu = 0;
 	const uint32_t *last_shown = NULL;
 	int hold_off = 0, r3_combo = 0, prev_r3 = 0;
+	unsigned failed_shown = saves_failed;
 
+	if (start_note) Note(start_note, 0);
 	while (!quit_requested) {
 		sysUtilCheckCallback();
 		if (xmb_open) {
@@ -719,6 +734,11 @@ static void Run(void)
 		}
 
 		if (emu_save_pending()) Save_Queue();
+		// a save the thread couldn't write: the player believes the game saved, so say so
+		if (saves_failed != failed_shown) {
+			failed_shown = saves_failed;
+			Note(tr("Couldn't write the game's save. Is the PS3's hard disk full?"), 0);
+		}
 
 		// the overlay over the game is drawn again only when it changes (1280x720: not every frame)
 		if (note_frames > 0 && --note_frames == 0) ov_dirty = 1;

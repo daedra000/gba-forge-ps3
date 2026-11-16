@@ -269,3 +269,16 @@ Licences and source	Lisanslar ve kaynak
 The launcher's fonts folder is missing ({0}): the PS3 menus need it. Unpack the GBA Forge for PS3 zip again.	Başlatıcının yazı tipi klasörü eksik ({0}): PS3 menüleri buna ihtiyaç duyar. GBA Forge for PS3 zip dosyasını yeniden açın.
 draws the launcher's text on the PS3, by Sean Barrett · public domain / MIT	başlatıcının metnini PS3'te çizer, Sean Barrett · kamu malı / MIT
 the launcher's font (Japanese, Korean and Chinese use the PS3's own) · DejaVu fonts team · Bitstream Vera licence	başlatıcının yazı tipi (Japonca, Korece ve Çince PS3'ün kendi yazı tiplerini kullanır) · DejaVu ekibi · Bitstream Vera lisansı
+Couldn't open {0}: {1}	{0} açılamadı: {1}
+GBA Forge for PS3 carries on; if something looks wrong, restart it.	GBA Forge for PS3 çalışmaya devam ediyor; bir şey yanlış görünürse yeniden başlatın.
+GBA Forge for PS3 hit a problem it can't recover from and has to close.\n\n{0}: {1}\n\nThe details are in {2}.	GBA Forge for PS3 düzeltemeyeceği bir sorunla karşılaştı ve kapanması gerekiyor.\n\n{0}: {1}\n\nAyrıntılar: {2}.
+Something unexpected went wrong ({0}: {1}). The details are in {2}.	Beklenmeyen bir hata oluştu ({0}: {1}). Ayrıntılar: {2}.
+The connection to the PS3 dropped: {0}	PS3 ile bağlantı koptu: {0}
+Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.	Ayarlar {0} konumuna kaydedilemedi; bir dahaki sefere eski hâline dönecek. Ayrıntılar: {1}.
+A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?	PS3'e oluşturma veya gönderme hâlâ sürüyor. Şimdi kapatmak işlemi yarıda keser. Yine de kapatılsın mı?
+The PS3 stopped answering (nothing for {0} s). Check that it's on and webMAN MOD is running, then try again.	PS3 yanıt vermeyi bıraktı ({0} sn boyunca hiçbir şey). Açık olduğunu ve webMAN MOD'un çalıştığını kontrol edip yeniden deneyin.
+Updated	Güncellendi
+Wait for the build or send to finish, then change the language.	Oluşturma veya gönderme bitene kadar bekleyin, sonra dili değiştirin.
+{0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	PS3'teki {0} başka bir GBA oyunu ("{1}"). O oyunun ve kayıtlarının üzerine yazılmaması için buna farklı bir Title ID verin.
+{0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	PS3'teki {0}, GBA Forge for PS3 ile yapılmamış başka bir oyun. Üzerine yazılmaması için bu oyuna farklı bir Title ID verin.
+{0} on the PS3 is bigger than expected.	PS3'teki {0} beklenenden büyük.

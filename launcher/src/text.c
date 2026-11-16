@@ -99,17 +99,39 @@ static int Face_Load(face_t *f, const char *path)
 	return 1;
 }
 
+// when USRDIR/fonts isn't there (a PKG from before 0.4.0, a damaged install, no USRDIR known):
+// the console's own, so the text is never the pixel font on a real PS3. The XMB's Rodin first,
+// then the Japanese system font (every PS3 has it, and it has Latin letters too)
+static const char *const console_regular[] = {
+	TEXT_CONSOLE_FONTS "SCE-PS3-RD-R-LATIN.TTF", TEXT_CONSOLE_FONTS "SCE-PS3-VR-R-LATIN.TTF", TEXT_CONSOLE_FONTS "SCE-PS3-NR-R-JPN.TTF" };
+static const char *const console_bold[] = {
+	TEXT_CONSOLE_FONTS "SCE-PS3-RD-B-LATIN.TTF", TEXT_CONSOLE_FONTS "SCE-PS3-NR-B-JPN.TTF" };
+static int bundled;
+
+static int Load_First(face_t *f, char *path_out, const char *const *paths, int n)
+{
+	for (int i = 0; i < n; i++)
+		if (Face_Load(f, paths[i])) { snprintf(path_out, sizeof(face_paths[0]), "%s", paths[i]); return 1; }
+	return 0;
+}
+
 int text_init(const char *fonts_dir)
 {
 	for (int i = 0; i < 256; i++)
 		gamma_lut[i] = (unsigned char)(255.0f * powf(i / 255.0f, 0.82f) + 0.5f);
 	snprintf(face_paths[FONT_REGULAR], sizeof(face_paths[0]), "%s/DejaVuSans.ttf", fonts_dir);
 	snprintf(face_paths[FONT_BOLD], sizeof(face_paths[0]), "%s/DejaVuSans-Bold.ttf", fonts_dir);
-	fonts_ok = Face_Load(&faces[FONT_REGULAR], face_paths[FONT_REGULAR]);
-	if (!Face_Load(&faces[FONT_BOLD], face_paths[FONT_BOLD]) && fonts_ok) faces[FONT_BOLD] = faces[FONT_REGULAR];
-	if (!fonts_ok) plat_log("text: no fonts in %s: the 5x7 pixel font draws (English only)", fonts_dir);
+	fonts_ok = bundled = Face_Load(&faces[FONT_REGULAR], face_paths[FONT_REGULAR]);
+	if (!fonts_ok) {
+		plat_log("text: no fonts in %s: the console's own instead", fonts_dir);
+		fonts_ok = Load_First(&faces[FONT_REGULAR], face_paths[FONT_REGULAR], console_regular, 3);
+		if (fonts_ok && !Load_First(&faces[FONT_BOLD], face_paths[FONT_BOLD], console_bold, 2)) faces[FONT_BOLD] = faces[FONT_REGULAR];
+	} else if (!Face_Load(&faces[FONT_BOLD], face_paths[FONT_BOLD])) faces[FONT_BOLD] = faces[FONT_REGULAR];
+	if (!fonts_ok) plat_log("text: no font could be read: the 5x7 pixel font draws (English only)");
 	return fonts_ok;
 }
+
+int text_bundled(void) { return bundled; }
 
 int text_ok(void) { return fonts_ok; }
 

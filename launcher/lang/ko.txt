@@ -44,3 +44,5 @@ Couldn't write slot %d	슬롯 %d에 쓸 수 없습니다
 Slot %d is empty	슬롯 %d이(가) 비어 있습니다
 Slot %d can't be loaded: %s	슬롯 %d을(를) 불러올 수 없습니다: %s
 Loaded slot %d	슬롯 %d을(를) 불러왔습니다
+Couldn't restore the backup: the save is as it was.	백업을 복원하지 못했습니다. 세이브는 그대로입니다.
+Couldn't write the game's save. Is the PS3's hard disk full?	게임 세이브를 쓰지 못했습니다. PS3 하드 디스크가 가득 찼나요?

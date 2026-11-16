@@ -65,6 +65,11 @@ public static class Art
         {
             throw new ArtException(L.T("{0} isn't an image Windows can read (PNG, JPG, BMP or GIF).", Path.GetFileName(path)));
         }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            // (moved, deleted, still being downloaded, no permission)
+            throw new ArtException(L.T("{0} can't be read ({1}).", Path.GetFileName(path), e.Message));
+        }
     }
 
     static Color EdgeColour(Image img)

@@ -45,3 +45,5 @@ Couldn't write slot %d	Tidak bisa menulis slot %d
 Slot %d is empty	Slot %d kosong
 Slot %d can't be loaded: %s	Slot %d tidak bisa dimuat: %s
 Loaded slot %d	Slot %d dimuat
+Couldn't restore the backup: the save is as it was.	Cadangan tidak dapat dipulihkan: simpanan tetap seperti semula.
+Couldn't write the game's save. Is the PS3's hard disk full?	Simpanan game tidak dapat ditulis. Apakah hard disk PS3 penuh?

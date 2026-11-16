@@ -62,7 +62,9 @@ public sealed class TitleRegistry
     }
 
     readonly string path;
-    public Dictionary<string, Entry> Entries { get; private set; } = new();
+    readonly object gate = new();		// (a build records on its worker thread while the window reads)
+    static readonly object fileGate = new();
+    Dictionary<string, Entry> entries = new();
 
     public TitleRegistry(string path)
     {
@@ -70,13 +72,22 @@ public sealed class TitleRegistry
         try
         {
             if (File.Exists(path))
-                Entries = JsonSerializer.Deserialize<Dictionary<string, Entry>>(File.ReadAllText(path)) ?? new();
+            {
+                var d = JsonSerializer.Deserialize<Dictionary<string, Entry?>>(File.ReadAllText(path)) ?? new();
+                // (hand-edited: entries that are null or missing their CRC are left out)
+                entries = d.Where(kv => kv.Value != null && kv.Value.Crc32 != null && kv.Value.Title != null).ToDictionary(kv => kv.Key, kv => kv.Value!);
+            }
         }
-        catch (Exception)
+        catch (Exception e)
         {
-            Entries = new();   // (a damaged file only loses the duplicate check, not any game)
+            entries = new();   // (a damaged file only loses the duplicate check, not any game)
+            ErrorLog.Write("reading " + Path.GetFileName(path), e);
         }
     }
+
+    public bool Has(string titleId) { lock (gate) return entries.ContainsKey(titleId); }
+
+    public string TitleOf(string titleId) { lock (gate) return entries.TryGetValue(titleId, out var e) ? e.Title : ""; }
 
     public static string DefaultPath()
     {
@@ -101,14 +112,29 @@ public sealed class TitleRegistry
     }
 
     /// <summary>Taken by a different game (the same ROM may reuse its own ID: that's an update).</summary>
-    public bool TakenByOther(string titleId, uint crc32) =>
-        Entries.TryGetValue(titleId, out var e) && !string.Equals(e.Crc32, crc32.ToString("X8"), StringComparison.OrdinalIgnoreCase);
+    public bool TakenByOther(string titleId, uint crc32)
+    {
+        lock (gate) return entries.TryGetValue(titleId, out var e) && !string.Equals(e.Crc32, crc32.ToString("X8"), StringComparison.OrdinalIgnoreCase);
+    }
 
+    /// <summary>Remembers a build. Not being able to write the file doesn't fail the build (the PKG is made): it's logged.</summary>
     public void Record(string titleId, string title, uint crc32)
     {
-        Entries[titleId] = new Entry { Title = title, Crc32 = crc32.ToString("X8"), Built = DateTime.Now.ToString("yyyy-MM-dd HH:mm") };
-        string tmp = path + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(Entries, new JsonSerializerOptions { WriteIndented = true }));
-        File.Move(tmp, path, true);
+        string json;
+        lock (gate)
+        {
+            entries[titleId] = new Entry { Title = title, Crc32 = crc32.ToString("X8"), Built = DateTime.Now.ToString("yyyy-MM-dd HH:mm") };
+            json = JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true });
+        }
+        try
+        {
+            lock (fileGate)
+            {
+                string tmp = path + ".tmp";
+                File.WriteAllText(tmp, json);
+                File.Move(tmp, path, true);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { ErrorLog.Write("saving " + Path.GetFileName(path), e); }
     }
 }

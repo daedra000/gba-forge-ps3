@@ -1,7 +1,11 @@
 # GBA Forge for PS3's English: the strings to translate (desktop/tools/lang_keys.py).
 # Each language's file: "English<TAB>translation" a line; keep {0}, {1:0.#}... as they are.
+GBA Forge for PS3 hit a problem it can't recover from and has to close.\n\n{0}: {1}\n\nThe details are in {2}.	GBA Forge for PS3 hit a problem it can't recover from and has to close.\n\n{0}: {1}\n\nThe details are in {2}.
+Something unexpected went wrong ({0}: {1}). The details are in {2}.	Something unexpected went wrong ({0}: {1}). The details are in {2}.
+GBA Forge for PS3 carries on; if something looks wrong, restart it.	GBA Forge for PS3 carries on; if something looks wrong, restart it.
 {0} is {1}x{2}, under half of {3}x{4}: it will look blurry.	{0} is {1}x{2}, under half of {3}x{4}: it will look blurry.
 {0} isn't an image Windows can read (PNG, JPG, BMP or GIF).	{0} isn't an image Windows can read (PNG, JPG, BMP or GIF).
+{0} can't be read ({1}).	{0} can't be read ({1}).
 The PS3 launcher is missing: {0} isn't there. Keep the launcher folder from the GBA Forge for PS3 zip next to GBAForgeForPS3.exe.	The PS3 launcher is missing: {0} isn't there. Keep the launcher folder from the GBA Forge for PS3 zip next to GBAForgeForPS3.exe.
 The PS3 launcher's launcher.json is missing from {0}. Unpack the GBA Forge for PS3 zip again.	The PS3 launcher's launcher.json is missing from {0}. Unpack the GBA Forge for PS3 zip again.
 launcher.json can't be read ({0}).	launcher.json can't be read ({0}).
@@ -9,7 +13,6 @@ The PS3 launcher is interface format {0}; this GBA Forge for PS3 writes format {
 The PS3 launcher's EBOOT.BIN doesn't match launcher.json (damaged or swapped). Unpack the GBA Forge for PS3 zip again.	The PS3 launcher's EBOOT.BIN doesn't match launcher.json (damaged or swapped). Unpack the GBA Forge for PS3 zip again.
 The launcher's LICENSES folder is incomplete ({0}): every PKG must carry mGBA's licence and the source offer.	The launcher's LICENSES folder is incomplete ({0}): every PKG must carry mGBA's licence and the source offer.
 The launcher's fonts folder is missing ({0}): the PS3 menus need it. Unpack the GBA Forge for PS3 zip again.	The launcher's fonts folder is missing ({0}): the PS3 menus need it. Unpack the GBA Forge for PS3 zip again.
-{0} can't be read ({1}).	{0} can't be read ({1}).
 {0} is {1}, not ATRAC3: the PS3 only plays .at3 (ATRAC3 / ATRAC3plus) as XMB music.	{0} is {1}, not ATRAC3: the PS3 only plays .at3 (ATRAC3 / ATRAC3plus) as XMB music.
 {0} is {1} Hz: the PS3 plays SND0 at 48000 Hz, so it will sound too fast or slow.	{0} is {1} Hz: the PS3 plays SND0 at 48000 Hz, so it will sound too fast or slow.
 {0} is {1:0.0} MB: XMB music is usually a short loop under 1 MB.	{0} is {1:0.0} MB: XMB music is usually a short loop under 1 MB.
@@ -26,6 +29,7 @@ Encrypting the PKG	Encrypting the PKG
 Saving	Saving
 Done	Done
 No FTP server at {0}:21. Is the PS3 on, on this network, with webMAN MOD running?	No FTP server at {0}:21. Is the PS3 on, on this network, with webMAN MOD running?
+The PS3 stopped answering (nothing for {0} s). Check that it's on and webMAN MOD is running, then try again.	The PS3 stopped answering (nothing for {0} s). Check that it's on and webMAN MOD is running, then try again.
 The PS3 closed the FTP connection ({0}). Try again; if it keeps happening, restart webMAN MOD or the PS3.	The PS3 closed the FTP connection ({0}). Try again; if it keeps happening, restart webMAN MOD or the PS3.
 The PS3's FTP server closed the connection.	The PS3's FTP server closed the connection.
 The PS3 closed the FTP connection ({0}).	The PS3 closed the FTP connection ({0}).
@@ -34,8 +38,12 @@ Couldn't make {0} on the PS3: {1}	Couldn't make {0} on the PS3: {1}
 The PS3 didn't accept the data connection ({0}).	The PS3 didn't accept the data connection ({0}).
 The PS3 refused to receive {0}: {1}	The PS3 refused to receive {0}: {1}
 Sending {0} to the PS3 was cut off ({1}).	Sending {0} to the PS3 was cut off ({1}).
+{0} on the PS3 is bigger than expected.	{0} on the PS3 is bigger than expected.
 Connecting	Connecting
+{0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.
+{0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.
 Updating {0}	Updating {0}
+Updated	Updated
 Uploading the PKG	Uploading the PKG
 Installing	Installing
 The PKG is on the PS3 ({0}) but webMAN didn't answer to install it ({1}). Install it from Package Manager > Install Package Files > Standard.	The PKG is on the PS3 ({0}) but webMAN didn't answer to install it ({1}). Install it from Package Manager > Install Package Files > Standard.
@@ -65,7 +73,10 @@ LCD grid	LCD grid
 Frame blending  ·  stops the flicker some games use for water and shadows	Frame blending  ·  stops the flicker some games use for water and shadows
 Build this game	Build this game
 Send to PS3	Send to PS3
+A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?	A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?
+Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.	Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.
 GBA Forge for PS3. App icon: "Game boy advance" by Marcus Christensen, Flaticon (flaticon.com).	GBA Forge for PS3. App icon: "Game boy advance" by Marcus Christensen, Flaticon (flaticon.com).
+Wait for the build or send to finish, then change the language.	Wait for the build or send to finish, then change the language.
 App icon: Game boy advance icon by Marcus Christensen, Flaticon	App icon: Game boy advance icon by Marcus Christensen, Flaticon
 Install guide	Install guide
 Settings	Settings
@@ -146,6 +157,7 @@ Type your PS3's IP address in Settings first.	Type your PS3's IP address in Sett
 Sending {0} of {1}  ·  {2}	Sending {0} of {1}  ·  {2}
 {0}: installed on the PS3 ({1})	{0}: installed on the PS3 ({1})
 {0}: updated on the PS3, saves kept ({1})	{0}: updated on the PS3, saves kept ({1})
+The connection to the PS3 dropped: {0}	The connection to the PS3 dropped: {0}
 {0} installed	{0} installed
 {0} updated (saves kept)	{0} updated (saves kept)
 On your PS3: {0}.	On your PS3: {0}.
@@ -268,5 +280,6 @@ Every PKG carries the launcher's licences and a written offer of its source code
 Open the licences	Open the licences
 Source code offer	Source code offer
 SOURCE-OFFER.txt isn't next to the app: unpack the zip again.	SOURCE-OFFER.txt isn't next to the app: unpack the zip again.
+Couldn't open {0}: {1}	Couldn't open {0}: {1}
 Licences and source	Licences and source
 (missing)	(missing)

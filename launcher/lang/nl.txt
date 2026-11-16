@@ -44,3 +44,5 @@ Couldn't write slot %d	Kan slot %d niet schrijven
 Slot %d is empty	Slot %d is leeg
 Slot %d can't be loaded: %s	Slot %d kan niet worden geladen: %s
 Loaded slot %d	Slot %d geladen
+Couldn't restore the backup: the save is as it was.	Back-up niet hersteld: de save is ongewijzigd.
+Couldn't write the game's save. Is the PS3's hard disk full?	Save niet geschreven. Is de harde schijf van de PS3 vol?

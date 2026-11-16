@@ -269,3 +269,16 @@ Licences and source	Lizenzen und Quellcode
 The launcher's fonts folder is missing ({0}): the PS3 menus need it. Unpack the GBA Forge for PS3 zip again.	Der Schriftarten-Ordner des Launchers fehlt ({0}): Die PS3-Menüs brauchen ihn. Entpacke das ZIP von GBA Forge for PS3 erneut.
 draws the launcher's text on the PS3, by Sean Barrett · public domain / MIT	zeichnet den Text des Launchers auf der PS3, von Sean Barrett · gemeinfrei / MIT
 the launcher's font (Japanese, Korean and Chinese use the PS3's own) · DejaVu fonts team · Bitstream Vera licence	die Schrift des Launchers (Japanisch, Koreanisch und Chinesisch nutzen die der PS3) · DejaVu-Team · Bitstream-Vera-Lizenz
+Couldn't open {0}: {1}	{0} konnte nicht geöffnet werden: {1}
+GBA Forge for PS3 carries on; if something looks wrong, restart it.	GBA Forge for PS3 läuft weiter; wenn etwas falsch aussieht, starte es neu.
+GBA Forge for PS3 hit a problem it can't recover from and has to close.\n\n{0}: {1}\n\nThe details are in {2}.	GBA Forge for PS3 hat ein Problem, von dem es sich nicht erholen kann, und muss beendet werden.\n\n{0}: {1}\n\nDie Details stehen in {2}.
+Something unexpected went wrong ({0}: {1}). The details are in {2}.	Etwas Unerwartetes ist schiefgelaufen ({0}: {1}). Die Details stehen in {2}.
+The connection to the PS3 dropped: {0}	Die Verbindung zur PS3 ist abgebrochen: {0}
+Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.	Deine Einstellungen konnten nicht in {0} gespeichert werden; beim nächsten Mal sind sie wieder wie vorher. Die Details stehen in {1}.
+A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?	Ein Erstellen oder Senden an die PS3 läuft noch. Wenn du jetzt schließt, bricht es mittendrin ab. Trotzdem schließen?
+The PS3 stopped answering (nothing for {0} s). Check that it's on and webMAN MOD is running, then try again.	Die PS3 antwortet nicht mehr (seit {0} s nichts). Prüfe, ob sie an ist und webMAN MOD läuft, und versuch es noch einmal.
+Updated	Aktualisiert
+Wait for the build or send to finish, then change the language.	Warte, bis das Erstellen oder Senden fertig ist, und ändere dann die Sprache.
+{0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} auf der PS3 ist ein anderes GBA-Spiel („{1}“). Gib diesem eine andere Titel-ID, damit das Spiel und seine Spielstände nicht überschrieben werden.
+{0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} auf der PS3 ist ein anderes Spiel, nicht mit GBA Forge for PS3 erstellt. Gib diesem Spiel eine andere Titel-ID, damit es nicht überschrieben wird.
+{0} on the PS3 is bigger than expected.	{0} auf der PS3 ist größer als erwartet.

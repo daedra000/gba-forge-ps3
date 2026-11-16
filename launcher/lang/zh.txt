@@ -44,3 +44,5 @@ Couldn't write slot %d	无法写入存档位 %d
 Slot %d is empty	存档位 %d 是空的
 Slot %d can't be loaded: %s	无法读取存档位 %d：%s
 Loaded slot %d	已读取存档位 %d
+Couldn't restore the backup: the save is as it was.	无法恢复备份：存档保持原样。
+Couldn't write the game's save. Is the PS3's hard disk full?	无法写入游戏存档。PS3 的硬盘是否已满？

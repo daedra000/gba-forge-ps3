@@ -45,3 +45,5 @@ Couldn't write slot %d	Не удалось записать слот %d
 Slot %d is empty	Слот %d пуст
 Slot %d can't be loaded: %s	Слот %d не загружается: %s
 Loaded slot %d	Загружен слот %d
+Couldn't restore the backup: the save is as it was.	Не удалось восстановить копию: сохранение не изменилось.
+Couldn't write the game's save. Is the PS3's hard disk full?	Не удалось записать сохранение. Жёсткий диск PS3 заполнен?

@@ -45,3 +45,5 @@ Couldn't write slot %d	No se pudo escribir la ranura %d
 Slot %d is empty	La ranura %d está vacía
 Slot %d can't be loaded: %s	No se puede cargar la ranura %d: %s
 Loaded slot %d	Ranura %d cargada
+Couldn't restore the backup: the save is as it was.	No se pudo restaurar la copia: la partida sigue como estaba.
+Couldn't write the game's save. Is the PS3's hard disk full?	No se pudo escribir la partida. ¿Está llena la unidad de la PS3?

@@ -31,11 +31,18 @@ public sealed class Settings
         {
             if (File.Exists(Path_())) return JsonSerializer.Deserialize<Settings>(File.ReadAllText(Path_())) ?? new Settings();
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { }
+        catch (JsonException e)
+        {
+            // damaged (cut off, edited by hand): the defaults, with the old file kept beside it and the reason logged
+            ErrorLog.Write("reading settings.json (the defaults are used; the old file is settings.json.bad)", e);
+            try { File.Copy(Path_(), Path_() + ".bad", true); } catch (Exception) { }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { ErrorLog.Write("reading settings.json", e); }
         return new Settings();
     }
 
-    public void Save()
+    /// <summary>Written whole or not at all (a .tmp, then moved over); false (and logged) if it couldn't be.</summary>
+    public bool Save()
     {
         try
         {
@@ -43,7 +50,8 @@ public sealed class Settings
             File.WriteAllText(tmp, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
             File.Move(tmp, Path_(), true);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException) { ErrorLog.Write("saving settings.json", e); return false; }
+        return true;
     }
 
     /// <summary>The options a newly added game starts with.</summary>

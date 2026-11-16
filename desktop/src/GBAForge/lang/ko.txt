@@ -269,3 +269,16 @@ Licences and source	라이선스 및 소스
 The launcher's fonts folder is missing ({0}): the PS3 menus need it. Unpack the GBA Forge for PS3 zip again.	런처의 글꼴 폴더가 없습니다({0}). PS3 메뉴에 필요합니다. GBA Forge for PS3 zip 파일의 압축을 다시 푸세요.
 draws the launcher's text on the PS3, by Sean Barrett · public domain / MIT	PS3에서 런처의 글자를 그림, Sean Barrett · 퍼블릭 도메인 / MIT
 the launcher's font (Japanese, Korean and Chinese use the PS3's own) · DejaVu fonts team · Bitstream Vera licence	런처의 글꼴(일본어, 한국어, 중국어는 PS3 자체 글꼴 사용) · DejaVu 글꼴 팀 · Bitstream Vera 라이선스
+Couldn't open {0}: {1}	{0}을(를) 열 수 없습니다: {1}
+GBA Forge for PS3 carries on; if something looks wrong, restart it.	GBA Forge for PS3는 계속 실행됩니다. 이상해 보이면 다시 시작하세요.
+GBA Forge for PS3 hit a problem it can't recover from and has to close.\n\n{0}: {1}\n\nThe details are in {2}.	GBA Forge for PS3에 복구할 수 없는 문제가 발생하여 종료해야 합니다.\n\n{0}: {1}\n\n자세한 내용은 {2}에 있습니다.
+Something unexpected went wrong ({0}: {1}). The details are in {2}.	예기치 않은 오류가 발생했습니다({0}: {1}). 자세한 내용은 {2}에 있습니다.
+The connection to the PS3 dropped: {0}	PS3와의 연결이 끊어졌습니다: {0}
+Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.	설정을 {0}에 저장하지 못해 다음에는 이전 설정으로 돌아갑니다. 자세한 내용은 {1}에 있습니다.
+A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?	PS3로 만들기 또는 보내기가 아직 진행 중입니다. 지금 닫으면 중간에 멈춥니다. 그래도 닫을까요?
+The PS3 stopped answering (nothing for {0} s). Check that it's on and webMAN MOD is running, then try again.	PS3가 응답을 멈췄습니다({0}초 동안 응답 없음). 전원이 켜져 있고 webMAN MOD가 실행 중인지 확인한 뒤 다시 시도하세요.
+Updated	업데이트됨
+Wait for the build or send to finish, then change the language.	만들기 또는 보내기가 끝날 때까지 기다린 뒤 언어를 바꾸세요.
+{0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	PS3의 {0}은(는) 다른 GBA 게임("{1}")입니다. 그 게임과 세이브를 덮어쓰지 않도록 이 게임에 다른 타이틀 ID를 지정하세요.
+{0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	PS3의 {0}은(는) GBA Forge for PS3로 만들지 않은 다른 게임입니다. 덮어쓰지 않도록 이 게임에 다른 타이틀 ID를 지정하세요.
+{0} on the PS3 is bigger than expected.	PS3의 {0}이(가) 예상보다 큽니다.

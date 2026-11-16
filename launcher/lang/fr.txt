@@ -45,3 +45,5 @@ Couldn't write slot %d	Impossible d'écrire l'emplacement %d
 Slot %d is empty	L'emplacement %d est vide
 Slot %d can't be loaded: %s	Impossible de charger l'emplacement %d : %s
 Loaded slot %d	Emplacement %d chargé
+Couldn't restore the backup: the save is as it was.	Impossible de restaurer la copie : la sauvegarde est inchangée.
+Couldn't write the game's save. Is the PS3's hard disk full?	Impossible d'écrire la sauvegarde. Le disque dur de la PS3 est-il plein ?

@@ -270,3 +270,16 @@ Licences and source	Lisensi dan kode sumber
 The launcher's fonts folder is missing ({0}): the PS3 menus need it. Unpack the GBA Forge for PS3 zip again.	Folder font peluncur tidak ada ({0}): menu PS3 membutuhkannya. Ekstrak ulang file zip GBA Forge for PS3.
 draws the launcher's text on the PS3, by Sean Barrett · public domain / MIT	menggambar teks peluncur di PS3, oleh Sean Barrett · domain publik / MIT
 the launcher's font (Japanese, Korean and Chinese use the PS3's own) · DejaVu fonts team · Bitstream Vera licence	font peluncur (Jepang, Korea, dan Tionghoa memakai font bawaan PS3) · tim DejaVu · lisensi Bitstream Vera
+Couldn't open {0}: {1}	Tidak dapat membuka {0}: {1}
+GBA Forge for PS3 carries on; if something looks wrong, restart it.	GBA Forge for PS3 tetap berjalan; jika ada yang terlihat salah, mulai ulang.
+GBA Forge for PS3 hit a problem it can't recover from and has to close.\n\n{0}: {1}\n\nThe details are in {2}.	GBA Forge for PS3 mengalami masalah yang tidak dapat dipulihkan dan harus ditutup.\n\n{0}: {1}\n\nDetailnya ada di {2}.
+Something unexpected went wrong ({0}: {1}). The details are in {2}.	Terjadi kesalahan tak terduga ({0}: {1}). Detailnya ada di {2}.
+The connection to the PS3 dropped: {0}	Koneksi ke PS3 terputus: {0}
+Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.	Pengaturan tidak dapat disimpan ke {0}, jadi lain kali akan kembali seperti semula. Detailnya ada di {1}.
+A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?	Pembuatan atau pengiriman ke PS3 masih berjalan. Menutup sekarang akan menghentikannya di tengah jalan. Tetap tutup?
+The PS3 stopped answering (nothing for {0} s). Check that it's on and webMAN MOD is running, then try again.	PS3 berhenti merespons (tidak ada apa pun selama {0} detik). Pastikan PS3 menyala dan webMAN MOD berjalan, lalu coba lagi.
+Updated	Diperbarui
+Wait for the build or send to finish, then change the language.	Tunggu pembuatan atau pengiriman selesai, lalu ubah bahasa.
+{0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} di PS3 adalah game GBA lain ("{1}"). Beri game ini Title ID lain agar game itu dan simpanannya tidak tertimpa.
+{0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} di PS3 adalah game lain yang tidak dibuat dengan GBA Forge for PS3. Beri game ini Title ID lain agar game itu tidak tertimpa.
+{0} on the PS3 is bigger than expected.	{0} di PS3 lebih besar dari yang diharapkan.

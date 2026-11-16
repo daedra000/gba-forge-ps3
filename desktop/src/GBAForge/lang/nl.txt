@@ -269,3 +269,16 @@ Licences and source	Licenties en broncode
 The launcher's fonts folder is missing ({0}): the PS3 menus need it. Unpack the GBA Forge for PS3 zip again.	De lettertypemap van de launcher ontbreekt ({0}): de PS3-menu's hebben die nodig. Pak de zip van GBA Forge for PS3 opnieuw uit.
 draws the launcher's text on the PS3, by Sean Barrett · public domain / MIT	tekent de tekst van de launcher op de PS3, door Sean Barrett · publiek domein / MIT
 the launcher's font (Japanese, Korean and Chinese use the PS3's own) · DejaVu fonts team · Bitstream Vera licence	het lettertype van de launcher (Japans, Koreaans en Chinees gebruiken die van de PS3) · DejaVu-team · Bitstream Vera-licentie
+Couldn't open {0}: {1}	Kan {0} niet openen: {1}
+GBA Forge for PS3 carries on; if something looks wrong, restart it.	GBA Forge for PS3 gaat door; als iets er verkeerd uitziet, start het opnieuw.
+GBA Forge for PS3 hit a problem it can't recover from and has to close.\n\n{0}: {1}\n\nThe details are in {2}.	GBA Forge for PS3 heeft een probleem waarvan het niet kan herstellen en moet sluiten.\n\n{0}: {1}\n\nDe details staan in {2}.
+Something unexpected went wrong ({0}: {1}). The details are in {2}.	Er ging onverwacht iets mis ({0}: {1}). De details staan in {2}.
+The connection to the PS3 dropped: {0}	De verbinding met de PS3 is verbroken: {0}
+Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.	Je instellingen konden niet worden opgeslagen in {0}, dus de volgende keer zijn ze weer zoals voorheen. De details staan in {1}.
+A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?	Er loopt nog een build of verzending naar de PS3. Nu sluiten stopt die halverwege. Toch sluiten?
+The PS3 stopped answering (nothing for {0} s). Check that it's on and webMAN MOD is running, then try again.	De PS3 reageert niet meer (al {0} s niets). Controleer of hij aan staat en webMAN MOD draait, en probeer het opnieuw.
+Updated	Bijgewerkt
+Wait for the build or send to finish, then change the language.	Wacht tot het bouwen of verzenden klaar is en wijzig dan de taal.
+{0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} op de PS3 is een andere GBA-game ("{1}"). Geef deze een ander Title ID, zodat die game en zijn saves niet worden overschreven.
+{0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} op de PS3 is een andere game, niet gemaakt met GBA Forge for PS3. Geef deze game een ander Title ID, zodat die niet wordt overschreven.
+{0} on the PS3 is bigger than expected.	{0} op de PS3 is groter dan verwacht.

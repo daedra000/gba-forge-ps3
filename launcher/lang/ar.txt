@@ -45,3 +45,5 @@ Couldn't write slot %d	تعذرت الكتابة في الخانة %d
 Slot %d is empty	الخانة %d فارغة
 Slot %d can't be loaded: %s	تعذر تحميل الخانة %d: %s
 Loaded slot %d	تم تحميل الخانة %d
+Couldn't restore the backup: the save is as it was.	تعذّرت استعادة النسخة الاحتياطية: الحفظ كما كان.
+Couldn't write the game's save. Is the PS3's hard disk full?	تعذّرت كتابة حفظ اللعبة. هل القرص الصلب في PS3 ممتلئ؟

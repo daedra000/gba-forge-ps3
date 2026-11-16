@@ -270,3 +270,16 @@ Licences and source	التراخيص والشيفرة المصدرية
 The launcher's fonts folder is missing ({0}): the PS3 menus need it. Unpack the GBA Forge for PS3 zip again.	مجلد خطوط المشغّل مفقود ({0}): تحتاج إليه قوائم PS3. فك ضغط ملف zip الخاص بـ GBA Forge for PS3 مرة أخرى.
 draws the launcher's text on the PS3, by Sean Barrett · public domain / MIT	يرسم نصوص المشغّل على PS3، من Sean Barrett · ملكية عامة / MIT
 the launcher's font (Japanese, Korean and Chinese use the PS3's own) · DejaVu fonts team · Bitstream Vera licence	خط المشغّل (اليابانية والكورية والصينية تستخدم خطوط PS3 نفسها) · فريق DejaVu · رخصة Bitstream Vera
+Couldn't open {0}: {1}	تعذّر فتح {0}: {1}
+GBA Forge for PS3 carries on; if something looks wrong, restart it.	يواصل GBA Forge for PS3 العمل؛ إذا بدا شيء غير صحيح فأعد تشغيله.
+GBA Forge for PS3 hit a problem it can't recover from and has to close.\n\n{0}: {1}\n\nThe details are in {2}.	واجه GBA Forge for PS3 مشكلة لا يمكنه التعافي منها ويجب إغلاقه.\n\n{0}: {1}\n\nالتفاصيل في {2}.
+Something unexpected went wrong ({0}: {1}). The details are in {2}.	حدث خطأ غير متوقع ({0}: {1}). التفاصيل في {2}.
+The connection to the PS3 dropped: {0}	انقطع الاتصال بـ PS3: {0}
+Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.	تعذّر حفظ الإعدادات في {0}، لذا ستعود كما كانت في المرة القادمة. التفاصيل في {1}.
+A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?	لا يزال الإنشاء أو الإرسال إلى PS3 جاريًا. الإغلاق الآن يوقفه في منتصفه. هل تريد الإغلاق على أي حال؟
+The PS3 stopped answering (nothing for {0} s). Check that it's on and webMAN MOD is running, then try again.	توقف PS3 عن الاستجابة (لا شيء منذ {0} ث). تحقق من أنه يعمل وأن webMAN MOD قيد التشغيل، ثم حاول مرة أخرى.
+Updated	تم التحديث
+Wait for the build or send to finish, then change the language.	انتظر حتى ينتهي الإنشاء أو الإرسال، ثم غيّر اللغة.
+{0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} على PS3 لعبة GBA مختلفة ("{1}"). امنح هذه اللعبة Title ID مختلفًا حتى لا تُستبدل تلك اللعبة وحفظها.
+{0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} على PS3 لعبة أخرى لم تُصنع باستخدام GBA Forge for PS3. امنح هذه اللعبة Title ID مختلفًا حتى لا تُستبدل تلك اللعبة.
+{0} on the PS3 is bigger than expected.	{0} على PS3 أكبر من المتوقع.

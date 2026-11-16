@@ -269,3 +269,16 @@ Licences and source	ライセンスとソース
 The launcher's fonts folder is missing ({0}): the PS3 menus need it. Unpack the GBA Forge for PS3 zip again.	ランチャーのフォントフォルダーがありません（{0}）。PS3のメニューに必要です。GBA Forge for PS3 のzipをもう一度展開してください。
 draws the launcher's text on the PS3, by Sean Barrett · public domain / MIT	PS3 でランチャーの文字を描画、Sean Barrett 作 · パブリックドメイン / MIT
 the launcher's font (Japanese, Korean and Chinese use the PS3's own) · DejaVu fonts team · Bitstream Vera licence	ランチャーのフォント（日本語・韓国語・中国語は PS3 本体のフォントを使用）· DejaVu フォントチーム · Bitstream Vera ライセンス
+Couldn't open {0}: {1}	{0} を開けませんでした：{1}
+GBA Forge for PS3 carries on; if something looks wrong, restart it.	GBA Forge for PS3 は動作を続けます。おかしな点があれば再起動してください。
+GBA Forge for PS3 hit a problem it can't recover from and has to close.\n\n{0}: {1}\n\nThe details are in {2}.	GBA Forge for PS3 で回復できない問題が起きたため、終了します。\n\n{0}：{1}\n\n詳細は {2} にあります。
+Something unexpected went wrong ({0}: {1}). The details are in {2}.	予期しないエラーが発生しました（{0}：{1}）。詳細は {2} にあります。
+The connection to the PS3 dropped: {0}	PS3 との接続が切れました：{0}
+Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.	設定を {0} に保存できなかったため、次回は以前の設定に戻ります。詳細は {1} にあります。
+A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?	PS3 への作成または送信がまだ進行中です。今閉じると途中で止まります。それでも閉じますか？
+The PS3 stopped answering (nothing for {0} s). Check that it's on and webMAN MOD is running, then try again.	PS3 が応答しなくなりました（{0} 秒間応答なし）。電源が入っていて webMAN MOD が動作しているか確認して、もう一度お試しください。
+Updated	更新しました
+Wait for the build or send to finish, then change the language.	作成または送信が終わるのを待ってから、言語を変更してください。
+{0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	PS3 の {0} は別の GBA ゲーム（「{1}」）です。そのゲームとセーブデータを上書きしないよう、別のタイトル ID にしてください。
+{0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	PS3 の {0} は GBA Forge for PS3 で作成されていない別のゲームです。上書きしないよう、別のタイトル ID にしてください。
+{0} on the PS3 is bigger than expected.	PS3 の {0} が予想より大きくなっています。

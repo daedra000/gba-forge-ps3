@@ -44,3 +44,5 @@ Couldn't write slot %d	Yuva %d yazılamadı
 Slot %d is empty	Yuva %d boş
 Slot %d can't be loaded: %s	Yuva %d yüklenemiyor: %s
 Loaded slot %d	Yüklendi: yuva %d
+Couldn't restore the backup: the save is as it was.	Yedek geri yüklenemedi: kayıt olduğu gibi duruyor.
+Couldn't write the game's save. Is the PS3's hard disk full?	Oyun kaydı yazılamadı. PS3'ün sabit diski dolu mu?

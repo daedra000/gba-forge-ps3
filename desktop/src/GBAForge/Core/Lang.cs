@@ -42,10 +42,23 @@ public static partial class L
         Current = table != null || code == "en" ? code : "en";
     }
 
+    // Windows' display language. (Not CultureInfo: the app runs with invariant globalization, where
+    // the culture is always the invariant one, so Automatic would always have been English.)
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    static extern ushort GetUserDefaultUILanguage();
+
     public static string SystemLanguage()
     {
-        string two = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        if (two == "zh" || two == "nb" || two == "nn" || two == "no") two = two == "zh" ? "zh" : "da";		// (Norwegian reads Danish best)
+        int primary;
+        try { primary = GetUserDefaultUILanguage() & 0x3FF; }
+        catch (Exception) { return "en"; }		// (not Windows, or the call missing: English)
+        string two = primary switch
+        {
+            0x0A => "es", 0x16 => "pt", 0x0C => "fr", 0x07 => "de", 0x10 => "it", 0x13 => "nl", 0x15 => "pl", 0x1F => "tr",
+            0x06 => "da", 0x14 => "da",		// (Norwegian reads Danish best)
+            0x21 => "id", 0x01 => "ar", 0x19 => "ru", 0x04 => "zh", 0x11 => "ja", 0x12 => "ko",
+            _ => "en",
+        };
         return All.Any(l => l.Code == two) ? two : "en";
     }
 

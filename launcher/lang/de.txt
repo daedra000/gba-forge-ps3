@@ -44,3 +44,5 @@ Couldn't write slot %d	Slot %d konnte nicht geschrieben werden
 Slot %d is empty	Slot %d ist leer
 Slot %d can't be loaded: %s	Slot %d kann nicht geladen werden: %s
 Loaded slot %d	Slot %d geladen
+Couldn't restore the backup: the save is as it was.	Sicherung nicht wiederhergestellt: Der Spielstand ist unverändert.
+Couldn't write the game's save. Is the PS3's hard disk full?	Spielstand nicht geschrieben. Ist die PS3-Festplatte voll?
