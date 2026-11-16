@@ -16,6 +16,8 @@ case "$STAGE" in */gbaforge-build) ;; *) echo "odd stage path $STAGE"; exit 1 ;;
 VER=$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' "$HERE/desktop/src/GBAForge/GBAForge.csproj")
 LVER=$(sed -n 's/.*LAUNCHER_VERSION "\([^"]*\)".*/\1/p' "$HERE/launcher/src/version.h")
 
+# no telemetry, no banner (for these commands only)
+DN="set DOTNET_CLI_TELEMETRY_OPTOUT=1&& set DOTNET_NOLOGO=1&&"
 mkdir -p "$STAGE"
 rm -rf "$STAGE/src" "$STAGE/tests" "$STAGE/out"
 cp -r "$HERE/desktop/src" "$HERE/desktop/tests" "$STAGE/"
@@ -23,12 +25,20 @@ cp -r "$HERE/desktop/src" "$HERE/desktop/tests" "$STAGE/"
 if [ "$1" != notest ]; then
 	sh "$HERE/desktop/tests/make_golden.sh" "$STAGE/golden" > /dev/null
 	echo "== tests"
-	(cd "$STAGE" && cmd.exe /c "dotnet run -c Release --project tests\\GBAForge.Tests -- \"$STAGE_W\\golden\"" 2>&1 | tr -d '\r')
+	(cd "$STAGE" && cmd.exe /c "$DN dotnet run -c Release --project tests\\GBAForge.Tests -- golden" 2>&1 | tr -d '\r')
 	grep -q . "$STAGE/golden/out-ICON0.PNG" || { echo "tests didn't finish"; exit 1; }
+	mkdir -p "$HERE/desktop/release"
+	cp "$STAGE/golden/out/"*.pkg "$STAGE/golden/out-ICON0.PNG" "$STAGE/golden/out-PIC1.PNG" "$HERE/desktop/release/" 2>/dev/null || true
 fi
 
 echo "== publish"
-(cd "$STAGE" && cmd.exe /c "dotnet publish src\\GBAForge -c Release -o out\\app" 2>&1 | tr -d '\r' | grep -E 'error|warn|->' || true)
+# SELFCONTAINED=1: the .NET runtime inside the exe (needs nuget.org for the runtime packs);
+# otherwise the exe needs the .NET 10 Desktop Runtime on the PC
+SC=${SELFCONTAINED:-0}
+COMMON="-r win-x64 -p:PublishSingleFile=true -p:EnableSingleFileAnalyzer=false"
+if [ "$SC" = 1 ]; then PUBARGS="$COMMON --self-contained true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true"
+else PUBARGS="$COMMON --self-contained false"; fi
+(cd "$STAGE" && cmd.exe /c "$DN dotnet publish src\\GBAForge -c Release -o out\\app $PUBARGS" 2>&1 | tr -d '\r' | grep -E 'error|warn|->' || true)
 [ -f "$STAGE/out/app/GBAForge.exe" ] || { echo "publish failed"; exit 1; }
 
 # the portable folder: the exe, the launcher (+ launcher.json), the licences, a readme

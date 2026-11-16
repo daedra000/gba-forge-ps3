@@ -69,6 +69,21 @@ Check(icon[0] == 0x89 && icon[1] == (byte)'P', "the art is PNG");
 File.WriteAllBytes(Path.Combine(golden, "out-ICON0.PNG"), icon);
 File.WriteAllBytes(Path.Combine(golden, "out-PIC1.PNG"), pic);
 
+// ---- end to end: the app's own pack job, from the launcher folder and the ROM to a PKG
+var launcher = LauncherBundle.Load(Path.Combine(golden, "launcher"));
+Check(launcher.Licenses.ContainsKey("mGBA-MPL-2.0.txt"), $"launcher bundle {launcher.Version} loads, with its licences");
+string outDir = Path.Combine(golden, "out");
+if (Directory.Exists(outDir)) Directory.Delete(outDir, true);
+var job = new GameJob { RomPath = Tree("USRDIR/rom.gba"), Title = "GBA Forge app test", TitleId = "GBAF00003" };
+var res = PackJob.Build(job, launcher, outDir, null);
+byte[] made = File.ReadAllBytes(res.OutputPath);
+Check(Path.GetFileName(res.OutputPath) == "GBA Forge app test [GBAF00003].pkg" && made[4] == 0x80 && made.Length == res.Size,
+    $"PackJob made {Path.GetFileName(res.OutputPath)} ({made.Length} bytes, finalized, {res.ContentId})");
+Check(!Directory.GetFiles(outDir, "*.part").Any(), "no half-written file left behind");
+// a missing launcher is a clear error
+try { LauncherBundle.Load(Path.Combine(golden, "no-launcher")); Check(false, "a missing launcher is refused"); }
+catch (LauncherException e) { Check(e.Message.Contains("missing"), "a missing launcher is refused: " + e.Message); }
+
 Console.WriteLine(fails == 0 ? "\nall passed" : $"\n{fails} FAILED");
 return fails == 0 ? 0 : 1;
 

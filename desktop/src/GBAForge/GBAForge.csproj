@@ -14,12 +14,7 @@
     <Copyright>GPL-3.0-or-later</Copyright>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <!-- one portable exe: dotnet publish -c Release -r win-x64 -->
-    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <SelfContained>true</SelfContained>
-    <PublishSingleFile>true</PublishSingleFile>
-    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- one exe: desktop/build.sh publishes it single-file for win-x64 (self-contained or not) -->
     <DebugType>embedded</DebugType>
   </PropertyGroup>
 

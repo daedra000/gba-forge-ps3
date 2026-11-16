@@ -37,4 +37,11 @@ runpy.run_path('$PY/pkg.py', run_name='__main__')
 " "$CID" "$T/" "$OUT/expected-debug.pkg" > /dev/null
 cp "$OUT/expected-debug.pkg" "$OUT/expected.pkg"
 package_finalize "$OUT/expected.pkg"
+# a launcher folder as the zip has it, for the end-to-end pack
+rm -rf "$OUT/launcher"
+mkdir -p "$OUT/launcher/LICENSES"
+cp "$HERE/launcher/release/EBOOT.BIN" "$OUT/launcher/"
+cp "$HERE/launcher/LICENSES/"* "$OUT/launcher/LICENSES/"
+LVER=$(sed -n 's/.*LAUNCHER_VERSION "\([^"]*\)".*/\1/p' "$HERE/launcher/src/version.h")
+printf '{ "launcher_version": "%s", "interface_format": 1, "eboot_sha1": "%s" }\n' "$LVER" "$(sha1sum "$OUT/launcher/EBOOT.BIN" | cut -d' ' -f1)" > "$OUT/launcher/launcher.json"
 ls -la "$OUT"
