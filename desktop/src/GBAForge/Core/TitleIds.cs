@@ -25,6 +25,18 @@ public static partial class TitleIds
         return $"UP0001-{titleId}_00-GBAFORGE{code}0000";
     }
 
+    /// <summary>A random GBAF ID that isn't taken.</summary>
+    public static string Random(Func<string, bool> taken, System.Random? rng = null)
+    {
+        rng ??= System.Random.Shared;
+        for (int i = 0; i < 1000; i++)
+        {
+            string c = $"{Prefix}{rng.Next(100000):D5}";
+            if (!taken(c)) return c;
+        }
+        return NextFree($"{Prefix}{rng.Next(100000):D5}", taken);
+    }
+
     /// <summary>The next ID after this one that isn't taken (wraps within the prefix).</summary>
     public static string NextFree(string id, Func<string, bool> taken)
     {

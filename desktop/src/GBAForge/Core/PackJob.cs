@@ -11,6 +11,7 @@ public sealed class GameJob
     public string TitleId = "";
     public string? Icon0Path;       // null: default art
     public string? Pic1Path;        // null: default art
+    public string? Snd0Path;        // XMB music (.at3), or null for none
     public GameOptions Options = new();
 }
 
@@ -100,6 +101,7 @@ public static class PackJob
             ["USRDIR/LICENSES"] = null,
         };
         foreach (var (name, data) in launcher.Licenses) tree["USRDIR/LICENSES/" + name] = data;
+        if (job.Snd0Path != null) tree["SND0.AT3"] = Music.Load(job.Snd0Path, result.Warnings);
 
         result.ContentId = TitleIds.ContentId(job.TitleId, rom.GameCode);
         P("Building the PKG", 0.25);

@@ -188,6 +188,8 @@ void emu_run_frame(uint32_t keys)
 
 const uint32_t *emu_frame(void) { return framebuf; }
 
+void emu_reset(void) { if (core) core->reset(core); }
+
 void emu_audio_rate(double rate)
 {
 	blip_set_rates(core->getAudioChannel(core, 0), core->frequency(core), rate);

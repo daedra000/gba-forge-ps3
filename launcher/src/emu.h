@@ -33,6 +33,7 @@ void emu_game_title(char out[16]);		// the ROM header's, as the core reads it
 void emu_game_code(char out[16]);		// e.g. "AGB-AXVE"
 
 void emu_run_frame(uint32_t keys);
+void emu_reset(void);				// the game from the start (the battery save stays)
 // the last frame: EMU_W x EMU_H, EMU_STRIDE pixels a row, 0x00BBGGRR (mGBA's 32-bit colour)
 const uint32_t *emu_frame(void);
 

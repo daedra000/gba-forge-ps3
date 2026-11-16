@@ -10,6 +10,9 @@ PC against tests/make_test_rom.py's ROM. Built and run by tests/run_host_tests.s
 #include "emu.h"
 #include "config.h"
 #include "ring.h"
+#include "statefile.h"
+#include "menu.h"
+#include "pad/pad.h"
 
 void plat_log(const char *fmt, ...)
 {
@@ -139,6 +142,20 @@ int main(int argc, char **argv)
 	for (int f = 0; f < 3; f++) emu_run_frame(EMU_KEY_A);
 	CHECK((emu_frame()[0] & 0xffffff) == 0x00ff00, "emu: green again");
 	CHECK(emu_state_load(st), "emu: state loaded");
+	// the same through a state file: made, read back, refused for another ROM
+	size_t flen;
+	uint8_t *file = statefile_make(emu_frame(), 0x12345678, 1763300000, st, ss, &flen);
+	slot_info_t info;
+	const uint8_t *inner;
+	char serr[128] = "";
+	CHECK(file && statefile_info(file, flen, 0x12345678, &info, serr, sizeof(serr)) && info.used && info.saved == 1763300000,
+		"state file: header read back (%u bytes)", (unsigned)flen);
+	CHECK((info.thumb[0] & 0xffffff) == 0x00ff00 || (info.thumb[0] & 0xffffff) == 0xff0000, "state file: thumbnail is the picture (%08x)", info.thumb[0]);
+	CHECK(statefile_info(file, STATE_HEAD_BYTES, 0x12345678, &info, serr, sizeof(serr)), "state file: the menu's partial read is enough");
+	CHECK(statefile_state(file, flen, 0x12345678, ss, &inner, serr, sizeof(serr)) && !memcmp(inner, st, ss), "state file: the core state inside is intact");
+	CHECK(!statefile_state(file, flen, 0x87654321, ss, &inner, serr, sizeof(serr)), "state file: another game's state is refused: %s", serr);
+	CHECK(!statefile_state(file, flen - 10, 0x12345678, ss, &inner, serr, sizeof(serr)), "state file: a cut-short file is refused: %s", serr);
+	free(file);
 	emu_run_frame(0);
 	CHECK((emu_frame()[0] & 0xffffff) == 0x0000ff, "emu: red after loading the state");
 	emu_shutdown();
@@ -154,6 +171,37 @@ int main(int argc, char **argv)
 	// not a ROM
 	memset(rom, 0, 0x100);
 	CHECK(!emu_init(rom, n, NULL, 0, NULL, 0, err, sizeof(err)), "emu: a non-ROM is refused: %s", err);
+
+	// the menu: opens on Resume, the opening button doesn't count, down/OK walk it
+	menu_t m;
+	memset(&m, 0, sizeof(m));
+	menu_open(&m);
+	CHECK(menu_input(&m, PAD_L2) == MENU_NOTHING && m.open, "menu: the button that opened it is ignored");
+	menu_input(&m, 0);
+	menu_input(&m, PAD_DOWN); menu_input(&m, 0);
+	CHECK(menu_input(&m, PAD_CROSS) == MENU_SAVE, "menu: Save state");
+	menu_input(&m, 0);
+	menu_input(&m, PAD_RIGHT); menu_input(&m, 0);
+	CHECK(m.slot == 1, "menu: right picks slot 2");
+	for (int i = 0; i < 5; i++) { menu_input(&m, PAD_DOWN); menu_input(&m, 0); }
+	CHECK(menu_input(&m, PAD_CROSS) == MENU_NOTHING && m.reset_armed, "menu: Reset asks first");
+	menu_input(&m, 0);
+	CHECK(menu_input(&m, PAD_CROSS) == MENU_RESET && !m.open, "menu: Reset on the second press, menu closed");
+	menu_open(&m); menu_input(&m, 0); menu_input(&m, 0);
+	CHECK(menu_input(&m, PAD_CIRCLE) == MENU_RESUME && !m.open, "menu: O goes back to the game");
+	static overlay_t ov;
+	static slot_info_t sl[STATE_SLOTS];
+	menu_open(&m);
+	// slot 1 holds the state saved above (its thumbnail), slot 2 is picked and empty
+	{
+		uint8_t *f2 = statefile_make(emu_frame(), 1, 1763300000, st, ss, &flen);
+		statefile_info(f2, flen, 1, &sl[0], serr, sizeof(serr));
+		free(f2);
+	}
+	m.cursor = 1;
+	menu_draw(&m, &ov, "Pocket Hero Adventure", sl, 0, 59.9, 3.2);
+	if (getenv("MENU_RAW")) { FILE *f = fopen(getenv("MENU_RAW"), "wb"); fwrite(ov.px, 4, OV_W * OV_H, f); fclose(f); }
+	CHECK(ov.visible && ov.px[90 * OV_W + 160] != 0, "menu: drawn on the overlay");
 
 	printf(fails ? "\n%d FAILED\n" : "\nall passed\n", fails);
 	return fails != 0;

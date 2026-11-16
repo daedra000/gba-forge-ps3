@@ -7,7 +7,8 @@ XMB icon on a PS3 with HEN or custom firmware and boots straight into the game.
 1. Unzip this folder anywhere and run GBAForgeForPS3.exe. Keep the "launcher" folder next to it.
 2. Drop a .gba file on the window (or click "Choose .gba...").
 3. Check the title and title ID. Optionally drop your own ICON0 / PIC1 images on the previews;
-   otherwise it draws plain ones from the title.
+   otherwise it draws plain ones from the title. The icon is fitted whole (transparency kept);
+   the background fills the screen, cropped to 1920x1080 from the middle.
 4. Click "Build PKG" (or "Build all"). The packages go to the PKG folder next to
    GBAForgeForPS3.exe (change it at the bottom of the window).
 5. Copy the .pkg to a USB stick (or /dev_hdd0/packages/) and install it with Package Manager.

@@ -18,6 +18,8 @@ void plat_crash(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 // ---- files (absolute paths) ----
 unsigned char *fs_read_all(const char *path, size_t *len);	// NULL if it can't; caller frees; NUL after the end
 int fs_write_atomic(const char *path, const void *data, size_t len);	// tmp + fsync + rename; 1 on success
+// the first max bytes (or all, if shorter); NULL if it can't. Caller frees
+unsigned char *fs_read_part(const char *path, size_t max, size_t *len);
 int fs_exists(const char *path);
 long long fs_size(const char *path);		// -1 if it isn't there
 void fs_mkdir(const char *path);

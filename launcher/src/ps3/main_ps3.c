@@ -19,6 +19,7 @@ Buttons: see docs/INTERFACE.md. L3 shows/hides the frame rate. PS button > Quit 
 #include <sys/thread.h>
 #include <sys/mutex.h>
 #include <sysutil/sysutil.h>
+#include <sys/systime.h>
 
 #include <mgba-util/crc32.h>
 
@@ -27,6 +28,8 @@ Buttons: see docs/INTERFACE.md. L3 shows/hides the frame rate. PS button > Quit 
 #include "../emu.h"
 #include "../overlay.h"
 #include "../pad/pad.h"
+#include "../menu.h"
+#include "../statefile.h"
 #include "ps3.h"
 
 #define ROM_MAX (32 * 1024 * 1024)
@@ -37,6 +40,7 @@ static volatile int quit_requested;
 static volatile int xmb_open;
 static overlay_t ov;
 static config_t cfg;
+static uint32_t rom_crc;
 
 /*
 ==================
@@ -251,6 +255,7 @@ static int Start_Game(char *err, int errlen)
 	uint8_t *rom = fs_read_all(path, &len);
 	if (!rom) { snprintf(err, errlen, "%s couldn't be read (%lld bytes; out of memory?).", cfg.rom, rs); return 0; }
 	uint32_t crc = doCrc32(rom, len);
+	rom_crc = crc;
 	plat_mark("rom: %s, %u bytes, CRC32 %08X, read in %.0f ms", cfg.rom, (unsigned)len, (unsigned)crc, (plat_time_us() - t0) / 1000.0);
 	if (cfg.have_crc && crc != cfg.rom_crc32)
 		plat_log("rom: WARNING: CRC32 %08X, gbaforge.ini says %08X (a different ROM than the PKG was built with?)", (unsigned)crc, (unsigned)cfg.rom_crc32);
@@ -328,6 +333,131 @@ static void Draw_Fps(double fps, double emu_ms)
 	ov_text(&ov, 4, 4, s, 0xffffffff, 1);
 }
 
+/*
+==================
+The pause menu and save states (saves/slot1.ss .. slot9.ss)
+==================
+*/
+static menu_t menu;
+static slot_info_t slots[STATE_SLOTS];
+static int slots_read;
+static long tz_seconds;
+
+static void Slot_Path(char *out, size_t size, int slot)
+{
+	snprintf(out, size, "%s/saves/slot%d.ss", usrdir, slot + 1);
+}
+
+static void Read_Slot(int i)
+{
+	char path[300], err[128];
+	size_t len;
+	Slot_Path(path, sizeof(path), i);
+	uint8_t *d = fs_read_part(path, STATE_HEAD_BYTES, &len);
+	memset(&slots[i], 0, sizeof(slots[i]));
+	if (!d) return;
+	if (!statefile_info(d, len, rom_crc, &slots[i], err, sizeof(err)))
+		plat_log("state: slot %d: %s", i + 1, err);
+	free(d);
+}
+
+static void Menu_Open(void)
+{
+	if (!slots_read) {
+		uint64_t t0 = plat_time_us();
+		for (int i = 0; i < STATE_SLOTS; i++) Read_Slot(i);
+		slots_read = 1;
+		s32 tz = 0, summer = 0;
+		sysUtilGetSystemParamInt(SYSUTIL_SYSTEMPARAM_ID_TIMEZONE, &tz);
+		sysUtilGetSystemParamInt(SYSUTIL_SYSTEMPARAM_ID_SUMMERTIME, &summer);
+		tz_seconds = (long)tz * 60 + (summer ? 3600 : 0);
+		s32 a = 1;
+		menu.circle_confirms = sysUtilGetSystemParamInt(SYSUTIL_SYSTEMPARAM_ID_ENTER_BUTTON_ASSIGN, &a) == 0 && a == 0;
+		plat_log("menu: slots read in %.0f ms, time zone %+ld min", (plat_time_us() - t0) / 1000.0, tz_seconds / 60);
+	}
+	menu.scale = cfg.scale;
+	menu.filter = cfg.filter;
+	menu.blend = cfg.frame_blend;
+	menu_open(&menu);
+	ps3_audio_mute(1);
+	plat_log("menu: opened");
+}
+
+static uint64_t Now_Utc(void)
+{
+	u64 sec = 0, nsec = 0;
+	sysGetCurrentTime(&sec, &nsec);
+	return sec;
+}
+
+static void Save_State(int slot)
+{
+	char path[300], msg[80];
+	size_t size = emu_state_size(), len = 0;
+	void *state = size ? malloc(size) : NULL;
+	uint64_t t0 = plat_time_us();
+	if (!state || !emu_state_save(state)) {
+		free(state);
+		plat_log("state: save to slot %d failed (core)", slot + 1);
+		menu_message(&menu, "Couldn't save the state", 0);
+		return;
+	}
+	uint8_t *file = statefile_make(emu_frame(), rom_crc, Now_Utc(), state, size, &len);
+	free(state);
+	Slot_Path(path, sizeof(path), slot);
+	int ok = file && fs_write_atomic(path, file, len);
+	free(file);
+	plat_mark("state: slot %d %s (%u bytes, %.0f ms)", slot + 1, ok ? "saved" : "WRITE FAILED", (unsigned)len, (plat_time_us() - t0) / 1000.0);
+	if (ok) Read_Slot(slot);
+	snprintf(msg, sizeof(msg), ok ? "Saved to slot %d" : "Couldn't write slot %d", slot + 1);
+	menu_message(&menu, msg, ok);
+}
+
+static int Load_State(int slot)
+{
+	char path[300], err[128], msg[96];
+	size_t len;
+	const uint8_t *state;
+	Slot_Path(path, sizeof(path), slot);
+	uint8_t *d = fs_read_all(path, &len);
+	if (!d) {
+		snprintf(msg, sizeof(msg), "Slot %d is empty", slot + 1);
+		menu_message(&menu, msg, 0);
+		return 0;
+	}
+	int ok = statefile_state(d, len, rom_crc, emu_state_size(), &state, err, sizeof(err)) && emu_state_load(state);
+	free(d);
+	if (!ok) {
+		plat_log("state: slot %d not loaded: %s", slot + 1, err);
+		snprintf(msg, sizeof(msg), "Slot %d: %.60s", slot + 1, err);
+		menu_message(&menu, msg, 0);
+		return 0;
+	}
+	emu_audio_drop();
+	plat_mark("state: slot %d loaded", slot + 1);
+	return 1;
+}
+
+// one frame while the menu is up: the game is still, its last picture dimmed behind
+static void Menu_Frame(uint32_t buttons, const uint32_t *still, double fps, double ms)
+{
+	switch (menu_input(&menu, buttons)) {
+	case MENU_SAVE: Save_State(menu.slot); break;
+	case MENU_LOAD: if (Load_State(menu.slot)) menu.open = 0; break;
+	case MENU_RESET: emu_reset(); emu_audio_drop(); plat_mark("menu: game reset"); break;
+	case MENU_QUIT: plat_mark("menu: quit to the XMB"); quit_requested = 1; break;
+	case MENU_DISPLAY:
+		cfg.scale = menu.scale;
+		cfg.filter = menu.filter;
+		cfg.frame_blend = menu.blend;
+		video_set_mode(cfg.scale, cfg.filter);
+		break;
+	default: break;
+	}
+	if (menu.open) menu_draw(&menu, &ov, cfg.title, slots, tz_seconds, fps, ms);
+	if (!video_frame(still, &ov)) usleep(16000);
+}
+
 static void Run(void)
 {
 	static int16_t pcm[4096 * 2];
@@ -341,6 +471,8 @@ static void Run(void)
 	double shown_fps = 0, shown_ms = 0;
 	uint64_t sec_start = win_start, sec_mark_us = 0;
 	unsigned sec_mark_drawn = 0, sec_mark_emu = 0;
+	const uint32_t *last_shown = NULL;
+	int hold_off = 0;
 
 	while (!quit_requested) {
 		sysUtilCheckCallback();
@@ -366,6 +498,22 @@ static void Run(void)
 		uint32_t pressed = b & ~prev_buttons;
 		prev_buttons = b;
 		if (pressed & PAD_L3) { show_fps = !show_fps; ov.visible = show_fps; ov_clear(&ov); }
+
+		// the pause menu: L2 or R3. The game waits while it's up; after it, the buttons are
+		// kept from the game until they're let go (the X that chose Resume isn't an A press)
+		if (!menu.open && (pressed & (PAD_L2 | PAD_R3))) Menu_Open();
+		if (menu.open) {
+			Menu_Frame(b, last_shown ? last_shown : emu_frame(), shown_fps, shown_ms);
+			if (!menu.open) {
+				ov_clear(&ov);
+				ov.visible = show_fps;
+				hold_off = 1;
+				plat_log("menu: closed");
+			}
+			last_frame = plat_time_us();
+			continue;
+		}
+		if (hold_off) { if (b) b = 0; else hold_off = 0; }
 
 		int ff = (b & PAD_R2) != 0;
 		ps3_audio_mute(ff);
@@ -407,7 +555,8 @@ static void Run(void)
 		if (emu_save_pending()) Save_Queue();
 
 		if (show_fps) Draw_Fps(shown_fps, shown_ms);
-		if (video_frame(cfg.frame_blend ? Blend(emu_frame()) : emu_frame(), &ov)) {
+		last_shown = cfg.frame_blend ? Blend(emu_frame()) : emu_frame();
+		if (video_frame(last_shown, &ov)) {
 			win_drawn++;
 		} else {
 			// not drawn (the system holds the display): keep to ~60 Hz ourselves

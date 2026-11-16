@@ -55,6 +55,7 @@ public sealed class MainForm : Form
     readonly PictureBox pic1 = new() { Width = Theme.S(320), Height = Theme.S(180), SizeMode = PictureBoxSizeMode.Zoom, AllowDrop = true, BackColor = Theme.Sunk, Cursor = Cursors.Hand };
     readonly Label icon0Note = Theme.Text("", Theme.Small, Theme.Slate);
     readonly Label pic1Note = Theme.Text("", Theme.Small, Theme.Slate);
+    readonly Label musicNote = Theme.Text("", Theme.Small, Theme.Slate);
     readonly Choice scale = new("Fit", "Integer", "Stretch");
     readonly Choice filter = new("Sharp", "Smooth", "LCD grid");
     readonly Choice buttons = new("A = ✕   B = ○", "A = ○   B = ✕");
@@ -328,8 +329,17 @@ public sealed class MainForm : Form
         var reset = new Btn("Reset", Btn.Kind.Ghost, small: true);
         reset.Margin = new Padding(Theme.S(6), Theme.S(4), 0, 0);
         reset.Click += (_, _) => { if (current != null) idField.Box.Text = SuggestId(current.Rom, current); };
+        var random = new Btn("Random", Btn.Kind.Ghost, small: true);
+        random.Margin = new Padding(Theme.S(2), Theme.S(4), 0, 0);
+        random.Click += (_, _) =>
+        {
+            if (current == null) return;
+            var self = current;
+            idField.Box.Text = TitleIds.Random(id => registry.Entries.ContainsKey(id) || items.Any(o => !ReferenceEquals(o, self) && o.Job.TitleId == id));
+        };
         idRow.Controls.Add(idField);
         idRow.Controls.Add(reset);
+        idRow.Controls.Add(random);
         names.Controls.Add(idRow, 1, 1);
         titleNote.Margin = new Padding(Theme.S(2), Theme.S(6), 0, 0);
         idNote.Margin = new Padding(Theme.S(18), Theme.S(6), 0, 0);
@@ -340,12 +350,35 @@ public sealed class MainForm : Form
         game.Controls.Add(g);
 
         // ---- Art
-        var art = Section(sections, "Art", W, "Drop an image on a picture, or keep GBA Forge for PS3's own");
+        var art = Section(sections, "Art", W, "Drop an image on a picture, or keep GBA Forge for PS3's own. The background is cropped to fill the screen.");
         var a = Stack();
         var artRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
         artRow.Controls.Add(ArtColumn("Icon  ·  ICON0  320 × 176", icon0, icon0Note, isIcon: true));
         artRow.Controls.Add(ArtColumn("Background  ·  PIC1  1920 × 1080", pic1, pic1Note, isIcon: false));
         a.Controls.Add(artRow);
+        // XMB music
+        var music = Stack();
+        music.Margin = new Padding(0, Theme.S(18), 0, 0);
+        music.AllowDrop = true;
+        music.Controls.Add(FieldLabel("XMB music  ·  SND0.AT3  (plays while the icon is highlighted)"));
+        var mrow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        var mchoose = new Btn("Choose .at3…", small: true);
+        mchoose.Click += (_, _) =>
+        {
+            using var d = new OpenFileDialog { Filter = "ATRAC3 audio (*.at3)|*.at3|All files|*.*", Title = "XMB music (ATRAC3 .at3, 48 kHz)" };
+            if (d.ShowDialog(this) == DialogResult.OK) SetMusic(d.FileName);
+        };
+        var mnone = new Btn("No music", Btn.Kind.Ghost, small: true);
+        mnone.Click += (_, _) => SetMusic(null);
+        mrow.Controls.Add(mchoose);
+        mrow.Controls.Add(mnone);
+        musicNote.Margin = new Padding(Theme.S(6), Theme.S(8), 0, 0);
+        musicNote.MaximumSize = new Size(Theme.S(440), 0);
+        mrow.Controls.Add(musicNote);
+        music.Controls.Add(mrow);
+        music.DragEnter += (_, e) => e.Effect = Files(e).Length > 0 ? DragDropEffects.Copy : DragDropEffects.None;
+        music.DragDrop += (_, e) => { var f = Files(e).FirstOrDefault(); if (f != null) SetMusic(f); };
+        a.Controls.Add(music);
         art.Controls.Add(a);
 
         // ---- On the PS3
@@ -622,6 +655,7 @@ public sealed class MainForm : Form
         blend.On = it.Job.Options.FrameBlend;
         loading = false;
         RefreshArt();
+        RefreshMusic();
         Refresh_();
     }
 
@@ -641,6 +675,27 @@ public sealed class MainForm : Form
         idNote.ForeColor = ip != null ? Theme.Bad : Theme.Live;
         idField.Problem = ip != null;
         idField.Invalidate();
+    }
+
+    void SetMusic(string? path)
+    {
+        if (current == null) return;
+        if (path != null)
+        {
+            var warnings = new List<string>();
+            try { Music.Load(path, warnings); }
+            catch (MusicException e) { Toast(e.Message, false); Activity("✕ " + e.Message); return; }
+            foreach (var w in warnings) { Toast(w, false); Activity("▲ " + w); }
+        }
+        current.Job.Snd0Path = path;
+        RefreshMusic();
+    }
+
+    void RefreshMusic()
+    {
+        if (current == null) return;
+        musicNote.Text = current.Job.Snd0Path == null ? "None: the icon is silent" : Path.GetFileName(current.Job.Snd0Path);
+        musicNote.ForeColor = current.Job.Snd0Path == null ? Theme.Faint : Theme.Live;
     }
 
     void ChooseArt(bool icon)
@@ -746,7 +801,7 @@ public sealed class MainForm : Form
                 it.Output = r.OutputPath;
                 done++;
             }
-            catch (Exception e) when (e is PackException or RomException or ArtException or IOException or UnauthorizedAccessException)
+            catch (Exception e) when (e is PackException or RomException or ArtException or MusicException or IOException or UnauthorizedAccessException)
             {
                 it.Status = ItemStatus.Failed;
                 it.Message = e.Message;
@@ -785,7 +840,8 @@ public sealed class MainForm : Form
         for (int i = toasts.Count - 1; i >= 0; i--)
         {
             y -= toasts[i].Height;
-            toasts[i].Location = new Point(ClientSize.Width - toasts[i].Width - Theme.S(20), y);
+            int clear = SystemInformation.VerticalScrollBarWidth + Theme.S(40);	// (right of the toasts: the details' scrollbar)
+            toasts[i].Location = new Point(ClientSize.Width - toasts[i].Width - clear, y);
             y -= Theme.S(8);
         }
     }

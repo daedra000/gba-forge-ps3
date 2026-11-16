@@ -137,6 +137,25 @@ unsigned char *fs_read_all(const char *path, size_t *len)
 	return buf;
 }
 
+unsigned char *fs_read_part(const char *path, size_t max, size_t *len)
+{
+	s32 fd = -1;
+	if (len) *len = 0;
+	if (sysLv2FsOpen(path, SYS_O_RDONLY, &fd, 0, NULL, 0) != 0 || fd < 0) return NULL;
+	unsigned char *buf = malloc(max + 1);
+	u64 got = 0;
+	while (buf && got < max) {
+		u64 n = 0;
+		if (sysLv2FsRead(fd, buf + got, max - got, &n) != 0 || n == 0) break;
+		got += n;
+	}
+	sysLv2FsClose(fd);
+	if (!buf) return NULL;
+	buf[got] = 0;
+	if (len) *len = got;
+	return buf;
+}
+
 int fs_write_atomic(const char *path, const void *data, size_t len)
 {
 	char tmp[320];

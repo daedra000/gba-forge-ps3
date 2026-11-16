@@ -24,8 +24,8 @@ The launcher creates these at runtime. They're never in the PKG, so reinstalling
 
 ```
 USRDIR/saves/rom.sav            (named after [game] rom) battery save (SRAM / Flash / EEPROM, raw, mGBA format = standard .sav)
-USRDIR/saves/slotN.ss           save state N = 1..9 (mGBA state format)
-USRDIR/saves/slotN.png          thumbnail 240×160
+USRDIR/saves/slotN.ss           save state N = 1..9: "GBFS" header (the ROM's CRC32, when, an 80×53
+                                thumbnail), then mGBA's state (launcher/src/statefile.h)
 USRDIR/gbaforge_log.txt         log of this run; gbaforge_log_prev.txt = the run before
 USRDIR/gbaforge_crash.txt       written only on a detected fatal error
 USRDIR/gbaforge_gpu_log.txt     the RSX start-up self-test, each step synced first
@@ -98,7 +98,7 @@ The EBOOT is NPDRM-signed once, with content ID `UP0001-GBAF00001_00-GBAFORGELAU
 `argv[0]`, so the same EBOOT runs from any title ID. (Phase 2 tests whether HEN/CFW accept a PKG whose content ID
 differs from the EBOOT's: that's `GBAF00002`.)
 
-## Controls (launcher 0.2.0)
+## Controls (launcher 0.3.0)
 
 | DualShock 3 | GBA |
 |---|---|
@@ -107,6 +107,10 @@ differs from the EBOOT's: that's `GBAF00002`.)
 | D-pad or left stick | D-pad |
 | hold R2 | fast-forward ×4 (sound muted) |
 | L3 | show/hide the frame rate and emulation time |
+| L2 or R3 | the pause menu |
 | PS button → Quit Game | back to the XMB (the save is written first) |
 
-The pause menu (save states, quit) comes in Phase 4.
+Pause menu (the game waits): Resume · Save state ◀ slot ▶ · Load state ◀ slot ▶ · Picture · Filter ·
+Frame blending (these three for this session) · Reset game (press twice) · Quit to XMB. L1/R1 change
+the slot anywhere in it; the slot's thumbnail and the time it was saved (the console's time zone) show
+beside. ✕ chooses and ○ goes back (swapped on consoles set to confirm with ○).

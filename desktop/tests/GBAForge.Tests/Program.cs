@@ -50,6 +50,9 @@ Check(RomInfo.Parse(hdr, "u.gba").SuggestedTitle() == "The Urbz", $"suggested ti
 Check(TitleIds.IsValid("GBAF04121") && !TitleIds.IsValid("GBA004121") && !TitleIds.IsValid("gbaf04121") && !TitleIds.IsValid("GBAF0412"), "title ID validation");
 Check(TitleIds.Default(0x9A3F11C2) == $"GBAF{0x9A3F11C2u % 100000:D5}", "default title ID from the CRC");
 Check(TitleIds.ContentId("GBAF04121", "axve") == "UP0001-GBAF04121_00-GBAFORGEAXVE0000" && TitleIds.ContentId("GBAF04121", "").Length == 36, "content IDs are 36 characters");
+var rnd = TitleIds.Random(id => id != "GBAF00007", new Random(1));
+Check(TitleIds.IsValid(rnd) && rnd.StartsWith("GBAF"), $"a random ID is valid ({rnd})");
+{ var taken = new HashSet<string>(Enumerable.Range(0, 99990).Select(n => $"GBAF{n:D5}")); var r2 = TitleIds.Random(taken.Contains, new Random(2)); Check(!taken.Contains(r2) && TitleIds.IsValid(r2), $"a random ID skips taken ones ({r2})"); }
 Check(TitleIds.NextFree("GBAF99999", id => id == "GBAF00000") == "GBAF00001", "the next free ID wraps and skips taken ones");
 string ini = GameConfig.Write("Pocket #1; the best\nsecond line", "GBAF04121", 0x9A3F11C2, "AXVE", new GameOptions());
 Check(ini.Contains("title = Pocket #1; the best second line\n") && ini.Contains("scale = fit\n") && ini.Contains("frame_blend = on\n") && ini.Contains("rom_crc32 = 9A3F11C2\n"), "gbaforge.ini: one-line title, fit by default");
@@ -81,6 +84,16 @@ using (var i = new System.Drawing.Bitmap(new MemoryStream(Art.FitImage(tpng, 320
         $"a transparent ICON0 stays transparent (corner a={i.GetPixel(0, 0).A}, inside the image a={i.GetPixel(100, 88).A}, centre {i.GetPixel(160, 88)})");
 using (var i = new System.Drawing.Bitmap(new MemoryStream(Art.FitImage(tpng, 1920, 1080, tw))))
     Check(i.GetPixel(0, 0).A == 255, "PIC1 is opaque");
+// a wide image for PIC1 is cropped to 16:9 (fills the screen: red to the very edges), not letterboxed
+string wide = Path.Combine(golden, "wide-test.png");
+using (var b = new System.Drawing.Bitmap(800, 200))
+{
+    using (var g = System.Drawing.Graphics.FromImage(b)) { g.Clear(System.Drawing.Color.Blue); g.FillRectangle(System.Drawing.Brushes.Red, 200, 0, 400, 200); }
+    b.Save(wide, System.Drawing.Imaging.ImageFormat.Png);
+}
+using (var i = new System.Drawing.Bitmap(new MemoryStream(Art.FitImage(wide, 1920, 1080, tw))))
+    Check(i.Width == 1920 && i.Height == 1080 && i.GetPixel(5, 5).R > 200 && i.GetPixel(1914, 1074).R > 200 && i.GetPixel(960, 2).R > 200,
+        $"PIC1 covers 1920x1080, the overflow cropped (corners {i.GetPixel(5, 5)}, {i.GetPixel(1914, 1074)})");
 File.WriteAllBytes(Path.Combine(golden, "out-ICON0.PNG"), icon);
 File.WriteAllBytes(Path.Combine(golden, "out-PIC1.PNG"), pic);
 
@@ -98,6 +111,37 @@ Check(!Directory.GetFiles(outDir, "*.part").Any(), "no half-written file left be
 // a missing launcher is a clear error
 try { LauncherBundle.Load(Path.Combine(golden, "no-launcher")); Check(false, "a missing launcher is refused"); }
 catch (LauncherException e) { Check(e.Message.Contains("missing") && e.Message.Contains("GBAForgeForPS3.exe"), "a missing launcher is refused: " + e.Message); }
+
+// XMB music: ATRAC3 / ATRAC3plus .at3 accepted, other audio refused with what it is
+static byte[] Wav(ushort tag, int rate, byte[]? guid = null)
+{
+    int fmt = guid != null ? 40 : 20;
+    var d = new byte[12 + 8 + fmt + 8 + 16];
+    System.Text.Encoding.ASCII.GetBytes("RIFF").CopyTo(d, 0);
+    BitConverter.GetBytes(d.Length - 8).CopyTo(d, 4);
+    System.Text.Encoding.ASCII.GetBytes("WAVEfmt ").CopyTo(d, 8);
+    BitConverter.GetBytes(fmt).CopyTo(d, 16);
+    BitConverter.GetBytes(tag).CopyTo(d, 20);
+    BitConverter.GetBytes((ushort)2).CopyTo(d, 22);
+    BitConverter.GetBytes(rate).CopyTo(d, 24);
+    guid?.CopyTo(d, 20 + 24);
+    System.Text.Encoding.ASCII.GetBytes("data").CopyTo(d, 20 + fmt);
+    BitConverter.GetBytes(16).CopyTo(d, 24 + fmt);
+    return d;
+}
+Check(Music.Describe(Wav(0x0270, 48000), out int mr) == "ATRAC3" && mr == 48000, "an ATRAC3 .at3 is recognised");
+Check(Music.Describe(Wav(0xFFFE, 48000, new byte[] { 0xBF, 0xAA, 0x23, 0xE9, 0x58, 0xCB, 0x71, 0x44, 0xA1, 0x19, 0xFF, 0xFA, 0x01, 0xE4, 0xCE, 0x62 }), out _) == "ATRAC3plus", "an ATRAC3plus .at3 is recognised");
+string pcm = Path.Combine(golden, "pcm.wav"); File.WriteAllBytes(pcm, Wav(1, 44100));
+try { Music.Load(pcm, new List<string>()); Check(false, "a PCM WAV is refused"); }
+catch (MusicException e) { Check(e.Message.Contains("PCM WAV"), "a PCM WAV is refused: " + e.Message); }
+string at3 = Path.Combine(golden, "music.at3"); File.WriteAllBytes(at3, Wav(0x0270, 44100));
+var mw = new List<string>();
+Check(Music.Load(at3, mw).Length > 0 && mw.Any(w => w.Contains("44100 Hz")), "a 44.1 kHz .at3 is used, with a warning");
+var mjob = new GameJob { RomPath = Tree("USRDIR/rom.gba"), Title = "GBA Forge music test", TitleId = "GBAF00004", Snd0Path = at3 };
+var mres = PackJob.Build(mjob, launcher, outDir, null);
+mjob.Snd0Path = null;
+var nres = PackJob.Build(mjob, launcher, Path.Combine(golden, "out-nomusic"), null);
+Check(File.Exists(mres.OutputPath) && mres.Size > nres.Size, $"SND0.AT3 goes in the PKG ({mres.Size} with, {nres.Size} without)");
 
 Console.WriteLine(fails == 0 ? "\nall passed" : $"\n{fails} FAILED");
 return fails == 0 ? 0 : 1;

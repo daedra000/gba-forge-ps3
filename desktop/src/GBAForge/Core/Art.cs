@@ -15,9 +15,9 @@ public static class Art
     public const int Pic1W = 1920, Pic1H = 1080;
 
     /// <summary>
-    /// The user's image fitted inside w x h (no cropping). ICON0 keeps its transparency and is padded
-    /// with transparent pixels (the XMB draws icons over its background); PIC1 is opaque, padded with
-    /// the image's edge colour. Warnings for small images.
+    /// The user's image at w x h. ICON0 is fitted whole and keeps its transparency, padded with
+    /// transparent pixels (the XMB draws icons over its background). PIC1 fills the whole
+    /// 1920x1080 screen: scaled to cover it and cropped to it, centred, opaque. Warnings for small images.
     /// </summary>
     public static byte[] FitImage(string path, int w, int h, List<string> warnings)
     {
@@ -33,11 +33,22 @@ public static class Art
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
             g.CompositingQuality = CompositingQuality.HighQuality;
-            double s = Math.Min((double)w / src.Width, (double)h / src.Height);
-            int dw = (int)Math.Round(src.Width * s), dh = (int)Math.Round(src.Height * s);
             using var ia = new ImageAttributes();
             ia.SetWrapMode(WrapMode.TileFlipXY);   // (no dark fringe at the edges)
-            g.DrawImage(src, new Rectangle((w - dw) / 2, (h - dh) / 2, dw, dh), 0, 0, src.Width, src.Height, GraphicsUnit.Pixel, ia);
+            if (icon)
+            {
+                // fit: the smaller scale, the whole image, transparent around it
+                double s = Math.Min((double)w / src.Width, (double)h / src.Height);
+                int dw = (int)Math.Round(src.Width * s), dh = (int)Math.Round(src.Height * s);
+                g.DrawImage(src, new Rectangle((w - dw) / 2, (h - dh) / 2, dw, dh), 0, 0, src.Width, src.Height, GraphicsUnit.Pixel, ia);
+            }
+            else
+            {
+                // cover: the bigger scale, the overflow cropped evenly from both sides
+                double c = Math.Max((double)w / src.Width, (double)h / src.Height);
+                double sw = w / c, sh = h / c;
+                g.DrawImage(src, new Rectangle(0, 0, w, h), (float)((src.Width - sw) / 2), (float)((src.Height - sh) / 2), (float)sw, (float)sh, GraphicsUnit.Pixel, ia);
+            }
         }
         return Png(bmp, opaque: w == Pic1W);
     }
