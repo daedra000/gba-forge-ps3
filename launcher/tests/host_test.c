@@ -300,6 +300,7 @@ int main(int argc, char **argv)
 	menu_input(&m, 0); menu_input(&m, PAD_LEFT); menu_input(&m, 0);
 	CHECK(menu_input(&m, PAD_LEFT) == MENU_LANGUAGE && m.language == lang_choice_count, "menu: Language left wraps to the last (%d)", m.language);
 	CHECK(!strcmp(lang_choices[11].code, "ar") && lang_has("ar") && lang_has("id"), "menu: Arabic and Indonesian can be picked");
+	CHECK(!strcmp(lang_for_ps3(15), "da") && !strcmp(lang_for_ps3(14), "da") && !strcmp(lang_for_ps3(12), "en"), "lang: a Norwegian console gets Danish (Finnish, Swedish: English)");
 	m.languages_ok = 0; menu_input(&m, 0);
 	CHECK(menu_input(&m, PAD_RIGHT) == MENU_NOTHING && m.language == lang_choice_count, "menu: no fonts, no language change (English only)");
 	m.open = 0;

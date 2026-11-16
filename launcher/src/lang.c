@@ -47,8 +47,9 @@ int lang_rtl(void) { return !strcmp(cur_code, "ar"); }
 const char *lang_for_ps3(int l)
 {
 	// SYSUTIL_LANG_*: 0 ja, 1 en-US, 2 fr, 3 es, 4 de, 5 it, 6 nl, 7 pt-PT, 8 ru, 9 ko, 10 zh-T, 11 zh-S,
-	// 12 fi, 13 sv, 14 da, 15 no, 16 pl, 17 pt-BR, 18 en-GB, 19 tr
+	// 12 fi, 13 sv, 14 da, 15 no, 16 pl, 17 pt-BR, 18 en-GB, 19 tr. Norwegian reads Danish best (as the
+	// Windows app has it)
 	static const char *const map[] = {"ja", "en", "fr", "es", "de", "it", "nl", "pt", "ru", "ko", "zh", "zh",
-		"en", "en", "da", "en", "pl", "pt", "en", "tr"};
+		"en", "en", "da", "da", "pl", "pt", "en", "tr"};
 	return l >= 0 && l < (int)(sizeof(map) / sizeof(map[0])) ? map[l] : "en";
 }
