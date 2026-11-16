@@ -20,7 +20,8 @@ public static class GameConfig
 {
     public const int Format = 1;
 
-    public static string Write(string title, string titleId, uint romCrc32, string gameCode, GameOptions o)
+    /// <param name="rom">the ROM's name in USRDIR: rom.gba, rom.gb or rom.gbc (RomInfo.RomFileName)</param>
+    public static string Write(string title, string titleId, uint romCrc32, string gameCode, GameOptions o, string rom = "rom.gba")
     {
         // one line each: a newline in the title would end the value
         title = title.Replace("\r", " ").Replace("\n", " ").Trim();
@@ -30,7 +31,7 @@ public static class GameConfig
         sb.Append("[game]\n");
         sb.Append($"title = {title}\n");
         sb.Append($"title_id = {titleId}\n");
-        sb.Append("rom = rom.gba\n");
+        sb.Append($"rom = {rom}\n");
         sb.Append($"rom_crc32 = {romCrc32:X8}\n");
         if (!string.IsNullOrEmpty(gameCode)) sb.Append($"game_code = {gameCode}\n");
         sb.Append("\n[video]\n");

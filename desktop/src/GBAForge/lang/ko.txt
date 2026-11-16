@@ -342,3 +342,10 @@ Save backups	세이브 백업
 {0} game's saves backed up to {1}.	게임 {0}개의 세이브를 {1}에 백업했습니다.
 {0} games' saves backed up to {1}.	게임 {0}개의 세이브를 {1}에 백업했습니다.
 No game on the PS3 has saves yet.	아직 세이브가 있는 PS3 게임이 없습니다.
+Add games	게임 추가
+Add your games	게임을 추가하세요
+Drop .gba, .gb or .gbc files anywhere on this window\nor click Add games	.gba, .gb, .gbc 파일을 이 창 아무 곳에나 놓거나\n게임 추가를 클릭하세요
+Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	GBA, 게임보이, 게임보이 컬러 게임(.gba, .gb, .gbc)을 이 창 아무 곳에나 놓으세요. 각각 XMB에 자체 아이콘이 있는 별도의 PKG가 됩니다.
+GBA, Game Boy and Game Boy Color ROMs	GBA, 게임보이, 게임보이 컬러 ROM
+{0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0}: 에뮬레이터가 인식하는 게임보이 ROM이 아닙니다(헤더가 맞지 않습니다).
+{0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}: {1:0.#}MB는 게임보이 카트리지(8MB)보다 큽니다.

@@ -402,7 +402,7 @@ static int Start_Game(char *err, int errlen)
 	Path(path, sizeof(path), cfg.rom);
 	long long rs = fs_size(path);
 	if (rs < 0) { snprintf(err, errlen, "%s isn't in USRDIR.", cfg.rom); return 0; }
-	if (rs < 192 || rs > ROM_MAX) { snprintf(err, errlen, "%s is %lld bytes: a GBA ROM is 192 bytes to 32 MB.", cfg.rom, rs); return 0; }
+	if (rs < 192 || rs > ROM_MAX) { snprintf(err, errlen, "%s is %lld bytes: a ROM is 192 bytes to 32 MB.", cfg.rom, rs); return 0; }
 	uint64_t t0 = plat_time_us();
 	uint8_t *rom = fs_read_all(path, &len);
 	if (!rom) { snprintf(err, errlen, "%s couldn't be read (%lld bytes; out of memory?).", cfg.rom, rs); return 0; }
@@ -411,10 +411,13 @@ static int Start_Game(char *err, int errlen)
 	plat_mark("rom: %s, %u bytes, CRC32 %08X, read in %.0f ms", cfg.rom, (unsigned)len, (unsigned)crc, (plat_time_us() - t0) / 1000.0);
 	if (cfg.have_crc && crc != cfg.rom_crc32)
 		plat_log("rom: WARNING: CRC32 %08X, gbaforge.ini says %08X (a different ROM than the PKG was built with?)", (unsigned)crc, (unsigned)cfg.rom_crc32);
+	// a GBA game, or a Game Boy / Game Boy Color one (its save is judged by its own cartridge's sizes)
+	int kind = emu_rom_kind(rom, len);
+	if (kind == EMU_NONE) { snprintf(err, errlen, "%s isn't a GBA, Game Boy or Game Boy Color ROM.", cfg.rom); free(rom); return 0; }
 
 	uint8_t *bios = NULL;
 	size_t bios_len = 0;
-	if (cfg.bios == BIOS_AUTO) {
+	if (cfg.bios == BIOS_AUTO && kind == EMU_GBA) {		// (gba_bios.bin is a GBA's: a Game Boy game runs without one)
 		Path(path, sizeof(path), "gba_bios.bin");
 		bios = fs_read_all(path, &bios_len);
 		if (bios && bios_len != BIOS_SIZE) {
@@ -438,7 +441,8 @@ static int Start_Game(char *err, int errlen)
 	char bak_path[320];
 	snprintf(bak_path, sizeof(bak_path), "%s.bak", save_path);
 	uint8_t *bak = fs_read_all(bak_path, &bak_len);
-	int st = save_check(save, save_len), bst = save_check(bak, bak_len);
+	int (*check)(const uint8_t *, size_t) = kind == EMU_GBA ? save_check : save_check_gb;
+	int st = check(save, save_len), bst = check(bak, bak_len);
 	plat_log("save: %s %s (%u bytes); backup %s", save_path, save_check_name(st), (unsigned)save_len, save_check_name(bst));
 	// a save that's gone, the wrong size or wiped, with a good backup: offer the backup
 	if (st != SAVE_OK && bst == SAVE_OK) {
@@ -478,10 +482,11 @@ static int Start_Game(char *err, int errlen)
 	free(bios);
 	free(save);
 	if (!ok) return 0;
+	video_set_game_size(emu_width(), emu_height());
 	char title[16], code[16];
 	emu_game_title(title);
 	emu_game_code(code);
-	plat_mark("core: mGBA 0.10.5, game \"%s\" %s, BIOS %s", title, code, emu_bios_used());
+	plat_mark("core: mGBA 0.10.5, %s game \"%s\" %s, %dx%d, BIOS %s", emu_system(), title, code, emu_width(), emu_height(), emu_bios_used());
 	emu_set_clock(Local_Now);		// cartridge clocks in the console's local time
 	return 1;
 }
@@ -504,10 +509,11 @@ static uint32_t prev_frame[EMU_STRIDE * EMU_H], blend_frame[EMU_STRIDE * EMU_H];
 
 static const uint32_t *Blend(const uint32_t *cur)
 {
-	for (int y = 0; y < EMU_H; y++) {
+	int w = emu_width(), h = emu_height();		// (a Game Boy's picture: only its 160x144)
+	for (int y = 0; y < h; y++) {
 		const uint32_t *a = cur + y * EMU_STRIDE, *b = prev_frame + y * EMU_STRIDE;
 		uint32_t *o = blend_frame + y * EMU_STRIDE;
-		for (int x = 0; x < EMU_W; x++)
+		for (int x = 0; x < w; x++)
 			o[x] = ((a[x] >> 1) & 0x7f7f7f7f) + ((b[x] >> 1) & 0x7f7f7f7f) + (a[x] & b[x] & 0x01010101);
 	}
 	return blend_frame;

@@ -38,7 +38,7 @@ public sealed partial class MainForm : Form
 
     // left: games, output, activity
     readonly ListBox list = new() { DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = Theme.S(74), BorderStyle = BorderStyle.None, IntegralHeight = false, Dock = DockStyle.Fill, BackColor = Theme.Paper };
-    readonly Label empty = new() { Text = L.T("Drop .gba files anywhere on this window\nor click Add games"), Font = Theme.Body, ForeColor = Theme.Slate, TextAlign = ContentAlignment.MiddleCenter, Dock = DockStyle.Fill, BackColor = Theme.Paper, Cursor = Cursors.Hand };
+    readonly Label empty = new() { Text = L.T("Drop .gba, .gb or .gbc files anywhere on this window\nor click Add games"), Font = Theme.Body, ForeColor = Theme.Slate, TextAlign = ContentAlignment.MiddleCenter, Dock = DockStyle.Fill, BackColor = Theme.Paper, Cursor = Cursors.Hand };
     readonly Label countLabel = Theme.Text("", Theme.Small, Theme.Slate);
     readonly Field output = new(268);
     readonly Field ps3 = new(200);
@@ -185,7 +185,7 @@ public sealed partial class MainForm : Form
         artTimer.Tick += (_, _) => { artTimer.Stop(); _ = RefreshArt(); };
         addButton.Click += async (_, _) =>
         {
-            using var d = new OpenFileDialog { Filter = L.T("GBA ROMs") + " (*.gba)|*.gba", Multiselect = true, Title = L.T("Add GBA games") };
+            using var d = new OpenFileDialog { Filter = L.T("GBA, Game Boy and Game Boy Color ROMs") + " (*.gba; *.gb; *.gbc)|*.gba;*.gb;*.gbc", Multiselect = true, Title = L.T("Add games") };
             if (d.ShowDialog(this) == DialogResult.OK) await AddRoms(d.FileNames);
         };
         buildAll.Click += async (_, _) => await Build(items.ToList());
@@ -637,7 +637,7 @@ public sealed partial class MainForm : Form
     static string SizeText(long b) => b >= 1048576 ? L.T("{0:0.#} MB", b / 1048576.0) : L.T("{0} KB", Math.Max(1, b / 1024));
 
     static string[] Files(DragEventArgs e) => e.Data?.GetData(DataFormats.FileDrop) as string[] ?? Array.Empty<string>();
-    static bool IsRom(string f) => f.EndsWith(".gba", StringComparison.OrdinalIgnoreCase);
+    static bool IsRom(string f) => Path.GetExtension(f).ToLowerInvariant() is ".gba" or ".gb" or ".gbc";
     static bool IsImage(string f) => new[] { ".png", ".jpg", ".jpeg", ".bmp", ".gif" }.Contains(Path.GetExtension(f).ToLowerInvariant());
 
     // ================================================================ the list
@@ -687,7 +687,7 @@ public sealed partial class MainForm : Form
         TextRenderer.DrawText(g, word, bold, M(new Rectangle(r.Right - S(14) - wordW, r.Y + S(12), wordW, S(26))), colour, F(word, TextFormatFlags.NoPrefix | Theme.Reading(word)));
         string sub = it.Status is ItemStatus.Error or ItemStatus.Failed or ItemStatus.Warning && it.Message.Length > 0
             ? it.Message
-            : $"{it.Job.TitleId}  ·  {(it.Rom.GameCode.Length > 0 ? it.Rom.GameCode : L.T("no code"))}  ·  {SizeText(it.Rom.Size)}";
+            : $"{it.Job.TitleId}  ·  {(it.Rom.Platform == "GBA" ? "" : it.Rom.Platform + "  ·  ")}{(it.Rom.GameCode.Length > 0 ? it.Rom.GameCode : L.T("no code"))}  ·  {SizeText(it.Rom.Size)}";
         var subColour = it.Status is ItemStatus.Error or ItemStatus.Failed ? Theme.Bad : it.Status == ItemStatus.Warning ? Theme.Wait : Theme.Slate;
         TextRenderer.DrawText(g, sub, small, M(new Rectangle(x, r.Y + S(39), w, S(24))), subColour, F(sub, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | Theme.Reading(sub)));
         if (it.Status is ItemStatus.Building or ItemStatus.Sending)
@@ -818,9 +818,9 @@ public sealed partial class MainForm : Form
         sendAll.Enabled = canSend && ready > 0;
         sendAll.Visible = items.Count > 1;
         sendAll.Text = L.T("Send all {0} to PS3", ready);
-        headline.Text = items.Count == 0 ? L.T("Add your GBA games") : bad > 0 ? L.N(bad, "{0} game needs a look", "{0} games need a look") : built == items.Count ? L.T("All built") : L.T("Ready to build");
+        headline.Text = items.Count == 0 ? L.T("Add your games") : bad > 0 ? L.N(bad, "{0} game needs a look", "{0} games need a look") : built == items.Count ? L.T("All built") : L.T("Ready to build");
         lead.Text = launcher == null ? L.T("The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.")
-            : items.Count == 0 ? L.T("Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.")
+            : items.Count == 0 ? L.T("Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.")
             : bad > 0 ? L.T("The games marked Can't build say what's wrong underneath. The others can be built now.")
             : built == items.Count ? L.T("Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.", FolderName())
             : L.N(ready, "{0} game ready. Each becomes its own PKG in the {1} folder.", "{0} games ready. Each becomes its own PKG in the {1} folder.", FolderName());
@@ -849,7 +849,7 @@ public sealed partial class MainForm : Form
         loading = true;
         romFile.Text = Path.GetFileName(it.Rom.Path);
         facts["Internal title"].Text = it.Rom.InternalTitle.Length > 0 ? it.Rom.InternalTitle : L.T("(none)");
-        facts["Game code"].Text = it.Rom.GameCode.Length > 0 ? $"AGB-{it.Rom.GameCode}" : L.T("(none)");
+        facts["Game code"].Text = it.Rom.GameCode.Length > 0 ? it.Rom.FullGameCode : L.T("(none)");
         facts["Size"].Text = SizeText(it.Rom.Size);
         facts["CRC32"].Text = it.Rom.Crc32.ToString("X8");
         facts["Maker"].Text = L.T("{0}  ·  version {1}", it.Rom.MakerCode, it.Rom.Version);

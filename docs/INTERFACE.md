@@ -13,7 +13,8 @@ refuse a format they don't know, with a clear message.
 └── USRDIR/
     ├── EBOOT.BIN               launcher, copied unchanged from the tool's launcher/ folder
     ├── gbaforge.ini            config (below)
-    ├── rom.gba                 the user's ROM, always this name
+    ├── rom.gba                 the user's ROM: rom.gba for a GBA game, rom.gb / rom.gbc for a Game Boy /
+    │                           Game Boy Color one (named in gbaforge.ini; the launcher tells them apart by the header)
     ├── LICENSES/               copied unchanged from the launcher build
     │   ├── launcher-GPL-2.0.txt
     │   ├── mGBA-MPL-2.0.txt
@@ -26,12 +27,13 @@ refuse a format they don't know, with a clear message.
 ```
 
 In the PKG a folder's files come before its subfolders, so `LICENSES/` and `fonts/` are installed
-after `rom.gba`: the last file installed is the last entry of `fonts/`.
+after the ROM: the last file installed is the last entry of `fonts/`.
 
 The launcher creates these at runtime. They're never in the PKG, so reinstalling or updating a PKG keeps them:
 
 ```
-USRDIR/saves/rom.sav            (named after [game] rom) battery save (SRAM / Flash / EEPROM, raw, mGBA format = standard .sav)
+USRDIR/saves/rom.sav            (named after [game] rom) battery save (SRAM / Flash / EEPROM, raw, mGBA format = standard .sav;
+                                a Game Boy game's cartridge RAM, 256 B to 128 KB, its clock after it where it has one)
 USRDIR/saves/slotN.ss           save state N = 1..9: "GBFS" header (the ROM's CRC32, when, an 80×53
                                 thumbnail, a CRC32 of the state), then mGBA's state (launcher/src/statefile.h)
 USRDIR/saves/auto.ss            where the player left off (same format), offered as "Continue" at the next start
@@ -52,7 +54,8 @@ USRDIR/gpu_trying               there until 120 frames were drawn: a freeze leav
 USRDIR/saves/<file>.part, .tmp  a write in progress: written as .part, synced, renamed .tmp, then over the
                                 file. A .tmp with no file beside it is finished at the next read; a .part is
                                 never used
-USRDIR/gba_bios.bin             OPTIONAL, placed by the user via FTP; 16384 bytes; never shipped
+USRDIR/gba_bios.bin             OPTIONAL, placed by the user via FTP; 16384 bytes; never shipped. GBA games only: a Game Boy
+                                game runs without a boot ROM (none is used or looked for)
 ```
 
 ## `gbaforge.ini`
@@ -73,7 +76,8 @@ format = 1                      # required; launcher refuses anything else
 title     = Pocket Hero Adventure   # required, not empty; shown in the pause menu and log (UTF-8, ≤ 127 bytes)
 title_id  = GBAF04121               # required; ^[A-Z]{4}[0-9]{5}$ ; must equal PARAM.SFO TITLE_ID (a game folder
                                     # named otherwise logs a warning)
-rom       = rom.gba                 # optional, default rom.gba; a bare filename only, no paths, not starting with "."
+rom       = rom.gba                 # optional, default rom.gba; a bare filename only, no paths, not starting with ".".
+                                    # The app writes rom.gba, rom.gb or rom.gbc; the system is the ROM header's, not the name's
 rom_crc32 = 9A3F11C2                # optional; exactly 8 hex digits (else ignored); checked at boot, a mismatch logs a warning (not fatal).
                                     # The app's Send to PS3 also reads it: it only updates an installed game whose rom_crc32 is this ROM's
 game_code = AXYE                    # optional, informational (ROM header 0xAC; up to 7 bytes kept)
@@ -159,6 +163,6 @@ with no `gbaforge.ini` but a `gbaforge.ini.gbaforge-new` naming the same ROM sti
 game's (and that copy is kept until the swap is done). `USRDIR/saves/` is never touched.
 
 A title ID not yet on the PS3 is installed from the PKG through webMAN (`/install.ps3`); the install
-is done once the PKG's last file (not `rom.gba`: see the layout above) is there at its full size, and
+is done once the PKG's last file (not the ROM: see the layout above) is there at its full size, and
 only then is the uploaded PKG deleted. Title IDs in Sony's ranges (`BC`/`BL`/`NP`/`NL`/`SC`/`SL`/`UC`/`UL`
 + two letters: disc games, PSN titles and their updates) are refused by Build and Send alike.

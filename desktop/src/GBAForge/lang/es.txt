@@ -343,3 +343,10 @@ Save backups	Copias de partidas
 {0} game's saves backed up to {1}.	Partidas de {0} juego copiadas a {1}.
 {0} games' saves backed up to {1}.	Partidas de {0} juegos copiadas a {1}.
 No game on the PS3 has saves yet.	Ningún juego de la PS3 tiene partidas todavía.
+Add games	Añadir juegos
+Add your games	Añade tus juegos
+Drop .gba, .gb or .gbc files anywhere on this window\nor click Add games	Suelta archivos .gba, .gb o .gbc en cualquier parte de esta ventana\no haz clic en Añadir juegos
+Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	Suelta juegos de GBA, Game Boy o Game Boy Color (.gba, .gb, .gbc) en cualquier parte de esta ventana. Cada uno se convierte en su propio PKG, con su propio icono en el XMB.
+GBA, Game Boy and Game Boy Color ROMs	ROM de GBA, Game Boy y Game Boy Color
+{0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0}: no es una ROM de Game Boy que el emulador reconozca (su cabecera no lo es).
+{0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}: {1:0.#} MB es más que un cartucho de Game Boy (8 MB).

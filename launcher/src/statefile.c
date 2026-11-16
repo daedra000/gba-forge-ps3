@@ -32,17 +32,33 @@ uint8_t *statefile_make(const uint32_t *frame, uint32_t rom_crc, uint64_t saved,
 	Put32(f + 0x1C, THUMB_H);
 	Put32(f + 0x20, (uint32_t)state_size);
 	Put32(f + 0x24, doCrc32(state, state_size));
-	// the thumbnail: each pixel the average of a 3x3 block of the GBA's picture
+	// the thumbnail: the game's picture (emu_width x emu_height: a GBA's 240x160, a Game Boy's 160x144)
+	// fitted into THUMB_W x THUMB_H in its own shape, each pixel the average of the block it covers;
+	// the bars beside a squarer picture dark
+	int fw = emu_width(), fh = emu_height();
+	if (fw <= 0 || fw > EMU_W || fh <= 0 || fh > EMU_H) { fw = EMU_W; fh = EMU_H; }
+	int tw = THUMB_W, th = THUMB_H;
+	if (fw * THUMB_H > fh * THUMB_W) th = (fh * THUMB_W + fw / 2) / fw; else tw = (fw * THUMB_H + fh / 2) / fh;
+	if (tw < 1) tw = 1;
+	if (th < 1) th = 1;
+	int ox = (THUMB_W - tw) / 2, oy = (THUMB_H - th) / 2;
 	uint8_t *t = f + STATE_HEADER;
 	for (int y = 0; y < THUMB_H; y++)
 		for (int x = 0; x < THUMB_W; x++) {
-			unsigned r = 0, g = 0, b = 0;
-			for (int j = 0; j < 3; j++)
-				for (int i = 0; i < 3; i++) {
-					uint32_t c = frame[(y * 3 + j) * EMU_STRIDE + x * 3 + i];
-					r += c & 0xff; g += (c >> 8) & 0xff; b += (c >> 16) & 0xff;
-				}
-			Put32(t + (y * THUMB_W + x) * 4, 0xff000000u | (r / 9) << 16 | (g / 9) << 8 | (b / 9));
+			uint32_t px = 0xff11161du;		// (the menu's sunk colour)
+			if (x >= ox && x < ox + tw && y >= oy && y < oy + th) {
+				int x0 = (x - ox) * fw / tw, x1 = (x - ox + 1) * fw / tw, y0 = (y - oy) * fh / th, y1 = (y - oy + 1) * fh / th;
+				if (x1 <= x0) x1 = x0 + 1;
+				if (y1 <= y0) y1 = y0 + 1;
+				unsigned r = 0, g = 0, b = 0, n = 0;
+				for (int j = y0; j < y1; j++)
+					for (int i = x0; i < x1; i++) {
+						uint32_t c = frame[j * EMU_STRIDE + i];
+						r += c & 0xff; g += (c >> 8) & 0xff; b += (c >> 16) & 0xff; n++;
+					}
+				px = 0xff000000u | (r / n) << 16 | (g / n) << 8 | (b / n);
+			}
+			Put32(t + (y * THUMB_W + x) * 4, px);
 		}
 	memcpy(f + STATE_HEADER + THUMB_W * THUMB_H * 4, state, state_size);
 	*out_len = len;

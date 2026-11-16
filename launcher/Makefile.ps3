@@ -34,7 +34,10 @@ MGBA_SOURCES := \
 	$(MGBA)/src/core/core.c $(MGBA)/src/core/directories.c $(MGBA)/src/core/input.c $(MGBA)/src/core/interface.c \
 	$(MGBA)/src/core/log.c $(MGBA)/src/core/map-cache.c $(MGBA)/src/core/serialize.c $(MGBA)/src/core/sync.c \
 	$(MGBA)/src/core/tile-cache.c $(MGBA)/src/core/timing.c \
-	$(MGBA)/src/gb/audio.c \
+	$(MGBA)/src/gb/audio.c $(MGBA)/src/gb/cheats.c $(MGBA)/src/gb/core.c $(MGBA)/src/gb/gb.c $(MGBA)/src/gb/input.c \
+	$(MGBA)/src/gb/io.c $(MGBA)/src/gb/mbc.c $(MGBA)/src/gb/memory.c $(MGBA)/src/gb/overrides.c $(MGBA)/src/gb/serialize.c \
+	$(MGBA)/src/gb/renderers/cache-set.c $(MGBA)/src/gb/renderers/software.c $(MGBA)/src/gb/sio.c $(MGBA)/src/gb/timer.c \
+	$(MGBA)/src/gb/video.c $(MGBA)/src/sm83/decoder.c $(MGBA)/src/sm83/isa-sm83.c $(MGBA)/src/sm83/sm83.c \
 	$(MGBA)/src/gba/audio.c $(MGBA)/src/gba/bios.c $(MGBA)/src/gba/cart/ereader.c $(MGBA)/src/gba/cart/gpio.c \
 	$(MGBA)/src/gba/cart/matrix.c $(MGBA)/src/gba/cart/vfame.c $(MGBA)/src/gba/cheats.c $(MGBA)/src/gba/cheats/codebreaker.c \
 	$(MGBA)/src/gba/cheats/gameshark.c $(MGBA)/src/gba/cheats/parv3.c $(MGBA)/src/gba/core.c $(MGBA)/src/gba/dma.c \
@@ -57,7 +60,7 @@ APP_SOURCES := src/emu.c src/config.c src/overlay.c src/menu.c src/statefile.c s
 MGBA_OBJECTS := $(patsubst %.c,$(OBJDIR)/%.o,$(MGBA_SOURCES))
 APP_OBJECTS  := $(patsubst %.c,$(OBJDIR)/%.o,$(APP_SOURCES))
 
-MGBA_DEFINES := -DM_CORE_GBA -DMINIMAL_CORE=2 -DDISABLE_THREADING -DHAVE_STRDUP -DBUILD_STATIC \
+MGBA_DEFINES := -DM_CORE_GBA -DM_CORE_GB -DMINIMAL_CORE=2 -DDISABLE_THREADING -DHAVE_STRDUP -DBUILD_STATIC \
 	-U__STRICT_ANSI__ -DPATH_MAX=4096 -DINI_ALLOW_INLINE_COMMENTS=0 -DINI_ALLOW_MULTILINE=0 -DINI_MAX_LINE=1024
 INCLUDES := -Isrc -Isrc/ps3 -I$(MGBA)/include -I$(MGBA)/src -I$(MGBA)/src/third-party/inih $(LIBPSL1GHT_INC)
 

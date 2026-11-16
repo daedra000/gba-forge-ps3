@@ -17,6 +17,18 @@ int save_check(const uint8_t *d, size_t len)
 	return SAVE_BLANK;
 }
 
+int save_check_gb(const uint8_t *d, size_t len)
+{
+	if (!d || len == 0) return SAVE_MISSING;
+	size_t body = 0;
+	for (size_t p = 256; p <= 131072; p <<= 1)
+		if (len >= p && len - p < 64) body = p;
+	if (!body) return SAVE_DAMAGED;
+	for (size_t i = 1; i < body; i++)
+		if (d[i] != d[0]) return SAVE_OK;
+	return SAVE_BLANK;
+}
+
 const char *save_check_name(int r)
 {
 	return r == SAVE_OK ? "ok" : r == SAVE_BLANK ? "blank" : r == SAVE_DAMAGED ? "damaged (odd size)" : "missing";

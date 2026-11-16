@@ -116,6 +116,36 @@ Check(Path.GetFileName(res.OutputPath) == "GBA Forge app test [GBAF00003].pkg" &
     $"PackJob made {Path.GetFileName(res.OutputPath)} ({made.Length} bytes, finalized, {res.ContentId})");
 Check(!Directory.GetFiles(outDir, "*.part").Any(), "no half-written file left behind");
 var madeTree = PackJob.MakeTree(job, launcher, null, new PackResult());
+// ---- Game Boy and Game Boy Color: a tiny ROM of our own (no Nintendo data but the 4 logo bytes mGBA checks)
+byte[] GbRom(bool color)
+{
+    var r = new byte[32768];
+    r[0x101] = 0xC3; r[0x102] = 0x50; r[0x103] = 0x01;
+    r[0x104] = 0xCE; r[0x105] = 0xED; r[0x106] = 0x66; r[0x107] = 0x66;
+    System.Text.Encoding.ASCII.GetBytes("GBFORGETEST").CopyTo(r, 0x134);
+    if (color) r[0x143] = 0x80;
+    r[0x147] = 0x03; r[0x149] = 0x02;
+    int x = 0; for (int i = 0x134; i <= 0x14C; i++) x = x - r[i] - 1;
+    r[0x14D] = (byte)x;
+    return r;
+}
+{
+    var gbi = RomInfo.Parse(GbRom(false), "test.gb");
+    Check(gbi.Platform == "GB" && gbi.RomFileName == "rom.gb" && gbi.ChecksumOk && gbi.InternalTitle == "GBFORGETEST" && gbi.Warnings.Count == 0,
+        $"gb: a Game Boy ROM is read ({gbi.Platform}, \"{gbi.InternalTitle}\", checksum {(gbi.ChecksumOk ? "ok" : "wrong")}, {gbi.Warnings.Count} warnings)");
+    var gbci = RomInfo.Parse(GbRom(true), "test.gbc");
+    Check(gbci.Platform == "GBC" && gbci.RomFileName == "rom.gbc" && gbci.ChecksumOk, $"gb: a Game Boy Color ROM is read ({gbci.Platform})");
+    try { RomInfo.Parse(new byte[32768], "zeros.gb"); Check(false, "gb: a .gb file that isn't one is refused"); }
+    catch (RomException e) { Check(e.Message.Contains("zeros.gb"), "gb: a .gb file that isn't one is refused: " + e.Message); }
+    var gba2 = RomInfo.Load(job.RomPath);
+    Check(gba2.Platform == "GBA" && gba2.RomFileName == "rom.gba", "gb: a GBA ROM is still a GBA one");
+    string gbPath = Path.Combine(golden, "test.gb");
+    File.WriteAllBytes(gbPath, GbRom(false));
+    var gbTree = PackJob.MakeTree(new GameJob { RomPath = gbPath, Title = "GB test", TitleId = "GBAF00077" }, launcher, null, new PackResult());
+    string gbIni = System.Text.Encoding.UTF8.GetString(gbTree["USRDIR/gbaforge.ini"]!);
+    Check(gbTree.ContainsKey("USRDIR/rom.gb") && !gbTree.ContainsKey("USRDIR/rom.gba") && gbIni.Contains("rom = rom.gb\n"),
+        "gb: a Game Boy game is packed as USRDIR/rom.gb, named in gbaforge.ini");
+}
 Check(madeTree.ContainsKey("USRDIR/fonts/DejaVuSans.ttf") && madeTree.ContainsKey("USRDIR/fonts/DejaVuSans-Bold.ttf") && madeTree.ContainsKey("USRDIR/fonts/DejaVu.LICENSE")
     && madeTree.ContainsKey("USRDIR/LICENSES/NOTICE.txt") && madeTree.ContainsKey("USRDIR/EBOOT.BIN") && madeTree.ContainsKey("USRDIR/gbaforge.ini"),
     $"the game's files include the launcher's fonts and licences ({madeTree.Count} items)");

@@ -342,3 +342,10 @@ Save backups	Kayıt yedekleri
 {0} game's saves backed up to {1}.	{0} oyunun kayıtları {1} konumuna yedeklendi.
 {0} games' saves backed up to {1}.	{0} oyunun kayıtları {1} konumuna yedeklendi.
 No game on the PS3 has saves yet.	PS3'teki hiçbir oyunun henüz kaydı yok.
+Add games	Oyun ekle
+Add your games	Oyunlarınızı ekleyin
+Drop .gba, .gb or .gbc files anywhere on this window\nor click Add games	.gba, .gb veya .gbc dosyalarını bu pencerenin herhangi bir yerine bırakın\nya da Oyun ekle'ye tıklayın
+Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	GBA, Game Boy veya Game Boy Color oyunlarını (.gba, .gb, .gbc) bu pencerenin herhangi bir yerine bırakın. Her biri XMB'de kendi simgesiyle ayrı bir PKG olur.
+GBA, Game Boy and Game Boy Color ROMs	GBA, Game Boy ve Game Boy Color ROM'ları
+{0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0}: emülatörün tanıdığı bir Game Boy ROM'u değil (başlığı öyle değil).
+{0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}: {1:0.#} MB, bir Game Boy kartuşundan (8 MB) büyük.

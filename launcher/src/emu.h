@@ -12,9 +12,15 @@ the PS3 build and the host tests use the same file.
 #include <stdint.h>
 #include <stddef.h>
 
+// the frame buffer: big enough for a GBA's picture (240x160); a Game Boy's is 160x144 in its top left.
+// emu_width()/emu_height() are the game's own
 #define EMU_W 240
 #define EMU_H 160
 #define EMU_STRIDE 256		// pixels from one row of emu_frame() to the next
+
+// which system a ROM is for (its header, as mGBA tells them apart)
+enum { EMU_NONE, EMU_GBA, EMU_GB };
+int emu_rom_kind(const uint8_t *rom, size_t size);
 
 // GBA keys (the hardware's KEYINPUT bit order)
 enum {
@@ -23,12 +29,16 @@ enum {
 	EMU_KEY_R = 1 << 8, EMU_KEY_L = 1 << 9,
 };
 
-// the ROM is copied; bios (16384 bytes) and save may be NULL. 0 on failure, with a reason in err
+// the ROM is copied; bios (16384 bytes, a GBA's: ignored for a Game Boy game) and save may be NULL.
+// 0 on failure, with a reason in err
 int emu_init(const uint8_t *rom, size_t rom_size, const uint8_t *bios, size_t bios_size,
 	const uint8_t *save, size_t save_size, char *err, int errlen);
 void emu_shutdown(void);
 
 const char *emu_bios_used(void);		// "HLE" or "gba_bios.bin"
+int emu_width(void);					// the game's picture: 240x160 (GBA), 160x144 (Game Boy / Color)
+int emu_height(void);
+const char *emu_system(void);			// "GBA", "GB" or "GBC"
 void emu_game_title(char out[16]);		// the ROM header's, as the core reads it
 void emu_game_code(char out[16]);		// e.g. "AGB-AXVE"
 

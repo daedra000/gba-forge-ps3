@@ -73,11 +73,13 @@ webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check th
 {0}: the file isn't there.	{0}: the file isn't there.
 {0}: {1} bytes is too small for a GBA ROM (bad header).	{0}: {1} bytes is too small for a GBA ROM (bad header).
 {0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).	{0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).
+{0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0}: not a Game Boy ROM the emulator recognises (its header isn't one).
 {0}: too small for a GBA ROM (bad header).	{0}: too small for a GBA ROM (bad header).
 {0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?	{0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?
 Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).	Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).
 Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).
 The size isn't a usual cartridge size (trimmed or padded dump?).	The size isn't a usual cartridge size (trimmed or padded dump?).
+{0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).
 Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.
 Idle	Idle
 Games	Games
@@ -85,7 +87,7 @@ Add games…	Add games…
 Build all	Build all
 Send all to PS3	Send all to PS3
 Cancel	Cancel
-Drop .gba files anywhere on this window\nor click Add games	Drop .gba files anywhere on this window\nor click Add games
+Drop .gba, .gb or .gbc files anywhere on this window\nor click Add games	Drop .gba, .gb or .gbc files anywhere on this window\nor click Add games
 Add a game, then pick it to check its name, art and options.	Add a game, then pick it to check its name, art and options.
 Fit	Fit
 Integer	Integer
@@ -98,8 +100,8 @@ Build this game	Build this game
 Send to PS3	Send to PS3
 A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?	A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?
 Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.	Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.
-GBA ROMs	GBA ROMs
-Add GBA games	Add GBA games
+GBA, Game Boy and Game Boy Color ROMs	GBA, Game Boy and Game Boy Color ROMs
+Add games	Add games
 GBA Forge for PS3. App icon: "Game boy advance" by Marcus Christensen, Flaticon (flaticon.com).	GBA Forge for PS3. App icon: "Game boy advance" by Marcus Christensen, Flaticon (flaticon.com).
 Wait for the build or send to finish, then change the language.	Wait for the build or send to finish, then change the language.
 App icon: Game boy advance icon by Marcus Christensen, Flaticon	App icon: Game boy advance icon by Marcus Christensen, Flaticon
@@ -150,11 +152,11 @@ GBA game	GBA game
 Build all {0}	Build all {0}
 Build PKG	Build PKG
 Send all {0} to PS3	Send all {0} to PS3
-Add your GBA games	Add your GBA games
+Add your games	Add your games
 All built	All built
 Ready to build	Ready to build
 The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.	The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.
-Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.
+Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.
 The games marked Can't build say what's wrong underneath. The others can be built now.	The games marked Can't build say what's wrong underneath. The others can be built now.
 Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.	Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.
 Launcher missing	Launcher missing

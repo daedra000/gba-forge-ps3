@@ -114,8 +114,8 @@ public static class PackJob
             ["PARAM.SFO"] = Sfo.Build(title, job.TitleId),
             ["USRDIR"] = null,
             ["USRDIR/EBOOT.BIN"] = launcher.Eboot,
-            ["USRDIR/rom.gba"] = romData,
-            ["USRDIR/gbaforge.ini"] = Encoding.UTF8.GetBytes(GameConfig.Write(title, job.TitleId, rom.Crc32, rom.GameCode, job.Options)),
+            ["USRDIR/" + rom.RomFileName] = romData,		// (rom.gba, or rom.gb / rom.gbc: the launcher runs either)
+            ["USRDIR/gbaforge.ini"] = Encoding.UTF8.GetBytes(GameConfig.Write(title, job.TitleId, rom.Crc32, rom.GameCode, job.Options, rom.RomFileName)),
             ["USRDIR/LICENSES"] = null,
         };
         foreach (var (name, data) in launcher.Licenses) tree["USRDIR/LICENSES/" + name] = data;

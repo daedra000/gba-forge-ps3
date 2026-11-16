@@ -342,3 +342,10 @@ Save backups	Back-ups van saves
 {0} game's saves backed up to {1}.	Saves van {0} game gekopieerd naar {1}.
 {0} games' saves backed up to {1}.	Saves van {0} games gekopieerd naar {1}.
 No game on the PS3 has saves yet.	Nog geen enkele game op de PS3 heeft saves.
+Add games	Games toevoegen
+Add your games	Voeg je games toe
+Drop .gba, .gb or .gbc files anywhere on this window\nor click Add games	Sleep .gba-, .gb- of .gbc-bestanden ergens op dit venster\nof klik op Games toevoegen
+Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	Sleep GBA-, Game Boy- of Game Boy Color-games (.gba, .gb, .gbc) ergens op dit venster. Elke game wordt een eigen PKG, met een eigen icoon in het XMB.
+GBA, Game Boy and Game Boy Color ROMs	GBA-, Game Boy- en Game Boy Color-ROM's
+{0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0}: geen Game Boy-ROM die de emulator herkent (de header is er geen).
+{0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}: {1:0.#} MB is groter dan een Game Boy-cartridge (8 MB).

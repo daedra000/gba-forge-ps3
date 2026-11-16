@@ -736,6 +736,7 @@ The game's picture
 ==================
 */
 static gtex_t tex_game, tex_white, tex_ov, tex_mask;
+static int game_w = EMU_W, game_h = EMU_H;		// the game's picture: a GBA's 240x160, a Game Boy's 160x144 (tex_game's size)
 static int mask_ok;
 static int scale_mode = SCALE_INTEGER, filter_mode = FILTER_NEAREST;
 static int dst_x, dst_y, dst_w, dst_h;
@@ -756,13 +757,13 @@ static void Layout(void)
 	int mode = scale_mode;
 	if (!gpu_mode && mode != SCALE_INTEGER) mode = SCALE_INTEGER;	// (the CPU only scales by whole steps... and cheaply)
 	if (mode == SCALE_INTEGER) {
-		int k = w / EMU_W < h / EMU_H ? w / EMU_W : h / EMU_H;
+		int k = w / game_w < h / game_h ? w / game_w : h / game_h;
 		if (k < 1) k = 1;
-		dst_w = EMU_W * k;
-		dst_h = EMU_H * k;
+		dst_w = game_w * k;
+		dst_h = game_h * k;
 	} else if (mode == SCALE_FIT) {
-		if (w * EMU_H >= h * EMU_W) { dst_h = h; dst_w = h * EMU_W / EMU_H; }
-		else { dst_w = w; dst_h = w * EMU_H / EMU_W; }
+		if (w * game_h >= h * game_w) { dst_h = h; dst_w = h * game_w / game_h; }
+		else { dst_w = w; dst_h = w * game_h / game_w; }
 	} else {
 		dst_w = w;
 		dst_h = h;
@@ -772,7 +773,7 @@ static void Layout(void)
 		// Grid Siege 3D v3.14: SD is a tube TV that hides the edges, with pixels that aren't square:
 		// the 3:2 picture fills 94% of the screen in its true shape, smoothed (in screen units the
 		// screen is 4:3 or 16:9 wide and 1 high)
-		const float safe = 0.94f, da = four_three ? 4.0f / 3.0f : 16.0f / 9.0f, pa = 1.5f;
+		const float safe = 0.94f, da = four_three ? 4.0f / 3.0f : 16.0f / 9.0f, pa = (float)game_w / game_h;		// (3:2 for a GBA, 10:9 for a Game Boy)
 		float pw = safe * da, ph = pw / pa;
 		if (ph > safe) { ph = safe; pw = ph * pa; }
 		dst_w = (int)(pw / da * w) & ~1;
@@ -785,7 +786,7 @@ static void Layout(void)
 	free(xmap);
 	xmap = malloc(dst_w * sizeof(int));
 	if (xmap)
-		for (int x = 0; x < dst_w; x++) xmap[x] = x * EMU_W / dst_w;
+		for (int x = 0; x < dst_w; x++) xmap[x] = x * game_w / dst_w;
 
 	// the LCD grid: each GBA pixel's last row and column darker
 	mask_ok = 0;
@@ -798,9 +799,9 @@ static void Layout(void)
 		if (gpu_tex_alloc(&tex_mask, dst_w, dst_h)) {
 			for (int y = 0; y < dst_h; y++) {
 				u32 *row = (u32 *)((u8 *)tex_mask.px + y * tex_mask.pitch);
-				int ey = (y + 1) * EMU_H / dst_h != y * EMU_H / dst_h;
+				int ey = (y + 1) * game_h / dst_h != y * game_h / dst_h;
 				for (int x = 0; x < dst_w; x++) {
-					int ex = (x + 1) * EMU_W / dst_w != x * EMU_W / dst_w;
+					int ex = (x + 1) * game_w / dst_w != x * game_w / dst_w;
 					u32 a = ex && ey ? 0x90 : ex || ey ? 0xb4 : 0xff;
 					row[x] = (a << 24) | 0xffffff;
 				}
@@ -821,6 +822,26 @@ void video_set_mode(int scale, int filter)
 {
 	scale_mode = scale;
 	filter_mode = filter;
+	if (ready) Layout();
+}
+
+void video_set_game_size(int w, int h)
+{
+	if (w <= 0 || h <= 0 || w > EMU_W || h > EMU_H || (w == game_w && h == game_h)) return;
+	if (gpu_mode && tex_game.px) {
+		// the texture is the picture's size (the quad draws all of it): a new one, the old one freed once the
+		// RSX is done with it (if it isn't in time, it's left: a few KB, once)
+		gtex_t fresh;
+		memset(&fresh, 0, sizeof(fresh));
+		if (!gpu_tex_alloc(&fresh, w, h)) { plat_log("video: no RSX memory for a %dx%d picture: kept at %dx%d", w, h, game_w, game_h); return; }
+		if (Fence_Done()) gpu_tex_free(&tex_game);
+		else plat_log("video: the RSX hasn't finished with the old picture's texture: left");
+		tex_game = fresh;
+		__sync_synchronize();
+	}
+	plat_log("video: the game's picture is %dx%d", w, h);
+	game_w = w;
+	game_h = h;
 	if (ready) Layout();
 }
 
@@ -918,10 +939,10 @@ static void Gpu_Draw(void)
 static void Gpu_Frame(const uint32_t *src, overlay_t *ov)
 {
 	// 0x00BBGGRR (mGBA) -> 0xFFRRGGBB, row by row (one 4-byte store each: RSX memory)
-	for (int y = 0; y < EMU_H; y++) {
+	for (int y = 0; y < game_h; y++) {
 		const uint32_t *s = src + y * EMU_STRIDE;
 		volatile u32 *d = (volatile u32 *)((u8 *)tex_game.px + y * tex_game.pitch);
-		for (int x = 0; x < EMU_W; x++) {
+		for (int x = 0; x < game_w; x++) {
 			uint32_t c = s[x];
 			d[x] = 0xff000000 | ((c & 0xff) << 16) | (c & 0xff00) | ((c >> 16) & 0xff);
 		}
@@ -998,7 +1019,7 @@ static void Cpu_Frame(const uint32_t *src, overlay_t *ov)
 			}
 		}
 	for (int y = 0; y < dst_h; y++) {
-		const uint32_t *s = src + (y * EMU_H / dst_h) * EMU_STRIDE;
+		const uint32_t *s = src + (y * game_h / dst_h) * EMU_STRIDE;
 		for (int x = 0; x < dst_w; x++) {
 			uint32_t c = s[xmap[x]];
 			row[x] = ((c & 0xff) << 16) | (c & 0xff00) | ((c >> 16) & 0xff);
@@ -1123,7 +1144,7 @@ int video_init(const char *usrdir)
 	if (try_gpu) {
 		Sync_Write(GPU_TRYING, "trying the RSX\n", 1);
 		if (Gpu_Init()) {
-			if (gpu_tex_alloc(&tex_game, EMU_W, EMU_H) && gpu_tex_alloc(&tex_white, 4, 4) && gpu_tex_alloc(&tex_ov, OV_W, OV_H)) {
+			if (gpu_tex_alloc(&tex_game, game_w, game_h) && gpu_tex_alloc(&tex_white, 4, 4) && gpu_tex_alloc(&tex_ov, OV_W, OV_H)) {
 				for (int j = 0; j < 4; j++)
 					for (int i = 0; i < 4; i++) ((volatile u32 *)tex_white.px)[j * (tex_white.pitch / 4) + i] = 0xffffffff;
 				memset(tex_ov.px, 0, tex_ov.pitch * OV_H);

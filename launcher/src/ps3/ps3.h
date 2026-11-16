@@ -12,6 +12,7 @@ void ps3_log_close(void);
 // video_ps3.c
 int video_init(const char *usrdir);
 void video_set_mode(int scale, int filter);		// config.h's SCALE_* / FILTER_*
+void video_set_game_size(int w, int h);			// the game's picture (emu_width x emu_height), once it's known
 // src: emu_frame() (0x00BBGGRR, EMU_STRIDE); ov may be NULL. Waits for the last flip, then queues one
 int video_frame(const uint32_t *src, overlay_t *ov);	// 0: not drawn (the system holds the display), the caller paces itself
 int video_forced_flips(void);

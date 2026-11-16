@@ -159,6 +159,60 @@ static void Test_Rewind(void)
 	rewind_free();
 }
 
+// Game Boy and Game Boy Color games: told apart from GBA ones, their own picture size, saves and states
+static void Test_GameBoy(const char *gb_path, const char *gbc_path, const uint8_t *gba, size_t gba_len)
+{
+	size_t n, n2;
+	uint8_t *gb = Read(gb_path, &n), *gbc = Read(gbc_path, &n2);
+	char err[256] = "";
+	if (!gb || !gbc) { CHECK(0, "gb: test ROMs at %s, %s", gb_path, gbc_path); return; }
+	static uint8_t zeros[32768];
+	CHECK(emu_rom_kind(gba, gba_len) == EMU_GBA && emu_rom_kind(gb, n) == EMU_GB && emu_rom_kind(gbc, n2) == EMU_GB && emu_rom_kind(zeros, sizeof(zeros)) == EMU_NONE,
+		"gb: GBA, Game Boy and Game Boy Color ROMs told apart, a non-ROM none of them");
+	CHECK(emu_init(gb, n, NULL, 0, NULL, 0, err, sizeof(err)), "gb: a Game Boy game starts (%s)", err);
+	CHECK(emu_width() == 160 && emu_height() == 144 && !strcmp(emu_system(), "GB"), "gb: its picture is 160x144, the system GB (%dx%d %s)", emu_width(), emu_height(), emu_system());
+	for (int f = 0; f < 60; f++) emu_run_frame(0);
+	size_t slen = 0;
+	uint8_t *save = emu_save_copy(&slen);
+	CHECK(save && slen >= 8192 && save[0] == 0x42 && save[1] == 0x43 && save_check_gb(save, slen) == SAVE_OK, "gb: its cartridge RAM is the battery save, written and judged whole (%u bytes)", (unsigned)slen);
+	free(save);
+	// a state: saved and loaded; its thumbnail the 10:9 picture between dark bars
+	size_t ss = emu_state_size(), flen;
+	uint8_t *st = malloc(ss);
+	CHECK(st && emu_state_save(st), "gb: a state is saved (%u bytes)", (unsigned)ss);
+	for (int f = 0; f < 30; f++) emu_run_frame(0);
+	CHECK(st && emu_state_load(st), "gb: and loaded again");
+	uint8_t *file = statefile_make(emu_frame(), 1, 1763300000, st, ss, &flen);
+	slot_info_t info;
+	char serr[96];
+	int got = file && statefile_info(file, flen, 1, &info, serr, sizeof(serr));
+	CHECK(got && info.thumb[26 * THUMB_W + 2] == 0xff11161du && info.thumb[26 * THUMB_W + THUMB_W - 3] == 0xff11161du && info.thumb[26 * THUMB_W + THUMB_W / 2] != 0xff11161du,
+		"gb: the state's thumbnail is the picture in its own shape, bars beside it");
+	free(file);
+	free(st);
+	emu_shutdown();
+	// a Game Boy Color game
+	CHECK(emu_init(gbc, n2, NULL, 0, NULL, 0, err, sizeof(err)) && !strcmp(emu_system(), "GBC") && emu_width() == 160, "gb: a Game Boy Color game starts, the system GBC (%s)", err);
+	for (int f = 0; f < 10; f++) emu_run_frame(0);
+	emu_shutdown();
+	// a GBA BIOS given to a Game Boy game is left out, not refused
+	static uint8_t bios[16384];
+	CHECK(emu_init(gb, n, bios, sizeof(bios), NULL, 0, err, sizeof(err)) && !strcmp(emu_bios_used(), "HLE"), "gb: gba_bios.bin is left out for a Game Boy game (%s)", err);
+	emu_shutdown();
+	// cartridge RAM sizes: 256 B to 128 KB, a clock record after some
+	static uint8_t sv[131072 + 64];
+	memset(sv, 0, sizeof(sv));
+	sv[10] = 1;
+	CHECK(save_check_gb(sv, 8192) == SAVE_OK && save_check_gb(sv, 8192 + 48) == SAVE_OK && save_check_gb(sv, 32768 + 44) == SAVE_OK && save_check_gb(sv, 512) == SAVE_OK
+		&& save_check_gb(sv, 256) == SAVE_OK && save_check_gb(sv, 2048) == SAVE_OK && save_check_gb(sv, 131072) == SAVE_OK,
+		"gb: save check: cartridge RAM sizes, with or without a clock record");
+	CHECK(save_check_gb(sv, 1000) == SAVE_DAMAGED && save_check_gb(sv, 8192 + 100) == SAVE_DAMAGED && save_check_gb(NULL, 0) == SAVE_MISSING, "gb: save check: odd sizes are damaged");
+	memset(sv, 0xff, 8192);
+	CHECK(save_check_gb(sv, 8192) == SAVE_BLANK, "gb: save check: a blank one");
+	free(gb);
+	free(gbc);
+}
+
 static void Test_Ring(void)
 {
 	static ring_t r;
@@ -388,6 +442,12 @@ int main(int argc, char **argv)
 		lang_set(keep);
 	}
 
+	if (argc > 3) {
+		size_t gn;
+		uint8_t *gba = Read(argv[1], &gn);		// (a fresh copy: the one above was zeroed for the non-ROM test)
+		Test_GameBoy(argv[2], argv[3], gba, gba ? gn : 0);
+		free(gba);
+	}
 	printf(fails ? "\n%d FAILED\n" : "\nall passed\n", fails);
 	return fails != 0;
 }

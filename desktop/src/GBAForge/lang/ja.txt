@@ -342,3 +342,10 @@ Save backups	セーブのバックアップ
 {0} game's saves backed up to {1}.	{0} 本のゲームのセーブを {1} にバックアップしました。
 {0} games' saves backed up to {1}.	{0} 本のゲームのセーブを {1} にバックアップしました。
 No game on the PS3 has saves yet.	PS3 上にセーブのあるゲームはまだありません。
+Add games	ゲームを追加
+Add your games	ゲームを追加しましょう
+Drop .gba, .gb or .gbc files anywhere on this window\nor click Add games	.gba、.gb、.gbc ファイルをこのウィンドウのどこかにドロップ\nするか、ゲームを追加をクリック
+Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	GBA、ゲームボーイ、ゲームボーイカラーのゲーム（.gba、.gb、.gbc）をこのウィンドウのどこかにドロップしてください。それぞれが XMB に専用アイコンを持つ個別の PKG になります。
+GBA, Game Boy and Game Boy Color ROMs	GBA・ゲームボーイ・ゲームボーイカラーの ROM
+{0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0}：エミュレーターが認識できるゲームボーイ ROM ではありません（ヘッダーが違います）。
+{0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}：{1:0.#} MB はゲームボーイのカートリッジ（8 MB）より大きいです。
