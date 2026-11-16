@@ -74,6 +74,17 @@ static void Test_Config(void)
 	CHECK(c.frame_blend == 1, "config: frame blending on by default");
 	config_defaults(&c);
 	CHECK(config_parse(&c, "[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\n[video]\nframe_blend = OFF\n", err, sizeof(err)) && c.frame_blend == 0, "config: frame_blend = off");
+	CHECK(!config_parse(&c, "[gbaforge]\nformat = 1abc\n[game]\ntitle = x\ntitle_id = GBAF00001\n", err, sizeof(err)), "config: format = 1abc refused: %s", err);
+	static const char *const crcs[] = {"0x1234567", "-1", "123456789", " 1234567", "1234567"};
+	int crc_bad = 0;
+	for (unsigned i = 0; i < sizeof(crcs) / sizeof(crcs[0]); i++) {
+		char t[200];
+		snprintf(t, sizeof(t), "[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\nrom_crc32 = %s\n", crcs[i]);
+		config_parse(&c, t, err, sizeof(err));
+		crc_bad += c.have_crc;
+	}
+	config_parse(&c, "[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\nrom_crc32 = 89abCDEF\n", err, sizeof(err));
+	CHECK(crc_bad == 0 && c.have_crc && c.rom_crc32 == 0x89ABCDEF, "config: rom_crc32 is exactly 8 hex digits (0x.., -1, 9 digits, spaces refused)");
 
 	static const char *const bad[] = {
 		"[gbaforge]\nformat = 2\n[game]\ntitle = x\ntitle_id = GBAF00001\n",
@@ -220,6 +231,14 @@ int main(int argc, char **argv)
 	CHECK(menu_input(&m, PAD_CROSS) == MENU_RESET && !m.open, "menu: Reset on the second press, menu closed");
 	menu_open(&m); menu_input(&m, 0); menu_input(&m, 0);
 	CHECK(menu_input(&m, PAD_CIRCLE) == MENU_RESUME && !m.open, "menu: O goes back to the game");
+	// a direction held as the menu opens (the game was walking) doesn't move or repeat the cursor
+	menu_open(&m);
+	for (int f = 0; f < 120; f++) menu_input(&m, PAD_DOWN | (f < 2 ? PAD_L2 : 0));
+	CHECK(m.open && m.cursor == 0, "menu: a direction held as it opens doesn't scroll (cursor %d)", m.cursor);
+	menu_input(&m, 0);
+	menu_input(&m, PAD_DOWN);
+	CHECK(m.cursor == 1, "menu: once let go, it moves the cursor");
+	m.open = 0;
 	static overlay_t ov;
 	static slot_info_t sl[STATE_SLOTS];
 	menu_open(&m);

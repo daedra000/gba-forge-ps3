@@ -115,11 +115,25 @@ void ps3_log_close(void)
 Files
 ==================
 */
+// a write cut off between its unlink and its rename (power lost) leaves the new file whole as
+// path.tmp (it was synced first) and no path: finish the rename, so no slot, auto.ss or backup is
+// lost. Every read goes through here
+static void Recover(const char *path)
+{
+	sysFSStat st;
+	char tmp[320];
+	if (sysLv2FsStat(path, &st) == 0) return;
+	snprintf(tmp, sizeof(tmp), "%s.tmp", path);
+	if (sysLv2FsStat(tmp, &st) != 0) return;
+	if (sysLv2FsRename(tmp, path) == 0) plat_mark("file: recovered %s from its .tmp", path);
+}
+
 unsigned char *fs_read_all(const char *path, size_t *len)
 {
 	sysFSStat st;
 	s32 fd = -1;
 	if (len) *len = 0;
+	Recover(path);
 	if (sysLv2FsStat(path, &st) != 0) return NULL;
 	if (sysLv2FsOpen(path, SYS_O_RDONLY, &fd, 0, NULL, 0) != 0 || fd < 0) return NULL;
 	u64 size = st.st_size, got = 0;
@@ -141,6 +155,7 @@ unsigned char *fs_read_part(const char *path, size_t max, size_t *len)
 {
 	s32 fd = -1;
 	if (len) *len = 0;
+	Recover(path);
 	if (sysLv2FsOpen(path, SYS_O_RDONLY, &fd, 0, NULL, 0) != 0 || fd < 0) return NULL;
 	unsigned char *buf = malloc(max + 1);
 	u64 got = 0;
@@ -191,6 +206,7 @@ long long fs_size(const char *path)
 long long fs_mtime(const char *path)
 {
 	sysFSStat st;
+	Recover(path);
 	return sysLv2FsStat(path, &st) == 0 ? (long long)st.st_mtime : 0;
 }
 

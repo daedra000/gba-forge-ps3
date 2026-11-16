@@ -53,8 +53,12 @@ void menu_message(menu_t *m, const char *text, int ok)
 menu_action_t menu_input(menu_t *m, uint32_t held)
 {
 	if (m->msg_frames > 0 && --m->msg_frames == 0) m->msg[0] = 0;
+	// what was held as it opened (the L2 that opened it, a direction the game was walking in) is
+	// ignored until it's let go: it neither presses nor repeats
+	if (m->held_prev == 0xffffffff) { m->ignore = held; m->held_prev = held; }
+	m->ignore &= held;
+	held &= ~m->ignore;
 	uint32_t pressed = held & ~m->held_prev;
-	if (m->held_prev == 0xffffffff) pressed = 0;
 	// the d-pad repeats while held (after 0.4 s, then 8 times a second)
 	uint32_t dirs = held & (PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT);
 	if (dirs && dirs == (m->held_prev & dirs)) {
@@ -117,20 +121,24 @@ static void Right(overlay_t *ov, int rx, int y, const char *s, uint32_t c)
 }
 
 // s cut to fit max units, with "…" (whole UTF-8 characters)
-static const char *Fit(const char *s, int max)
+// s cut to fit max units, with an ellipsis (bold: measured as ov_text_bold draws it)
+static const char *Fit_As(const char *s, int max, int bold)
 {
 	static char out[160];
-	if (ov_text_width(s, 1) <= max) return s;
+	int (*width)(const char *, int) = bold ? ov_text_width_bold : ov_text_width;
+	if (width(s, 1) <= max) return s;
 	const char *ell = text_ok() ? "\xe2\x80\xa6" : "...";
 	int n = (int)strlen(s);
 	if (n > 150) n = 150;
 	while (n > 0) {
 		do n--; while (n > 0 && ((unsigned char)s[n] & 0xc0) == 0x80);
 		snprintf(out, sizeof(out), "%.*s%s", n, s, ell);
-		if (ov_text_width(out, 1) <= max) return out;
+		if (width(out, 1) <= max) return out;
 	}
 	return ell;
 }
+
+static const char *Fit(const char *s, int max) { return Fit_As(s, max, 0); }
 
 // the face buttons: their own symbols with fonts, letters without
 static const char *Btn_Ok(int circle) { return text_ok() ? (circle ? "\xe2\x97\x8b" : "\xe2\x9c\x95") : (circle ? "O" : "X"); }
@@ -152,7 +160,7 @@ void menu_draw_prompt(overlay_t *ov, const char *title, const char *line1, const
 	ov_rect(ov, 0, 0, OV_UW, OV_UH, 0xff000000 | C_PAGE);
 	const int pw = 256, ph = thumb ? 132 : 92, px = (OV_UW - pw) / 2, py = (OV_UH - ph) / 2;
 	Frame(ov, px, py, pw, ph, C_PAPER, C_RULE2);
-	ov_text_bold(ov, px + 10, py + 9, Fit(title, pw - 20), C_INK, 1);
+	ov_text_bold(ov, px + 10, py + 9, Fit_As(title, pw - 20, 1), C_INK, 1);
 	int y = py + 26;
 	if (thumb) {
 		int tx = px + (pw - THUMB_W - 2) / 2;
@@ -191,7 +199,7 @@ void menu_draw(const menu_t *m, overlay_t *ov, const char *title, const slot_inf
 	ov_rect(ov, px + 1, py + 1, pw - 2, 17, C_SUNK);
 	ov_rect(ov, px + 1, py + 18, pw - 2, 1, C_RULE);
 	const char *paused = tr("Paused");
-	ov_text_bold(ov, px + 8, py + 5, Fit(title, pw - 30 - ov_text_width(paused, 1)), C_INK, 1);
+	ov_text_bold(ov, px + 8, py + 5, Fit_As(title, pw - 30 - ov_text_width(paused, 1), 1), C_INK, 1);
 	Right(ov, px + pw - 9, py + 5, paused, C_BLUE);
 
 	// the items

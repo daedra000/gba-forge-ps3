@@ -744,6 +744,8 @@ static int *xmap;									// CPU path: source column for each picture column
 static const uint32_t *last_src;
 static overlay_t *last_ov;
 
+static int Fence_Done(void);
+
 static void Layout(void)
 {
 	int w = disp_w, h = disp_h;
@@ -783,6 +785,8 @@ static void Layout(void)
 
 	// the LCD grid: each GBA pixel's last row and column darker
 	mask_ok = 0;
+	// (the RSX may still be drawing the last frame with the old grid: it finishes before it's freed)
+	if (gpu_mode && ready && tex_mask.px) Fence_Done();
 	if (gpu_mode && filter_mode == FILTER_LCD && !sd_smooth) {
 		if (tex_mask.px) gpu_tex_free(&tex_mask);
 		if (gpu_tex_alloc(&tex_mask, dst_w, dst_h)) {
@@ -945,6 +949,17 @@ static void Cpu_Frame(const uint32_t *src, overlay_t *ov)
 		cleared[cur] = gen;
 	}
 	if (!xmap) return;
+	// with the overlay up, the border is cleared every frame: the overlay is blended onto it afresh
+	// (nothing left over from the last one, a translucent box not darkening frame after frame)
+	if (show_ov)
+		for (int y = 0; y < disp_h; y++) {
+			u32 *d = dst + y * (disp_pitch / 4);
+			if (y < dst_y || y >= dst_y + dst_h) memset(d, 0, disp_w * 4);
+			else {
+				memset(d, 0, dst_x * 4);
+				memset(d + dst_x + dst_w, 0, (disp_w - dst_x - dst_w) * 4);
+			}
+		}
 	for (int y = 0; y < dst_h; y++) {
 		const uint32_t *s = src + (y * EMU_H / dst_h) * EMU_STRIDE;
 		for (int x = 0; x < dst_w; x++) {

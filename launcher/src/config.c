@@ -67,7 +67,10 @@ static int Handler(void *user, const char *section, const char *name, const char
 	snprintf(key, sizeof(key), "[%s] %s", section, name);
 
 	if (Eq(section, "gbaforge") && Eq(name, "format")) {
-		c->format = atoi(value);
+		// digits only (INTERFACE.md: no inline comments; "1abc" isn't format 1)
+		int n = 0, len = 0;
+		for (; value[len] >= '0' && value[len] <= '9' && len < 6; len++) n = n * 10 + (value[len] - '0');
+		c->format = (len > 0 && !value[len]) ? n : -1;
 		p->have_format = 1;
 	} else if (Eq(section, "game") && Eq(name, "title")) {
 		if (strlen(value) > 127) return Fail(p, "gbaforge.ini: %s is longer than 127 bytes%s", key, "");
@@ -82,10 +85,18 @@ static int Handler(void *user, const char *section, const char *name, const char
 			return Fail(p, "gbaforge.ini: rom = \"%s\" must be a plain file name%s", value, "");
 		Copy(c->rom, sizeof(c->rom), value);
 	} else if (Eq(section, "game") && Eq(name, "rom_crc32")) {
-		char *end;
-		c->rom_crc32 = (uint32_t)strtoul(value, &end, 16);
-		c->have_crc = *value && !*end;
-		if (!c->have_crc) plat_log("config: rom_crc32 \"%s\" isn't hex: ignored", value);
+		// exactly 8 hex digits (strtoul would take "0x", "-1", spaces and more than 32 bits)
+		uint32_t v = 0;
+		int len = 0;
+		for (; len < 9 && value[len]; len++) {
+			char ch = value[len];
+			int d = ch >= '0' && ch <= '9' ? ch - '0' : ch >= 'a' && ch <= 'f' ? ch - 'a' + 10 : ch >= 'A' && ch <= 'F' ? ch - 'A' + 10 : -1;
+			if (d < 0) break;
+			v = v << 4 | (uint32_t)d;
+		}
+		c->have_crc = len == 8 && !value[len];
+		c->rom_crc32 = c->have_crc ? v : 0;
+		if (!c->have_crc) plat_log("config: rom_crc32 \"%s\" isn't 8 hex digits: ignored", value);
 	} else if (Eq(section, "game") && Eq(name, "game_code")) {
 		Copy(c->game_code, sizeof(c->game_code), value);
 	} else if (Eq(section, "video") && Eq(name, "scale")) {
@@ -125,6 +136,10 @@ int config_parse(config_t *c, const char *text, char *err, int errlen)
 	if (p.failed) return 0;
 	if (line > 0) { snprintf(err, errlen, "gbaforge.ini: line %d can't be read", line); return 0; }
 	if (!p.have_format) { snprintf(err, errlen, "gbaforge.ini: [gbaforge] format is missing"); return 0; }
+	if (c->format < 0) {
+		snprintf(err, errlen, "gbaforge.ini: [gbaforge] format isn't a plain number (rebuild the PKG with GBA Forge)");
+		return 0;
+	}
 	if (c->format != CONFIG_FORMAT) {
 		snprintf(err, errlen, "gbaforge.ini is format %d; this launcher reads format %d (rebuild the PKG with a matching GBA Forge)", c->format, CONFIG_FORMAT);
 		return 0;

@@ -62,13 +62,16 @@ static int Text(overlay_t *o, int x, int y, const char *s, uint32_t argb, int sc
 int ov_text(overlay_t *o, int x, int y, const char *s, uint32_t argb, int scale) { return Text(o, x, y, s, argb, scale, scale > 1); }
 int ov_text_bold(overlay_t *o, int x, int y, const char *s, uint32_t argb, int scale) { return Text(o, x, y, s, argb, scale, 1); }
 
-int ov_text_width(const char *s, int scale)
+static int Width(const char *s, int scale, int bold)
 {
-	if (text_ok()) return (text_width(scale > 1, TEXT_PX(scale), s) + U - 1) / U;
+	if (text_ok()) return (text_width(bold, TEXT_PX(scale), s) + U - 1) / U;
 	int n = 0;
 	for (; *s; s++) n += ((unsigned char)*s & 0xc0) != 0x80;
 	return n * 6 * scale;
 }
+
+int ov_text_width(const char *s, int scale) { return Width(s, scale, scale > 1); }
+int ov_text_width_bold(const char *s, int scale) { return Width(s, scale, 1); }
 
 // the length in bytes of the UTF-8 character at s: never past a byte that doesn't continue it
 // (a cut-off character at the end of a string mustn't take its terminator with it: the stress test)

@@ -270,6 +270,14 @@ static uint8_t *Load_Save(size_t *len)
 Input
 ==================
 */
+static int active_port = -1;
+
+// a button held or the left stick past half way
+static int Pad_Touched(const pad_state_t *p)
+{
+	return p->buttons || p->lx < 64 || p->lx > 192 || p->ly < 64 || p->ly > 192;
+}
+
 static uint32_t Keys(uint32_t b, const pad_state_t *p)
 {
 	uint32_t k = 0;
@@ -488,7 +496,7 @@ static void Auto_Save(unsigned frames_played)
 
 static void Offer_Continue(void)
 {
-	char path[300], err[128], when[48], line[80];
+	char path[300], err[128] = "", when[48], line[80];
 	size_t len;
 	slot_info_t info;
 	Auto_Path(path, sizeof(path));
@@ -502,7 +510,8 @@ static void Offer_Continue(void)
 	if (!Prompt(tr("Continue where you left off?"), line, NULL, info.thumb, tr("Continue"), tr("Start from the beginning"))) return;
 	uint8_t *d = fs_read_all(path, &len);
 	const uint8_t *state;
-	if (d && statefile_state(d, len, rom_crc, emu_state_size(), &state, err, sizeof(err)) && emu_state_load(state)) {
+	if (d && statefile_state(d, len, rom_crc, emu_state_size(), &state, err, sizeof(err))
+		&& (emu_state_load(state) || (snprintf(err, sizeof(err), "the emulator refused it"), 0))) {
 		emu_audio_drop();
 		plat_mark("auto state: continued");
 	} else {
@@ -530,8 +539,11 @@ static void Read_Slot(int i)
 	free(d);
 }
 
+static char menu_last[128];			// what the menu last drew (cleared: it's drawn again)
+
 static void Menu_Open(void)
 {
+	menu_last[0] = 0;
 	if (!slots_read) {
 		uint64_t t0 = plat_time_us();
 		for (int i = 0; i < STATE_SLOTS; i++) Read_Slot(i);
@@ -573,7 +585,7 @@ static void Save_State(int slot)
 
 static int Load_State(int slot)
 {
-	char path[300], err[128], msg[96];
+	char path[300], err[128] = "", msg[96];
 	size_t len;
 	const uint8_t *state;
 	Slot_Path(path, sizeof(path), slot);
@@ -584,7 +596,11 @@ static int Load_State(int slot)
 		Note(msg, 0);
 		return 0;
 	}
-	int ok = statefile_state(d, len, rom_crc, emu_state_size(), &state, err, sizeof(err)) && emu_state_load(state);
+	int ok = statefile_state(d, len, rom_crc, emu_state_size(), &state, err, sizeof(err));
+	if (ok && !emu_state_load(state)) {
+		ok = 0;
+		snprintf(err, sizeof(err), "the emulator refused it (saved with a different BIOS?)");
+	}
 	free(d);
 	if (!ok) {
 		plat_log("state: slot %d not loaded: %s", slot + 1, err);
@@ -617,11 +633,10 @@ static void Menu_Frame(uint32_t buttons, const uint32_t *still, double fps, doub
 	default: break;
 	}
 	if (menu.open) {
-		static char last[128];
 		char now[128];
 		snprintf(now, sizeof(now), "%d %d %d %d %d %d %s %.0f", menu.cursor, menu.slot, menu.reset_armed, menu.scale * 9 + menu.filter * 3 + menu.blend,
 			slots[menu.slot].used, (int)slots[menu.slot].saved, menu.msg, fps * 10);
-		if (strcmp(now, last) || !ov.visible) { menu_draw(&menu, &ov, cfg.title, slots, tz_seconds, fps, ms); snprintf(last, sizeof(last), "%s", now); }
+		if (strcmp(now, menu_last) || !ov.visible) { menu_draw(&menu, &ov, cfg.title, slots, tz_seconds, fps, ms); snprintf(menu_last, sizeof(menu_last), "%s", now); }
 	}
 	if (!video_frame(still, &ov)) usleep(16000);
 }
@@ -640,7 +655,7 @@ static void Run(void)
 	uint64_t sec_start = win_start, sec_mark_us = 0;
 	unsigned sec_mark_drawn = 0, sec_mark_emu = 0;
 	const uint32_t *last_shown = NULL;
-	int hold_off = 0, r3_combo = 0, prev_r3 = 0;
+	int hold_off = 1, r3_combo = 0, prev_r3 = 0;		// (hold_off: the button that answered a prompt isn't the game's)
 	unsigned failed_shown = saves_failed;
 
 	if (start_note) Note(start_note, 0);
@@ -659,15 +674,31 @@ static void Run(void)
 		}
 
 		pad_poll();
+		// the controller in use: the one last touched (one charging on its cable doesn't take over)
 		int mask = pad_connected_mask();
-		pad_state_t p;
-		int port = 0;
-		while (port < PAD_PORTS && !(mask & (1 << port))) port++;
+		pad_state_t p, q;
+		if (active_port < 0 || active_port >= PAD_PORTS || !(mask & (1 << active_port))) {
+			active_port = 0;
+			while (active_port < PAD_PORTS && !(mask & (1 << active_port))) active_port++;
+		}
+		int port = active_port;
 		uint32_t b = 0;
-		if (port < PAD_PORTS) { pad_get(port, &p); b = p.buttons; }
+		if (port < PAD_PORTS) {
+			pad_get(port, &p);
+			if (!Pad_Touched(&p))
+				for (int o = 0; o < PAD_PORTS; o++)
+					if (o != port && (mask & (1 << o)) && (pad_get(o, &q), Pad_Touched(&q))) {
+						plat_log("pad: port %d in use now (was %d)", o + 1, port + 1);
+						active_port = port = o;
+						p = q;
+						prev_buttons = p.buttons;		// (its first press isn't a menu shortcut)
+						break;
+					}
+			b = p.buttons;
+		}
 		uint32_t pressed = b & ~prev_buttons;
 		prev_buttons = b;
-		if (pressed & PAD_L3) { show_fps = !show_fps; ov.visible = show_fps; ov_clear(&ov); ov_dirty = 1; }
+		if (pressed & PAD_L3) { show_fps = !show_fps; ov.visible = show_fps; ov_clear(&ov); ov_dirty = 1; menu_last[0] = 0; }
 
 		// R3 held: + L1 saves to the menu's slot, + R1 loads it; R3 let go alone opens the menu
 		if (pressed & PAD_R3) r3_combo = 0;
@@ -688,6 +719,7 @@ static void Run(void)
 				ov.visible = show_fps;
 				ov_dirty = 1;
 				hold_off = 1;
+				r3_combo = 1;		// (an R3 that closed it doesn't open it again when let go)
 				plat_log("menu: closed");
 			}
 			last_frame = plat_time_us();

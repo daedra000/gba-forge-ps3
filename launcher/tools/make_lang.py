@@ -26,14 +26,16 @@ if "--keys" in sys.argv:
     print(f"wrote lang/en.txt: {len(found)} strings")
     sys.exit(0)
 langdir = os.path.join(here, "lang")
-spec = re.compile(r"%[-+ #0-9.]*[lhz]*([a-zA-Z%])")
+spec = re.compile(r"%[-+ #0-9.*]*[lhzjt]*([a-zA-Z%])")		# (a * width or precision is an argument too)
 
-def specs(s): return [m for m in spec.findall(s) if m != "%"]
-def c_str(s): return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
+def specs(s): return [m.group(0) for m in spec.finditer(s) if m.group(1) != "%"]
+# (control characters escaped too: a stray tab or CR can't end up raw inside a C string)
+def c_str(s): return '"' + "".join("\\\\" if c == "\\" else '\\"' if c == '"' else "\\n" if c == "\n" else c if ord(c) >= 32 else "\\%03o" % ord(c) for c in s) + '"'
 
 def read(path):
     pairs = []
-    for n, line in enumerate(open(path, encoding="utf-8").read().split("\n"), 1):
+    # (utf-8-sig and CRLF: a file saved by a Windows editor reads the same)
+    for n, line in enumerate(open(path, encoding="utf-8-sig").read().replace("\r\n", "\n").split("\n"), 1):
         if not line.strip() or line.startswith("#"): continue
         if "\t" not in line: print(f"{os.path.basename(path)}:{n}: no tab", file=sys.stderr); continue
         en, tx = line.split("\t", 1)

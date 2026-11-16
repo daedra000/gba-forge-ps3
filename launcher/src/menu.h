@@ -22,6 +22,7 @@ typedef struct {
 	int msg_ok;
 	int msg_frames;
 	uint32_t held_prev;
+	uint32_t ignore;			// held as it opened: ignored until let go
 	int repeat;
 } menu_t;
 

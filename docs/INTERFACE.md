@@ -56,7 +56,8 @@ format = 1                      # required; launcher refuses anything else
 title     = Pocket Hero Adventure   # required; shown in the pause menu and log (UTF-8, ≤ 127 bytes)
 title_id  = GBAF04121               # required; ^[A-Z]{4}[0-9]{5}$ ; must equal PARAM.SFO TITLE_ID
 rom       = rom.gba                 # optional, default rom.gba; a bare filename only, no paths
-rom_crc32 = 9A3F11C2                # optional; if present, it's checked at boot and a mismatch logs a warning (not fatal)
+rom_crc32 = 9A3F11C2                # optional; exactly 8 hex digits (else ignored); checked at boot, a mismatch logs a warning (not fatal).
+                                    # The app's Send to PS3 also reads it: it only updates an installed game whose rom_crc32 is this ROM's
 game_code = AXYE                    # optional, informational (ROM header 0xAC)
 
 [video]
@@ -120,3 +121,11 @@ Pause menu (the game waits): Resume · Save state ◀ slot ▶ · Load state ◀
 Frame blending (these three for this session) · Reset game (press twice) · Quit to XMB. L1/R1 change
 the slot anywhere in it; the slot's thumbnail and the time it was saved (the console's time zone) show
 beside. ✕ chooses and ○ goes back (swapped on consoles set to confirm with ○).
+
+## Send to PS3: updating an installed game
+
+The app updates `/dev_hdd0/game/<title ID>/` over FTP only when that folder's `USRDIR/gbaforge.ini`
+names the same ROM (`rom_crc32`). It uploads every file as `<name>.gbaforge-new` first, then deletes
+each old file and renames the new one in (lv2 won't rename over a file). A transfer cut off before
+the swap leaves the game as it was (and the `.gbaforge-new` files are deleted when possible); the
+launcher ignores any that remain. `USRDIR/saves/` is never touched.

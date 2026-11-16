@@ -27,6 +27,7 @@ void ov_rect(overlay_t *o, int x, int y, int w, int h, uint32_t argb);
 int ov_text(overlay_t *o, int x, int y, const char *s, uint32_t argb, int scale);
 int ov_text_bold(overlay_t *o, int x, int y, const char *s, uint32_t argb, int scale);
 int ov_text_width(const char *s, int scale);
+int ov_text_width_bold(const char *s, int scale);	// (as ov_text_bold draws it)
 // word-wrapped into width w (a long word or CJK breaks between characters); returns the y below it
 int ov_text_wrap(overlay_t *o, int x, int y, int w, const char *s, uint32_t argb);
 #define OV_LINE 10		// units from one wrapped line to the next
