@@ -13,6 +13,7 @@ Stretch	Stræk
 Sharp	Skarp
 Smooth	Blød
 LCD grid	LCD-gitter
+CRT	CRT
 Paused	Pause
 Press again to reset	Tryk igen for at genstarte
 On	Til

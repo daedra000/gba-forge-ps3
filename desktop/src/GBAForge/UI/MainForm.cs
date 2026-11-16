@@ -70,7 +70,7 @@ public sealed partial class MainForm : Form
     readonly Label pic1Note = Theme.Text("", Theme.Small, Theme.Slate);
     readonly Label musicNote = Theme.Text("", Theme.Small, Theme.Slate);
     readonly Choice scale = new(L.T("Fit"), L.T("Integer"), L.T("Stretch"));
-    readonly Choice filter = new(L.T("Sharp"), L.T("Smooth"), L.T("LCD grid"));
+    readonly Choice filter = new(L.T("Sharp"), L.T("Smooth"), L.T("LCD grid"), L.T("CRT"));
     readonly Choice buttons = new("A = ✕   B = ○", "A = ○   B = ✕");
     readonly Choice resume = new(L.T("Ask"), L.T("Always"), L.T("Off"));
     readonly Choice rtc = new(L.T("Automatic"), L.T("On"), L.T("Off"));

@@ -60,7 +60,7 @@ public sealed class Settings
     public GameOptions DefaultOptions() => new()
     {
         Scale = Scale switch { "integer" => ScaleMode.Integer, "stretch" => ScaleMode.Stretch, _ => ScaleMode.Fit },
-        Filter = Filter switch { "smooth" => FilterMode.Smooth, "lcd" => FilterMode.Lcd, _ => FilterMode.Nearest },
+        Filter = Filter switch { "smooth" => FilterMode.Smooth, "lcd" => FilterMode.Lcd, "crt" => FilterMode.Crt, _ => FilterMode.Nearest },
         FrameBlend = FrameBlend,
         Layout = Layout == "nintendo" ? ButtonLayout.Nintendo : ButtonLayout.PlayStation,
         Resume = Resume switch { "always" => ResumeMode.Always, "off" => ResumeMode.Off, _ => ResumeMode.Ask },
@@ -69,7 +69,7 @@ public sealed class Settings
     public void RememberOptions(GameOptions o)
     {
         Scale = o.Scale switch { ScaleMode.Integer => "integer", ScaleMode.Stretch => "stretch", _ => "fit" };
-        Filter = o.Filter switch { FilterMode.Smooth => "smooth", FilterMode.Lcd => "lcd", _ => "nearest" };
+        Filter = o.Filter switch { FilterMode.Smooth => "smooth", FilterMode.Lcd => "lcd", FilterMode.Crt => "crt", _ => "nearest" };
         FrameBlend = o.FrameBlend;
         Layout = o.Layout == ButtonLayout.Nintendo ? "nintendo" : "ps";
         Resume = o.Resume switch { ResumeMode.Always => "always", ResumeMode.Off => "off", _ => "ask" };

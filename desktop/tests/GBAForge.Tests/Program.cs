@@ -415,6 +415,10 @@ Check(File.Exists(mres.OutputPath) && mres.Size > nres.Size, $"SND0.AT3 goes in 
     set.RememberOptions(new GameOptions { Scale = ScaleMode.Stretch, Filter = FilterMode.Lcd, FrameBlend = false, Layout = ButtonLayout.Nintendo });
     var back = System.Text.Json.JsonSerializer.Deserialize<Settings>(System.Text.Json.JsonSerializer.Serialize(set))!.DefaultOptions();
     Check(back.Scale == ScaleMode.Stretch && back.Filter == FilterMode.Lcd && !back.FrameBlend && back.Layout == ButtonLayout.Nintendo, "settings: default options survive a save and load");
+    set.RememberOptions(new GameOptions { Filter = FilterMode.Crt });
+    var crt = System.Text.Json.JsonSerializer.Deserialize<Settings>(System.Text.Json.JsonSerializer.Serialize(set))!.DefaultOptions();
+    Check(crt.Filter == FilterMode.Crt && GameConfig.Write("T", "GBAF00001", 1, "", new GameOptions { Filter = FilterMode.Crt }, "rom.gba").Contains("filter = crt\n"),
+        "settings: the CRT filter is remembered, and written as filter = crt");
     Check(new Settings().DefaultOptions().Scale == ScaleMode.Fit && new Settings().DefaultOptions().FrameBlend, "settings: first run defaults are fit and frame blending");
 }
 

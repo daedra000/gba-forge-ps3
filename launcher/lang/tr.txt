@@ -13,6 +13,7 @@ Stretch	Uzat
 Sharp	Keskin
 Smooth	Yumuşak
 LCD grid	LCD ızgarası
+CRT	CRT
 Paused	Duraklatıldı
 Press again to reset	Yeniden başlatmak için tekrar basın
 On	Açık

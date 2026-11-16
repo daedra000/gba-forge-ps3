@@ -58,6 +58,7 @@ Stretch	拉伸
 Sharp	锐利
 Smooth	平滑
 LCD grid	LCD 网格
+CRT	CRT
 Frame blending  ·  stops the flicker some games use for water and shadows	帧混合  ·  消除部分游戏在水面和阴影上使用的闪烁
 Build this game	生成此游戏
 Send to PS3	发送到 PS3

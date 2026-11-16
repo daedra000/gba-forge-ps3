@@ -14,6 +14,7 @@ Stretch	Esticar
 Sharp	Nítido
 Smooth	Suave
 LCD grid	Grade LCD
+CRT	CRT
 Paused	Pausado
 Press again to reset	Aperte de novo: reiniciar
 On	Sim

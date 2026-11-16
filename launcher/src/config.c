@@ -60,7 +60,7 @@ static int Handler(void *user, const char *section, const char *name, const char
 	parse_t *p = user;
 	config_t *c = p->c;
 	static const char *const scales[] = {"integer", "fit", "stretch", NULL};
-	static const char *const filters[] = {"nearest", "smooth", "lcd", NULL};
+	static const char *const filters[] = {"nearest", "smooth", "lcd", "crt", NULL};
 	static const char *const layouts[] = {"ps", "nintendo", NULL};
 	static const char *const bioses[] = {"auto", "hle", NULL};
 	static const char *const offon[] = {"off", "on", NULL};
@@ -132,7 +132,7 @@ int picture_read(const char *text, int scale, int filter, int blend, int pick[3]
 {
 	int s, f, b, ps, pf, pb;
 	if (!text || sscanf(text, "%d %d %d %d %d %d", &s, &f, &b, &ps, &pf, &pb) != 6) return 0;
-	if (s < 0 || s > 2 || f < 0 || f > 2 || b < 0 || b > 1) return 0;
+	if (s < 0 || s > 2 || f < 0 || f >= FILTER_COUNT || b < 0 || b > 1) return 0;
 	if (ps != scale || pf != filter || pb != blend) return 0;
 	pick[0] = s; pick[1] = f; pick[2] = b;
 	return 1;

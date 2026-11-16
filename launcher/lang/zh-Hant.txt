@@ -13,6 +13,7 @@ Stretch	拉伸
 Sharp	銳利
 Smooth	平滑
 LCD grid	LCD 網格
+CRT	CRT
 Paused	已暫停
 Press again to reset	再按一次重置
 On	開

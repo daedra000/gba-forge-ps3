@@ -59,6 +59,7 @@ Stretch	Estirar
 Sharp	Nítido
 Smooth	Suave
 LCD grid	Cuadrícula LCD
+CRT	CRT
 Frame blending  ·  stops the flicker some games use for water and shadows	Mezcla de fotogramas  ·  evita el parpadeo que algunos juegos usan para el agua y las sombras
 Build this game	Crear este juego
 Send to PS3	Enviar a PS3

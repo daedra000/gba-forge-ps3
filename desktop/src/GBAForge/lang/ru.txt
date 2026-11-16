@@ -59,6 +59,7 @@ Stretch	Растянуть
 Sharp	Чёткий
 Smooth	Сглаженный
 LCD grid	Сетка LCD
+CRT	ЭЛТ
 Frame blending  ·  stops the flicker some games use for water and shadows	Смешивание кадров  ·  убирает мерцание, которым некоторые игры рисуют воду и тени
 Build this game	Собрать эту игру
 Send to PS3	Отправить на PS3

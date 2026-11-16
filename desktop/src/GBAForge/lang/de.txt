@@ -58,6 +58,7 @@ Stretch	Strecken
 Sharp	Scharf
 Smooth	Weich
 LCD grid	LCD-Raster
+CRT	CRT
 Frame blending  ·  stops the flicker some games use for water and shadows	Bildüberblendung  ·  stoppt das Flimmern, das manche Spiele für Wasser und Schatten nutzen
 Build this game	Dieses Spiel erstellen
 Send to PS3	An PS3 senden

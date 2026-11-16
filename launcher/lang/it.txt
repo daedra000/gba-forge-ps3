@@ -13,6 +13,7 @@ Stretch	Allunga
 Sharp	Nitido
 Smooth	Morbido
 LCD grid	Griglia LCD
+CRT	CRT
 Paused	In pausa
 Press again to reset	Premi di nuovo per riavviare
 On	Attivo

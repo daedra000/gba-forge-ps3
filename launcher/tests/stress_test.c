@@ -73,7 +73,7 @@ static void Stress_Config(void)
 		config_t c;
 		config_defaults(&c);
 		parsed += config_parse(&c, text, err, sizeof(err));
-		if (c.scale < 0 || c.scale > 2 || c.filter < 0 || c.filter > 2 || c.layout < 0 || c.layout > 1 || strlen(c.title) >= sizeof(c.title) || strlen(c.rom) >= sizeof(c.rom)) {
+		if (c.scale < 0 || c.scale > 2 || c.filter < 0 || c.filter >= FILTER_COUNT || c.layout < 0 || c.layout > 1 || strlen(c.title) >= sizeof(c.title) || strlen(c.rom) >= sizeof(c.rom)) {
 			fails++;
 			printf("FAIL config: a value out of range after round %d\n", round);
 			return;
@@ -137,7 +137,7 @@ static void Stress_Menu(void)
 		menu_action_t a = menu_input(&m, b);
 		actions += a != MENU_NOTHING;
 		if (!m.open) menu_open(&m);
-		if (m.cursor < 0 || m.cursor >= 11 || m.slot < 0 || m.slot >= STATE_SLOTS || m.scale < 0 || m.scale > 2 || m.filter < 0 || m.filter > 2
+		if (m.cursor < 0 || m.cursor >= 11 || m.slot < 0 || m.slot >= STATE_SLOTS || m.scale < 0 || m.scale > 2 || m.filter < 0 || m.filter >= FILTER_COUNT
 			|| m.language < 0 || m.language > lang_choice_count || m.shades < 0 || m.shades > 3 || m.look < 0 || m.look > 1
 			|| (m.ff_speed != 0 && m.ff_speed != 2 && m.ff_speed != 3) || (m.ff_toggle & ~1)) bad++;
 		if (f % 20000 == 0) { m.colours = (f / 20000) % 3; m.gbc_ok = (f / 40000) & 1; if (!m.gbc_ok && m.shades == 3) m.shades = 0; }
@@ -254,7 +254,7 @@ static void Stress_Text(void)
 			m.slot = open;
 			m.reset_armed = open & 1;
 			m.circle_confirms = (open >> 1) & 1;
-			m.scale = open % 3; m.filter = (open / 3) % 3; m.blend = open & 1;
+			m.scale = open % 3; m.filter = (open / 3) % FILTER_COUNT; m.blend = open & 1;
 			slots[open].used = open & 1;
 			slots[open].saved = 1763300000ull + open * 86400;
 			char msg[96];

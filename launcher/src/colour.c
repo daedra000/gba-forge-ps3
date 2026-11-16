@@ -56,3 +56,29 @@ void colour_apply(const uint32_t *table, const uint32_t *in, uint32_t *out, int 
 		}
 	}
 }
+
+/*
+==================
+The CRT filter: a television's look, as a mask over the picture (darker only: the RSX draws the game
+through it, as it does the LCD grid). Each of the game's rows is a scanline, brightest along its middle
+and darker towards the gap to the next (a curve, not a hard line: the beam's spot is round); with fewer
+than 3 screen rows to a game's row the lines are left out (they'd beat against the screen's own). The
+corners fall off a little, as a tube's do. The game is smoothed under it (the phosphor's glow).
+==================
+*/
+uint8_t colour_crt(int x, int y, int w, int h, int rows)
+{
+	if (w <= 0 || h <= 0 || rows <= 0) return 255;
+	double scan = 1.0;
+	if (h >= rows * 3) {
+		double t = (y + 0.5) * rows / h;
+		t -= floor(t);								// 0..1 down one of the game's rows
+		double edge = fabs(2.0 * t - 1.0);			// 0 along its middle, 1 at its edges
+		scan = 1.0 - 0.42 * edge * edge;
+	}
+	double xn = (x + 0.5) * 2.0 / w - 1.0, yn = (y + 0.5) * 2.0 / h - 1.0;
+	double d = (xn * xn + yn * yn) / 2.0;			// 0 in the middle, 1 in the corners
+	double v = 1.0 - 0.22 * d * d;
+	double a = 255.0 * scan * v + 0.5;
+	return (uint8_t)(a > 255 ? 255 : a < 0 ? 0 : a);
+}

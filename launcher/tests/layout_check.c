@@ -12,6 +12,7 @@ screens draw is recorded with its box. text.c is included (not linked) for its f
 #include <stdarg.h>
 #include "overlay.h"
 #include "menu.h"
+#include "config.h"
 #include "statefile.h"
 
 typedef struct { int x0, y0, x1, y1, wrap; char s[200]; } box_t;
@@ -106,7 +107,7 @@ int main(int argc, char **argv)
 			menu_t m = {0}; m.circle_confirms = circle;
 			const char *titles[] = {"Pocket Hero Adventure", "The Legend of a Very Long Game Title Indeed Deluxe"};
 			// every value of every option, each item picked, both slots, reset armed, a message
-			for (int t = 0; t < 2; t++) for (int sc = 0; sc < 3; sc++) for (int fi = 0; fi < 3; fi++) for (int bl = 0; bl < 2; bl++)
+			for (int t = 0; t < 2; t++) for (int sc = 0; sc < 3; sc++) for (int fi = 0; fi < FILTER_COUNT; fi++) for (int bl = 0; bl < 2; bl++)
 			for (int slot = 0; slot < 2; slot++) for (int arm = 0; arm < 2; arm++) for (int msg = 0; msg < 2; msg++) {
 				m.languages_ok = 1;
 				m.scale = sc; m.filter = fi; m.blend = bl; m.slot = slot; m.reset_armed = arm; m.cursor = arm ? 9 : 3;

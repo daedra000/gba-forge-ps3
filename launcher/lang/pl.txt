@@ -13,6 +13,7 @@ Stretch	Rozciągnięte
 Sharp	Ostry
 Smooth	Gładki
 LCD grid	Siatka LCD
+CRT	CRT
 Paused	Pauza
 Press again to reset	Naciśnij ponownie, aby zrestartować
 On	Wł.

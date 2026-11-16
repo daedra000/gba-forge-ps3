@@ -22,4 +22,9 @@ void colour_lcd_table(uint32_t *table, int gbc);
 // a w x h picture through the table (0x00BBGGRR in and out, stride pixels a row)
 void colour_apply(const uint32_t *table, const uint32_t *in, uint32_t *out, int w, int h, int stride);
 
+// the CRT filter's light at a point of the picture on screen (0..255: how much of the game's colour
+// shows there): scanlines, dark between the game's rows (rows: its picture's height, 160 or 144),
+// and the tube's corners a little dimmer. (x, y) in a w x h picture
+uint8_t colour_crt(int x, int y, int w, int h, int rows);
+
 #endif

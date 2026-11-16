@@ -58,6 +58,7 @@ Stretch	引き伸ばし
 Sharp	シャープ
 Smooth	スムーズ
 LCD grid	液晶グリッド
+CRT	ブラウン管
 Frame blending  ·  stops the flicker some games use for water and shadows	フレームブレンド  ·  水や影の表現で一部のゲームが使うちらつきを抑えます
 Build this game	このゲームを作成
 Send to PS3	PS3 に送信

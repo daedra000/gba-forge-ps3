@@ -14,6 +14,7 @@ Stretch	Estirar
 Sharp	Nítido
 Smooth	Suave
 LCD grid	Cuadrícula LCD
+CRT	CRT
 Paused	En pausa
 Press again to reset	Pulsa de nuevo: reiniciar
 On	Sí

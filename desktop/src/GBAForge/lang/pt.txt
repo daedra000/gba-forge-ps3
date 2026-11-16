@@ -59,6 +59,7 @@ Stretch	Esticar
 Sharp	Nítido
 Smooth	Suave
 LCD grid	Grade LCD
+CRT	CRT
 Frame blending  ·  stops the flicker some games use for water and shadows	Mesclagem de quadros  ·  acaba com a cintilação que alguns jogos usam para água e sombras
 Build this game	Criar este jogo
 Send to PS3	Enviar ao PS3

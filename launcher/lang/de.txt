@@ -13,6 +13,7 @@ Stretch	Strecken
 Sharp	Scharf
 Smooth	Weich
 LCD grid	LCD-Raster
+CRT	CRT
 Paused	Pausiert
 Press again to reset	Erneut drücken für Neustart
 On	An

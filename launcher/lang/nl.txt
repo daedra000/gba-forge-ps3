@@ -13,6 +13,7 @@ Stretch	Uitrekken
 Sharp	Scherp
 Smooth	Zacht
 LCD grid	LCD-raster
+CRT	CRT
 Paused	Gepauzeerd
 Press again to reset	Druk nogmaals om te resetten
 On	Aan

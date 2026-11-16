@@ -73,6 +73,25 @@ static void Test_Config(void)
 	CHECK(!strcmp(c.title_id, "GBAF04121") && c.have_crc && c.rom_crc32 == 0x9A3F11C2, "config: id and crc");
 	CHECK(c.scale == SCALE_FIT && c.filter == FILTER_LCD && c.layout == LAYOUT_NINTENDO && c.bios == BIOS_HLE, "config: options, any case");
 	CHECK(!strcmp(c.rom, "rom.gba"), "config: rom defaults to rom.gba");
+	{
+		config_t k;
+		config_defaults(&k);
+		CHECK(config_parse(&k, "[gbaforge]\nformat = 1\n[game]\ntitle = T\ntitle_id = GBAF04121\n[video]\nfilter = CRT\n", err, sizeof(err)) && k.filter == FILTER_CRT,
+			"config: filter = crt (%s)", err);
+		char t[64];
+		int pick[3] = {SCALE_FIT, FILTER_CRT, 1}, got[3] = {-1, -1, -1};
+		CHECK(picture_write(t, sizeof(t), pick, SCALE_FIT, FILTER_NEAREST, 1) > 0 && picture_read(t, SCALE_FIT, FILTER_NEAREST, 1, got) && got[1] == FILTER_CRT,
+			"picture: CRT picked in the menu is kept");
+	}
+	{
+		// the CRT mask at 1080p, a GBA's 160 rows at 6 screen rows each (integer): bright along each row's
+		// middle, darker at the gap, the corners a little dimmer, never black; too few screen rows: no lines
+		int w = 1440, h = 960, mid = colour_crt(w / 2, 6 * 40 + 2, w, h, 160), gap = colour_crt(w / 2, 6 * 40, w, h, 160);
+		int corner = colour_crt(0, 2, w, h, 160), edge = colour_crt(0, h / 2 + 2, w, h, 160);
+		int flat0 = colour_crt(w / 2, 0, w, 320, 160), flat1 = colour_crt(w / 2, 1, w, 320, 160);
+		CHECK(mid >= 245 && gap < mid - 50 && gap > 120 && corner < mid - 30 && corner > 100 && edge > corner && abs(flat0 - flat1) <= 2,
+			"crt: scanlines (middle %d, gap %d), the corners dimmer (%d, an edge %d), none at 2 rows a line (%d %d)", mid, gap, corner, edge, flat0, flat1);
+	}
 	CHECK(c.frame_blend == 1, "config: frame blending on by default");
 	config_defaults(&c);
 	CHECK(config_parse(&c, "[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\n[video]\nframe_blend = OFF\n", err, sizeof(err)) && c.frame_blend == 0, "config: frame_blend = off");

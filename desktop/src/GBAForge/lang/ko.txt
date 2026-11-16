@@ -58,6 +58,7 @@ Stretch	늘이기
 Sharp	선명하게
 Smooth	부드럽게
 LCD grid	LCD 격자
+CRT	CRT
 Frame blending  ·  stops the flicker some games use for water and shadows	프레임 블렌딩  ·  일부 게임이 물과 그림자 표현에 쓰는 깜빡임을 없앱니다
 Build this game	이 게임 빌드
 Send to PS3	PS3로 보내기

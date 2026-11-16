@@ -14,6 +14,7 @@ Stretch	Regang
 Sharp	Tajam
 Smooth	Halus
 LCD grid	Grid LCD
+CRT	CRT
 Paused	Dijeda
 Press again to reset	Tekan lagi untuk mulai ulang
 On	Aktif

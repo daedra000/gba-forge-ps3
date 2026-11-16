@@ -58,6 +58,7 @@ Stretch	Rozciągnięte
 Sharp	Ostry
 Smooth	Gładki
 LCD grid	Siatka LCD
+CRT	CRT
 Frame blending  ·  stops the flicker some games use for water and shadows	Mieszanie klatek  ·  usuwa migotanie, którego niektóre gry używają do wody i cieni
 Build this game	Zbuduj tę grę
 Send to PS3	Wyślij na PS3

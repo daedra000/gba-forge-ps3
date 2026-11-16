@@ -14,6 +14,7 @@ Stretch	تمديد
 Sharp	حاد
 Smooth	ناعم
 LCD grid	شبكة LCD
+CRT	CRT
 Paused	إيقاف مؤقت
 Press again to reset	اضغط مرة أخرى لإعادة التشغيل
 On	تشغيل

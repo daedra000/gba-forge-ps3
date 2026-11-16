@@ -13,6 +13,7 @@ Stretch	늘이기
 Sharp	선명하게
 Smooth	부드럽게
 LCD grid	LCD 격자
+CRT	CRT
 Paused	일시 정지
 Press again to reset	한 번 더 누르면 리셋합니다
 On	켜기

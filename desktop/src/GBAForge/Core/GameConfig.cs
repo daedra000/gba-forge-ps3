@@ -5,7 +5,7 @@ using System.Text;
 namespace GBAForge.Core;
 
 public enum ScaleMode { Integer, Fit, Stretch }
-public enum FilterMode { Nearest, Smooth, Lcd }
+public enum FilterMode { Nearest, Smooth, Lcd, Crt }
 public enum ButtonLayout { PlayStation, Nintendo }
 /// <summary>A GBA cartridge's save chip, where mGBA's detection gets it wrong (a ROM hack it doesn't know).</summary>
 public enum SaveType { Auto, Sram, Eeprom, Eeprom512, Flash512, Flash1M }
@@ -49,7 +49,7 @@ public static class GameConfig
         if (!string.IsNullOrEmpty(gameCode)) sb.Append($"game_code = {gameCode}\n");
         sb.Append("\n[video]\n");
         sb.Append($"scale = {o.Scale switch { ScaleMode.Integer => "integer", ScaleMode.Stretch => "stretch", _ => "fit" }}\n");
-        sb.Append($"filter = {o.Filter switch { FilterMode.Smooth => "smooth", FilterMode.Lcd => "lcd", _ => "nearest" }}\n");
+        sb.Append($"filter = {o.Filter switch { FilterMode.Smooth => "smooth", FilterMode.Lcd => "lcd", FilterMode.Crt => "crt", _ => "nearest" }}\n");
         sb.Append($"frame_blend = {(o.FrameBlend ? "on" : "off")}\n");
         sb.Append("\n[input]\n");
         sb.Append($"layout = {(o.Layout == ButtonLayout.Nintendo ? "nintendo" : "ps")}\n");

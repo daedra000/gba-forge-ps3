@@ -59,6 +59,7 @@ Stretch	Regang
 Sharp	Tajam
 Smooth	Halus
 LCD grid	Grid LCD
+CRT	CRT
 Frame blending  ·  stops the flicker some games use for water and shadows	Pencampuran frame  ·  menghilangkan kedipan yang dipakai beberapa game untuk air dan bayangan
 Build this game	Buat game ini
 Send to PS3	Kirim ke PS3

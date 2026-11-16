@@ -856,7 +856,7 @@ static void Menu_Frame(uint32_t buttons, double fps, double ms)
 	}
 	if (menu.open) {
 		char now[128];
-		snprintf(now, sizeof(now), "%d %d %d %d %d %d %d %d %s %.0f %s", menu.cursor, menu.slot, menu.reset_armed, menu.scale * 9 + menu.filter * 3 + menu.blend,
+		snprintf(now, sizeof(now), "%d %d %d %d %d %d %d %d %s %.0f %s", menu.cursor, menu.slot, menu.reset_armed, menu.scale * 16 + menu.filter * 2 + menu.blend,
 			menu.shades * 2 + menu.look, menu.ff_speed * 2 + menu.ff_toggle, slots[menu.slot].used, (int)slots[menu.slot].saved, menu.msg, fps * 10, lang_code(0));
 		if (strcmp(now, menu_last) || !ov.visible) { menu_draw(&menu, &ov, cfg.title, slots, tz_seconds, fps, ms); snprintf(menu_last, sizeof(menu_last), "%s", now); }
 	}

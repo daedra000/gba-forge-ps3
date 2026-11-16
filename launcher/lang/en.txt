@@ -34,6 +34,7 @@ Stretch	Stretch
 Sharp	Sharp
 Smooth	Smooth
 LCD grid	LCD grid
+CRT	CRT
 Grey	Grey
 Green	Green
 Pocket	Pocket

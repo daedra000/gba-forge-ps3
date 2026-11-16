@@ -58,6 +58,7 @@ Stretch	Stræk
 Sharp	Skarp
 Smooth	Blød
 LCD grid	LCD-gitter
+CRT	CRT
 Frame blending  ·  stops the flicker some games use for water and shadows	Billedblanding  ·  stopper det flimmer, nogle spil bruger til vand og skygger
 Build this game	Byg dette spil
 Send to PS3	Send til PS3

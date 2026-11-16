@@ -59,6 +59,7 @@ Stretch	Étiré
 Sharp	Net
 Smooth	Lissé
 LCD grid	Grille LCD
+CRT	CRT
 Frame blending  ·  stops the flicker some games use for water and shadows	Fusion d'images  ·  supprime le scintillement que certains jeux utilisent pour l'eau et les ombres
 Build this game	Créer ce jeu
 Send to PS3	Envoyer sur PS3

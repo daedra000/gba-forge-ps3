@@ -13,6 +13,7 @@ Stretch	引き伸ばし
 Sharp	シャープ
 Smooth	スムーズ
 LCD grid	液晶グリッド
+CRT	ブラウン管
 Paused	ポーズ中
 Press again to reset	もう一度押すとリセットします
 On	オン

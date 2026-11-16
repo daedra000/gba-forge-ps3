@@ -34,7 +34,7 @@ Version 0.5.0 (the Windows app and the PS3 launcher).
   backup offered back if the save goes missing or gets damaged.
 - Pause menu (L2 tap, R3, or Start + Select):
   - nine save state slots with thumbnails;
-  - picture size and filter, frame blending;
+  - picture size, filter (sharp, smooth, LCD grid, CRT) and frame blending;
   - Colours: Game Boy shades (grey, green, Pocket, or a Game Boy Color's own colours where it has some),
     or Vivid / Original for GBA and GBC games, Original being the handheld LCD's look;
   - fast-forward (×2, ×3, Max; held or toggled with R2);

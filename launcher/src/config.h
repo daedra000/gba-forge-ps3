@@ -9,7 +9,7 @@ config.h: USRDIR/gbaforge.ini (docs/INTERFACE.md, format 1).
 #define CONFIG_FORMAT 1
 
 enum { SCALE_INTEGER, SCALE_FIT, SCALE_STRETCH };
-enum { FILTER_NEAREST, FILTER_SMOOTH, FILTER_LCD };
+enum { FILTER_NEAREST, FILTER_SMOOTH, FILTER_LCD, FILTER_CRT, FILTER_COUNT };
 enum { LAYOUT_PS, LAYOUT_NINTENDO };
 enum { BIOS_AUTO, BIOS_HLE };
 // [emu] save_type, rtc: a GBA game's cartridge as mGBA should take it, where its own detection gets it wrong

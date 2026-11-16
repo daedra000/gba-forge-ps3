@@ -183,7 +183,7 @@ public sealed partial class MainForm
     readonly Toggle autoSend = new(L.T("Send to the PS3 right after building"));
     readonly Toggle removePkg = new(L.T("Remove the uploaded PKG from the PS3 after it's installed"));
     readonly Choice defScale = new(L.T("Fit"), L.T("Integer"), L.T("Stretch"));
-    readonly Choice defFilter = new(L.T("Sharp"), L.T("Smooth"), L.T("LCD grid"));
+    readonly Choice defFilter = new(L.T("Sharp"), L.T("Smooth"), L.T("LCD grid"), L.T("CRT"));
     readonly Choice defButtons = new("A = ✕   B = ○", "A = ○   B = ✕");		// (symbols: the same in every language)
     readonly Toggle defBlend = new(L.T("Frame blending"));
     readonly Choice defResume = new(L.T("Ask"), L.T("Always"), L.T("Off"));

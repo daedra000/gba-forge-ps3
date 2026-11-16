@@ -58,6 +58,7 @@ Stretch	Uitrekken
 Sharp	Scherp
 Smooth	Zacht
 LCD grid	LCD-raster
+CRT	CRT
 Frame blending  ·  stops the flicker some games use for water and shadows	Frames mengen  ·  stopt het flikkeren dat sommige games voor water en schaduwen gebruiken
 Build this game	Deze game maken
 Send to PS3	Naar PS3 sturen

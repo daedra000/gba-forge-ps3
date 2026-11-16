@@ -1,6 +1,6 @@
 /*
 video_ps3.c: the screen. The GBA's 240x160 picture, scaled (integer / fit / stretch) and
-filtered (sharp / smooth / LCD grid), with the overlay (text) over it.
+filtered (sharp / smooth / LCD grid / CRT), with the overlay (text) over it.
 
 The RSX part is PS3 World's (dsTester's video_ps3.c, kept as it was proven on hardware):
   - framebuffers on 1 MB boundaries (the XMB's screenshot froze the console with 64-byte
@@ -14,7 +14,8 @@ The RSX part is PS3 World's (dsTester's video_ps3.c, kept as it was proven on ha
     CPU instead (hold R1 while it starts to try the RSX again, L1 for the CPU this time);
   - on the way out, the flip handler goes first.
 The game is one textured quad (the UI shaders: colour = tex0 * colour, alpha * tex1.alpha
-over black): the LCD grid is a mask in tex1, darkening each GBA pixel's last row and column.
+over black): the LCD grid is a mask in tex1, darkening each GBA pixel's last row and column; the
+CRT filter is one too (colour_crt: scanlines and the tube's corners), over the game smoothed.
 If the RSX can't be used, the CPU scales the picture into the framebuffer (sharp only).
 
 Compiled -O1 -fno-inline (PSL1GHT's syscall stubs), -mstrict-align -fno-store-merging:
@@ -38,6 +39,7 @@ GCC 13 merges float stores into 8-byte ones, which fault on RSX memory (ps3gba's
 #include "../config.h"
 #include "../emu.h"
 #include "../overlay.h"
+#include "../colour.h"
 #include "../pad/pad.h"
 #include "ps3.h"
 #include "shaders_ui.h"
@@ -794,15 +796,20 @@ static void Layout(void)
 	// if it doesn't in time, the old one is kept (not drawn with) rather than written over)
 	int mask_free = !(gpu_mode && ready && tex_mask.px) || Fence_Done();
 	if (!mask_free) plat_log("video: the RSX hasn't finished with the LCD grid: it's kept, sharp instead");
-	if (gpu_mode && filter_mode == FILTER_LCD && !sd_smooth && mask_free) {
+	int masked = filter_mode == FILTER_LCD || filter_mode == FILTER_CRT;
+	if (gpu_mode && masked && !sd_smooth && mask_free) {
 		if (tex_mask.px) gpu_tex_free(&tex_mask);
 		if (gpu_tex_alloc(&tex_mask, dst_w, dst_h)) {
 			for (int y = 0; y < dst_h; y++) {
 				u32 *row = (u32 *)((u8 *)tex_mask.px + y * tex_mask.pitch);
 				int ey = (y + 1) * game_h / dst_h != y * game_h / dst_h;
 				for (int x = 0; x < dst_w; x++) {
-					int ex = (x + 1) * game_w / dst_w != x * game_w / dst_w;
-					u32 a = ex && ey ? 0x90 : ex || ey ? 0xb4 : 0xff;
+					u32 a;
+					if (filter_mode == FILTER_CRT) a = colour_crt(x, y, dst_w, dst_h, game_h);
+					else {
+						int ex = (x + 1) * game_w / dst_w != x * game_w / dst_w;
+						a = ex && ey ? 0x90 : ex || ey ? 0xb4 : 0xff;
+					}
 					row[x] = (a << 24) | 0xffffff;
 				}
 			}
@@ -810,12 +817,12 @@ static void Layout(void)
 			mask_ok = 1;
 			__sync_synchronize();
 		} else {
-			plat_log("video: no RSX memory for the LCD grid (%dx%d): sharp instead", dst_w, dst_h);
+			plat_log("video: no RSX memory for the %s mask (%dx%d): without it", filter_mode == FILTER_CRT ? "CRT" : "LCD grid", dst_w, dst_h);
 		}
 	}
 	plat_log("video: picture %dx%d at %d,%d (%s, %s)", dst_w, dst_h, dst_x, dst_y,
 		mode == SCALE_INTEGER ? "integer" : mode == SCALE_FIT ? "fit" : "stretch",
-		filter_mode == FILTER_SMOOTH && gpu_mode ? "smooth" : mask_ok ? "LCD grid" : "sharp");
+		mask_ok ? (filter_mode == FILTER_CRT ? "CRT" : "LCD grid") : (filter_mode == FILTER_SMOOTH || filter_mode == FILTER_CRT) && gpu_mode ? "smooth" : "sharp");
 }
 
 void video_set_mode(int scale, int filter)
@@ -947,7 +954,7 @@ static void Gpu_Frame(const uint32_t *src, overlay_t *ov)
 			d[x] = 0xff000000 | ((c & 0xff) << 16) | (c & 0xff00) | ((c >> 16) & 0xff);
 		}
 	}
-	tex_game.nearest = filter_mode != FILTER_SMOOTH && !sd_smooth;
+	tex_game.nearest = filter_mode != FILTER_SMOOTH && filter_mode != FILTER_CRT && !sd_smooth;		// (CRT: the phosphor's glow)
 	int show_ov = ov && ov->visible;
 	if (show_ov && ov->changed) {
 		// only the rows that changed (a whole 1280x720 copy into RSX memory costs a vsync)

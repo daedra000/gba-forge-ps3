@@ -88,7 +88,8 @@ game_code = AXYE                    # optional, informational (ROM header 0xAC; 
 
 [video]
 scale  = fit                    # integer | fit (full height, 3:2) | stretch (whole screen)   default fit
-filter = nearest                # nearest | smooth | lcd           default nearest
+filter = nearest                # nearest | smooth | lcd | crt     default nearest
+                                #   (crt: scanlines and dimmer corners over the game smoothed; on SD output, smooth)
 frame_blend = on                # on | off: each frame mixed with the one before (stops flicker-transparency)   default on
 
 [input]

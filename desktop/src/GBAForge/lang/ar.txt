@@ -59,6 +59,7 @@ Stretch	تمديد
 Sharp	حاد
 Smooth	ناعم
 LCD grid	شبكة LCD
+CRT	CRT
 Frame blending  ·  stops the flicker some games use for water and shadows	مزج الإطارات  ·  يمنع الوميض الذي تستخدمه بعض الألعاب للماء والظلال
 Build this game	بناء هذه اللعبة
 Send to PS3	إرسال إلى PS3

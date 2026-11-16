@@ -34,7 +34,7 @@ static const char *const labels[IT_COUNT] = {
 };
 #define ITEM_H 11		// units from one item to the next (eleven of them above the bottom line)
 static const char *const scales[] = {N_("Integer"), N_("Fit"), N_("Stretch")};
-static const char *const filters[] = {N_("Sharp"), N_("Smooth"), N_("LCD grid")};
+static const char *const filters[] = {N_("Sharp"), N_("Smooth"), N_("LCD grid"), N_("CRT")};
 static const char *const shade_names[] = {N_("Grey"), N_("Green"), N_("Pocket")};
 static const char *const look_names[] = {N_("Vivid"), N_("Original")};
 
@@ -124,7 +124,7 @@ menu_action_t menu_input(menu_t *m, uint32_t held)
 		if (step || (pressed & ok)) { m->scale = (m->scale + 3 + (step ? step : 1)) % 3; return MENU_DISPLAY; }
 		break;
 	case IT_FILTER:
-		if (step || (pressed & ok)) { m->filter = (m->filter + 3 + (step ? step : 1)) % 3; return MENU_DISPLAY; }
+		if (step || (pressed & ok)) { m->filter = (m->filter + FILTER_COUNT + (step ? step : 1)) % FILTER_COUNT; return MENU_DISPLAY; }
 		break;
 	case IT_BLEND:
 		if (step || (pressed & ok)) { m->blend = !m->blend; return MENU_DISPLAY; }
@@ -288,7 +288,7 @@ void menu_draw(const menu_t *m, overlay_t *ov, const char *title, const slot_inf
 		const char *v = NULL;
 		if (i == IT_SAVE || i == IT_LOAD) { snprintf(s, sizeof(s), "< %d >", m->slot + 1); v = s; }
 		if (i == IT_PICTURE) v = tr(scales[m->scale % 3]);
-		if (i == IT_FILTER) v = tr(filters[m->filter % 3]);
+		if (i == IT_FILTER) v = tr(filters[m->filter % FILTER_COUNT]);
 		if (i == IT_BLEND) v = m->blend ? tr("On") : tr("Off");
 		if (i == IT_COLOURS) v = m->colours == COLOURS_SGB ? "Super Game Boy" : m->colours == COLOURS_SHADES ? (m->shades == SHADES_GBC ? tr("Game Boy Color") : tr(shade_names[m->shades % 3])) : tr(look_names[m->look % 2]);
 		if (i == IT_FASTFWD) {

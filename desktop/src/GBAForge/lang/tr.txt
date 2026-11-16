@@ -58,6 +58,7 @@ Stretch	Uzat
 Sharp	Keskin
 Smooth	Yumuşak
 LCD grid	LCD ızgarası
+CRT	CRT
 Frame blending  ·  stops the flicker some games use for water and shadows	Kare harmanlama  ·  bazı oyunların su ve gölgeler için kullandığı titremeyi durdurur
 Build this game	Bu oyunu oluştur
 Send to PS3	PS3'e gönder
