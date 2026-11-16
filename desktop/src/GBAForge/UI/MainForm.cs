@@ -31,7 +31,7 @@ public sealed partial class MainForm : Form
     double pillProgress = -1;
     readonly Label headline = Theme.Text(L.T("Games"), Theme.H1, Theme.Ink);
     readonly Label lead = Theme.Text("", Theme.Body, Theme.Slate);
-    readonly Btn addButton = new(L.T("Add games…"));
+    readonly Btn addButton = new(L.T("Add games…"), Btn.Kind.Normal, small: true);
     readonly Btn buildAll = new(L.T("Build all"), Btn.Kind.Primary);
     readonly Btn sendAll = new(L.T("Send all to PS3"));
     readonly Btn cancel = new(L.T("Cancel"), Btn.Kind.Danger) { Visible = false };		// (while a build or send runs)
@@ -413,8 +413,10 @@ public sealed partial class MainForm : Form
         hero.Controls.Add(lead);
         var acts = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, BackColor = Color.Transparent };
         buildAll.Margin = new Padding(0);
+        var open = new Btn(L.T("Open PKG folder"));
+        open.Click += (_, _) => OpenFolder(output.Box.Text);
         acts.Controls.Add(cancel);
-        acts.Controls.Add(addButton);
+        acts.Controls.Add(open);
         acts.Controls.Add(sendAll);
         acts.Controls.Add(buildAll);
         hero.Controls.Add(acts);
@@ -475,8 +477,6 @@ public sealed partial class MainForm : Form
         col.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(150)));
 
         var acts = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, BackColor = Theme.Page };
-        var open = new Btn(L.T("Open PKG folder"), Btn.Kind.Ghost, small: true);
-        open.Click += (_, _) => OpenFolder(output.Box.Text);
         var clear = new Btn(L.T("Clear"), Btn.Kind.Ghost, small: true);
         clear.Margin = new Padding(0);
         clear.Click += (_, _) =>
@@ -490,7 +490,7 @@ public sealed partial class MainForm : Form
             Pick(null);
             Refresh_();
         };
-        acts.Controls.Add(open);
+        acts.Controls.Add(addButton);
         acts.Controls.Add(clear);
         col.Controls.Add(SecHead(L.T("Your games"), countLabel, acts), 0, 0);
 
