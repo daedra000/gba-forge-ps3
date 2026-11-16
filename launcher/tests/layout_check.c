@@ -1,0 +1,182 @@
+/*
+layout_check.c: every overlay screen (the pause menu in all its states, the prompts, the notes,
+the error screen) drawn in every language, both confirm buttons. Fails on text that's cut short
+with an ellipsis, outside its panel or the screen, overlapping other text, or without a glyph.
+  sh launcher/tests/run_host_tests.sh      (CONSOLE_FONTS=dir/: CJK fonts standing in for /dev_flash)
+  OUT=dir: the screens as .raw too (1280x720 0xAARRGGBB)
+
+Built with -Wl,--wrap=ov_text,--wrap=ov_text_bold,--wrap=ov_text_wrap: each piece of text the
+screens draw is recorded with its box. text.c is included (not linked) for its face lookup.
+*/
+#include "text.c"
+#include <stdarg.h>
+#include "overlay.h"
+#include "menu.h"
+#include "statefile.h"
+
+typedef struct { int x0, y0, x1, y1, wrap; char s[200]; } box_t;
+static box_t boxes[64]; static int nb;
+static int bx0, by0, bx1, by1;		// the panel text must stay in
+static char screen[80];
+static int issues;
+static const char *L;
+static FILE *rep;
+
+int __real_ov_text(overlay_t *, int, int, const char *, uint32_t, int);
+int __real_ov_text_bold(overlay_t *, int, int, const char *, uint32_t, int);
+int __real_ov_text_wrap(overlay_t *, int, int, int, const char *, uint32_t);
+static void Add(int x0, int y0, int x1, int y1, int wrap, const char *s)
+{ if (nb < 64) { box_t *b = &boxes[nb++]; b->x0 = x0; b->y0 = y0; b->x1 = x1; b->y1 = y1; b->wrap = wrap; snprintf(b->s, sizeof b->s, "%s", s); } }
+int __wrap_ov_text(overlay_t *o, int x, int y, const char *s, uint32_t c, int sc)
+{ int r = __real_ov_text(o, x, y, s, c, sc); Add(x, y, r, y + (sc > 1 ? 15 : 8), 0, s); return r; }
+int __wrap_ov_text_bold(overlay_t *o, int x, int y, const char *s, uint32_t c, int sc)
+{ int r = __real_ov_text_bold(o, x, y, s, c, sc); Add(x, y, r, y + (sc > 1 ? 15 : 8), 0, s); return r; }
+int __wrap_ov_text_wrap(overlay_t *o, int x, int y, int w, const char *s, uint32_t c)
+{
+	int r = __real_ov_text_wrap(o, x, y, w, s, c);
+	// the widest line it drew: re-measured the same way
+	Add(x, y, x + w, r - 2, 1, s); return r;
+}
+
+static void Issue(const char *fmt, ...)
+{
+	char m[400]; va_list a; va_start(a, fmt); vsnprintf(m, sizeof m, fmt, a); va_end(a);
+	if (issues < 200) fprintf(rep, "FAIL %s %s: %s\n", L, screen, m);
+	issues++;
+}
+
+static void Begin(const char *name, int x0, int y0, int x1, int y1) { nb = 0; snprintf(screen, sizeof screen, "%s", name); bx0 = x0; by0 = y0; bx1 = x1; by1 = y1; }
+static void End(void)
+{
+	for (int i = 0; i < nb; i++) {
+		box_t *b = &boxes[i];
+		if (strstr(b->s, "\xe2\x80\xa6") || (!text_ok() && strstr(b->s, "..."))) Issue("cut: \"%s\"", b->s);
+		if (b->x0 < bx0 || b->x1 > bx1 || b->y0 < by0 || b->y1 > by1)
+			Issue("outside its panel (x %d..%d, y %d..%d; panel x %d..%d, y %d..%d): \"%s\"", b->x0, b->x1, b->y0, b->y1, bx0, bx1, by0, by1, b->s);
+		for (int j = i + 1; j < nb; j++) {
+			box_t *c = &boxes[j];
+			if (b->x0 < c->x1 && c->x0 < b->x1 && b->y0 < c->y1 && c->y0 < b->y1)
+				Issue("overlaps: \"%s\" and \"%s\"", b->s, c->s);
+		}
+	}
+}
+
+static overlay_t ov;
+static void Save(const char *name)
+{
+	if (!getenv("OUT")) return;
+	char p[300]; snprintf(p, sizeof p, "%s/%s_%s.raw", getenv("OUT"), name, L);
+	FILE *f = fopen(p, "wb"); if (f) { fwrite(ov.px, 4, OV_W * OV_H, f); fclose(f); }
+}
+
+static void Glyphs(void)
+{
+	// every translated string (and the button symbols, the ellipsis) has its glyphs in some face
+	extern const lang_data_t lang_data[]; extern const int lang_data_count;
+	int cjk = 0, g0;
+	Face_For(0, 0x3042, &g0); cjk = g0 != 0;		// (the Japanese font loaded: CONSOLE_FONTS)
+	const char *extra[] = { "\xe2\x9c\x95\xe2\x97\x8b\xe2\x80\xa6<>0123456789:-. fps ms" };
+	for (int k = 0; k < lang_data_count; k++) if (!strcmp(lang_data[k].code, L))
+		for (int i = 0; i <= lang_data[k].count; i++) {
+			const char *s = i < lang_data[k].count ? lang_data[k].pairs[i * 2 + 1] : extra[0];
+			for (int bold = 0; bold < 2; bold++) {
+				const char *p = s;
+				while (*p) {
+					uint32_t cp = Utf8_Next(&p); int g;
+					if (cp == ' ' || cp == '\n') continue;
+					if (cp >= 0x2e80 && !cjk) continue;		// (no console fonts here: the CJK can't be checked)
+					face_t *f = Face_For(bold, cp, &g);
+					if (!f || !g) Issue("no glyph for U+%04X%s in \"%s\"", cp, bold ? " (bold)" : "", s);
+				}
+			}
+		}
+}
+
+int main(int argc, char **argv)
+{
+	rep = stdout;
+	if (!text_init(argc > 1 ? argv[1] : "fonts")) { printf("FAIL layout: no fonts in %s\n", argc > 1 ? argv[1] : "fonts"); return 1; }
+	static const char *langs[] = {"en","de","fr","es","it","nl","pt","pl","ru","tr","da","id","ar","ja","ko","zh"};
+	static slot_info_t sl[STATE_SLOTS];
+	sl[0].used = 1; sl[0].saved = 1763300000;
+	for (int li = 0; li < 16; li++) {
+		L = langs[li]; lang_set(L);
+		if (text_bundled()) Glyphs();
+		for (int circle = 0; circle < 2; circle++) {
+			menu_t m = {0}; m.circle_confirms = circle;
+			const char *titles[] = {"Pocket Hero Adventure", "The Legend of a Very Long Game Title Indeed Deluxe"};
+			// every value of every option, each item picked, both slots, reset armed, a message
+			for (int t = 0; t < 2; t++) for (int sc = 0; sc < 3; sc++) for (int fi = 0; fi < 3; fi++) for (int bl = 0; bl < 2; bl++)
+			for (int slot = 0; slot < 2; slot++) for (int arm = 0; arm < 2; arm++) for (int msg = 0; msg < 2; msg++) {
+				m.scale = sc; m.filter = fi; m.blend = bl; m.slot = slot; m.reset_armed = arm; m.cursor = arm ? 6 : 3;
+				m.msg[0] = 0; if (msg) menu_message(&m, tr("Couldn't save the state"), 0);
+				Begin("menu", 22, 14, 298, 166);
+				menu_draw(&m, &ov, titles[t], sl, 0, 59.9, 13.2);
+				// (a long title is meant to be cut)
+				for (int i = 0; i < nb; i++) if (t == 1 && strstr(boxes[i].s, "The Legend")) boxes[i].s[0] = 0;
+				End();
+				if (!t && !sc && !fi && !bl && !slot && !msg && !circle) Save(arm ? "menu_arm" : "menu");
+			}
+			static uint32_t thumb[THUMB_W * THUMB_H];
+			char left[120], backup[120];
+			snprintf(left, sizeof left, tr("Left on %s."), "2026-11-16 14:32");
+			snprintf(backup, sizeof backup, tr("A backup from %s is there."), "2026-11-16 14:32");
+			Begin("prompt-continue", 32, 24, 288, 156);
+			menu_draw_prompt(&ov, tr("Continue where you left off?"), left, NULL, thumb, tr("Continue"), tr("Start from the beginning"), circle);
+			End(); if (!circle) Save("continue");
+			const char *what[] = {tr("This game's save is missing."), tr("This game's save is empty."), tr("This game's save looks damaged.")};
+			for (int w = 0; w < 3; w++) {
+				Begin("prompt-restore", 32, 44, 288, 136);
+				menu_draw_prompt(&ov, tr("Restore your save?"), what[w], backup, NULL, tr("Restore the backup"), tr("Keep it as it is"), circle);
+				End(); if (!circle && w == 2) Save("restore");
+			}
+		}
+		// the notes (bottom left, over the game)
+		const char *errs[] = {"not a save state", "made by a newer launcher", "saved from another game", "the file is damaged",
+			"made by another launcher version", "the emulator refused it", "the emulator refused it"};
+		char note[300];
+		const char *plain[] = {"Couldn't continue: starting from the beginning", "Couldn't restore the backup: the save is as it was.",
+			"Couldn't write the game's save. Is the PS3's hard disk full?"};
+		for (int i = 0; i < 3 + 4 + 7; i++) {
+			if (i < 3) snprintf(note, sizeof note, "%s", tr(plain[i]));
+			else if (i == 3) snprintf(note, sizeof note, tr("Saved to slot %d"), 9);
+			else if (i == 4) snprintf(note, sizeof note, tr("Couldn't write slot %d"), 9);
+			else if (i == 5) snprintf(note, sizeof note, tr("Slot %d is empty"), 9);
+			else if (i == 6) snprintf(note, sizeof note, tr("Loaded slot %d"), 9);
+			else snprintf(note, sizeof note, tr("Slot %d can't be loaded: %s"), 9, tr(errs[i - 7]));
+			note[159] = 0;		// (Note()'s buffer)
+			ov_clear(&ov);
+			Begin("note", 6, 0, OV_UW - 6, OV_UH);
+			menu_draw_note(&ov, note, 0);
+			End();
+			if (i == 2 || i == 11) Save(i == 2 ? "note" : "note_load");
+			{ menu_t m = {0}; menu_message(&m, note, 0); Begin("menu-message", 22, 14, 298, 166); menu_draw(&m, &ov, "Pocket Hero Adventure", sl, 0, 59.9, 13.2); End(); }
+		}
+		snprintf(note, sizeof note, "%s %s", tr("Couldn't write the game's save. Is the PS3's hard disk full?"), tr("Couldn't restore the backup: the save is as it was."));
+		ov_clear(&ov); Begin("note-2-lines", 6, 0, OV_UW - 6, OV_UH); menu_draw_note(&ov, note, 0); End(); Save("note_long");
+		// the error screen (main_ps3.c's Error_Screen, as it draws)
+		const char *emsgs[] = {"gbaforge.ini is format 3; this launcher reads format 2 (rebuild the PKG with a matching GBA Forge)", "rom.gba isn't a GBA ROM the core recognises"};
+		for (int e = 0; e < 2; e++) {
+			char line[160];
+			ov_clear(&ov);
+			Begin("error-screen", 16, 16, OV_UW - 16, OV_UH - 6);
+			__wrap_ov_text(&ov, 16, 22, "GBA Forge for PS3", 0xffe7ecf3, 2);
+			__wrap_ov_text(&ov, 16, 46, tr("This game can't start:"), 0xffc9d1dc, 1);
+			int y = __wrap_ov_text_wrap(&ov, 16, 60, OV_UW - 32, emsgs[e], 0xfff0b860);
+			__wrap_ov_text_wrap(&ov, 16, y + 8, OV_UW - 32, tr("Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR."), 0xff95a0af);
+			snprintf(line, sizeof(line), tr("Press %s or Start to return to the XMB."), text_ok() ? "\xe2\x9c\x95" : "X");
+			__wrap_ov_text(&ov, 16, OV_UH - 22, line, 0xffc9d1dc, 1);
+			End(); if (e == 0) Save("error");
+		}
+	}
+	printf(issues ? "\n%d FAILED (layout)\n" : "layout: 16 languages, every screen: all passed\n", issues);
+	return issues != 0;
+}
+void plat_log(const char *fmt, ...) { (void)fmt; }
+unsigned char *fs_read_all(const char *path, size_t *len)
+{
+	FILE *f = fopen(path, "rb"); if (!f) return NULL;
+	fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET);
+	unsigned char *d = malloc(n + 1); if (fread(d, 1, n, f) != (size_t)n) { free(d); fclose(f); return NULL; }
+	d[n] = 0; fclose(f); *len = n; return d;
+}

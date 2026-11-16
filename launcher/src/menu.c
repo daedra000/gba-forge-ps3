@@ -168,7 +168,7 @@ void menu_draw_prompt(overlay_t *ov, const char *title, const char *line1, const
 		ov_image(ov, tx + 1, y + 1, THUMB_W, THUMB_H, thumb, THUMB_W, THUMB_H);
 		y += THUMB_H + 8;
 	}
-	if (line1) { ov_text_wrap(ov, px + 10, y, pw - 20, line1, C_INK2); y += 11; }
+	if (line1) y = ov_text_wrap(ov, px + 10, y, pw - 20, line1, C_INK2) + 1;		// (below all its lines)
 	if (line2) ov_text_wrap(ov, px + 10, y, pw - 20, line2, C_SLATE);
 	ov_rect(ov, px + 1, py + ph - 17, pw - 2, 1, C_RULE);
 	snprintf(s, sizeof(s), "%s %s", Btn_Ok(circle), ok_label);
@@ -180,10 +180,16 @@ void menu_draw_prompt(overlay_t *ov, const char *title, const char *line1, const
 
 void menu_draw_note(overlay_t *ov, const char *text, int ok)
 {
-	int w = ov_text_width(text, 1) + 16;
-	ov_rect(ov, 6, OV_UH - 22, w, 16, 0xe0000000 | (C_PAPER & 0xffffff));
-	ov_rect(ov, 6, OV_UH - 22, 2, 16, ok ? C_LIVE : C_BAD);
-	ov_text(ov, 13, OV_UH - 18, text, C_INK, 1);
+	// one line if it fits across the screen; a longer one (a long language, a long reason) wraps,
+	// the box growing upward from the bottom
+	const int maxw = OV_UW - 12 - 16;
+	int w = ov_text_width(text, 1), lines = 1;
+	if (w > maxw) { lines = ov_text_lines(maxw, text); w = maxw; }
+	int h = 6 + lines * OV_LINE, y = OV_UH - 6 - h;
+	ov_rect(ov, 6, y, w + 16, h, 0xe0000000 | (C_PAPER & 0xffffff));
+	ov_rect(ov, 6, y, 2, h, ok ? C_LIVE : C_BAD);
+	if (lines == 1) ov_text(ov, 13, y + 4, text, C_INK, 1);
+	else ov_text_wrap(ov, 13, y + 4, maxw, text, C_INK);
 	ov->visible = 1;
 }
 

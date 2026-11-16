@@ -47,3 +47,9 @@ Slot %d can't be loaded: %s	Impossible de charger l'emplacement %d : %s
 Loaded slot %d	Emplacement %d chargé
 Couldn't restore the backup: the save is as it was.	Impossible de restaurer la copie : la sauvegarde est inchangée.
 Couldn't write the game's save. Is the PS3's hard disk full?	Impossible d'écrire la sauvegarde. Le disque dur de la PS3 est-il plein ?
+not a save state	ce n'est pas un état sauvegardé
+made by a newer launcher	créé par un lanceur plus récent
+saved from another game	d'un autre jeu
+the file is damaged	le fichier est endommagé
+made by another launcher version	créé par une autre version du lanceur
+the emulator refused it	l'émulateur l'a refusé

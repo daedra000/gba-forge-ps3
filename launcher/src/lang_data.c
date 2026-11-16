@@ -49,6 +49,12 @@ static const char *const tx_ar[] = {
 	"Loaded slot %d", "تم تحميل الخانة %d",
 	"Couldn't restore the backup: the save is as it was.", "تعذّرت استعادة النسخة الاحتياطية: الحفظ كما كان.",
 	"Couldn't write the game's save. Is the PS3's hard disk full?", "تعذّرت كتابة حفظ اللعبة. هل القرص الصلب في PS3 ممتلئ؟",
+	"not a save state", "ليست حالة محفوظة",
+	"made by a newer launcher", "أُنشئت بمشغّل أحدث",
+	"saved from another game", "من لعبة أخرى",
+	"the file is damaged", "الملف تالف",
+	"made by another launcher version", "أُنشئت بإصدار آخر من المشغّل",
+	"the emulator refused it", "رفضها المحاكي",
 };
 static const char *const tx_da[] = {
 	"Resume", "Genoptag",
@@ -98,6 +104,12 @@ static const char *const tx_da[] = {
 	"Loaded slot %d", "Indlæste plads %d",
 	"Couldn't restore the backup: the save is as it was.", "Sikkerhedskopien kunne ikke gendannes: gemt spil er uændret.",
 	"Couldn't write the game's save. Is the PS3's hard disk full?", "Spillet kunne ikke gemmes. Er PS3'ens harddisk fuld?",
+	"not a save state", "ikke en gemt tilstand",
+	"made by a newer launcher", "lavet af en nyere launcher",
+	"saved from another game", "fra et andet spil",
+	"the file is damaged", "filen er beskadiget",
+	"made by another launcher version", "lavet af en anden launcher-version",
+	"the emulator refused it", "emulatoren afviste den",
 };
 static const char *const tx_de[] = {
 	"Resume", "Fortsetzen",
@@ -147,6 +159,12 @@ static const char *const tx_de[] = {
 	"Loaded slot %d", "Slot %d geladen",
 	"Couldn't restore the backup: the save is as it was.", "Sicherung nicht wiederhergestellt: Der Spielstand ist unverändert.",
 	"Couldn't write the game's save. Is the PS3's hard disk full?", "Spielstand nicht geschrieben. Ist die PS3-Festplatte voll?",
+	"not a save state", "kein gespeicherter Zustand",
+	"made by a newer launcher", "von einem neueren Launcher erstellt",
+	"saved from another game", "aus einem anderen Spiel",
+	"the file is damaged", "die Datei ist beschädigt",
+	"made by another launcher version", "von einer anderen Launcher-Version erstellt",
+	"the emulator refused it", "der Emulator hat ihn abgelehnt",
 };
 static const char *const tx_es[] = {
 	"Resume", "Reanudar",
@@ -196,6 +214,12 @@ static const char *const tx_es[] = {
 	"Loaded slot %d", "Ranura %d cargada",
 	"Couldn't restore the backup: the save is as it was.", "No se pudo restaurar la copia: la partida sigue como estaba.",
 	"Couldn't write the game's save. Is the PS3's hard disk full?", "No se pudo escribir la partida. ¿Está llena la unidad de la PS3?",
+	"not a save state", "no es un estado guardado",
+	"made by a newer launcher", "creado por un lanzador más reciente",
+	"saved from another game", "de otro juego",
+	"the file is damaged", "el archivo está dañado",
+	"made by another launcher version", "creado por otra versión del lanzador",
+	"the emulator refused it", "el emulador lo rechazó",
 };
 static const char *const tx_fr[] = {
 	"Resume", "Reprendre",
@@ -245,6 +269,12 @@ static const char *const tx_fr[] = {
 	"Loaded slot %d", "Emplacement %d chargé",
 	"Couldn't restore the backup: the save is as it was.", "Impossible de restaurer la copie : la sauvegarde est inchangée.",
 	"Couldn't write the game's save. Is the PS3's hard disk full?", "Impossible d'écrire la sauvegarde. Le disque dur de la PS3 est-il plein ?",
+	"not a save state", "ce n'est pas un état sauvegardé",
+	"made by a newer launcher", "créé par un lanceur plus récent",
+	"saved from another game", "d'un autre jeu",
+	"the file is damaged", "le fichier est endommagé",
+	"made by another launcher version", "créé par une autre version du lanceur",
+	"the emulator refused it", "l'émulateur l'a refusé",
 };
 static const char *const tx_id[] = {
 	"Resume", "Lanjutkan",
@@ -294,6 +324,12 @@ static const char *const tx_id[] = {
 	"Loaded slot %d", "Slot %d dimuat",
 	"Couldn't restore the backup: the save is as it was.", "Cadangan tidak dapat dipulihkan: simpanan tetap seperti semula.",
 	"Couldn't write the game's save. Is the PS3's hard disk full?", "Simpanan game tidak dapat ditulis. Apakah hard disk PS3 penuh?",
+	"not a save state", "bukan state tersimpan",
+	"made by a newer launcher", "dibuat oleh launcher yang lebih baru",
+	"saved from another game", "dari game lain",
+	"the file is damaged", "file rusak",
+	"made by another launcher version", "dibuat oleh versi launcher lain",
+	"the emulator refused it", "emulator menolaknya",
 };
 static const char *const tx_it[] = {
 	"Resume", "Riprendi",
@@ -343,6 +379,12 @@ static const char *const tx_it[] = {
 	"Loaded slot %d", "Slot %d caricato",
 	"Couldn't restore the backup: the save is as it was.", "Impossibile ripristinare il backup: il salvataggio è invariato.",
 	"Couldn't write the game's save. Is the PS3's hard disk full?", "Impossibile scrivere il salvataggio. Il disco della PS3 è pieno?",
+	"not a save state", "non è uno stato salvato",
+	"made by a newer launcher", "creato da un launcher più recente",
+	"saved from another game", "di un altro gioco",
+	"the file is damaged", "il file è danneggiato",
+	"made by another launcher version", "creato da un'altra versione del launcher",
+	"the emulator refused it", "l'emulatore l'ha rifiutato",
 };
 static const char *const tx_ja[] = {
 	"Resume", "ゲームに戻る",
@@ -392,6 +434,12 @@ static const char *const tx_ja[] = {
 	"Loaded slot %d", "スロット %d をロードしました",
 	"Couldn't restore the backup: the save is as it was.", "バックアップを復元できませんでした。セーブデータはそのままです。",
 	"Couldn't write the game's save. Is the PS3's hard disk full?", "セーブデータを書き込めませんでした。PS3のHDDがいっぱいではありませんか？",
+	"not a save state", "ステートセーブではありません",
+	"made by a newer launcher", "新しいランチャーで作成されています",
+	"saved from another game", "別のゲームのデータです",
+	"the file is damaged", "ファイルが壊れています",
+	"made by another launcher version", "別のバージョンのランチャーで作成されています",
+	"the emulator refused it", "エミュレーターが読み込めませんでした",
 };
 static const char *const tx_ko[] = {
 	"Resume", "계속하기",
@@ -441,6 +489,12 @@ static const char *const tx_ko[] = {
 	"Loaded slot %d", "슬롯 %d을(를) 불러왔습니다",
 	"Couldn't restore the backup: the save is as it was.", "백업을 복원하지 못했습니다. 세이브는 그대로입니다.",
 	"Couldn't write the game's save. Is the PS3's hard disk full?", "게임 세이브를 쓰지 못했습니다. PS3 하드 디스크가 가득 찼나요?",
+	"not a save state", "저장된 상태가 아닙니다",
+	"made by a newer launcher", "더 새로운 런처로 만들어졌습니다",
+	"saved from another game", "다른 게임의 데이터입니다",
+	"the file is damaged", "파일이 손상되었습니다",
+	"made by another launcher version", "다른 버전의 런처로 만들어졌습니다",
+	"the emulator refused it", "에뮬레이터가 거부했습니다",
 };
 static const char *const tx_nl[] = {
 	"Resume", "Hervatten",
@@ -490,6 +544,12 @@ static const char *const tx_nl[] = {
 	"Loaded slot %d", "Slot %d geladen",
 	"Couldn't restore the backup: the save is as it was.", "Back-up niet hersteld: de save is ongewijzigd.",
 	"Couldn't write the game's save. Is the PS3's hard disk full?", "Save niet geschreven. Is de harde schijf van de PS3 vol?",
+	"not a save state", "geen opgeslagen state",
+	"made by a newer launcher", "gemaakt door een nieuwere launcher",
+	"saved from another game", "van een andere game",
+	"the file is damaged", "het bestand is beschadigd",
+	"made by another launcher version", "gemaakt door een andere launcherversie",
+	"the emulator refused it", "de emulator weigerde hem",
 };
 static const char *const tx_pl[] = {
 	"Resume", "Wznów",
@@ -539,6 +599,12 @@ static const char *const tx_pl[] = {
 	"Loaded slot %d", "Wczytano slot %d",
 	"Couldn't restore the backup: the save is as it was.", "Nie udało się przywrócić kopii: zapis bez zmian.",
 	"Couldn't write the game's save. Is the PS3's hard disk full?", "Nie udało się zapisać gry. Czy dysk PS3 jest pełny?",
+	"not a save state", "to nie jest zapis stanu",
+	"made by a newer launcher", "utworzony przez nowszy launcher",
+	"saved from another game", "z innej gry",
+	"the file is damaged", "plik jest uszkodzony",
+	"made by another launcher version", "utworzony przez inną wersję launchera",
+	"the emulator refused it", "emulator go odrzucił",
 };
 static const char *const tx_pt[] = {
 	"Resume", "Continuar",
@@ -588,6 +654,12 @@ static const char *const tx_pt[] = {
 	"Loaded slot %d", "Slot %d carregado",
 	"Couldn't restore the backup: the save is as it was.", "Não foi possível restaurar o backup: o save continua como estava.",
 	"Couldn't write the game's save. Is the PS3's hard disk full?", "Não foi possível gravar o save. O HD do PS3 está cheio?",
+	"not a save state", "não é um estado salvo",
+	"made by a newer launcher", "criado por um launcher mais recente",
+	"saved from another game", "de outro jogo",
+	"the file is damaged", "o arquivo está danificado",
+	"made by another launcher version", "criado por outra versão do launcher",
+	"the emulator refused it", "o emulador o recusou",
 };
 static const char *const tx_ru[] = {
 	"Resume", "Продолжить",
@@ -622,7 +694,7 @@ static const char *const tx_ru[] = {
 	"This game's save is empty.", "Сохранение этой игры пустое.",
 	"This game's save looks damaged.", "Сохранение этой игры, похоже, повреждено.",
 	"Restore your save?", "Восстановить сохранение?",
-	"Restore the backup", "Восстановить из резервной копии",
+	"Restore the backup", "Восстановить копию",
 	"Keep it as it is", "Оставить как есть",
 	"Left on %s.", "Остановились: %s.",
 	"Continue where you left off?", "Продолжить с того же места?",
@@ -637,6 +709,12 @@ static const char *const tx_ru[] = {
 	"Loaded slot %d", "Загружен слот %d",
 	"Couldn't restore the backup: the save is as it was.", "Не удалось восстановить копию: сохранение не изменилось.",
 	"Couldn't write the game's save. Is the PS3's hard disk full?", "Не удалось записать сохранение. Жёсткий диск PS3 заполнен?",
+	"not a save state", "это не сохранённое состояние",
+	"made by a newer launcher", "создано более новым загрузчиком",
+	"saved from another game", "от другой игры",
+	"the file is damaged", "файл повреждён",
+	"made by another launcher version", "создано другой версией загрузчика",
+	"the emulator refused it", "эмулятор его отклонил",
 };
 static const char *const tx_tr[] = {
 	"Resume", "Sürdür",
@@ -686,6 +764,12 @@ static const char *const tx_tr[] = {
 	"Loaded slot %d", "Yüklendi: yuva %d",
 	"Couldn't restore the backup: the save is as it was.", "Yedek geri yüklenemedi: kayıt olduğu gibi duruyor.",
 	"Couldn't write the game's save. Is the PS3's hard disk full?", "Oyun kaydı yazılamadı. PS3'ün sabit diski dolu mu?",
+	"not a save state", "kayıtlı bir durum değil",
+	"made by a newer launcher", "daha yeni bir başlatıcıyla oluşturulmuş",
+	"saved from another game", "başka bir oyuna ait",
+	"the file is damaged", "dosya hasarlı",
+	"made by another launcher version", "başka bir başlatıcı sürümüyle oluşturulmuş",
+	"the emulator refused it", "emülatör kabul etmedi",
 };
 static const char *const tx_zh[] = {
 	"Resume", "继续游戏",
@@ -735,22 +819,28 @@ static const char *const tx_zh[] = {
 	"Loaded slot %d", "已读取存档位 %d",
 	"Couldn't restore the backup: the save is as it was.", "无法恢复备份：存档保持原样。",
 	"Couldn't write the game's save. Is the PS3's hard disk full?", "无法写入游戏存档。PS3 的硬盘是否已满？",
+	"not a save state", "不是即时存档",
+	"made by a newer launcher", "由较新版本的启动器创建",
+	"saved from another game", "来自其他游戏",
+	"the file is damaged", "文件已损坏",
+	"made by another launcher version", "由其他版本的启动器创建",
+	"the emulator refused it", "模拟器拒绝加载",
 };
 const lang_data_t lang_data[] = {
-	{"ar", tx_ar, 47},
-	{"da", tx_da, 47},
-	{"de", tx_de, 47},
-	{"es", tx_es, 47},
-	{"fr", tx_fr, 47},
-	{"id", tx_id, 47},
-	{"it", tx_it, 47},
-	{"ja", tx_ja, 47},
-	{"ko", tx_ko, 47},
-	{"nl", tx_nl, 47},
-	{"pl", tx_pl, 47},
-	{"pt", tx_pt, 47},
-	{"ru", tx_ru, 47},
-	{"tr", tx_tr, 47},
-	{"zh", tx_zh, 47},
+	{"ar", tx_ar, 53},
+	{"da", tx_da, 53},
+	{"de", tx_de, 53},
+	{"es", tx_es, 53},
+	{"fr", tx_fr, 53},
+	{"id", tx_id, 53},
+	{"it", tx_it, 53},
+	{"ja", tx_ja, 53},
+	{"ko", tx_ko, 53},
+	{"nl", tx_nl, 53},
+	{"pl", tx_pl, 53},
+	{"pt", tx_pt, 53},
+	{"ru", tx_ru, 53},
+	{"tr", tx_tr, 53},
+	{"zh", tx_zh, 53},
 };
 const int lang_data_count = 15;

@@ -46,3 +46,9 @@ Slot %d can't be loaded: %s	Plads %d kan ikke indlæses: %s
 Loaded slot %d	Indlæste plads %d
 Couldn't restore the backup: the save is as it was.	Sikkerhedskopien kunne ikke gendannes: gemt spil er uændret.
 Couldn't write the game's save. Is the PS3's hard disk full?	Spillet kunne ikke gemmes. Er PS3'ens harddisk fuld?
+not a save state	ikke en gemt tilstand
+made by a newer launcher	lavet af en nyere launcher
+saved from another game	fra et andet spil
+the file is damaged	filen er beskadiget
+made by another launcher version	lavet af en anden launcher-version
+the emulator refused it	emulatoren afviste den

@@ -596,15 +596,17 @@ static int Load_State(int slot)
 		Note(msg, 0);
 		return 0;
 	}
-	int ok = statefile_state(d, len, rom_crc, emu_state_size(), &state, err, sizeof(err));
+	int ok = statefile_state(d, len, rom_crc, emu_state_size(), &state, err, sizeof(err)), emu_ok = 1;
 	if (ok && !emu_state_load(state)) {
-		ok = 0;
+		ok = emu_ok = 0;
 		snprintf(err, sizeof(err), "the emulator refused it (saved with a different BIOS?)");
 	}
 	free(d);
 	if (!ok) {
 		plat_log("state: slot %d not loaded: %s", slot + 1, err);
-		snprintf(msg, sizeof(msg), tr("Slot %d can't be loaded: %s"), slot + 1, err);
+		// (the player's words: the reason in their language; the details went to the log)
+		const char *why = emu_ok ? statefile_why() : N_("the emulator refused it");
+		snprintf(msg, sizeof(msg), tr("Slot %d can't be loaded: %s"), slot + 1, tr(why));
 		menu_message(&menu, msg, 0);
 		Note(msg, 0);
 		return 0;

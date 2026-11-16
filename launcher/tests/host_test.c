@@ -187,7 +187,9 @@ int main(int argc, char **argv)
 	CHECK(statefile_info(file, STATE_HEAD_BYTES, 0x12345678, &info, serr, sizeof(serr)), "state file: the menu's partial read is enough");
 	CHECK(statefile_state(file, flen, 0x12345678, ss, &inner, serr, sizeof(serr)) && !memcmp(inner, st, ss), "state file: the core state inside is intact");
 	CHECK(!statefile_state(file, flen, 0x87654321, ss, &inner, serr, sizeof(serr)), "state file: another game's state is refused: %s", serr);
+	CHECK(!strcmp(statefile_why(), "saved from another game"), "state file: the player's reason for it: %s", statefile_why());
 	CHECK(!statefile_state(file, flen - 10, 0x12345678, ss, &inner, serr, sizeof(serr)), "state file: a cut-short file is refused: %s", serr);
+	CHECK(!strcmp(statefile_why(), "the file is damaged"), "state file: the player's reason for it: %s", statefile_why());
 	free(file);
 	emu_run_frame(0);
 	CHECK((emu_frame()[0] & 0xffffff) == 0x0000ff, "emu: red after loading the state");

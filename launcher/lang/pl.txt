@@ -46,3 +46,9 @@ Slot %d can't be loaded: %s	Nie można wczytać slotu %d: %s
 Loaded slot %d	Wczytano slot %d
 Couldn't restore the backup: the save is as it was.	Nie udało się przywrócić kopii: zapis bez zmian.
 Couldn't write the game's save. Is the PS3's hard disk full?	Nie udało się zapisać gry. Czy dysk PS3 jest pełny?
+not a save state	to nie jest zapis stanu
+made by a newer launcher	utworzony przez nowszy launcher
+saved from another game	z innej gry
+the file is damaged	plik jest uszkodzony
+made by another launcher version	utworzony przez inną wersję launchera
+the emulator refused it	emulator go odrzucił

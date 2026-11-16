@@ -84,7 +84,8 @@ static int Char_Len(const char *s)
 	return n;
 }
 
-int ov_text_wrap(overlay_t *o, int x, int y, int w, const char *s, uint32_t argb)
+// o NULL: only measures (the y it would end at)
+static int Wrap(overlay_t *o, int x, int y, int w, const char *s, uint32_t argb)
 {
 	char line[256];
 	while (*s) {
@@ -104,7 +105,7 @@ int ov_text_wrap(overlay_t *o, int x, int y, int w, const char *s, uint32_t argb
 		if (take == 0) take = Char_Len(s);
 		memcpy(line, s, take);
 		line[take] = 0;
-		ov_text(o, x, y, line, argb, 1);
+		if (o) ov_text(o, x, y, line, argb, 1);
 		y += OV_LINE;
 		s += take;
 		while (*s == ' ') s++;
@@ -112,6 +113,9 @@ int ov_text_wrap(overlay_t *o, int x, int y, int w, const char *s, uint32_t argb
 	}
 	return y;
 }
+
+int ov_text_wrap(overlay_t *o, int x, int y, int w, const char *s, uint32_t argb) { return Wrap(o, x, y, w, s, argb); }
+int ov_text_lines(int w, const char *s) { return Wrap(NULL, 0, 0, w, s, 0) / OV_LINE; }
 
 void ov_image(overlay_t *o, int x, int y, int w, int h, const uint32_t *src, int sw, int sh)
 {

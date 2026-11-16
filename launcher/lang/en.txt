@@ -24,6 +24,11 @@ Nothing saved	Nothing saved
 L1 R1: slot	L1 R1: slot
 choose	choose
 back	back
+not a save state	not a save state
+made by a newer launcher	made by a newer launcher
+saved from another game	saved from another game
+the file is damaged	the file is damaged
+made by another launcher version	made by another launcher version
 This game can't start:	This game can't start:
 Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.
 Press %s or Start to return to the XMB.	Press %s or Start to return to the XMB.
@@ -45,5 +50,6 @@ Couldn't save the state	Couldn't save the state
 Saved to slot %d	Saved to slot %d
 Couldn't write slot %d	Couldn't write slot %d
 Slot %d is empty	Slot %d is empty
+the emulator refused it	the emulator refused it
 Slot %d can't be loaded: %s	Slot %d can't be loaded: %s
 Loaded slot %d	Loaded slot %d

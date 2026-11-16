@@ -46,3 +46,9 @@ Slot %d can't be loaded: %s	Slot %d kan niet worden geladen: %s
 Loaded slot %d	Slot %d geladen
 Couldn't restore the backup: the save is as it was.	Back-up niet hersteld: de save is ongewijzigd.
 Couldn't write the game's save. Is the PS3's hard disk full?	Save niet geschreven. Is de harde schijf van de PS3 vol?
+not a save state	geen opgeslagen state
+made by a newer launcher	gemaakt door een nieuwere launcher
+saved from another game	van een andere game
+the file is damaged	het bestand is beschadigd
+made by another launcher version	gemaakt door een andere launcherversie
+the emulator refused it	de emulator weigerde hem

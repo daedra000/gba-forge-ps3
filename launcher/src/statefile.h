@@ -41,4 +41,8 @@ int statefile_info(const uint8_t *data, size_t len, uint32_t rom_crc, slot_info_
 int statefile_state(const uint8_t *data, size_t len, uint32_t rom_crc, size_t expect_size,
 	const uint8_t **state, char *err, int errlen);
 
+// why the last statefile_info/statefile_state failed, in a few words for the player: an English
+// N_() key to pass through tr() (err has the details, for the log)
+const char *statefile_why(void);
+
 #endif

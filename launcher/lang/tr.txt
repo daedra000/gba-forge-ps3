@@ -46,3 +46,9 @@ Slot %d can't be loaded: %s	Yuva %d yüklenemiyor: %s
 Loaded slot %d	Yüklendi: yuva %d
 Couldn't restore the backup: the save is as it was.	Yedek geri yüklenemedi: kayıt olduğu gibi duruyor.
 Couldn't write the game's save. Is the PS3's hard disk full?	Oyun kaydı yazılamadı. PS3'ün sabit diski dolu mu?
+not a save state	kayıtlı bir durum değil
+made by a newer launcher	daha yeni bir başlatıcıyla oluşturulmuş
+saved from another game	başka bir oyuna ait
+the file is damaged	dosya hasarlı
+made by another launcher version	başka bir başlatıcı sürümüyle oluşturulmuş
+the emulator refused it	emülatör kabul etmedi

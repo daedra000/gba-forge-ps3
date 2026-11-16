@@ -30,6 +30,7 @@ int ov_text_width(const char *s, int scale);
 int ov_text_width_bold(const char *s, int scale);	// (as ov_text_bold draws it)
 // word-wrapped into width w (a long word or CJK breaks between characters); returns the y below it
 int ov_text_wrap(overlay_t *o, int x, int y, int w, const char *s, uint32_t argb);
+int ov_text_lines(int w, const char *s);		// how many lines ov_text_wrap makes of it
 #define OV_LINE 10		// units from one wrapped line to the next
 // an image (0xAARRGGBB, sw x sh) scaled into w x h units
 void ov_image(overlay_t *o, int x, int y, int w, int h, const uint32_t *src, int sw, int sh);

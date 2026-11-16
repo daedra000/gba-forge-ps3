@@ -46,3 +46,9 @@ Slot %d can't be loaded: %s	슬롯 %d을(를) 불러올 수 없습니다: %s
 Loaded slot %d	슬롯 %d을(를) 불러왔습니다
 Couldn't restore the backup: the save is as it was.	백업을 복원하지 못했습니다. 세이브는 그대로입니다.
 Couldn't write the game's save. Is the PS3's hard disk full?	게임 세이브를 쓰지 못했습니다. PS3 하드 디스크가 가득 찼나요?
+not a save state	저장된 상태가 아닙니다
+made by a newer launcher	더 새로운 런처로 만들어졌습니다
+saved from another game	다른 게임의 데이터입니다
+the file is damaged	파일이 손상되었습니다
+made by another launcher version	다른 버전의 런처로 만들어졌습니다
+the emulator refused it	에뮬레이터가 거부했습니다

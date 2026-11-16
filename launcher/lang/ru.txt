@@ -32,7 +32,7 @@ This game's save is missing.	Сохранение этой игры отсутс
 This game's save is empty.	Сохранение этой игры пустое.
 This game's save looks damaged.	Сохранение этой игры, похоже, повреждено.
 Restore your save?	Восстановить сохранение?
-Restore the backup	Восстановить из резервной копии
+Restore the backup	Восстановить копию
 Keep it as it is	Оставить как есть
 Left on %s.	Остановились: %s.
 Continue where you left off?	Продолжить с того же места?
@@ -47,3 +47,9 @@ Slot %d can't be loaded: %s	Слот %d не загружается: %s
 Loaded slot %d	Загружен слот %d
 Couldn't restore the backup: the save is as it was.	Не удалось восстановить копию: сохранение не изменилось.
 Couldn't write the game's save. Is the PS3's hard disk full?	Не удалось записать сохранение. Жёсткий диск PS3 заполнен?
+not a save state	это не сохранённое состояние
+made by a newer launcher	создано более новым загрузчиком
+saved from another game	от другой игры
+the file is damaged	файл повреждён
+made by another launcher version	создано другой версией загрузчика
+the emulator refused it	эмулятор его отклонил

@@ -7,6 +7,11 @@ statefile.c: statefile.h.
 
 #include "statefile.h"
 #include "emu.h"
+#include "lang.h"
+
+// the last failure in a few words for the player (translated by the caller: tr()); err has the details
+static const char *why = "";
+const char *statefile_why(void) { return why; }
 
 static void Put32(uint8_t *p, uint32_t v) { p[0] = v >> 24; p[1] = v >> 16; p[2] = v >> 8; p[3] = v; }
 static uint32_t Get32(const uint8_t *p) { return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; }
@@ -43,10 +48,10 @@ uint8_t *statefile_make(const uint32_t *frame, uint32_t rom_crc, uint64_t saved,
 
 static int Header(const uint8_t *d, size_t len, uint32_t rom_crc, char *err, int errlen)
 {
-	if (len < STATE_HEADER || memcmp(d, "GBFS", 4) != 0) { snprintf(err, errlen, "not a save state"); return 0; }
-	if (Get32(d + 4) != 1) { snprintf(err, errlen, "a save state from a newer launcher (format %u)", (unsigned)Get32(d + 4)); return 0; }
-	if (Get32(d + 8) != rom_crc) { snprintf(err, errlen, "saved from another game (ROM %08X)", (unsigned)Get32(d + 8)); return 0; }
-	if (Get32(d + 0x18) != THUMB_W || Get32(d + 0x1C) != THUMB_H) { snprintf(err, errlen, "damaged save state"); return 0; }
+	if (len < STATE_HEADER || memcmp(d, "GBFS", 4) != 0) { why = N_("not a save state"); snprintf(err, errlen, "not a save state"); return 0; }
+	if (Get32(d + 4) != 1) { why = N_("made by a newer launcher"); snprintf(err, errlen, "a save state from a newer launcher (format %u)", (unsigned)Get32(d + 4)); return 0; }
+	if (Get32(d + 8) != rom_crc) { why = N_("saved from another game"); snprintf(err, errlen, "saved from another game (ROM %08X)", (unsigned)Get32(d + 8)); return 0; }
+	if (Get32(d + 0x18) != THUMB_W || Get32(d + 0x1C) != THUMB_H) { why = N_("the file is damaged"); snprintf(err, errlen, "damaged save state"); return 0; }
 	return 1;
 }
 
@@ -65,8 +70,8 @@ int statefile_state(const uint8_t *d, size_t len, uint32_t rom_crc, size_t expec
 {
 	if (!Header(d, len, rom_crc, err, errlen)) return 0;
 	size_t size = Get32(d + 0x20);
-	if (size != expect_size) { snprintf(err, errlen, "save state from another emulator version (%u bytes, want %u)", (unsigned)size, (unsigned)expect_size); return 0; }
-	if (len < STATE_HEAD_BYTES + size) { snprintf(err, errlen, "save state is cut short"); return 0; }
+	if (size != expect_size) { why = N_("made by another launcher version"); snprintf(err, errlen, "save state from another emulator version (%u bytes, want %u)", (unsigned)size, (unsigned)expect_size); return 0; }
+	if (len < STATE_HEAD_BYTES + size) { why = N_("the file is damaged"); snprintf(err, errlen, "save state is cut short"); return 0; }
 	*state = d + STATE_HEAD_BYTES;
 	return 1;
 }

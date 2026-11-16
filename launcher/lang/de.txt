@@ -46,3 +46,9 @@ Slot %d can't be loaded: %s	Slot %d kann nicht geladen werden: %s
 Loaded slot %d	Slot %d geladen
 Couldn't restore the backup: the save is as it was.	Sicherung nicht wiederhergestellt: Der Spielstand ist unverändert.
 Couldn't write the game's save. Is the PS3's hard disk full?	Spielstand nicht geschrieben. Ist die PS3-Festplatte voll?
+not a save state	kein gespeicherter Zustand
+made by a newer launcher	von einem neueren Launcher erstellt
+saved from another game	aus einem anderen Spiel
+the file is damaged	die Datei ist beschädigt
+made by another launcher version	von einer anderen Launcher-Version erstellt
+the emulator refused it	der Emulator hat ihn abgelehnt

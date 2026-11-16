@@ -46,3 +46,9 @@ Slot %d can't be loaded: %s	スロット %d をロードできません：%s
 Loaded slot %d	スロット %d をロードしました
 Couldn't restore the backup: the save is as it was.	バックアップを復元できませんでした。セーブデータはそのままです。
 Couldn't write the game's save. Is the PS3's hard disk full?	セーブデータを書き込めませんでした。PS3のHDDがいっぱいではありませんか？
+not a save state	ステートセーブではありません
+made by a newer launcher	新しいランチャーで作成されています
+saved from another game	別のゲームのデータです
+the file is damaged	ファイルが壊れています
+made by another launcher version	別のバージョンのランチャーで作成されています
+the emulator refused it	エミュレーターが読み込めませんでした

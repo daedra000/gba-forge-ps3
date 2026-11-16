@@ -47,3 +47,9 @@ Slot %d can't be loaded: %s	Slot %d tidak bisa dimuat: %s
 Loaded slot %d	Slot %d dimuat
 Couldn't restore the backup: the save is as it was.	Cadangan tidak dapat dipulihkan: simpanan tetap seperti semula.
 Couldn't write the game's save. Is the PS3's hard disk full?	Simpanan game tidak dapat ditulis. Apakah hard disk PS3 penuh?
+not a save state	bukan state tersimpan
+made by a newer launcher	dibuat oleh launcher yang lebih baru
+saved from another game	dari game lain
+the file is damaged	file rusak
+made by another launcher version	dibuat oleh versi launcher lain
+the emulator refused it	emulator menolaknya
