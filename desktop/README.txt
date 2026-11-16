@@ -23,4 +23,7 @@ copy it as gba_bios.bin into the game's USRDIR over FTP. It is never included in
 Updating a game: build it again with the same title ID. Delete the old one from the XMB first
 if you can (that also deletes its saves: copy USRDIR/saves off over FTP to keep them).
 
+App icon: "Game boy advance" icon by Marcus Christensen, Flaticon
+(https://www.flaticon.com/free-icons/game-boy-advance), recoloured.
+
 Licences: LICENSES/. No games, BIOS files or box art are included or downloaded.

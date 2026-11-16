@@ -1,0 +1,7 @@
+App icon
+========
+
+GBA Forge for PS3's icon is the "Game boy advance" icon by Marcus Christensen, from Flaticon:
+https://www.flaticon.com/free-icons/game-boy-advance
+("Game boy advance icons created by Marcus Christensen - Flaticon"), used under Flaticon's
+free licence with attribution, recoloured (desktop/tools/make_icon.py).

@@ -123,6 +123,7 @@ public sealed class MainForm : Form
         buildOne.Click += async (_, _) => { if (current != null) await Build(new List<GameItem> { current }); };
 
         output.Box.Text = PackJob.DefaultOutputFolder();
+        Activity("GBA Forge for PS3. App icon: \"Game boy advance\" by Marcus Christensen, Flaticon (flaticon.com).");
         LoadLauncher();
         Pick(null);
         Refresh_();
@@ -133,16 +134,14 @@ public sealed class MainForm : Form
     {
         var bar = new Panel { Dock = DockStyle.Top, Height = Theme.S(58), BackColor = Theme.Paper };
         bar.Paint += (_, e) => { using var p = new Pen(Theme.Rule); e.Graphics.DrawLine(p, 0, bar.Height - 1, bar.Width, bar.Height - 1); };
-        var mark = new Panel { Size = new Size(Theme.S(28), Theme.S(28)), Location = new Point(Theme.S(24), Theme.S(15)), BackColor = Theme.Paper };
-        mark.Paint += (_, e) =>
+        var mark = new PictureBox { Size = new Size(Theme.S(30), Theme.S(30)), Location = new Point(Theme.S(22), Theme.S(14)), BackColor = Theme.Paper, SizeMode = PictureBoxSizeMode.Zoom };
+        try
         {
-            var g = e.Graphics;
-            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            using var path = Theme.Rounded(new RectangleF(0, 0, mark.Width - 1, mark.Height - 1), Theme.F(7));
-            using var b = new SolidBrush(Theme.Month);
-            g.FillPath(b, path);
-            TextRenderer.DrawText(g, "G", Theme.Bold, new Rectangle(0, 0, mark.Width, mark.Height), Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-        };
+            using var s = typeof(MainForm).Assembly.GetManifestResourceStream("app-256.png");
+            if (s != null) mark.Image = Image.FromStream(s);
+        }
+        catch (ArgumentException) { }
+        new ToolTip().SetToolTip(mark, "App icon: Game boy advance icon by Marcus Christensen, Flaticon");
         var name = Theme.Text("GBA Forge for PS3", Theme.Brand, Theme.Ink);
         name.Location = new Point(Theme.S(62), Theme.S(18));
         var verLabel = Theme.Text(ver, Theme.Small, Theme.Faint);

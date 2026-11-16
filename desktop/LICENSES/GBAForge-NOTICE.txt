@@ -10,6 +10,9 @@ GBA Forge for PS3 is free software: GNU General Public License version 3 or late
 
 It ships the GBA Forge for PS3 launcher (launcher/), whose licences are in launcher/LICENSES/
 and copied here: GPL-2.0-or-later, with mGBA (MPL-2.0), blip_buf (LGPL-2.1) and inih (BSD).
+The app icon is the "Game boy advance" icon by Marcus Christensen, Flaticon, recoloured
+(app-icon-ATTRIBUTION.txt).
+
 See SOURCE-OFFER.txt for the source code.
 
 GBA Forge for PS3 contains no game, BIOS, box art or other Nintendo or Sony file. It only packs the

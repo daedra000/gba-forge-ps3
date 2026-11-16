@@ -16,6 +16,12 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <!-- one exe: desktop/build.sh publishes it single-file for win-x64 (self-contained or not) -->
     <DebugType>embedded</DebugType>
+    <!-- the Game boy advance icon by Marcus Christensen (Flaticon), recoloured: tools/make_icon.py -->
+    <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="app-256.png" LogicalName="app-256.png" />
+  </ItemGroup>
 
 </Project>
