@@ -118,6 +118,22 @@ static int Handler(void *user, const char *section, const char *name, const char
 	return 1;
 }
 
+int picture_read(const char *text, int scale, int filter, int blend, int pick[3])
+{
+	int s, f, b, ps, pf, pb;
+	if (!text || sscanf(text, "%d %d %d %d %d %d", &s, &f, &b, &ps, &pf, &pb) != 6) return 0;
+	if (s < 0 || s > 2 || f < 0 || f > 2 || b < 0 || b > 1) return 0;
+	if (ps != scale || pf != filter || pb != blend) return 0;
+	pick[0] = s; pick[1] = f; pick[2] = b;
+	return 1;
+}
+
+int picture_write(char *out, int size, const int pick[3], int scale, int filter, int blend)
+{
+	int n = snprintf(out, size, "%d %d %d\n%d %d %d\n", pick[0], pick[1], pick[2], scale, filter, blend);
+	return n < size ? n : 0;
+}
+
 void config_defaults(config_t *c)
 {
 	memset(c, 0, sizeof(*c));

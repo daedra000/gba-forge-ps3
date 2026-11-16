@@ -340,6 +340,42 @@ static uint32_t Keys(uint32_t b, const pad_state_t *p)
 Start-up: config, ROM, BIOS, save, core
 ==================
 */
+/*
+==================
+The picture the player picked in the pause menu (Picture, Filter, Frame blending), kept for the game in
+saves/picture.txt: "scale filter blend" picked, then the same three as the PKG had them then. A PKG
+built again with other options (in the Windows app) wins: the player's pick is over those it was made on
+==================
+*/
+static int pkg_scale, pkg_filter, pkg_blend;		// gbaforge.ini's, before the player's pick
+
+static void Picture_Path(char *out, size_t size) { snprintf(out, size, "%s/saves/picture.txt", usrdir); }
+
+static void Picture_Load(void)
+{
+	pkg_scale = cfg.scale; pkg_filter = cfg.filter; pkg_blend = cfg.frame_blend;
+	char path[300];
+	size_t len;
+	Picture_Path(path, sizeof(path));
+	char *d = (char *)fs_read_all(path, &len);
+	if (!d) return;
+	int pick[3];
+	if (picture_read(d, pkg_scale, pkg_filter, pkg_blend, pick)) {
+		cfg.scale = pick[0]; cfg.filter = pick[1]; cfg.frame_blend = pick[2];
+		plat_log("picture: the menu's pick: scale %d filter %d frame blend %d", pick[0], pick[1], pick[2]);
+	} else plat_log("picture: %s unreadable, or made over other PKG options: the PKG's", path);
+	free(d);
+}
+
+static void Picture_Save(void)
+{
+	char path[300], text[64];
+	Picture_Path(path, sizeof(path));
+	int pick[3] = {cfg.scale, cfg.filter, cfg.frame_blend};
+	int n = picture_write(text, sizeof(text), pick, pkg_scale, pkg_filter, pkg_blend);
+	if (!n || !fs_write_atomic(path, text, (size_t)n)) plat_log("picture: couldn't write %s", path);
+}
+
 static int Start_Game(char *err, int errlen)
 {
 	char path[300];
@@ -359,6 +395,7 @@ static int Start_Game(char *err, int errlen)
 		plat_log("config: WARNING: title_id %s, but the game's folder is %s", cfg.title_id, game_dir);
 	plat_log("config: \"%s\" %s, rom %s, scale %d filter %d frame blend %d layout %d bios %d", cfg.title, cfg.title_id, cfg.rom,
 		cfg.scale, cfg.filter, cfg.frame_blend, cfg.layout, cfg.bios);
+	Picture_Load();
 	video_set_mode(cfg.scale, cfg.filter);
 
 	Path(path, sizeof(path), cfg.rom);
@@ -674,6 +711,7 @@ static void Menu_Frame(uint32_t buttons, const uint32_t *still, double fps, doub
 		cfg.filter = menu.filter;
 		cfg.frame_blend = menu.blend;
 		video_set_mode(cfg.scale, cfg.filter);
+		Picture_Save();
 		break;
 	case MENU_LANGUAGE: Language_Picked(menu.language); break;
 	default: break;

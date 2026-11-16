@@ -17,7 +17,7 @@ typedef struct {
 	int slot;					// 0..8
 	int reset_armed;			// Reset pressed once: press again to reset
 	int circle_confirms;		// the console's setting (Japanese/Asian consoles confirm with O)
-	int scale, filter, blend;	// the picture, changeable for this session (config.h's values)
+	int scale, filter, blend;	// the picture (config.h's values; kept for the game by main_ps3.c)
 	int language;				// 0: the console's; n: lang_choices[n - 1] (remembered by main_ps3.c)
 	int languages_ok;			// the bundled fonts are there: any language can be drawn (else English only)
 	char msg[160];			// (a reason in Japanese is over 100 bytes)

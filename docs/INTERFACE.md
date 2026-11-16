@@ -37,6 +37,9 @@ USRDIR/saves/slotN.ss           save state N = 1..9: "GBFS" header (the ROM's CR
 USRDIR/saves/auto.ss            where the player left off (same format), offered as "Continue" at the next start
 USRDIR/saves/rom.sav.bak        the battery save as it was when the last session started (offered back if
                                 rom.sav is missing, the wrong size or blank)
+USRDIR/saves/picture.txt        the pause menu's Picture, Filter and Frame blending: "scale filter blend" picked,
+                                then gbaforge.ini's three when they were (0-based, config.h's order). Only used
+                                while gbaforge.ini still has those: a PKG built again with other options wins
 USRDIR/saves/language.txt       the language picked in the pause menu: a code (en, ar, id, ja...) or auto (the
                                 console's). Absent: the console's. Arabic and Indonesian aren't PS3 system
                                 languages: this is how a game is played in them
@@ -138,7 +141,7 @@ On a 50 Hz display (576i/576p, or HD set to 50 Hz) the game still runs at its ow
 vsync (one, then now and again two).
 
 Pause menu (the game waits): Resume · Save state ◀ slot ▶ · Load state ◀ slot ▶ · Picture · Filter ·
-Frame blending (these three for this session) · Language (the console's, or any of the 16, each in its
+Frame blending (these three kept for the game: saves/picture.txt) · Language (the console's, or any of the 16, each in its
 own words; remembered for this game; needs USRDIR/fonts, else English) · Reset game (press twice) · Quit to XMB. L1/R1 change
 the slot anywhere in it; the slot's thumbnail and the time it was saved (the console's time zone) show
 beside. ✕ chooses and ○ goes back (swapped on consoles set to confirm with ○).

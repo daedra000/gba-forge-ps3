@@ -74,6 +74,17 @@ static void Test_Config(void)
 	CHECK(c.frame_blend == 1, "config: frame blending on by default");
 	config_defaults(&c);
 	CHECK(config_parse(&c, "[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\n[video]\nframe_blend = OFF\n", err, sizeof(err)) && c.frame_blend == 0, "config: frame_blend = off");
+	{
+		// saves/picture.txt: the menu's pick comes back over the same PKG options, not over others
+		char t[64];
+		int pick[3] = {SCALE_STRETCH, FILTER_LCD, 0}, got[3] = {-1, -1, -1};
+		int n = picture_write(t, sizeof(t), pick, SCALE_FIT, FILTER_NEAREST, 1);
+		CHECK(n > 0 && picture_read(t, SCALE_FIT, FILTER_NEAREST, 1, got) && got[0] == SCALE_STRETCH && got[1] == FILTER_LCD && got[2] == 0,
+			"picture: the menu's pick is kept for the game");
+		CHECK(!picture_read(t, SCALE_INTEGER, FILTER_NEAREST, 1, got), "picture: a PKG rebuilt with other options wins over the old pick");
+		CHECK(!picture_read("7 0 1\n1 0 1\n", SCALE_FIT, FILTER_NEAREST, 1, got) && !picture_read("garbage", 1, 0, 1, got) && !picture_read("", 1, 0, 1, got),
+			"picture: a damaged file is ignored");
+	}
 	CHECK(!config_parse(&c, "[gbaforge]\nformat = 1abc\n[game]\ntitle = x\ntitle_id = GBAF00001\n", err, sizeof(err)), "config: format = 1abc refused: %s", err);
 	static const char *const crcs[] = {"0x1234567", "-1", "123456789", " 1234567", "1234567"};
 	int crc_bad = 0;

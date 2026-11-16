@@ -30,4 +30,11 @@ void config_defaults(config_t *c);
 // a missing optional key keeps its default
 int config_parse(config_t *c, const char *text, char *err, int errlen);
 
+// saves/picture.txt: the pause menu's Picture, Filter and Frame blending, kept for the game. Two lines,
+// "scale filter blend" picked, then gbaforge.ini's three when they were picked.
+// picture_read: 1 (and pick[3]) if it's readable and was made over these gbaforge.ini options (a PKG
+// built again with others wins); picture_write: the text, its length returned
+int picture_read(const char *text, int scale, int filter, int blend, int pick[3]);
+int picture_write(char *out, int size, const int pick[3], int scale, int filter, int blend);
+
 #endif
