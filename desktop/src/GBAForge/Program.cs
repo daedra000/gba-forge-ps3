@@ -20,7 +20,10 @@ static class Program
         {
             ApplicationConfiguration.Initialize();
             // a language change rebuilds the window in the new one, the games list carried over
-            L.Use(Settings.Load().Language);
+            var start = Settings.Load();
+            L.Use(start.Language);
+            // sized for the monitor it opens on: where it was last, else where the mouse is
+            UI.Theme.SetScale(UI.Theme.ScaleAt(start.WindowW > 0 ? new Point(start.WindowX + start.WindowW / 2, start.WindowY + start.WindowH / 2) : Cursor.Position));
             var form = new UI.MainForm();
             while (true)
             {

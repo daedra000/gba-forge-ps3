@@ -23,14 +23,28 @@ static class Theme
     public static readonly Color Month = Hex(Months[DateTime.Now.Month - 1]);
 
     static readonly string Family = PickFamily();
-    public static readonly Font Body = new(Family, 10.5f, GraphicsUnit.Point);
-    public static readonly Font Small = new(Family, 9.75f, GraphicsUnit.Point);
-    public static readonly Font Bold = new(Family, 10.5f, FontStyle.Bold, GraphicsUnit.Point);
-    public static readonly Font RowTitle = new(Family, 11.5f, FontStyle.Bold, GraphicsUnit.Point);
-    public static readonly Font H2 = new(Family, 14.5f, FontStyle.Bold, GraphicsUnit.Point);
-    public static readonly Font H1 = new(Family, 19f, FontStyle.Bold, GraphicsUnit.Point);
-    public static readonly Font Brand = new(Family, 12f, FontStyle.Bold, GraphicsUnit.Point);
-    public static readonly Font Mono = new("Cascadia Mono", 9.5f, GraphicsUnit.Point);
+    // (sized in pixels for the monitor the window is on: in points, Windows would size them for the
+    // main display's scale, wherever the window is)
+    public static Font Body { get; private set; } = null!;
+    public static Font Small { get; private set; } = null!;
+    public static Font Bold { get; private set; } = null!;
+    public static Font RowTitle { get; private set; } = null!;
+    public static Font H2 { get; private set; } = null!;
+    public static Font H1 { get; private set; } = null!;
+    public static Font Brand { get; private set; } = null!;
+    public static Font Mono { get; private set; } = null!;
+
+    static Font Pt(float points, FontStyle style = FontStyle.Regular, string? family = null) => new(family ?? Family, points * 96f / 72f * Scale, style, GraphicsUnit.Pixel);
+
+    /// <summary>Sizes everything for a display scale (1.0 at 100%): before the window is made.</summary>
+    public static void SetScale(float scale)
+    {
+        Scale = Math.Clamp(scale, 1f, 4f);
+        Body = Pt(10.5f); Small = Pt(9.75f); Bold = Pt(10.5f, FontStyle.Bold); RowTitle = Pt(11.5f, FontStyle.Bold);
+        H2 = Pt(14.5f, FontStyle.Bold); H1 = Pt(19f, FontStyle.Bold); Brand = Pt(12f, FontStyle.Bold); Mono = Pt(9.5f, family: "Cascadia Mono");
+    }
+
+    static Theme() => SetScale(SystemScale());
 
     static string PickFamily()
     {
@@ -41,12 +55,29 @@ static class Theme
         return "Segoe UI";
     }
 
-    /// <summary>The display's scale (1.0 at 100%, 1.25 at 125%...): the layout is designed at 96 DPI.</summary>
-    public static float Scale = SystemScale();
+    /// <summary>The display's scale (1.0 at 100%, 1.5 at 150%...): the layout is designed at 96 DPI.
+    /// Each monitor has its own: the window is made for the one it's on (MainForm rebuilds itself when moved).</summary>
+    public static float Scale { get; private set; } = 1f;
     static float SystemScale()
     {
         try { using var g = Graphics.FromHwnd(IntPtr.Zero); return Math.Max(1f, g.DpiX / 96f); }
         catch (Exception) { return 1f; }
+    }
+
+    [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(POINT pt, uint flags);
+    [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr monitor, int type, out uint dpiX, out uint dpiY);
+
+    /// <summary>The scale of the monitor at (or nearest) a point on the desktop.</summary>
+    public static float ScaleAt(Point p)
+    {
+        try
+        {
+            var m = MonitorFromPoint(new POINT { X = p.X, Y = p.Y }, 2);		// MONITOR_DEFAULTTONEAREST
+            if (GetDpiForMonitor(m, 0, out uint x, out _) == 0 && x > 0) return Math.Max(1f, x / 96f);		// MDT_EFFECTIVE_DPI
+        }
+        catch (Exception) { }		// (before Windows 8.1: no per-monitor scale)
+        return SystemScale();
     }
     public static int S(float px) => (int)Math.Round(px * Scale);
     public static float F(float px) => px * Scale;

@@ -95,13 +95,17 @@ public sealed partial class MainForm : Form
         if (L.Rtl) { RightToLeft = RightToLeft.Yes; RightToLeftLayout = true; }		// (Arabic: Windows mirrors the window)
         AllowDrop = true;
         StartPosition = FormStartPosition.CenterScreen;
-        Size = new Size(Theme.S(1360), Theme.S(900));
-        MinimumSize = new Size(Theme.S(1180), Theme.S(760));
         KeyPreview = true;
-        if (settings.WindowW > 0 && settings.WindowH > 0)
+        // never bigger than the screen it's on (a small or very scaled one), and able to shrink to it
+        var saved = new Rectangle(settings.WindowX, settings.WindowY, settings.WindowW, settings.WindowH);
+        bool useSaved = settings.WindowW > 0 && settings.WindowH > 0 && Screen.AllScreens.Any(sc => sc.WorkingArea.IntersectsWith(saved));
+        var area = (useSaved ? Screen.FromRectangle(saved) : Screen.FromPoint(Cursor.Position)).WorkingArea;
+        MinimumSize = new Size(Math.Min(Theme.S(1180), area.Width), Math.Min(Theme.S(760), area.Height));
+        Size = new Size(Math.Min(Theme.S(1360), area.Width * 19 / 20), Math.Min(Theme.S(900), area.Height * 19 / 20));
+        if (useSaved)
         {
-            var r = new Rectangle(settings.WindowX, settings.WindowY, settings.WindowW, settings.WindowH);
-            if (Screen.AllScreens.Any(sc => sc.WorkingArea.IntersectsWith(r))) { StartPosition = FormStartPosition.Manual; Bounds = r; }
+            StartPosition = FormStartPosition.Manual;
+            Bounds = new Rectangle(saved.X, saved.Y, Math.Min(saved.Width, area.Width), Math.Min(saved.Height, area.Height));
             if (settings.Maximized) WindowState = FormWindowState.Maximized;
         }
         FormClosing += (_, e) =>
@@ -190,6 +194,45 @@ public sealed partial class MainForm : Form
             Refresh_();
             if (items.Count > 0) Pick(items[0]);
         }
+    }
+
+    // ---- another monitor, another scale: the window is made again at the new one (as for a language),
+    // the games carried over. Everything is sized by Theme.S, so Windows isn't left to stretch it.
+    // While it's being dragged, that waits for the drag to end; while building or sending, for that to end
+    float pendingScale;
+    bool dragging;
+
+    protected override void OnDpiChanged(DpiChangedEventArgs e)
+    {
+        e.Cancel = true;		// (not WinForms' own rescaling: ours)
+        base.OnDpiChanged(e);
+        pendingScale = e.DeviceDpiNew / 96f;
+        if (!dragging) BeginInvoke(RescaleIfMoved);
+    }
+
+    protected override void OnResizeBegin(EventArgs e) { dragging = true; base.OnResizeBegin(e); }
+    protected override void OnResizeEnd(EventArgs e) { dragging = false; base.OnResizeEnd(e); if (pendingScale > 0) BeginInvoke(RescaleIfMoved); }
+
+    void RescaleIfMoved()
+    {
+        float s = pendingScale;
+        if (s <= 0 || busy || Relaunch != null || dragging || IsDisposed) return;
+        pendingScale = 0;
+        if (Math.Abs(s - Theme.Scale) < 0.01f) return;
+        bool max = WindowState == FormWindowState.Maximized;
+        var b = max ? RestoreBounds : Bounds;
+        float k = s / Theme.Scale;
+        var r = new Rectangle(b.X, b.Y, (int)(b.Width * k), (int)(b.Height * k));
+        var keep = items.ToList();
+        var st = settings;
+        Relaunch = () =>
+        {
+            // (the scale where its middle lands: so the new window isn't on the fence and made again)
+            Theme.SetScale(Theme.ScaleAt(new Point(r.X + r.Width / 2, r.Y + r.Height / 2)));
+            (st.WindowX, st.WindowY, st.WindowW, st.WindowH, st.Maximized) = (r.X, r.Y, r.Width, r.Height, max);
+            return new MainForm(keep, st);
+        };
+        Close();
     }
 
     void RebuildInLanguage(string code)
@@ -944,6 +987,7 @@ public sealed partial class MainForm : Form
             foreach (var it in todo) if (it.Status == ItemStatus.Building) it.Status = ItemStatus.Ready;
             busy = false;
             Refresh_();
+            if (pendingScale > 0) BeginInvoke(RescaleIfMoved);		// (moved to another monitor while building)
         }
         if (failed == 0) Toast(L.N(done, "{0} PKG built in {1:0} s.", "{0} PKGs built in {1:0} s.", sw.Elapsed.TotalSeconds), true);
         else Toast(L.T("{0} built, {1} failed. The failed ones say why.", done, failed), false);
@@ -1025,6 +1069,7 @@ public sealed partial class MainForm : Form
             foreach (var it in todo) if (it.Status == ItemStatus.Sending) it.Status = ItemStatus.Built;
             busy = false;
             Refresh_();
+            if (pendingScale > 0) BeginInvoke(RescaleIfMoved);
         }
         string what = string.Join(", ", new[] { installed > 0 ? L.T("{0} installed", installed) : null, updated > 0 ? L.T("{0} updated (saves kept)", updated) : null }.Where(x => x != null));
         if (failed == 0) Toast(L.T("On your PS3: {0}.", what), true);
