@@ -32,9 +32,20 @@ if [ "$1" != notest ]; then
 fi
 
 echo "== publish"
-# SELFCONTAINED=1: the .NET runtime inside the exe (needs nuget.org for the runtime packs);
-# otherwise the exe needs the .NET 10 Desktop Runtime on the PC
-SC=${SELFCONTAINED:-0}
+# Self-contained by default: the .NET runtime inside the exe, so it runs on plain Windows.
+# Its runtime packs (Microsoft's) come from nuget.org: a nuget.config in the build folder names
+# that source for this build only (the PC's own NuGet settings are left alone). The project
+# itself has no NuGet packages. SELFCONTAINED=0: a small exe that needs the .NET 10 Desktop Runtime.
+SC=${SELFCONTAINED:-1}
+cat > "$STAGE/nuget.config" <<'NUGET'
+<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+  </packageSources>
+</configuration>
+NUGET
 COMMON="-r win-x64 -p:PublishSingleFile=true -p:EnableSingleFileAnalyzer=false"
 if [ "$SC" = 1 ]; then PUBARGS="$COMMON --self-contained true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true"
 else PUBARGS="$COMMON --self-contained false"; fi
