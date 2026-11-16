@@ -18,6 +18,7 @@ sealed class ArtSearchForm : Form
     readonly HashSet<string> seen = new();		// the pictures shown (a revision and the game often share one)
     CancellationTokenSource? cts;
     int shown;
+    bool picking;		// a picture being downloaded: one at a time (a double-click is one pick)
 
     /// <summary>The downloaded picture's path, once one is picked.</summary>
     public string? PickedPath { get; private set; }
@@ -72,8 +73,11 @@ sealed class ArtSearchForm : Form
         FormClosed += (_, _) => { cts?.Cancel(); foreach (Control c in results.Controls) DisposeTile(c); };
     }
 
+    // (work cancelled - a new search, the window closed - ends however the network stops it: an
+    // OperationCanceledException, or an aborted socket's error; either way it's nothing to report)
     async Task Search()
     {
+        if (picking) return;
         cts?.Cancel();
         cts = new CancellationTokenSource();
         var ct = cts.Token;
@@ -99,6 +103,7 @@ sealed class ArtSearchForm : Form
             }
             catch (Exception e) when (!ct.IsCancellationRequested) { problems.Add(Problem("libretro", e)); }
         }
+        catch (Exception) when (ct.IsCancellationRequested) { return; }
         finally { if (!ct.IsCancellationRequested) go.Enabled = true; }
         if (ct.IsCancellationRequested) return;
         foreach (var r in found) results.Controls.Add(Tile(r, ct));
@@ -163,7 +168,7 @@ sealed class ArtSearchForm : Form
             finally { loading.Release(); }
         }
         catch (Exception) when (!ct.IsCancellationRequested) { }		// (a picture that won't come: dropped like a missing one)
-        catch (OperationCanceledException) { return; }
+        catch (Exception) when (ct.IsCancellationRequested) { return; }
         if (ct.IsCancellationRequested || tile.IsDisposed) return;
         // (missing, or the same picture as one already shown: dropped)
         if (data == null || !seen.Add(Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(data)))) { results.Controls.Remove(tile); DisposeTile(tile); return; }
@@ -176,6 +181,9 @@ sealed class ArtSearchForm : Form
 
     async Task Pick(ArtResult r)
     {
+        if (picking) return;
+        picking = true;
+        go.Enabled = false;
         var ct = cts?.Token ?? CancellationToken.None;
         status.ForeColor = Theme.Slate;
         status.Text = L.T("Downloading…");
@@ -185,8 +193,8 @@ sealed class ArtSearchForm : Form
             DialogResult = DialogResult.OK;
             Close();
         }
-        catch (Exception e) when (!ct.IsCancellationRequested) { Say("", new List<string> { Problem(r.Source, e) }); }
-        catch (OperationCanceledException) { }
+        catch (Exception e) when (!ct.IsCancellationRequested) { Say("", new List<string> { Problem(r.Source, e) }); picking = false; go.Enabled = true; }
+        catch (Exception) when (ct.IsCancellationRequested) { }		// (the window closed meanwhile)
     }
 
     static void DisposeTile(Control tile)

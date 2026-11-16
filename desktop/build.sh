@@ -92,7 +92,22 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
             p = os.path.join(d, f)
             z.write(p, os.path.relpath(p, os.path.dirname(src)))
 " "GBAForgeForPS3-$VER" "$OUTZIP")
-rm -rf "$HERE/desktop/release/GBAForgeForPS3-$VER"
-cp -r "$PKGDIR" "$HERE/desktop/release/"
+# the unpacked copy is refreshed in place: only what the package ships is replaced (the exe, LICENSES,
+# README.txt, launcher). What the app made beside them while being used - settings.json, the error log,
+# Art cache, Save backups, a PKG folder - is never touched (a whole-folder rm once took a user's settings)
+UNPACKED="$HERE/desktop/release/GBAForgeForPS3-$VER"
+mkdir -p "$UNPACKED"
+# never under a running copy: it loads parts of itself from its exe as it goes (replaced, its next
+# settings save failed). Running: the zip is new, the unpacked copy is left as it is
+RUNNING=$(powershell.exe -NoProfile -Command "Get-Process GBAForgeForPS3 -ErrorAction SilentlyContinue | Where-Object { \$_.Path -like '*\\desktop\\release\\GBAForgeForPS3-$VER\\GBAForgeForPS3.exe' } | Measure-Object | Select-Object -ExpandProperty Count" 2>/dev/null | tr -d '\r')
+if [ "${RUNNING:-0}" != "0" ]; then
+	echo "unpacked: NOT refreshed: GBAForgeForPS3.exe is running from $UNPACKED (close it and build again; the zip is up to date)"
+else
+	for entry in "$PKGDIR"/*; do
+		name=$(basename "$entry")
+		rm -rf "$UNPACKED/$name"
+		cp -r "$entry" "$UNPACKED/$name"
+	done
+fi
 ls -la "$OUTZIP"
 echo "unpacked: $HERE/desktop/release/GBAForgeForPS3-$VER/GBAForgeForPS3.exe"

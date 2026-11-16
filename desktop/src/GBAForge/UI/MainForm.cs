@@ -1068,7 +1068,7 @@ public sealed partial class MainForm : Form
                 it.Status = it.Job.SameAs(job) ? ItemStatus.Built : ItemStatus.Ready;
                 done++;
             }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested) { it.Status = ItemStatus.Ready; }
+            catch (Exception) when (ct.IsCancellationRequested) { it.Status = ItemStatus.Ready; }		// (stopped: however the work ended)
             catch (Exception e)		// (one game failing never stops the others)
             {
                 it.Status = ItemStatus.Failed;
@@ -1158,7 +1158,7 @@ public sealed partial class MainForm : Form
                 if (outcome == Ps3Sender.Outcome.Installed) { installed++; Activity("✓ " + L.T("{0}: installed on the PS3 ({1})", job.Title.Trim(), job.TitleId)); }
                 else { updated++; Activity("✓ " + L.T("{0}: updated on the PS3, saves kept ({1})", job.Title.Trim(), job.TitleId)); }
             }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested) { it.Status = ItemStatus.Built; }
+            catch (Exception) when (ct.IsCancellationRequested) { it.Status = ItemStatus.Built; }		// (stopped: a cut connection's error isn't a failure)
             catch (Exception e)		// (one game failing never stops the others)
             {
                 it.Status = ItemStatus.Failed;
