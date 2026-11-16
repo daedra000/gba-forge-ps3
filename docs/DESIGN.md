@@ -158,7 +158,7 @@ via interop. I won't install anything until you say so.
 
 ```
 GBAForge-1.0.0-win-x64.zip
-├── GBAForge.exe
+├── GBAForgeForPS3.exe
 ├── launcher/
 │   ├── EBOOT.BIN              prebuilt, NPDRM-signed launcher
 │   └── launcher.json          launcher version + interface format version (checked by the app)

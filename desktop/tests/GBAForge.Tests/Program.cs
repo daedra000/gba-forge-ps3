@@ -45,6 +45,8 @@ Check(retail.AsSpan().SequenceEqual(retailWant), $"finalized PKG matches package
 var rom = RomInfo.Load(Tree("USRDIR/rom.gba"));
 Check(rom.InternalTitle == "GBAFORGETEST" && rom.GameCode == "ZGFT" && rom.ChecksumOk, $"ROM header: \"{rom.InternalTitle}\" {rom.GameCode}, checksum {(rom.ChecksumOk ? "OK" : "bad")}");
 Check(rom.Crc32 == Convert.ToUInt32(File.ReadAllText(Path.Combine(golden, "romcrc.txt")).Trim(), 16), $"CRC32 {rom.Crc32:X8} matches zlib");
+var hdr = new byte[0x200]; hdr[3] = 0xEA; hdr[0xB2] = 0x96; System.Text.Encoding.ASCII.GetBytes("THE URBZ AGB").CopyTo(hdr, 0xA0);
+Check(RomInfo.Parse(hdr, "u.gba").SuggestedTitle() == "The Urbz", $"suggested title drops the trailing AGB (\"{RomInfo.Parse(hdr, "u.gba").SuggestedTitle()}\")");
 Check(TitleIds.IsValid("GBAF04121") && !TitleIds.IsValid("GBA004121") && !TitleIds.IsValid("gbaf04121") && !TitleIds.IsValid("GBAF0412"), "title ID validation");
 Check(TitleIds.Default(0x9A3F11C2) == $"GBAF{0x9A3F11C2u % 100000:D5}", "default title ID from the CRC");
 Check(TitleIds.ContentId("GBAF04121", "axve") == "UP0001-GBAF04121_00-GBAFORGEAXVE0000" && TitleIds.ContentId("GBAF04121", "").Length == 36, "content IDs are 36 characters");
@@ -66,6 +68,19 @@ byte[] pic = Art.DefaultPic1("Pocket Hero Adventure");
 using (var i = System.Drawing.Image.FromStream(new MemoryStream(icon))) Check(i.Width == 320 && i.Height == 176, "default ICON0 is 320x176");
 using (var i = System.Drawing.Image.FromStream(new MemoryStream(pic))) Check(i.Width == 1920 && i.Height == 1080, "default PIC1 is 1920x1080");
 Check(icon[0] == 0x89 && icon[1] == (byte)'P', "the art is PNG");
+// a user's icon with transparency keeps it (padding included); a PIC1 is opaque
+string tpng = Path.Combine(golden, "transparent-test.png");
+using (var b = new System.Drawing.Bitmap(200, 200, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
+{
+    using (var g = System.Drawing.Graphics.FromImage(b)) { g.Clear(System.Drawing.Color.Transparent); g.FillEllipse(System.Drawing.Brushes.Red, 50, 50, 100, 100); }
+    b.Save(tpng, System.Drawing.Imaging.ImageFormat.Png);
+}
+var tw = new List<string>();
+using (var i = new System.Drawing.Bitmap(new MemoryStream(Art.FitImage(tpng, 320, 176, tw))))
+    Check(i.GetPixel(0, 0).A == 0 && i.GetPixel(100, 88).A == 0 && i.GetPixel(160, 88).A == 255 && i.GetPixel(160, 88).R > 200,
+        $"a transparent ICON0 stays transparent (corner a={i.GetPixel(0, 0).A}, inside the image a={i.GetPixel(100, 88).A}, centre {i.GetPixel(160, 88)})");
+using (var i = new System.Drawing.Bitmap(new MemoryStream(Art.FitImage(tpng, 1920, 1080, tw))))
+    Check(i.GetPixel(0, 0).A == 255, "PIC1 is opaque");
 File.WriteAllBytes(Path.Combine(golden, "out-ICON0.PNG"), icon);
 File.WriteAllBytes(Path.Combine(golden, "out-PIC1.PNG"), pic);
 
@@ -82,7 +97,7 @@ Check(Path.GetFileName(res.OutputPath) == "GBA Forge app test [GBAF00003].pkg" &
 Check(!Directory.GetFiles(outDir, "*.part").Any(), "no half-written file left behind");
 // a missing launcher is a clear error
 try { LauncherBundle.Load(Path.Combine(golden, "no-launcher")); Check(false, "a missing launcher is refused"); }
-catch (LauncherException e) { Check(e.Message.Contains("missing"), "a missing launcher is refused: " + e.Message); }
+catch (LauncherException e) { Check(e.Message.Contains("missing") && e.Message.Contains("GBAForgeForPS3.exe"), "a missing launcher is refused: " + e.Message); }
 
 Console.WriteLine(fails == 0 ? "\nall passed" : $"\n{fails} FAILED");
 return fails == 0 ? 0 : 1;

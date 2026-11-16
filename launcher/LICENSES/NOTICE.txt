@@ -1,5 +1,5 @@
-GBA Forge launcher
-==================
+GBA Forge for PS3: the PS3 launcher
+===================================
 
 The launcher that starts this game is free software: GNU General Public License
 version 2 or later (launcher-GPL-2.0.txt). It contains:

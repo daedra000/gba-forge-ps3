@@ -24,6 +24,24 @@ public sealed class PackResult
 
 public static class PackJob
 {
+    /// <summary>The PKG folder inside the app's own folder (or in Documents if that one is read-only).</summary>
+    public static string DefaultOutputFolder()
+    {
+        string beside = Path.Combine(AppContext.BaseDirectory, "PKG");
+        try
+        {
+            Directory.CreateDirectory(beside);
+            string probe = Path.Combine(beside, ".write-test");
+            File.WriteAllText(probe, "");
+            File.Delete(probe);
+            return beside;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "GBA Forge for PS3", "PKG");
+        }
+    }
+
     public static string OutputName(string title, string titleId)
     {
         var bad = Path.GetInvalidFileNameChars();

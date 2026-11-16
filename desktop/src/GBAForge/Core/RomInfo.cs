@@ -75,7 +75,9 @@ public sealed class RomInfo
     {
         string t = InternalTitle.Length > 0 ? InternalTitle : System.IO.Path.GetFileNameWithoutExtension(Path);
         if (InternalTitle.Length == 0) return t;
-        var words = t.ToLowerInvariant().Split(new[] { ' ', '_' }, StringSplitOptions.RemoveEmptyEntries);
+        var words = t.ToLowerInvariant().Split(new[] { ' ', '_' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+        // many headers end in the platform's code ("THE URBZ AGB"): not part of the name
+        while (words.Count > 1 && words[^1] is "agb" or "gba") words.RemoveAt(words.Count - 1);
         return string.Join(' ', words.Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
     }
 }

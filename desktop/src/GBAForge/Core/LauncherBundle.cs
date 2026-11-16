@@ -28,18 +28,18 @@ public sealed class LauncherBundle
     {
         string eboot = Path.Combine(folder, "EBOOT.BIN"), json = Path.Combine(folder, "launcher.json");
         if (!Directory.Exists(folder) || !File.Exists(eboot))
-            throw new LauncherException($"The PS3 launcher is missing: {eboot} isn't there. Keep the launcher folder from the GBA Forge zip next to GBAForge.exe.");
+            throw new LauncherException($"The PS3 launcher is missing: {eboot} isn't there. Keep the launcher folder from the GBA Forge for PS3 zip next to GBAForgeForPS3.exe.");
         if (!File.Exists(json))
-            throw new LauncherException($"The PS3 launcher's launcher.json is missing from {folder}. Unpack the GBA Forge zip again.");
+            throw new LauncherException($"The PS3 launcher's launcher.json is missing from {folder}. Unpack the GBA Forge for PS3 zip again.");
         Manifest m;
         try { m = JsonSerializer.Deserialize<Manifest>(File.ReadAllText(json)) ?? new Manifest(); }
         catch (Exception e) { throw new LauncherException($"launcher.json can't be read ({e.Message})."); }
         if (m.interface_format != InterfaceFormat)
-            throw new LauncherException($"The PS3 launcher is interface format {m.interface_format}; this GBA Forge writes format {InterfaceFormat}. Use the launcher folder that came with this GBA Forge.");
+            throw new LauncherException($"The PS3 launcher is interface format {m.interface_format}; this GBA Forge for PS3 writes format {InterfaceFormat}. Use the launcher folder that came with this GBA Forge for PS3.");
         byte[] data = File.ReadAllBytes(eboot);
         string sha = Convert.ToHexString(SHA1.HashData(data));
         if (!string.Equals(sha, m.eboot_sha1, StringComparison.OrdinalIgnoreCase))
-            throw new LauncherException("The PS3 launcher's EBOOT.BIN doesn't match launcher.json (damaged or swapped). Unpack the GBA Forge zip again.");
+            throw new LauncherException("The PS3 launcher's EBOOT.BIN doesn't match launcher.json (damaged or swapped). Unpack the GBA Forge for PS3 zip again.");
         var b = new LauncherBundle { Folder = folder, Version = m.launcher_version ?? "?", Eboot = data };
         string lic = Path.Combine(folder, "LICENSES");
         if (!Directory.Exists(lic) || !File.Exists(Path.Combine(lic, "mGBA-MPL-2.0.txt")) || !File.Exists(Path.Combine(lic, "SOURCE-OFFER.txt")))

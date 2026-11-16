@@ -4,7 +4,7 @@ Source code offer
 The complete source code of this launcher, including the mGBA, blip_buf and inih source
 it is built from and the build scripts, is available at no charge from:
 
-    https://dl.ps3.world/  (GBA Forge source archive for this launcher version)
+    https://dl.ps3.world/  (GBA Forge for PS3 source archive for this launcher version)
 
 mGBA's own source is also available from https://github.com/mgba-emu/mgba (tag 0.10.5).
 

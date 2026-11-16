@@ -1,4 +1,4 @@
-// GBA Forge: packs a GBA game you own into a PS3 PKG that boots straight into it.
+// GBA Forge for PS3: packs a GBA game you own into a PS3 PKG that boots straight into it.
 // GPL-3.0-or-later. See LICENSES/ next to the exe.
 namespace GBAForge;
 

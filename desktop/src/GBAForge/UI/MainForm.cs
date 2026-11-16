@@ -1,318 +1,797 @@
-// The window: one game at a time (Phase 3). Drop a .gba in, check the name and ID, pick art and
-// options, Build. Everything that can go wrong is said in plain words before the build starts.
+// The window, in PS3 World Deployer's night theme: a top bar with a status pill, the XMB-wave
+// hero with the headline and the Build button, your games as rows on the left (drop .gba files
+// anywhere), the picked game's sections on the right, the output folder and the activity below
+// the games, and toasts for results. Problems show on the game they belong to before building.
 using System.Diagnostics;
 using GBAForge.Core;
 
 namespace GBAForge.UI;
 
+enum ItemStatus { Ready, Warning, Error, Building, Built, Failed }
+
+sealed class GameItem
+{
+    public required RomInfo Rom;
+    public required GameJob Job;
+    public Image? Thumb;
+    public ItemStatus Status = ItemStatus.Ready;
+    public string Message = "";
+    public string? Output;
+    public double Progress;
+}
+
 public sealed class MainForm : Form
 {
-    readonly Label launcherLabel = new() { AutoSize = true };
-    readonly TextBox outputBox = new() { Width = 420 };
-    readonly Label romLabel = new() { AutoSize = true, Text = "Drop a .gba file here, or choose one." };
-    readonly Label headerLabel = new() { AutoSize = true, Font = new Font(FontFamily.GenericMonospace, 9f) };
-    readonly TextBox titleBox = new() { Width = 320 };
-    readonly TextBox idBox = new() { Width = 110, CharacterCasing = CharacterCasing.Upper, MaxLength = 9 };
-    readonly Label idStatus = new() { AutoSize = true };
-    readonly PictureBox icon0Preview = new() { Width = 320, Height = 176, SizeMode = PictureBoxSizeMode.Zoom, BorderStyle = BorderStyle.FixedSingle, AllowDrop = true };
-    readonly PictureBox pic1Preview = new() { Width = 320, Height = 180, SizeMode = PictureBoxSizeMode.Zoom, BorderStyle = BorderStyle.FixedSingle, AllowDrop = true };
-    readonly Label icon0Label = new() { AutoSize = true, Text = "ICON0 320×176: automatic" };
-    readonly Label pic1Label = new() { AutoSize = true, Text = "PIC1 1920×1080: automatic" };
-    readonly RadioButton scaleFit = new() { Text = "Fit (full height)", AutoSize = true, Checked = true };
-    readonly RadioButton scaleInteger = new() { Text = "Integer (sharpest)", AutoSize = true };
-    readonly RadioButton scaleStretch = new() { Text = "Stretch (whole screen)", AutoSize = true };
-    readonly RadioButton filterNearest = new() { Text = "Sharp", AutoSize = true, Checked = true };
-    readonly RadioButton filterSmooth = new() { Text = "Smooth", AutoSize = true };
-    readonly RadioButton filterLcd = new() { Text = "LCD grid", AutoSize = true };
-    readonly CheckBox frameBlend = new() { Text = "Frame blending (stops flicker in water, shadows…, as on a GBA screen)", AutoSize = true, Checked = true };
-    readonly RadioButton layoutPs = new() { Text = "A = ✕  B = ○", AutoSize = true, Checked = true };
-    readonly RadioButton layoutNintendo = new() { Text = "A = ○  B = ✕", AutoSize = true };
-    readonly Button buildButton = new() { Text = "Build PKG", Width = 140, Height = 34, Enabled = false };
-    readonly ProgressBar progress = new() { Width = 420, Height = 18 };
-    readonly TextBox log = new() { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Width = 740, Height = 110 };
+    // top bar and hero
+    readonly Label pillText = Theme.Text("Idle", Theme.Small, Theme.Slate);
+    readonly Panel pill = new() { Height = Theme.S(32) };
+    Color pillDot = Theme.Faint;
+    double pillProgress = -1;
+    readonly Label headline = Theme.Text("Games", Theme.H1, Theme.Ink);
+    readonly Label lead = Theme.Text("", Theme.Body, Theme.Slate);
+    readonly Btn addButton = new("Add games…");
+    readonly Btn buildAll = new("Build all", Btn.Kind.Primary);
 
-    LauncherBundle? launcher;
+    // left: games, output, activity
+    readonly ListBox list = new() { DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = Theme.S(74), BorderStyle = BorderStyle.None, IntegralHeight = false, Dock = DockStyle.Fill, BackColor = Theme.Paper };
+    readonly Label empty = new() { Text = "Drop .gba files anywhere on this window\nor click Add games", Font = Theme.Body, ForeColor = Theme.Slate, TextAlign = ContentAlignment.MiddleCenter, Dock = DockStyle.Fill, BackColor = Theme.Paper, Cursor = Cursors.Hand };
+    readonly Label countLabel = Theme.Text("", Theme.Small, Theme.Slate);
+    readonly Field output = new(268);
+    readonly TextBox log = new() { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill, BorderStyle = BorderStyle.None, BackColor = Theme.LogBg, ForeColor = Theme.Hex("#C9D2DE"), Font = Theme.Mono };
+    int hoverIndex = -1;
+
+    // right: the picked game
+    readonly Panel right = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Page, Padding = new Padding(0, 0, Theme.S(18), Theme.S(24)) };
+    readonly FlowLayoutPanel sections = new() { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, BackColor = Theme.Page };
+    readonly Label pickHint = Theme.Text("Add a game, then pick it to check its name, art and options.", Theme.Body, Theme.Slate);
+    readonly Label romFile = Theme.Text("", Theme.RowTitle, Theme.Ink);
+    readonly Dictionary<string, Label> facts = new();
+    readonly Label romWarn = Theme.Text("", Theme.Small, Theme.Wait);
+    readonly Field titleField = new(380);
+    readonly Label titleNote = Theme.Text("", Theme.Small, Theme.Slate);
+    readonly Field idField = new(140);
+    readonly Label idNote = Theme.Text("", Theme.Small, Theme.Slate);
+    readonly PictureBox icon0 = new() { Width = Theme.S(320), Height = Theme.S(176), SizeMode = PictureBoxSizeMode.Zoom, AllowDrop = true, BackColor = Theme.Sunk, Cursor = Cursors.Hand };
+    readonly PictureBox pic1 = new() { Width = Theme.S(320), Height = Theme.S(180), SizeMode = PictureBoxSizeMode.Zoom, AllowDrop = true, BackColor = Theme.Sunk, Cursor = Cursors.Hand };
+    readonly Label icon0Note = Theme.Text("", Theme.Small, Theme.Slate);
+    readonly Label pic1Note = Theme.Text("", Theme.Small, Theme.Slate);
+    readonly Choice scale = new("Fit", "Integer", "Stretch");
+    readonly Choice filter = new("Sharp", "Smooth", "LCD grid");
+    readonly Choice buttons = new("A = ✕   B = ○", "A = ○   B = ✕");
+    readonly Toggle blend = new("Frame blending  ·  stops the flicker some games use for water and shadows");
+    readonly Btn buildOne = new("Build this game");
+    readonly List<Control> gameOnly = new();
+
+    readonly List<GameItem> items = new();
     readonly TitleRegistry registry = new(TitleRegistry.DefaultPath());
-    RomInfo? rom;
-    string? icon0Path, pic1Path;
-    bool busy;
+    readonly System.Windows.Forms.Timer artTimer = new() { Interval = 350 };
+    LauncherBundle? launcher;
+    GameItem? current;
+    bool loading, busy, relisting;
 
     public MainForm()
     {
-        Text = $"GBA Forge {Application.ProductVersion.Split('+')[0]}";
-        Font = new Font("Segoe UI", 9.5f);
-        AutoScaleMode = AutoScaleMode.Dpi;
+        string ver = Application.ProductVersion.Split('+')[0];
+        Text = $"GBA Forge for PS3 {ver}";
+        Font = Theme.Body;
+        ForeColor = Theme.Ink2;
+        BackColor = Theme.Page;
+        AutoScaleMode = AutoScaleMode.None;		// (sizes are scaled by Theme.S: the layout is drawn for 96 DPI)
         AllowDrop = true;
         StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(800, 640);
+        Size = new Size(Theme.S(1360), Theme.S(900));
+        MinimumSize = new Size(Theme.S(1180), Theme.S(760));
+        KeyPreview = true;
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
 
-        var root = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, Padding = new Padding(14) };
-        Controls.Add(root);
+        Controls.Add(Body());
+        Controls.Add(HeroBar());
+        Controls.Add(TopBar(ver));
+        HandleCreated += (_, _) => Theme.DarkTitleBar(this);
+        Theme.DarkScrollbars(list);
+        Theme.DarkScrollbars(right);
+        Theme.DarkScrollbars(log);
 
-        // launcher and output folder
-        root.Controls.Add(launcherLabel);
-        var outRow = Row();
-        outRow.Controls.Add(new Label { Text = "Output folder:", AutoSize = true, Margin = new Padding(0, 6, 6, 0) });
-        outRow.Controls.Add(outputBox);
-        var outBrowse = new Button { Text = "…", Width = 34 };
-        outBrowse.Click += (_, _) => ChooseOutput();
-        outRow.Controls.Add(outBrowse);
-        root.Controls.Add(outRow);
-
-        // the ROM
-        root.Controls.Add(Heading("Game"));
-        var romRow = Row();
-        var chooseRom = new Button { Text = "Choose .gba…", AutoSize = true };
-        chooseRom.Click += (_, _) => ChooseRom();
-        romRow.Controls.Add(chooseRom);
-        romRow.Controls.Add(romLabel);
-        root.Controls.Add(romRow);
-        root.Controls.Add(headerLabel);
-
-        var nameRow = Row();
-        nameRow.Controls.Add(new Label { Text = "Title", AutoSize = true, Margin = new Padding(0, 6, 6, 0) });
-        nameRow.Controls.Add(titleBox);
-        nameRow.Controls.Add(new Label { Text = "Title ID", AutoSize = true, Margin = new Padding(16, 6, 6, 0) });
-        nameRow.Controls.Add(idBox);
-        var regen = new Button { Text = "Reset", AutoSize = true };
-        regen.Click += (_, _) => { if (rom != null) idBox.Text = SuggestId(rom); };
-        nameRow.Controls.Add(regen);
-        nameRow.Controls.Add(idStatus);
-        root.Controls.Add(nameRow);
-
-        // art
-        root.Controls.Add(Heading("Art (drop an image on a preview; leave it for automatic art)"));
-        var artRow = Row();
-        artRow.Controls.Add(ArtColumn(icon0Preview, icon0Label, isIcon: true));
-        artRow.Controls.Add(ArtColumn(pic1Preview, pic1Label, isIcon: false));
-        root.Controls.Add(artRow);
-
-        // options
-        root.Controls.Add(Heading("On the PS3"));
-        root.Controls.Add(OptionRow("Picture", scaleFit, scaleInteger, scaleStretch));
-        root.Controls.Add(OptionRow("Filter", filterNearest, filterSmooth, filterLcd));
-        var blendRow = Row();
-        blendRow.Controls.Add(new Label { Text = "", Width = 70 });
-        blendRow.Controls.Add(frameBlend);
-        root.Controls.Add(blendRow);
-        root.Controls.Add(OptionRow("Buttons", layoutPs, layoutNintendo));
-
-        // build
-        var buildRow = Row();
-        buildButton.Click += async (_, _) => await BuildAsync();
-        buildRow.Controls.Add(buildButton);
-        buildRow.Controls.Add(progress);
-        root.Controls.Add(buildRow);
-        root.Controls.Add(log);
-
-        titleBox.TextChanged += (_, _) => { RefreshState(); if (icon0Path == null || pic1Path == null) RefreshArt(); };
-        idBox.TextChanged += (_, _) => RefreshState();
         DragEnter += (_, e) => e.Effect = Files(e).Any(IsRom) ? DragDropEffects.Copy : DragDropEffects.None;
-        DragDrop += (_, e) => { var f = Files(e).FirstOrDefault(IsRom); if (f != null) LoadRom(f); };
+        DragDrop += async (_, e) => await AddRoms(Files(e).Where(IsRom).ToArray());
+        KeyDown += (_, e) =>
+        {
+            if (e.Control && e.KeyCode == Keys.O) { addButton.PerformClick(); e.Handled = true; }
+            if (e.Control && e.KeyCode == Keys.B && buildAll.Enabled) { buildAll.PerformClick(); e.Handled = true; }
+        };
+        list.DrawItem += DrawRow;
+        list.SelectedIndexChanged += (_, _) => { if (!relisting && list.SelectedItem != current) Pick(list.SelectedItem as GameItem); };
+        list.KeyDown += (_, e) => { if (e.KeyCode == Keys.Delete) RemoveSelected(); };
+        list.MouseMove += (_, e) => { int i = list.IndexFromPoint(e.Location); if (i != hoverIndex) { hoverIndex = i; list.Invalidate(); } };
+        list.MouseLeave += (_, _) => { hoverIndex = -1; list.Invalidate(); };
+        titleField.Box.TextChanged += (_, _) => { if (!loading && current != null) { current.Job.Title = titleField.Box.Text; Edited(art: true); } };
+        idField.Box.CharacterCasing = CharacterCasing.Upper;
+        idField.Box.MaxLength = 9;
+        idField.Box.TextChanged += (_, _) => { if (!loading && current != null) { current.Job.TitleId = idField.Box.Text.Trim(); Edited(art: false); } };
+        scale.Changed += (_, _) => { if (!loading && current != null) current.Job.Options.Scale = new[] { ScaleMode.Fit, ScaleMode.Integer, ScaleMode.Stretch }[scale.Selected]; };
+        filter.Changed += (_, _) => { if (!loading && current != null) current.Job.Options.Filter = (FilterMode)filter.Selected; };
+        buttons.Changed += (_, _) => { if (!loading && current != null) current.Job.Options.Layout = (ButtonLayout)buttons.Selected; };
+        blend.Changed += (_, _) => { if (!loading && current != null) current.Job.Options.FrameBlend = blend.On; };
+        artTimer.Tick += (_, _) => { artTimer.Stop(); RefreshArt(); };
+        addButton.Click += async (_, _) =>
+        {
+            using var d = new OpenFileDialog { Filter = "GBA ROMs (*.gba)|*.gba", Multiselect = true, Title = "Add GBA games" };
+            if (d.ShowDialog(this) == DialogResult.OK) await AddRoms(d.FileNames);
+        };
+        buildAll.Click += async (_, _) => await Build(items.ToList());
+        buildOne.Click += async (_, _) => { if (current != null) await Build(new List<GameItem> { current }); };
 
-        outputBox.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "GBA Forge PKGs");
+        output.Box.Text = PackJob.DefaultOutputFolder();
         LoadLauncher();
-        RefreshArt();
-        RefreshState();
+        Pick(null);
+        Refresh_();
     }
 
-    // ---- layout helpers
-    static FlowLayoutPanel Row() => new() { AutoSize = true, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, Margin = new Padding(0, 4, 0, 4) };
-    static Label Heading(string t) => new() { Text = t, AutoSize = true, Font = new Font("Segoe UI Semibold", 10.5f), Margin = new Padding(0, 12, 0, 2) };
-
-    static FlowLayoutPanel OptionRow(string label, params RadioButton[] options)
+    // ================================================================ layout
+    Control TopBar(string ver)
     {
-        var r = Row();
-        r.Controls.Add(new Label { Text = label, Width = 70, Margin = new Padding(0, 5, 0, 0) });
-        var group = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
-        foreach (var o in options) group.Controls.Add(o);
-        r.Controls.Add(group);
-        return r;
+        var bar = new Panel { Dock = DockStyle.Top, Height = Theme.S(58), BackColor = Theme.Paper };
+        bar.Paint += (_, e) => { using var p = new Pen(Theme.Rule); e.Graphics.DrawLine(p, 0, bar.Height - 1, bar.Width, bar.Height - 1); };
+        var mark = new Panel { Size = new Size(Theme.S(28), Theme.S(28)), Location = new Point(Theme.S(24), Theme.S(15)), BackColor = Theme.Paper };
+        mark.Paint += (_, e) =>
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using var path = Theme.Rounded(new RectangleF(0, 0, mark.Width - 1, mark.Height - 1), Theme.F(7));
+            using var b = new SolidBrush(Theme.Month);
+            g.FillPath(b, path);
+            TextRenderer.DrawText(g, "G", Theme.Bold, new Rectangle(0, 0, mark.Width, mark.Height), Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        };
+        var name = Theme.Text("GBA Forge for PS3", Theme.Brand, Theme.Ink);
+        name.Location = new Point(Theme.S(62), Theme.S(18));
+        var verLabel = Theme.Text(ver, Theme.Small, Theme.Faint);
+        bar.Controls.Add(mark);
+        bar.Controls.Add(name);
+        verLabel.Location = new Point(name.Left + name.PreferredWidth + Theme.S(8), Theme.S(21));
+        name.SizeChanged += (_, _) => verLabel.Location = new Point(name.Right + Theme.S(8), Theme.S(21));
+        bar.Controls.Add(verLabel);
+
+        // the status pill (the deployer's .runpill)
+        pill.BackColor = Theme.Paper;
+        pill.Paint += (_, e) =>
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using var path = Theme.Rounded(new RectangleF(0, 0, pill.Width - 1, pill.Height - 1), (pill.Height - 1) / 2f);
+            using (var b = new SolidBrush(busy ? Theme.BlueSoft : Theme.Sunk)) g.FillPath(b, path);
+            using (var b = new SolidBrush(pillDot)) g.FillEllipse(b, Theme.F(13), pill.Height / 2f - Theme.F(4), Theme.F(8), Theme.F(8));
+            if (pillProgress >= 0)
+            {
+                var r = new RectangleF(pill.Width - Theme.F(84), pill.Height / 2f - Theme.F(2), Theme.F(70), Theme.F(4));
+                using (var tp = Theme.Rounded(r, Theme.F(2))) using (var b = new SolidBrush(Theme.Rule)) g.FillPath(b, tp);
+                if (pillProgress > 0) using (var fp = Theme.Rounded(new RectangleF(r.X, r.Y, Math.Max(Theme.F(4), r.Width * (float)pillProgress), r.Height), Theme.F(2))) using (var b = new SolidBrush(Theme.Blue)) g.FillPath(b, fp);
+            }
+        };
+        pillText.Location = new Point(Theme.S(28), Theme.S(7));
+        pill.Controls.Add(pillText);
+        pillText.SizeChanged += (_, _) => LayoutPill(bar);
+        bar.Controls.Add(pill);
+        bar.Resize += (_, _) => LayoutPill(bar);
+        return bar;
     }
 
-    FlowLayoutPanel ArtColumn(PictureBox box, Label label, bool isIcon)
+    void LayoutPill(Control bar)
     {
-        var col = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Margin = new Padding(0, 0, 20, 0) };
-        col.Controls.Add(label);
-        col.Controls.Add(box);
-        var buttons = Row();
-        var browse = new Button { Text = "Choose…", AutoSize = true };
+        pill.Width = pillText.Width + Theme.S(44) + (pillProgress >= 0 ? Theme.S(86) : 0);
+        pill.Location = new Point(bar.Width - pill.Width - Theme.S(24), (bar.Height - pill.Height) / 2);
+        pillText.Location = new Point(Theme.S(28), (pill.Height - pillText.Height) / 2);
+        pill.Invalidate();
+    }
+
+    Control HeroBar()
+    {
+        var hero = new Hero { Dock = DockStyle.Top, Height = Theme.S(136) };
+        headline.Location = new Point(Theme.S(28), Theme.S(26));
+        lead.Location = new Point(Theme.S(30), Theme.S(68));
+        lead.MaximumSize = new Size(Theme.S(760), 0);
+        hero.Controls.Add(headline);
+        hero.Controls.Add(lead);
+        var acts = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Anchor = AnchorStyles.Top | AnchorStyles.Right };
+        buildAll.Margin = new Padding(0);
+        acts.Controls.Add(addButton);
+        acts.Controls.Add(buildAll);
+        hero.Controls.Add(acts);
+        void Place() => acts.Location = new Point(hero.Width - acts.Width - Theme.S(24), Theme.S(44));
+        hero.Resize += (_, _) => Place();
+        acts.SizeChanged += (_, _) => Place();
+        foreach (Control c in hero.Controls) c.BackColor = Color.Transparent;
+        return hero;
+    }
+
+    Control Body()
+    {
+        var cols = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Theme.Page, Padding = new Padding(Theme.S(24), Theme.S(22), Theme.S(6), 0) };
+        cols.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Theme.S(470)));
+        cols.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        cols.Controls.Add(LeftColumn(), 0, 0);
+        cols.Controls.Add(RightColumn(), 1, 0);
+        return cols;
+    }
+
+    static Control SecHead(string title, Control? extra = null, Control? act = null)
+    {
+        var row = new Panel { Dock = DockStyle.Top, Height = Theme.S(40), BackColor = Theme.Page };
+        var h = Theme.Text(title, Theme.H2, Theme.Ink);
+        h.Location = new Point(0, Theme.S(2));
+        row.Controls.Add(h);
+        if (extra != null) { row.Controls.Add(extra); void At() => extra.Location = new Point(h.Left + h.PreferredWidth + Theme.S(10), Theme.S(10)); h.SizeChanged += (_, _) => At(); At(); }
+        if (act != null) { act.Anchor = AnchorStyles.Top | AnchorStyles.Right; row.Controls.Add(act); row.Resize += (_, _) => act.Location = new Point(row.Width - act.Width, Theme.S(2)); }
+        return row;
+    }
+
+    Control LeftColumn()
+    {
+        var col = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6, BackColor = Theme.Page, Margin = new Padding(0, 0, Theme.S(26), 0) };
+        col.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(40)));
+        col.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        col.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(52)));
+        col.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(110)));
+        col.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(52)));
+        col.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(150)));
+
+        var clear = new Btn("Clear", Btn.Kind.Ghost, small: true);
+        clear.Click += (_, _) => { if (!busy) { items.Clear(); Pick(null); Refresh_(); } };
+        col.Controls.Add(SecHead("Your games", countLabel, clear), 0, 0);
+
+        var games = new Surface { Dock = DockStyle.Fill, Padding = new Padding(Theme.S(1), Theme.S(6), Theme.S(1), Theme.S(6)), Margin = new Padding(0) };
+        games.Controls.Add(list);
+        games.Controls.Add(empty);
+        empty.Click += (_, _) => addButton.PerformClick();
+        foreach (Control c in new Control[] { list, empty, games })
+        {
+            c.AllowDrop = true;
+            c.DragEnter += (_, e) => { e.Effect = Files(e).Any(IsRom) ? DragDropEffects.Copy : DragDropEffects.None; games.Dropping = e.Effect != DragDropEffects.None; games.Invalidate(); };
+            c.DragLeave += (_, _) => { games.Dropping = false; games.Invalidate(); };
+            c.DragDrop += async (_, e) => { games.Dropping = false; games.Invalidate(); await AddRoms(Files(e).Where(IsRom).ToArray()); };
+        }
+        col.Controls.Add(games, 0, 1);
+
+        var openBtn = new Btn("Open", Btn.Kind.Ghost, small: true);
+        openBtn.Click += (_, _) =>
+        {
+            try
+            {
+                Directory.CreateDirectory(output.Box.Text);
+                Process.Start(new ProcessStartInfo("explorer.exe", $"\"{output.Box.Text}\"") { UseShellExecute = true });
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { Toast(e.Message, false); }
+        };
+        var saveHead = SecHead("Save PKGs to", null, openBtn);
+        saveHead.Dock = DockStyle.Fill;
+        col.Controls.Add(Pad(saveHead, 12), 0, 2);
+        var outCard = new Surface { Dock = DockStyle.Fill, Margin = new Padding(0) };
+        var outRow = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, WrapContents = false };
+        var browse = new Btn("Browse…");
+        browse.Margin = new Padding(Theme.S(8), Theme.S(1), 0, 0);
         browse.Click += (_, _) =>
         {
-            using var d = new OpenFileDialog { Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif" };
-            if (d.ShowDialog(this) == DialogResult.OK) SetArt(isIcon, d.FileName);
+            using var d = new FolderBrowserDialog { SelectedPath = output.Box.Text, Description = "Where the PKGs go" };
+            if (d.ShowDialog(this) == DialogResult.OK) output.Box.Text = d.SelectedPath;
         };
-        var auto = new Button { Text = "Automatic", AutoSize = true };
+        outRow.Controls.Add(output);
+        outRow.Controls.Add(browse);
+        outCard.Controls.Add(outRow);
+        var outNote = Theme.Text("One .pkg per game, named after its title and title ID.", Theme.Small, Theme.Faint);
+        outNote.Location = new Point(Theme.S(18), Theme.S(70));
+        outCard.Controls.Add(outNote);
+        col.Controls.Add(outCard, 0, 3);
+
+        var actHead = SecHead("Activity");
+        actHead.Dock = DockStyle.Fill;
+        col.Controls.Add(Pad(actHead, 14), 0, 4);
+        var logCard = new Surface { Dock = DockStyle.Fill, Fill = Theme.LogBg, Padding = new Padding(Theme.S(12), Theme.S(10), Theme.S(4), Theme.S(10)), Margin = new Padding(0, 0, 0, Theme.S(22)) };
+        logCard.Controls.Add(log);
+        col.Controls.Add(logCard, 0, 5);
+        return col;
+    }
+
+    static Control Pad(Control c, int top)
+    {
+        var p = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, Theme.S(top), 0, 0), BackColor = Theme.Page, Margin = new Padding(0) };
+        c.Dock = DockStyle.Fill;
+        p.Controls.Add(c);
+        return p;
+    }
+
+    Control RightColumn()
+    {
+        int W = 720;
+        pickHint.Margin = new Padding(Theme.S(2), Theme.S(10), 0, 0);
+        sections.Controls.Add(pickHint);
+
+        // ---- Game
+        var game = Section(sections, "Game", W);
+        var g = Stack();
+        g.Controls.Add(romFile);
+        var grid = new TableLayoutPanel { AutoSize = true, ColumnCount = 4, Margin = new Padding(0, Theme.S(10), 0, 0) };
+        foreach (var k in new[] { "Internal title", "Game code", "Size", "CRC32", "Maker", "Header checksum" })
+        {
+            grid.Controls.Add(new Label { Text = k, AutoSize = true, ForeColor = Theme.Slate, Font = Theme.Small, Margin = new Padding(0, Theme.S(4), Theme.S(12), Theme.S(4)) });
+            var v = new Label { AutoSize = true, ForeColor = Theme.Ink, Font = Theme.Bold, Margin = new Padding(0, Theme.S(3), Theme.S(40), Theme.S(3)), MinimumSize = new Size(Theme.S(170), 0) };
+            facts[k] = v;
+            grid.Controls.Add(v);
+        }
+        g.Controls.Add(grid);
+        romWarn.MaximumSize = new Size(Theme.S(W - 40), 0);
+        romWarn.Margin = new Padding(0, Theme.S(6), 0, 0);
+        g.Controls.Add(romWarn);
+        var names = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Margin = new Padding(0, Theme.S(16), 0, 0) };
+        names.Controls.Add(FieldLabel("Title on the XMB"), 0, 0);
+        names.Controls.Add(FieldLabel("Title ID"), 1, 0);
+        names.Controls.Add(titleField, 0, 1);
+        var idRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(Theme.S(16), 0, 0, 0) };
+        var reset = new Btn("Reset", Btn.Kind.Ghost, small: true);
+        reset.Margin = new Padding(Theme.S(6), Theme.S(4), 0, 0);
+        reset.Click += (_, _) => { if (current != null) idField.Box.Text = SuggestId(current.Rom, current); };
+        idRow.Controls.Add(idField);
+        idRow.Controls.Add(reset);
+        names.Controls.Add(idRow, 1, 1);
+        titleNote.Margin = new Padding(Theme.S(2), Theme.S(6), 0, 0);
+        idNote.Margin = new Padding(Theme.S(18), Theme.S(6), 0, 0);
+        idNote.MaximumSize = new Size(Theme.S(300), 0);
+        names.Controls.Add(titleNote, 0, 2);
+        names.Controls.Add(idNote, 1, 2);
+        g.Controls.Add(names);
+        game.Controls.Add(g);
+
+        // ---- Art
+        var art = Section(sections, "Art", W, "Drop an image on a picture, or keep GBA Forge for PS3's own");
+        var a = Stack();
+        var artRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        artRow.Controls.Add(ArtColumn("Icon  ·  ICON0  320 × 176", icon0, icon0Note, isIcon: true));
+        artRow.Controls.Add(ArtColumn("Background  ·  PIC1  1920 × 1080", pic1, pic1Note, isIcon: false));
+        a.Controls.Add(artRow);
+        art.Controls.Add(a);
+
+        // ---- On the PS3
+        var opts = Section(sections, "On the PS3", W);
+        var o = Stack();
+        var og = new TableLayoutPanel { AutoSize = true, ColumnCount = 2 };
+        og.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Theme.S(104)));
+        Option(og, "Picture", scale, "Fit fills the height in the GBA's shape. Integer is sharpest. Stretch fills the screen.");
+        Option(og, "Filter", filter, "");
+        Option(og, "Buttons", buttons, "");
+        og.Controls.Add(new Label { Width = Theme.S(1), BackColor = Theme.Paper });
+        blend.Margin = new Padding(0, Theme.S(10), 0, Theme.S(4));
+        og.Controls.Add(blend);
+        o.Controls.Add(og);
+        var acts = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, Theme.S(16), 0, 0) };
+        var applyAll = new Btn("Use these for every game", small: true);
+        applyAll.Click += (_, _) => ApplyOptionsToAll();
+        acts.Controls.Add(applyAll);
+        o.Controls.Add(acts);
+        opts.Controls.Add(o);
+
+        var buildRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, Theme.S(2), 0, 0), BackColor = Theme.Page };
+        buildRow.Controls.Add(buildOne);
+        sections.Controls.Add(buildRow);
+        gameOnly.AddRange(new Control[] { game.Parent!, art.Parent!, opts.Parent!, buildRow });
+
+        right.Controls.Add(sections);
+        return right;
+    }
+
+    Surface Section(FlowLayoutPanel host, string title, int width, string? note = null)
+    {
+        var block = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, BackColor = Theme.Page, Margin = new Padding(0, 0, 0, Theme.S(26)) };
+        var head = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Theme.Page, Margin = new Padding(0, 0, 0, Theme.S(10)) };
+        head.Controls.Add(Theme.Text(title, Theme.H2, Theme.Ink));
+        if (note != null) { var n = Theme.Text(note, Theme.Small, Theme.Slate); n.Margin = new Padding(Theme.S(8), Theme.S(9), 0, 0); head.Controls.Add(n); }
+        block.Controls.Add(head);
+        var s = new Surface { Width = Theme.S(width), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(Theme.S(width), 0), Margin = new Padding(0), Padding = new Padding(Theme.S(22), Theme.S(18), Theme.S(22), Theme.S(20)) };
+        block.Controls.Add(s);
+        host.Controls.Add(block);
+        return s;
+    }
+
+    static FlowLayoutPanel Stack() => new() { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Margin = new Padding(0) };
+    static Label FieldLabel(string t) => new() { Text = t, AutoSize = true, Font = Theme.Bold, ForeColor = Theme.Ink, Margin = new Padding(0, 0, 0, Theme.S(6)) };
+
+    static void Option(TableLayoutPanel grid, string label, Control control, string note)
+    {
+        grid.Controls.Add(new Label { Text = label, AutoSize = true, Font = Theme.Bold, ForeColor = Theme.Ink, Margin = new Padding(0, Theme.S(9), Theme.S(8), 0) });
+        var col = Stack();
+        col.Margin = new Padding(0, Theme.S(2), 0, Theme.S(10));
+        col.Controls.Add(control);
+        if (note.Length > 0) { var n = Theme.Text(note, Theme.Small, Theme.Faint); n.Margin = new Padding(Theme.S(2), Theme.S(6), 0, 0); col.Controls.Add(n); }
+        grid.Controls.Add(col);
+    }
+
+    Control ArtColumn(string title, PictureBox box, Label note, bool isIcon)
+    {
+        var col = Stack();
+        col.Margin = new Padding(0, 0, Theme.S(28), 0);
+        col.Controls.Add(FieldLabel(title));
+        col.Controls.Add(box);
+        note.Margin = new Padding(0, Theme.S(6), 0, Theme.S(8));
+        note.MaximumSize = new Size(Theme.S(320), 0);
+        col.Controls.Add(note);
+        var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        var choose = new Btn("Choose image…", small: true);
+        choose.Click += (_, _) => ChooseArt(isIcon);
+        var auto = new Btn("Use the built-in one", Btn.Kind.Ghost, small: true);
         auto.Click += (_, _) => SetArt(isIcon, null);
-        buttons.Controls.Add(browse);
-        buttons.Controls.Add(auto);
-        col.Controls.Add(buttons);
+        row.Controls.Add(choose);
+        row.Controls.Add(auto);
+        col.Controls.Add(row);
+        box.Click += (_, _) => ChooseArt(isIcon);
         box.DragEnter += (_, e) => e.Effect = Files(e).Any(IsImage) ? DragDropEffects.Copy : DragDropEffects.None;
         box.DragDrop += (_, e) => { var f = Files(e).FirstOrDefault(IsImage); if (f != null) SetArt(isIcon, f); };
         return col;
     }
 
+    static string SizeText(long b) => b >= 1048576 ? $"{b / 1048576.0:0.#} MB" : $"{Math.Max(1, b / 1024)} KB";
+
     static string[] Files(DragEventArgs e) => e.Data?.GetData(DataFormats.FileDrop) as string[] ?? Array.Empty<string>();
     static bool IsRom(string f) => f.EndsWith(".gba", StringComparison.OrdinalIgnoreCase);
     static bool IsImage(string f) => new[] { ".png", ".jpg", ".jpeg", ".bmp", ".gif" }.Contains(Path.GetExtension(f).ToLowerInvariant());
 
-    // ---- state
-    void LoadLauncher()
+    // ================================================================ the list
+    void DrawRow(object? sender, DrawItemEventArgs e)
+    {
+        if (e.Index < 0 || e.Index >= list.Items.Count) return;
+        var it = (GameItem)list.Items[e.Index];
+        var g = e.Graphics;
+        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+        bool sel = (e.State & DrawItemState.Selected) != 0;
+        var r = e.Bounds;
+        using (var bg = new SolidBrush(sel ? Theme.BlueSoft : e.Index == hoverIndex ? Theme.Hover : Theme.Paper)) g.FillRectangle(bg, r);
+        int S(float v) => Theme.S(v);
+        if (sel) using (var b = new SolidBrush(Theme.Blue)) g.FillRectangle(b, r.X, r.Y + S(10), S(3), r.Height - S(20));
+
+        var thumb = new Rectangle(r.X + S(16), r.Y + S(12), S(91), S(50));
+        using (var clip = Theme.Rounded(thumb, Theme.F(6)))
+        {
+            var state = g.Save();
+            g.SetClip(clip);
+            if (it.Thumb != null) g.DrawImage(it.Thumb, thumb);
+            else using (var b = new SolidBrush(Theme.Sunk)) g.FillRectangle(b, thumb);
+            g.Restore(state);
+        }
+        int x = thumb.Right + S(14), w = r.Right - x - S(14);
+        var (word, colour) = it.Status switch
+        {
+            ItemStatus.Ready => ("Ready", Theme.Live),
+            ItemStatus.Warning => ("Ready", Theme.Wait),
+            ItemStatus.Error => ("Can't build", Theme.Bad),
+            ItemStatus.Building => ($"Building {it.Progress * 100:0}%", Theme.Blue),
+            ItemStatus.Built => ("Built", Theme.Live),
+            _ => ("Failed", Theme.Bad),
+        };
+        int wordW = TextRenderer.MeasureText(word, Theme.Bold).Width;
+        string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : "(no title)";
+        TextRenderer.DrawText(g, title, Theme.RowTitle, new Rectangle(x, r.Y + S(10), w - wordW - S(12), S(28)), Theme.Ink, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        TextRenderer.DrawText(g, word, Theme.Bold, new Rectangle(r.Right - S(14) - wordW, r.Y + S(12), wordW, S(26)), colour, TextFormatFlags.NoPrefix);
+        string sub = it.Status is ItemStatus.Error or ItemStatus.Failed or ItemStatus.Warning && it.Message.Length > 0
+            ? it.Message
+            : $"{it.Job.TitleId}  ·  {(it.Rom.GameCode.Length > 0 ? it.Rom.GameCode : "no code")}  ·  {SizeText(it.Rom.Size)}";
+        var subColour = it.Status is ItemStatus.Error or ItemStatus.Failed ? Theme.Bad : it.Status == ItemStatus.Warning ? Theme.Wait : Theme.Slate;
+        TextRenderer.DrawText(g, sub, Theme.Small, new Rectangle(x, r.Y + S(39), w, S(24)), subColour, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        if (it.Status == ItemStatus.Building)
+        {
+            using (var b = new SolidBrush(Theme.Rule)) g.FillRectangle(b, r.X, r.Bottom - S(3), r.Width, S(3));
+            using (var b = new SolidBrush(Theme.Blue)) g.FillRectangle(b, r.X, r.Bottom - S(3), (int)(r.Width * it.Progress), S(3));
+        }
+        else if (e.Index < list.Items.Count - 1)
+            using (var p = new Pen(Theme.Rule)) g.DrawLine(p, r.X + S(16), r.Bottom - 1, r.Right - S(16), r.Bottom - 1);
+    }
+
+    async Task AddRoms(string[] paths)
+    {
+        if (busy || paths.Length == 0) return;
+        Activity($"Reading {paths.Length} file{(paths.Length == 1 ? "" : "s")}…");
+        GameItem? last = null;
+        foreach (var p in paths)
+        {
+            if (items.Any(i => string.Equals(i.Rom.Path, p, StringComparison.OrdinalIgnoreCase))) { Activity($"{Path.GetFileName(p)} is already in the list."); continue; }
+            RomInfo rom;
+            try { rom = await Task.Run(() => RomInfo.Load(p)); }
+            catch (Exception e) when (e is RomException or IOException or UnauthorizedAccessException)
+            {
+                Activity("✕ " + e.Message);
+                Toast(e.Message, false);
+                continue;
+            }
+            var it = new GameItem { Rom = rom, Job = new GameJob { RomPath = p, Title = rom.SuggestedTitle() } };
+            it.Job.TitleId = SuggestId(rom, it);
+            items.Add(it);
+            MakeThumb(it);
+            last = it;
+            Activity($"Added {Path.GetFileName(p)}: \"{rom.InternalTitle}\" {rom.GameCode}, {it.Job.TitleId}");
+        }
+        Refresh_();
+        if (last != null) Pick(last);
+    }
+
+    void RemoveSelected()
+    {
+        if (busy || current == null) return;
+        int i = list.SelectedIndex;
+        items.Remove(current);
+        current = null;
+        Refresh_();
+        Pick(items.Count > 0 ? items[Math.Min(i, items.Count - 1)] : null);
+    }
+
+    string SuggestId(RomInfo rom, GameItem self)
+    {
+        bool Taken(string id) => registry.TakenByOther(id, rom.Crc32) || items.Any(o => !ReferenceEquals(o, self) && o.Job.TitleId == id);
+        string id = TitleIds.Default(rom.Crc32);
+        return Taken(id) ? TitleIds.NextFree(id, Taken) : id;
+    }
+
+    void MakeThumb(GameItem it)
     {
         try
         {
-            launcher = LauncherBundle.Load(LauncherBundle.DefaultFolder());
-            launcherLabel.Text = $"PS3 launcher {launcher.Version} ✓  (interface format {LauncherBundle.InterfaceFormat})";
-            launcherLabel.ForeColor = Color.DarkGreen;
+            var warnings = new List<string>();
+            string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : "GBA game";
+            byte[] png = it.Job.Icon0Path != null ? Art.FitImage(it.Job.Icon0Path, Art.Icon0W, Art.Icon0H, warnings) : Art.DefaultIcon0(title);
+            var old = it.Thumb;
+            it.Thumb = Image.FromStream(new MemoryStream(png));
+            old?.Dispose();
         }
-        catch (LauncherException e)
+        catch (ArtException) { }
+    }
+
+    /// <summary>Re-checks every game (IDs must differ across the list), redraws, and says what's next.</summary>
+    void Refresh_()
+    {
+        foreach (var it in items)
         {
-            launcher = null;
-            launcherLabel.Text = "PS3 launcher missing: " + e.Message;
-            launcherLabel.ForeColor = Color.DarkRed;
-            launcherLabel.MaximumSize = new Size(760, 0);
+            if (it.Status is ItemStatus.Building) continue;
+            var problems = PackJob.Check(it.Job, registry, it.Rom.Crc32, items.Select(i => i.Job));
+            if (problems.Count > 0) { it.Status = ItemStatus.Error; it.Message = problems[0]; }
+            else if (it.Status is ItemStatus.Built or ItemStatus.Failed) { }
+            else if (it.Rom.Warnings.Count > 0) { it.Status = ItemStatus.Warning; it.Message = it.Rom.Warnings[0]; }
+            else { it.Status = ItemStatus.Ready; it.Message = ""; }
         }
-    }
-
-    void ChooseRom()
-    {
-        using var d = new OpenFileDialog { Filter = "GBA ROMs (*.gba)|*.gba" };
-        if (d.ShowDialog(this) == DialogResult.OK) LoadRom(d.FileName);
-    }
-
-    void ChooseOutput()
-    {
-        using var d = new FolderBrowserDialog { SelectedPath = outputBox.Text };
-        if (d.ShowDialog(this) == DialogResult.OK) outputBox.Text = d.SelectedPath;
-    }
-
-    string SuggestId(RomInfo r)
-    {
-        string id = TitleIds.Default(r.Crc32);
-        return registry.TakenByOther(id, r.Crc32) ? TitleIds.NextFree(id, i => registry.TakenByOther(i, r.Crc32)) : id;
-    }
-
-    void LoadRom(string path)
-    {
-        try
+        // the rows: rebuilt only when the games themselves change (no re-pick: that would come back here)
+        if (!list.Items.Cast<GameItem>().SequenceEqual(items))
         {
-            rom = RomInfo.Load(path);
+            relisting = true;
+            list.BeginUpdate();
+            list.Items.Clear();
+            foreach (var it in items) list.Items.Add(it);
+            if (current != null && items.Contains(current)) list.SelectedItem = current;
+            list.EndUpdate();
+            relisting = false;
         }
-        catch (Exception e) when (e is RomException or IOException or UnauthorizedAccessException)
-        {
-            rom = null;
-            romLabel.Text = "Not used: " + e.Message;
-            romLabel.ForeColor = Color.DarkRed;
-            headerLabel.Text = "";
-            RefreshState();
-            return;
-        }
-        romLabel.Text = Path.GetFileName(path);
-        romLabel.ForeColor = SystemColors.ControlText;
-        headerLabel.Text =
-            $"Internal title: {rom.InternalTitle,-12}  Game code: {rom.GameCode,-4}  Maker: {rom.MakerCode}  v{rom.Version}\n" +
-            $"Size: {rom.Size / 1048576.0:0.##} MB   CRC32: {rom.Crc32:X8}   Header checksum: {(rom.ChecksumOk ? "OK" : "BAD")}" +
-            (rom.Warnings.Count > 0 ? "\n⚠ " + string.Join("\n⚠ ", rom.Warnings) : "");
-        headerLabel.ForeColor = rom.Warnings.Count > 0 ? Color.DarkOrange : SystemColors.ControlText;
-        titleBox.Text = rom.SuggestedTitle();
-        idBox.Text = SuggestId(rom);
-        RefreshState();
+        list.Invalidate();
+        empty.Visible = items.Count == 0;
+        list.Visible = items.Count > 0;
+
+        int ready = items.Count(i => i.Status is not ItemStatus.Error);
+        int bad = items.Count - ready;
+        int built = items.Count(i => i.Status == ItemStatus.Built);
+        countLabel.Text = items.Count == 0 ? "" : $"{items.Count} game{(items.Count == 1 ? "" : "s")}";
+        buildAll.Text = items.Count > 1 ? $"Build all {ready}" : "Build PKG";
+        buildAll.Enabled = !busy && launcher != null && ready > 0;
+        buildOne.Enabled = !busy && launcher != null && current != null && current.Status != ItemStatus.Error;
+        buildOne.Visible = items.Count > 1;
+        headline.Text = items.Count == 0 ? "Add your GBA games" : bad > 0 ? $"{bad} game{(bad == 1 ? " needs" : "s need")} a look" : built == items.Count ? "All built" : "Ready to build";
+        lead.Text = launcher == null ? "The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe."
+            : items.Count == 0 ? "Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB."
+            : bad > 0 ? "The games marked Can't build say what's wrong underneath. The others can be built now."
+            : built == items.Count ? $"Your PKGs are in the {FolderName()} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager."
+            : $"{ready} game{(ready == 1 ? "" : "s")} ready. Each becomes its own PKG in the {FolderName()} folder.";
+        if (!busy) SetPill(launcher == null ? "Launcher missing" : $"Launcher {launcher.Version}", launcher == null ? Theme.Bad : Theme.Live, -1);
+        RefreshNotes();
+    }
+
+    string FolderName() { string f = Path.GetFileName(output.Box.Text.TrimEnd('\\', '/')); return f.Length > 0 ? f : output.Box.Text; }
+
+    void Edited(bool art)
+    {
+        if (current == null) return;
+        if (current.Status is ItemStatus.Built or ItemStatus.Failed) current.Status = ItemStatus.Ready;
+        Refresh_();
+        if (art) { artTimer.Stop(); artTimer.Start(); }
+    }
+
+    // ================================================================ the picked game
+    void Pick(GameItem? it)
+    {
+        current = it;
+        if (list.SelectedItem != it) { relisting = true; list.SelectedItem = it; relisting = false; }
+        pickHint.Visible = it == null;
+        foreach (var c in gameOnly) c.Visible = it != null;
+        if (it == null) { Refresh_(); return; }
+        loading = true;
+        romFile.Text = Path.GetFileName(it.Rom.Path);
+        facts["Internal title"].Text = it.Rom.InternalTitle.Length > 0 ? it.Rom.InternalTitle : "(none)";
+        facts["Game code"].Text = it.Rom.GameCode.Length > 0 ? $"AGB-{it.Rom.GameCode}" : "(none)";
+        facts["Size"].Text = SizeText(it.Rom.Size);
+        facts["CRC32"].Text = it.Rom.Crc32.ToString("X8");
+        facts["Maker"].Text = $"{it.Rom.MakerCode}  ·  version {it.Rom.Version}";
+        facts["Header checksum"].Text = it.Rom.ChecksumOk ? "OK" : "Wrong";
+        facts["Header checksum"].ForeColor = it.Rom.ChecksumOk ? Theme.Live : Theme.Wait;
+        romWarn.Text = string.Join("\n", it.Rom.Warnings);
+        romWarn.Visible = it.Rom.Warnings.Count > 0;
+        titleField.Box.Text = it.Job.Title;
+        idField.Box.Text = it.Job.TitleId;
+        scale.Selected = it.Job.Options.Scale switch { ScaleMode.Integer => 1, ScaleMode.Stretch => 2, _ => 0 };
+        filter.Selected = (int)it.Job.Options.Filter;
+        buttons.Selected = (int)it.Job.Options.Layout;
+        blend.On = it.Job.Options.FrameBlend;
+        loading = false;
+        RefreshArt();
+        Refresh_();
+    }
+
+    void RefreshNotes()
+    {
+        if (current == null) return;
+        var problems = PackJob.Check(current.Job, registry, current.Rom.Crc32, items.Select(i => i.Job));
+        string? tp = problems.FirstOrDefault(p => p.StartsWith("The title"));
+        string? ip = problems.FirstOrDefault(p => p.StartsWith("Title ID"));
+        int bytes = System.Text.Encoding.UTF8.GetByteCount(current.Job.Title.Trim());
+        titleNote.Text = tp ?? $"{bytes} of {Sfo.TitleMaxBytes} bytes";
+        titleNote.ForeColor = tp != null ? Theme.Bad : Theme.Faint;
+        titleField.Problem = tp != null;
+        titleField.Invalidate();
+        bool update = ip == null && registry.Entries.ContainsKey(current.Job.TitleId);
+        idNote.Text = ip ?? (update ? "Same as your last build of this game: it installs as an update" : "Not used by any other game");
+        idNote.ForeColor = ip != null ? Theme.Bad : Theme.Live;
+        idField.Problem = ip != null;
+        idField.Invalidate();
+    }
+
+    void ChooseArt(bool icon)
+    {
+        using var d = new OpenFileDialog { Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif", Title = icon ? "Icon (ICON0)" : "Background (PIC1)" };
+        if (d.ShowDialog(this) == DialogResult.OK) SetArt(icon, d.FileName);
     }
 
     void SetArt(bool icon, string? path)
     {
-        if (icon) icon0Path = path; else pic1Path = path;
+        if (current == null) return;
+        if (icon) current.Job.Icon0Path = path; else current.Job.Pic1Path = path;
         RefreshArt();
     }
 
     void RefreshArt()
     {
-        string title = titleBox.Text.Trim().Length > 0 ? titleBox.Text.Trim() : "GBA game";
+        if (current == null) return;
+        var it = current;
+        string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : "GBA game";
         var warnings = new List<string>();
-        Show(icon0Preview, icon0Label, "ICON0 320×176", icon0Path, () => icon0Path != null ? Art.FitImage(icon0Path, Art.Icon0W, Art.Icon0H, warnings) : Art.DefaultIcon0(title));
-        Show(pic1Preview, pic1Label, "PIC1 1920×1080", pic1Path, () => pic1Path != null ? Art.FitImage(pic1Path, Art.Pic1W, Art.Pic1H, warnings) : Art.DefaultPic1(title));
-        foreach (var w in warnings) Log("⚠ " + w);
+        Show(icon0, icon0Note, it.Job.Icon0Path, p => Art.FitImage(p, Art.Icon0W, Art.Icon0H, warnings), () => Art.DefaultIcon0(title), v => it.Job.Icon0Path = v);
+        Show(pic1, pic1Note, it.Job.Pic1Path, p => Art.FitImage(p, Art.Pic1W, Art.Pic1H, warnings), () => Art.DefaultPic1(title), v => it.Job.Pic1Path = v);
+        foreach (var w in warnings) { Activity("▲ " + w); Toast(w, false); }
+        MakeThumb(it);
+        list.Invalidate();
 
-        void Show(PictureBox box, Label label, string name, string? path, Func<byte[]> make)
+        void Show(PictureBox box, Label note, string? path, Func<string, byte[]> fit, Func<byte[]> make, Action<string?> reset)
         {
             try
             {
                 var old = box.Image;
-                box.Image = Image.FromStream(new MemoryStream(make()));
+                box.Image = Image.FromStream(new MemoryStream(path != null ? fit(path) : make()));
                 old?.Dispose();
-                label.Text = path == null ? $"{name}: automatic" : $"{name}: {Path.GetFileName(path)}";
-                label.ForeColor = SystemColors.ControlText;
+                note.Text = path == null ? "Built-in, made from the title" : Path.GetFileName(path);
+                note.ForeColor = Theme.Faint;
             }
             catch (ArtException e)
             {
-                label.Text = $"{name}: {e.Message}";
-                label.ForeColor = Color.DarkRed;
-                if (path != null) { if (ReferenceEquals(box, icon0Preview)) icon0Path = null; else pic1Path = null; }
+                note.Text = e.Message;
+                note.ForeColor = Theme.Bad;
+                reset(null);
             }
         }
     }
 
-    GameJob CurrentJob() => new()
+    void ApplyOptionsToAll()
     {
-        RomPath = rom?.Path ?? "",
-        Title = titleBox.Text.Trim(),
-        TitleId = idBox.Text.Trim(),
-        Icon0Path = icon0Path,
-        Pic1Path = pic1Path,
-        Options = new GameOptions
-        {
-            Scale = scaleInteger.Checked ? ScaleMode.Integer : scaleStretch.Checked ? ScaleMode.Stretch : ScaleMode.Fit,
-            Filter = filterSmooth.Checked ? FilterMode.Smooth : filterLcd.Checked ? FilterMode.Lcd : FilterMode.Nearest,
-            Layout = layoutNintendo.Checked ? ButtonLayout.Nintendo : ButtonLayout.PlayStation,
-            FrameBlend = frameBlend.Checked,
-        },
-    };
-
-    void RefreshState()
-    {
-        var problems = rom == null ? new List<string>() : PackJob.Check(CurrentJob(), registry, rom.Crc32);
-        bool idOk = TitleIds.IsValid(idBox.Text) && !problems.Any(p => p.StartsWith("Title ID"));
-        idStatus.Text = idBox.Text.Length == 0 ? "" : idOk ? (rom != null && registry.Entries.ContainsKey(idBox.Text) ? "✓ (updates the earlier build)" : "✓ unique") : "✗ " + (problems.FirstOrDefault(p => p.StartsWith("Title ID")) ?? "4 letters + 5 digits");
-        idStatus.ForeColor = idOk ? Color.DarkGreen : Color.DarkRed;
-        buildButton.Enabled = !busy && launcher != null && rom != null && problems.Count == 0;
+        if (current == null) return;
+        var o = current.Job.Options;
+        foreach (var it in items) it.Job.Options = new GameOptions { Scale = o.Scale, Filter = o.Filter, Layout = o.Layout, FrameBlend = o.FrameBlend };
+        Toast($"These options are now set for all {items.Count} games.", true);
     }
 
-    void Log(string line)
+    // ================================================================ launcher, building
+    void LoadLauncher()
     {
-        log.AppendText((log.TextLength > 0 ? Environment.NewLine : "") + line);
+        try { launcher = LauncherBundle.Load(LauncherBundle.DefaultFolder()); }
+        catch (LauncherException e) { launcher = null; Activity("✕ " + e.Message); }
     }
 
-    async Task BuildAsync()
+    void SetPill(string text, Color dot, double prog)
     {
-        if (launcher == null || rom == null) return;
-        var job = CurrentJob();
-        string outDir = outputBox.Text.Trim();
+        pillText.Text = text;
+        pillText.ForeColor = busy ? Theme.Blue : Theme.Ink2;
+        pillDot = dot;
+        pillProgress = prog;
+        if (pill.Parent != null) LayoutPill(pill.Parent);
+    }
+
+    async Task Build(List<GameItem> todo)
+    {
+        if (launcher == null || busy) return;
+        Refresh_();
+        todo = todo.Where(i => i.Status != ItemStatus.Error).ToList();
+        if (todo.Count == 0) { Toast("Nothing to build: fix the games marked Can't build first.", false); return; }
+        string outDir = output.Box.Text.Trim();
+        if (outDir.Length == 0) { Toast("Choose where the PKGs go.", false); return; }
         busy = true;
-        RefreshState();
-        progress.Value = 0;
-        Log($"Building \"{job.Title}\" [{job.TitleId}]…");
-        var report = new Progress<(string what, double f)>(p =>
+        Refresh_();
+        var sw = Stopwatch.StartNew();
+        int done = 0, failed = 0;
+        for (int n = 0; n < todo.Count; n++)
         {
-            progress.Value = Math.Clamp((int)(p.f * 100), 0, 100);
-        });
-        try
-        {
-            var sw = Stopwatch.StartNew();
-            var r = await Task.Run(() => PackJob.Build(job, launcher, outDir, registry, (w, f) => ((IProgress<(string, double)>)report).Report((w, f))));
-            foreach (var w in r.Warnings) Log("⚠ " + w);
-            Log($"✓ {r.OutputPath}  ({r.Size / 1048576.0:0.0} MB, {sw.Elapsed.TotalSeconds:0.0} s, {r.ContentId})");
-            progress.Value = 100;
+            var it = todo[n];
+            it.Status = ItemStatus.Building;
+            it.Progress = 0;
+            list.Invalidate();
+            int k = n;
+            var report = new Progress<double>(f =>
+            {
+                it.Progress = f;
+                list.Invalidate();
+                SetPill($"Building {k + 1} of {todo.Count}  ·  {it.Job.Title.Trim()}", Theme.Blue, (k + f) / todo.Count);
+            });
+            try
+            {
+                var job = it.Job;
+                var r = await Task.Run(() => PackJob.Build(job, launcher, outDir, registry, (_, f) => ((IProgress<double>)report).Report(f)));
+                foreach (var w in r.Warnings) Activity($"▲ {it.Job.Title.Trim()}: {w}");
+                Activity($"✓ {Path.GetFileName(r.OutputPath)}  ({r.Size / 1048576.0:0.0} MB)");
+                it.Status = ItemStatus.Built;
+                it.Output = r.OutputPath;
+                done++;
+            }
+            catch (Exception e) when (e is PackException or RomException or ArtException or IOException or UnauthorizedAccessException)
+            {
+                it.Status = ItemStatus.Failed;
+                it.Message = e.Message;
+                Activity($"✕ {it.Job.Title.Trim()}: {e.Message}");
+                failed++;
+            }
+            list.Invalidate();
         }
-        catch (Exception e) when (e is PackException or RomException or ArtException or IOException or UnauthorizedAccessException)
+        busy = false;
+        Refresh_();
+        if (failed == 0) Toast($"{done} PKG{(done == 1 ? "" : "s")} built in {sw.Elapsed.TotalSeconds:0} s.", true);
+        else Toast($"{done} built, {failed} failed. The failed ones say why.", false);
+    }
+
+    // ================================================================ messages
+    void Activity(string line) => log.AppendText((log.TextLength > 0 ? Environment.NewLine : "") + $"{DateTime.Now:HH:mm:ss}  {line}");
+
+    readonly List<Toast> toasts = new();
+    void Toast(string text, bool ok)
+    {
+        var t = new Toast(text, ok);
+        Controls.Add(t);
+        t.BringToFront();
+        toasts.Add(t);
+        PlaceToasts();
+        var timer = new System.Windows.Forms.Timer { Interval = ok ? 4500 : 8000 };
+        void Close() { timer.Stop(); timer.Dispose(); toasts.Remove(t); Controls.Remove(t); t.Dispose(); PlaceToasts(); }
+        timer.Tick += (_, _) => Close();
+        t.Click += (_, _) => Close();
+        timer.Start();
+    }
+
+    void PlaceToasts()
+    {
+        int y = ClientSize.Height - Theme.S(20);
+        for (int i = toasts.Count - 1; i >= 0; i--)
         {
-            Log("✗ " + e.Message);
-            progress.Value = 0;
-        }
-        finally
-        {
-            busy = false;
-            RefreshState();
+            y -= toasts[i].Height;
+            toasts[i].Location = new Point(ClientSize.Width - toasts[i].Width - Theme.S(20), y);
+            y -= Theme.S(8);
         }
     }
+
+    protected override void OnResize(EventArgs e) { base.OnResize(e); PlaceToasts(); }
+
+    // (the off-screen preview tool)
+    internal Task PreviewAddRom(string[] paths) => AddRoms(paths);
 }

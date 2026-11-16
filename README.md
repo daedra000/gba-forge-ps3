@@ -1,4 +1,4 @@
-# GBA Forge (working name)
+# GBA Forge for PS3
 
 Packs a GBA game you own into a standalone PS3 `.pkg` (HEN and CFW) that boots straight into the game through
 a bundled open-source emulator (mGBA). No ROMs, BIOS files or scraped art are ever included.

@@ -81,7 +81,7 @@ static void Error_Screen(const char *msg)
 	ov_clear(&ov);
 	ov_rect(&ov, 0, 0, OV_W, OV_H, 0xff101418);
 	ov_rect(&ov, 16, 16, OV_W - 32, 1, 0xff3a8fd8);
-	ov_text(&ov, 16, 24, "GBA Forge", 0xffffffff, 2);
+	ov_text(&ov, 16, 24, "GBA Forge for PS3", 0xffffffff, 2);
 	ov_text(&ov, 16, 46, "This game can't start:", 0xffd0d4d8, 1);
 	int y = ov_text_wrap(&ov, 16, 62, OV_W - 32, msg, 0xffffc070);
 	ov_text_wrap(&ov, 16, y + 10, OV_W - 32, "Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.", 0xff9098a0);

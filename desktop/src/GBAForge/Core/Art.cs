@@ -14,7 +14,11 @@ public static class Art
     public const int Icon0W = 320, Icon0H = 176;
     public const int Pic1W = 1920, Pic1H = 1080;
 
-    /// <summary>The user's image fitted inside w x h (no cropping), the rest filled with its edge colour. Warnings for small images.</summary>
+    /// <summary>
+    /// The user's image fitted inside w x h (no cropping). ICON0 keeps its transparency and is padded
+    /// with transparent pixels (the XMB draws icons over its background); PIC1 is opaque, padded with
+    /// the image's edge colour. Warnings for small images.
+    /// </summary>
     public static byte[] FitImage(string path, int w, int h, List<string> warnings)
     {
         using var src = LoadImage(path);
@@ -23,7 +27,9 @@ public static class Art
         using var bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb);
         using (var g = Graphics.FromImage(bmp))
         {
-            g.Clear(EdgeColour(src));
+            bool icon = w == Icon0W && h == Icon0H;
+            g.Clear(icon ? Color.Transparent : EdgeColour(src));
+            g.CompositingMode = CompositingMode.SourceOver;
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
             g.CompositingQuality = CompositingQuality.HighQuality;
@@ -149,7 +155,7 @@ public static class Art
             TitleText(g, title, new RectangleF(12, 14, Icon0W - 24, Icon0H - 46), 44, 16);
             using var tag = new Font("Segoe UI", 13, FontStyle.Regular, GraphicsUnit.Pixel);
             using var tb = new SolidBrush(Color.FromArgb(200, 255, 255, 255));
-            g.DrawString("GBA Forge", tag, tb, new RectangleF(0, Icon0H - 26, Icon0W, 20),
+            g.DrawString("GBA Forge for PS3", tag, tb, new RectangleF(0, Icon0H - 26, Icon0W, 20),
                 new StringFormat { Alignment = StringAlignment.Center });
         }
         return Png(bmp, opaque: false);

@@ -1,16 +1,16 @@
-GBA Forge (the Windows app)
-===========================
+GBA Forge for PS3 (the Windows app)
+===================================
 
-GBA Forge is free software: GNU General Public License version 3 or later
+GBA Forge for PS3 is free software: GNU General Public License version 3 or later
 (GBAForge-GPL-3.0.txt). It makes PS3 packages with code ported from:
 
 - PSL1GHT's pkg.py and sfo.py (tools/ps3py), MIT licence, PSL1GHT Development Team
   (PSL1GHT-MIT.txt).
 - package_finalize.c from geohot's ps3publictools, GNU GPL version 3.
 
-It ships the GBA Forge PS3 launcher (launcher/), whose licences are in launcher/LICENSES/
+It ships the GBA Forge for PS3 launcher (launcher/), whose licences are in launcher/LICENSES/
 and copied here: GPL-2.0-or-later, with mGBA (MPL-2.0), blip_buf (LGPL-2.1) and inih (BSD).
 See SOURCE-OFFER.txt for the source code.
 
-GBA Forge contains no game, BIOS, box art or other Nintendo or Sony file. It only packs the
+GBA Forge for PS3 contains no game, BIOS, box art or other Nintendo or Sony file. It only packs the
 ROM files you give it, which should be dumps of cartridges you own.
