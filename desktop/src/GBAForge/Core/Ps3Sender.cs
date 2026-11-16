@@ -49,7 +49,7 @@ public static class Ps3Sender
         return (ours, crc, title);
     }
 
-    /// <summary>What's installed at a title ID: (false, "") for nothing; (true, rom_crc32 or "") for a folder.</summary>
+    /// <summary>What's installed at a title ID: there false for nothing; else its rom_crc32 ("" if not a GBA Forge game's) and title.</summary>
     internal static async Task<(bool there, string crc, string title)> Installed(Ps3Ftp ftp, string game, CancellationToken ct)
     {
         if (!await ftp.DirectoryExists(game)) return (false, "", "");
@@ -86,6 +86,9 @@ public static class Ps3Sender
             var files = tree.Where(kv => kv.Value != null).OrderBy(kv => kv.Key == Ini ? 1 : 0).ToList();
             long total = files.Sum(kv => (long)kv.Value!.Length), done = 0;
             foreach (var (name, _) in tree.Where(kv => kv.Value == null)) await ftp.MakeDirectory($"{game}/{name}");
+            // an earlier update stopped mid-swap (no gbaforge.ini, only its new copy): that copy is put in
+            // place first, so uploading over it can never leave the folder with only half an ini
+            if (await ftp.Size($"{game}/{Ini}") < 0) await ftp.Rename($"{game}/{Ini}{Temp}", $"{game}/{Ini}");
             try
             {
                 // 1. every file beside its old self, under a temporary name (the game untouched so far)
@@ -99,14 +102,8 @@ public static class Ps3Sender
             }
             catch (Exception)
             {
-                // (the connection is opened again if the failure closed it). The ini's new copy stays while
-                // there's no ini: it's what says this folder is ours (an earlier update stopped mid-swap)
-                try
-                {
-                    bool keepIni = await ftp.Size($"{game}/{Ini}") < 0;
-                    foreach (var (name, _) in files)
-                        if (!(keepIni && name == Ini)) await ftp.Delete($"{game}/{name}{Temp}");
-                }
+                // (the connection is opened again if the failure closed it)
+                try { foreach (var (name, _) in files) await ftp.Delete($"{game}/{name}{Temp}"); }
                 catch (Exception) { }
                 throw;
             }
@@ -138,7 +135,7 @@ public static class Ps3Sender
         await ftp.MakeDirectory("/dev_hdd0/packages");
         string remote = $"/dev_hdd0/packages/{job.TitleId}.pkg";
         try { await ftp.Upload(remote, pkg, f => P(L.T("Uploading the PKG"), 0.02 + 0.80 * f), ct); }
-        catch (OperationCanceledException) { try { await ftp.Delete(remote); } catch (Exception) { } throw; }		// (no half a PKG left)
+        catch (Exception) { try { await ftp.Delete(remote); } catch (Exception) { } throw; }		// (no half a PKG left for Package Manager to offer)
         P(L.T("Installing"), 0.85);
         int status;
         using (var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) })
@@ -159,7 +156,10 @@ public static class Ps3Sender
         for (int i = 0; i < 90; i++)
         {
             await Task.Delay(1000, ct);
-            long size = await ftp.Size(lastPath);
+            // (the PS3 busy installing can be slow to answer: one missed reply isn't a failed install)
+            long size;
+            try { size = await ftp.Size(lastPath); }
+            catch (Ps3Exception) { continue; }
             // (an EBOOT's size in the list is padded: there, being there is enough)
             if (last.IsSelf ? size >= 0 : size == (long)last.Size)
             {

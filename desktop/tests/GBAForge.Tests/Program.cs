@@ -403,8 +403,13 @@ else
     }
     try
     {
+        int renamed = (await State()).GetProperty("renames").GetArrayLength();
         var o3 = await Ps3Sender.Send(fake, job, launcher, res.OutputPath);
-        var f5 = (await State()).GetProperty("files");
+        var st5 = await State();
+        var f5 = st5.GetProperty("files");
+        var r5 = st5.GetProperty("renames").EnumerateArray().Skip(renamed).Select(r => r.GetString()!).ToList();
+        Check(r5.Count > 0 && r5[0] == "/dev_hdd0/game/GBAF00003/USRDIR/gbaforge.ini",
+            $"send: an earlier cut-off swap's gbaforge.ini is put in place before anything is uploaded over its new copy (first rename {r5.FirstOrDefault()})");
         Check(o3 == Ps3Sender.Outcome.Updated && f5.TryGetProperty("/dev_hdd0/game/GBAF00003/USRDIR/gbaforge.ini", out _) && !f5.EnumerateObject().Any(f => f.Name.EndsWith(".gbaforge-new")),
             "send: an update cut off between gbaforge.ini's delete and rename is recognised and finished");
     }
