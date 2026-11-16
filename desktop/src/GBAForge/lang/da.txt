@@ -197,7 +197,7 @@ D-pad, left stick	Retningsknapper, venstre stik
 the D-pad	retningsknapperne
 hold R2	hold R2
 fast-forward	spol frem
-L2, R3, or Start + Select	L2, R3 eller Start + Select
+tap L2, R3, or Start + Select	tryk L2, R3 eller Start + Select
 the pause menu: save and load states, picture, language, reset, quit	pausemenuen: gem og indlæs tilstande, billede, sprog, genstart, afslut
 hold R3 + L1 / R1	hold R3 + L1 / R1
 quick save / quick load	hurtig gem / hurtig indlæsning
@@ -309,3 +309,5 @@ Stopped: {0} built.	Stoppet: {0} bygget.
 Stopped.	Stoppet.
 Stopped: {0} sent.	Stoppet: {0} sendt.
 Stopping…	Stopper…
+hold L2	hold L2
+rewind (back a little way)	spol tilbage (et stykke tid)

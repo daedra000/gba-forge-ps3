@@ -55,3 +55,4 @@ made by another launcher version	criado por outra versão do launcher
 the emulator refused it	o emulador o recusou
 Language	Idioma
 Console's own	O do console
+Rewinding	Retrocedendo

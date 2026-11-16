@@ -198,7 +198,7 @@ D-pad, left stick	Botões direcionais, analógico esquerdo
 the D-pad	o direcional
 hold R2	segure R2
 fast-forward	avançar rápido
-L2, R3, or Start + Select	L2, R3 ou Start + Select
+tap L2, R3, or Start + Select	toque em L2, R3 ou Start + Select
 the pause menu: save and load states, picture, language, reset, quit	o menu de pausa: salvar e carregar estados, imagem, idioma, reiniciar, sair
 hold R3 + L1 / R1	segure R3 + L1 / R1
 quick save / quick load	salvar rápido / carregar rápido
@@ -310,3 +310,5 @@ Stopped: {0} built.	Parado: {0} criados.
 Stopped.	Parado.
 Stopped: {0} sent.	Parado: {0} enviados.
 Stopping…	Parando…
+hold L2	segure L2
+rewind (back a little way)	retroceder (voltar um pouco)

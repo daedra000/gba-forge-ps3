@@ -54,3 +54,4 @@ made by another launcher version	utworzony przez inną wersję launchera
 the emulator refused it	emulator go odrzucił
 Language	Język
 Console's own	Jak w konsoli
+Rewinding	Przewijanie

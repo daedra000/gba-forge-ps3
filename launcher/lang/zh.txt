@@ -54,3 +54,4 @@ made by another launcher version	由其他版本的启动器创建
 the emulator refused it	模拟器拒绝加载
 Language	语言
 Console's own	主机语言
+Rewinding	倒带中

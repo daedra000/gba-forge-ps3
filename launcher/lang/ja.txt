@@ -54,3 +54,4 @@ made by another launcher version	別のバージョンのランチャーで作�
 the emulator refused it	エミュレーターが読み込めませんでした
 Language	言語
 Console's own	本体の言語
+Rewinding	巻き戻し中

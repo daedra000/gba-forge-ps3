@@ -54,3 +54,4 @@ made by another launcher version	gemaakt door een andere launcherversie
 the emulator refused it	de emulator weigerde hem
 Language	Taal
 Console's own	Die van de console
+Rewinding	Terugspoelen

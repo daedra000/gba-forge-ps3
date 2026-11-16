@@ -12,6 +12,7 @@ PC against tests/make_test_rom.py's ROM. Built and run by tests/run_host_tests.s
 #include "ring.h"
 #include "statefile.h"
 #include "menu.h"
+#include "rewind.h"
 #include "savecheck.h"
 #include "text.h"
 #include "lang.h"
@@ -126,6 +127,38 @@ static void Test_Config(void)
 	}
 }
 
+// rewind: snapshots come back exactly, newest first; old ones go to stay within the budget
+static void Test_Rewind(void)
+{
+	enum { SZ = 4096, N = 40 };
+	static uint8_t snaps[N][SZ], out[SZ];
+	uint32_t r = 12345;
+	for (int i = 0; i < SZ; i++) snaps[0][i] = (uint8_t)(r = r * 1103515245 + 12345) >> 3;
+	for (int k = 1; k < N; k++) {
+		memcpy(snaps[k], snaps[k - 1], SZ);
+		for (int c = 0; c < 20; c++) { r = r * 1103515245 + 12345; snaps[k][(r >> 8) % SZ] ^= (uint8_t)(r >> 20) | 1; }		// a few bytes change
+	}
+	CHECK(rewind_init(SZ, 1 << 20, 100), "rewind: set up");
+	for (int k = 0; k < N; k++) rewind_push(snaps[k]);
+	int exact = 1, popped = 0;
+	for (int k = N - 1; k >= 0; k--) { if (!rewind_pop(out) || memcmp(out, snaps[k], SZ)) exact = 0; popped++; }
+	CHECK(exact && popped == N && !rewind_pop(out), "rewind: %d snapshots come back exactly, newest first, then none", N);
+	// a tight budget: the oldest go, the newest still come back right
+	CHECK(rewind_init(SZ, 600, 100), "rewind: set up with a small budget");
+	for (int k = 0; k < N; k++) rewind_push(snaps[k]);
+	int steps = rewind_steps(), ok = 1;
+	CHECK(steps > 1 && steps < N && rewind_bytes() <= 600, "rewind: within its budget (%d steps, %u bytes)", steps, (unsigned)rewind_bytes());
+	for (int k = N - 1; k > N - 1 - steps; k--) if (!rewind_pop(out) || memcmp(out, snaps[k], SZ)) ok = 0;
+	CHECK(ok && !rewind_pop(out), "rewind: the ones kept are the newest, exact");
+	// the same state again and again costs nothing; clear forgets everything
+	rewind_init(SZ, 1 << 20, 10);
+	for (int k = 0; k < 30; k++) rewind_push(snaps[0]);
+	CHECK(rewind_steps() == 10 && rewind_bytes() == 0, "rewind: a still game takes no memory (%d steps)", rewind_steps());
+	rewind_clear();
+	CHECK(rewind_steps() == 0 && !rewind_pop(out), "rewind: cleared");
+	rewind_free();
+}
+
 static void Test_Ring(void)
 {
 	static ring_t r;
@@ -151,6 +184,7 @@ int main(int argc, char **argv)
 	if (getenv("LANGCODE")) lang_set(getenv("LANGCODE"));
 	Test_Config();
 	Test_Ring();
+	Test_Rewind();
 	if (!rom) { printf("FAIL no ROM at %s\n", argv[1]); return 1; }
 
 	CHECK(emu_init(rom, n, NULL, 0, NULL, 0, err, sizeof(err)), "emu: starts (%s)", err);

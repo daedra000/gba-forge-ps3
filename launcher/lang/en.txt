@@ -28,8 +28,8 @@ choose	choose
 back	back
 not a save state	not a save state
 made by a newer launcher	made by a newer launcher
-saved from another game	saved from another game
 the file is damaged	the file is damaged
+saved from another game	saved from another game
 made by another launcher version	made by another launcher version
 This game can't start:	This game can't start:
 Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.
@@ -55,3 +55,4 @@ Slot %d is empty	Slot %d is empty
 the emulator refused it	the emulator refused it
 Slot %d can't be loaded: %s	Slot %d can't be loaded: %s
 Loaded slot %d	Loaded slot %d
+Rewinding	Rewinding

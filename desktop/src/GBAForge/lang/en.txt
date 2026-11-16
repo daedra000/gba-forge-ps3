@@ -238,7 +238,7 @@ D-pad, left stick	D-pad, left stick
 the D-pad	the D-pad
 hold R2	hold R2
 fast-forward	fast-forward
-L2, R3, or Start + Select	L2, R3, or Start + Select
+tap L2, R3, or Start + Select	tap L2, R3, or Start + Select
 the pause menu: save and load states, picture, language, reset, quit	the pause menu: save and load states, picture, language, reset, quit
 hold R3 + L1 / R1	hold R3 + L1 / R1
 quick save / quick load	quick save / quick load
@@ -310,3 +310,5 @@ SOURCE-OFFER.txt isn't next to the app: unpack the zip again.	SOURCE-OFFER.txt i
 Couldn't open {0}: {1}	Couldn't open {0}: {1}
 Licences and source	Licences and source
 (missing)	(missing)
+hold L2	hold L2
+rewind (back a little way)	rewind (back a little way)

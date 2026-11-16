@@ -197,7 +197,7 @@ D-pad, left stick	Steuerkreuz, linker Stick
 the D-pad	das Steuerkreuz
 hold R2	R2 halten
 fast-forward	Vorspulen
-L2, R3, or Start + Select	L2, R3 oder Start + Select
+tap L2, R3, or Start + Select	L2 antippen, R3 oder Start + Select
 the pause menu: save and load states, picture, language, reset, quit	das Pausenmenü: Zustände speichern und laden, Bild, Sprache, Neustart, Beenden
 hold R3 + L1 / R1	R3 + L1 / R1 halten
 quick save / quick load	Schnellspeichern / Schnellladen
@@ -309,3 +309,5 @@ Stopped: {0} built.	Gestoppt: {0} erstellt.
 Stopped.	Gestoppt.
 Stopped: {0} sent.	Gestoppt: {0} gesendet.
 Stopping…	Wird gestoppt…
+hold L2	L2 halten
+rewind (back a little way)	zurückspulen (ein Stück zurück)

@@ -23,6 +23,7 @@ and UBSan (tests/run_stress.sh): any out-of-bounds access, overflow or leak-in-a
 #include "overlay.h"
 #include "text.h"
 #include "lang.h"
+#include "rewind.h"
 #include "pad/pad.h"
 
 void plat_log(const char *fmt, ...) { (void)fmt; }
@@ -140,6 +141,31 @@ static void Stress_Menu(void)
 			|| m.language < 0 || m.language > lang_choice_count) bad++;
 	}
 	CHECK(bad == 0, "menu: 200000 random frames, cursor/slot/options always in range (%d actions)", actions);
+	{
+		// rewind: random pushes, pops and clears against a model of what should come back
+		enum { SZ = 8192, KEEP = 64 };
+		static uint8_t cur[SZ], model[KEEP][SZ], out[SZ];
+		int have = 0, wrong = 0;
+		rewind_init(SZ, 1 << 30, KEEP);		// (a budget it won't reach: the model keeps the last KEEP)
+		for (int i = 0; i < SZ; i++) cur[i] = (uint8_t)R();
+		for (int step = 0; step < 20000; step++) {
+			int what = R() % 10;
+			if (what < 6) {
+				for (int c = R() % 50; c > 0; c--) cur[R() % SZ] = (uint8_t)R();
+				if (R() % 7 == 0) memset(cur + R() % (SZ / 2), (int)R(), R() % (SZ / 2));
+				rewind_push(cur);
+				if (have == KEEP) { memmove(model[0], model[1], (KEEP - 1) * SZ); have--; }
+				memcpy(model[have++], cur, SZ);
+			} else if (what < 9) {
+				int got = rewind_pop(out);
+				if (got != (have > 0) || (got && memcmp(out, model[--have], SZ))) wrong++;
+				if (got) memcpy(cur, out, SZ);
+			} else if (R() % 20 == 0) { rewind_clear(); have = 0; }
+			if (rewind_steps() != have) wrong++;
+		}
+		rewind_free();
+		CHECK(wrong == 0, "rewind: 20000 random pushes, pops and clears match the model");
+	}
 	// Start + Select under random input: the game only ever gets buttons held now, or a Start/Select
 	// tap the hold-back owes it; never both of them in the frame the menu opens
 	{

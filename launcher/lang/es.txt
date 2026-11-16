@@ -55,3 +55,4 @@ made by another launcher version	creado por otra versión del lanzador
 the emulator refused it	el emulador lo rechazó
 Language	Idioma
 Console's own	El de la consola
+Rewinding	Rebobinando

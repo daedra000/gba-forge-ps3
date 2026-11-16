@@ -54,3 +54,4 @@ made by another launcher version	creato da un'altra versione del launcher
 the emulator refused it	l'emulatore l'ha rifiutato
 Language	Lingua
 Console's own	Quella della console
+Rewinding	Riavvolgimento

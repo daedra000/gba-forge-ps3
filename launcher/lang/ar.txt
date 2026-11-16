@@ -55,3 +55,4 @@ made by another launcher version	أُنشئت بإصدار آخر من المش�
 the emulator refused it	رفضها المحاكي
 Language	اللغة
 Console's own	لغة الجهاز
+Rewinding	ترجيع

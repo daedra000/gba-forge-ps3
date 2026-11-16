@@ -55,3 +55,4 @@ made by another launcher version	создано другой версией за
 the emulator refused it	эмулятор его отклонил
 Language	Язык
 Console's own	Как на консоли
+Rewinding	Перемотка назад

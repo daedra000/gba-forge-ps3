@@ -54,3 +54,4 @@ made by another launcher version	von einer anderen Launcher-Version erstellt
 the emulator refused it	der Emulator hat ihn abgelehnt
 Language	Sprache
 Console's own	Wie die Konsole
+Rewinding	Zurückspulen

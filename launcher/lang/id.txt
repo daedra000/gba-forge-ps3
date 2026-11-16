@@ -55,3 +55,4 @@ made by another launcher version	dibuat oleh versi launcher lain
 the emulator refused it	emulator menolaknya
 Language	Bahasa
 Console's own	Bahasa konsol
+Rewinding	Memutar mundur

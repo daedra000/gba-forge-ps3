@@ -197,7 +197,7 @@ D-pad, left stick	Tasti direzionali, levetta sinistra
 the D-pad	i tasti direzionali
 hold R2	tieni premuto R2
 fast-forward	avanti veloce
-L2, R3, or Start + Select	L2, R3 o Start + Select
+tap L2, R3, or Start + Select	premi L2, R3 o Start + Select
 the pause menu: save and load states, picture, language, reset, quit	il menu di pausa: salva e carica stati, immagine, lingua, reset, esci
 hold R3 + L1 / R1	tieni premuto R3 + L1 / R1
 quick save / quick load	salvataggio rapido / caricamento rapido
@@ -309,3 +309,5 @@ Stopped: {0} built.	Interrotto: {0} creati.
 Stopped.	Interrotto.
 Stopped: {0} sent.	Interrotto: {0} inviati.
 Stopping…	Interruzione…
+hold L2	tieni premuto L2
+rewind (back a little way)	riavvolgi (torna un po' indietro)

@@ -32,6 +32,7 @@ Buttons: see docs/INTERFACE.md. L3 shows/hides the frame rate. PS button > Quit 
 #include "../statefile.h"
 #include "../savecheck.h"
 #include "../lang.h"
+#include "../rewind.h"
 #include "../text.h"
 #include "ps3.h"
 
@@ -687,6 +688,7 @@ static int Load_State(int slot)
 		return 0;
 	}
 	emu_audio_drop();
+	rewind_clear();		// (a jump: what came before isn't this game's past)
 	plat_mark("state: slot %d loaded", slot + 1);
 	snprintf(msg, sizeof(msg), tr("Loaded slot %d"), slot + 1);
 	Note(msg, 1);
@@ -704,7 +706,7 @@ static void Menu_Frame(uint32_t buttons, const uint32_t *still, double fps, doub
 			if (cfg.frame_blend) memcpy(prev_frame, emu_frame(), sizeof(prev_frame));	// (not blended with the old picture)
 		}
 		break;
-	case MENU_RESET: emu_reset(); emu_audio_drop(); plat_mark("menu: game reset"); break;
+	case MENU_RESET: emu_reset(); emu_audio_drop(); rewind_clear(); plat_mark("menu: game reset"); break;
 	case MENU_QUIT: plat_mark("menu: quit to the XMB"); quit_requested = 1; break;
 	case MENU_DISPLAY:
 		cfg.scale = menu.scale;
@@ -748,6 +750,14 @@ static unsigned Run(void)
 	unsigned sec_mark_drawn = 0, sec_mark_emu = 0;
 	const uint32_t *last_shown = NULL;
 	int hold_off = 1, r3_combo = 0, prev_r3 = 0;		// (hold_off: the button that answered a prompt isn't the game's)
+	// L2: a tap (let go within REWIND_HOLD frames) opens the menu; held, it rewinds (as R2 held
+	// fast-forwards). l2_block: an L2 that closed the menu does neither until it's let go
+	enum { REWIND_HOLD = 12 };
+	int l2_frames = 0, l2_rewound = 0, l2_block = 0, since_snap = 0, rewind_tick = 0;
+	uint8_t *rw_state = malloc(emu_state_size());
+	int rewind_ok = rw_state && rewind_init(emu_state_size(), REWIND_BUDGET, REWIND_STEPS);
+	plat_log("rewind: %s (%u KB a state, every %d frames, up to %d, %u MB)", rewind_ok ? "on" : "off (no memory)",
+		(unsigned)(emu_state_size() / 1024), REWIND_EVERY, REWIND_STEPS, (unsigned)(REWIND_BUDGET >> 20));
 	unsigned failed_shown = saves_failed;
 
 	if (start_note) Note(start_note, 0);
@@ -810,11 +820,15 @@ static unsigned Run(void)
 		int r3_released = (prev_r3 && !(b & PAD_R3));
 		prev_r3 = (b & PAD_R3) != 0;
 
-		// the pause menu: L2, R3, or Start + Select. The game waits while it's up; after it, the
+		int l2_tap = 0;
+		if (b & PAD_L2) { if (l2_frames < 1000) l2_frames++; }
+		else { l2_tap = l2_frames > 0 && l2_frames < REWIND_HOLD && !l2_rewound && !l2_block; l2_frames = l2_rewound = l2_block = 0; }
+
+		// the pause menu: L2 (a tap), R3, or Start + Select. The game waits while it's up; after it, the
 		// buttons are kept from the game until they're let go (the X that chose Resume isn't an A press)
 		uint32_t game_b = b;
 		int start_select = !menu.open && menu_combo(&combo, b, pressed, &game_b);
-		if (!menu.open && ((pressed & PAD_L2) || (r3_released && !r3_combo) || start_select)) Menu_Open();
+		if (!menu.open && (l2_tap || (r3_released && !r3_combo) || start_select)) Menu_Open();
 		if (menu.open) {
 			Menu_Frame(b, last_shown ? last_shown : emu_frame(), shown_fps, shown_ms);
 			if (!menu.open) {
@@ -823,6 +837,7 @@ static unsigned Run(void)
 				ov_dirty = 1;
 				hold_off = 1;
 				r3_combo = 1;		// (an R3 that closed it doesn't open it again when let go)
+				l2_block = (b & PAD_L2) != 0;		// (nor an L2: no tap, no rewind)
 				plat_log("menu: closed");
 			}
 			last_frame = plat_time_us();
@@ -835,12 +850,25 @@ static unsigned Run(void)
 		if (b & PAD_R3) b &= ~(PAD_L1 | PAD_R1);		// (the combo's L1/R1 aren't the game's L/R)
 
 		int ff = (b & PAD_R2) != 0;
-		ps3_audio_mute(ff);
+		// L2 held: the game steps back, a snapshot every other vsync (about twice as fast as it was
+		// played), silent; "Rewinding" shows while it does. Where it's let go, the game goes on from
+		int rewinding = rewind_ok && l2_frames >= REWIND_HOLD && !l2_block;
+		if (rewinding) {
+			if (!l2_rewound) { l2_rewound = 1; Note(tr("Rewinding"), 1); plat_log("rewind: %d steps, %u KB", rewind_steps(), (unsigned)(rewind_bytes() / 1024)); }
+			if (note_frames < 20) note_frames = 20;		// (kept up while it rewinds, without redrawing)
+			if ((rewind_tick++ & 1) == 0 && rewind_pop(rw_state) && emu_state_load(rw_state)) {
+				emu_run_frame(0);		// (a state has no picture: one frame draws it)
+				if (cfg.frame_blend) memcpy(prev_frame, emu_frame(), sizeof(prev_frame));
+			}
+			since_snap = 0;
+		}
+		ps3_audio_mute(ff || rewinding);
 		uint32_t keys = Keys(b, stick ? &p : NULL);
 		frames_due += per_vsync;
 		int runs = (int)frames_due;
 		frames_due -= runs;
 		if (ff) runs *= 4;
+		if (rewinding) runs = 0;
 		for (int i = 0; i < runs; i++) {
 			if (cfg.frame_blend && i == runs - 1) memcpy(prev_frame, emu_frame(), sizeof(prev_frame));	// (the frame before the one shown)
 			uint64_t t0 = plat_time_us();
@@ -849,12 +877,17 @@ static unsigned Run(void)
 			win_emu_us += dt;
 			if (dt > win_emu_max) win_emu_max = dt;
 			win_emu++;
+			// a snapshot for rewinding every REWIND_EVERY frames
+			if (rewind_ok && ++since_snap >= REWIND_EVERY) {
+				since_snap = 0;
+				if (emu_state_save(rw_state)) rewind_push(rw_state);
+			}
 		}
 		total_frames += runs;
 
-		// sound: dropped while fast-forwarding; else into the ring, the rate nudged (+-0.5%)
-		// towards AUDIO_TARGET so the ring neither runs dry nor fills
-		if (ff) {
+		// sound: dropped while fast-forwarding or rewinding; else into the ring, the rate nudged
+		// (+-0.5%) towards AUDIO_TARGET so the ring neither runs dry nor fills
+		if (ff || rewinding) {
 			emu_audio_drop();
 		} else {
 			int n;
@@ -924,6 +957,8 @@ static unsigned Run(void)
 			sec_mark_us = 0;
 		}
 	}
+	rewind_free();
+	free(rw_state);
 	plat_mark("leaving after %u frames", total_frames);
 	return total_frames;
 }

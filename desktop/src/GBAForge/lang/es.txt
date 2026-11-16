@@ -198,7 +198,7 @@ D-pad, left stick	Botones de dirección, joystick izquierdo
 the D-pad	la cruceta
 hold R2	mantén R2
 fast-forward	avance rápido
-L2, R3, or Start + Select	L2, R3 o Start + Select
+tap L2, R3, or Start + Select	pulsa L2, R3 o Start + Select
 the pause menu: save and load states, picture, language, reset, quit	el menú de pausa: guardar y cargar estados, imagen, idioma, reiniciar, salir
 hold R3 + L1 / R1	mantén R3 + L1 / R1
 quick save / quick load	guardado rápido / carga rápida
@@ -310,3 +310,5 @@ Stopped: {0} built.	Detenido: {0} creados.
 Stopped.	Detenido.
 Stopped: {0} sent.	Detenido: {0} enviados.
 Stopping…	Deteniendo…
+hold L2	mantén L2
+rewind (back a little way)	rebobinar (volver un poco atrás)

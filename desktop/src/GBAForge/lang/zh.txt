@@ -197,7 +197,7 @@ D-pad, left stick	方向键、左摇杆
 the D-pad	方向键
 hold R2	按住 R2
 fast-forward	快进
-L2, R3, or Start + Select	L2、R3 或 Start + Select
+tap L2, R3, or Start + Select	轻按 L2、R3 或 Start + Select
 the pause menu: save and load states, picture, language, reset, quit	暂停菜单：保存和读取即时存档、画面、语言、重置、退出
 hold R3 + L1 / R1	按住 R3 + L1 / R1
 quick save / quick load	快速保存 / 快速读取
@@ -309,3 +309,5 @@ Stopped: {0} built.	已停止：已生成 {0} 个。
 Stopped.	已停止。
 Stopped: {0} sent.	已停止：已发送 {0} 个。
 Stopping…	正在停止…
+hold L2	按住 L2
+rewind (back a little way)	倒带（回到稍早之前）

@@ -57,6 +57,7 @@ static const char *const tx_ar[] = {
 	"the emulator refused it", "رفضها المحاكي",
 	"Language", "اللغة",
 	"Console's own", "لغة الجهاز",
+	"Rewinding", "ترجيع",
 };
 static const char *const tx_da[] = {
 	"Resume", "Genoptag",
@@ -114,6 +115,7 @@ static const char *const tx_da[] = {
 	"the emulator refused it", "emulatoren afviste den",
 	"Language", "Sprog",
 	"Console's own", "Konsollens eget",
+	"Rewinding", "Spoler tilbage",
 };
 static const char *const tx_de[] = {
 	"Resume", "Fortsetzen",
@@ -171,6 +173,7 @@ static const char *const tx_de[] = {
 	"the emulator refused it", "der Emulator hat ihn abgelehnt",
 	"Language", "Sprache",
 	"Console's own", "Wie die Konsole",
+	"Rewinding", "Zurückspulen",
 };
 static const char *const tx_es[] = {
 	"Resume", "Reanudar",
@@ -228,6 +231,7 @@ static const char *const tx_es[] = {
 	"the emulator refused it", "el emulador lo rechazó",
 	"Language", "Idioma",
 	"Console's own", "El de la consola",
+	"Rewinding", "Rebobinando",
 };
 static const char *const tx_fr[] = {
 	"Resume", "Reprendre",
@@ -285,6 +289,7 @@ static const char *const tx_fr[] = {
 	"the emulator refused it", "l'émulateur l'a refusé",
 	"Language", "Langue",
 	"Console's own", "Celle de la console",
+	"Rewinding", "Retour en arrière",
 };
 static const char *const tx_id[] = {
 	"Resume", "Lanjutkan",
@@ -342,6 +347,7 @@ static const char *const tx_id[] = {
 	"the emulator refused it", "emulator menolaknya",
 	"Language", "Bahasa",
 	"Console's own", "Bahasa konsol",
+	"Rewinding", "Memutar mundur",
 };
 static const char *const tx_it[] = {
 	"Resume", "Riprendi",
@@ -399,6 +405,7 @@ static const char *const tx_it[] = {
 	"the emulator refused it", "l'emulatore l'ha rifiutato",
 	"Language", "Lingua",
 	"Console's own", "Quella della console",
+	"Rewinding", "Riavvolgimento",
 };
 static const char *const tx_ja[] = {
 	"Resume", "ゲームに戻る",
@@ -456,6 +463,7 @@ static const char *const tx_ja[] = {
 	"the emulator refused it", "エミュレーターが読み込めませんでした",
 	"Language", "言語",
 	"Console's own", "本体の言語",
+	"Rewinding", "巻き戻し中",
 };
 static const char *const tx_ko[] = {
 	"Resume", "계속하기",
@@ -513,6 +521,7 @@ static const char *const tx_ko[] = {
 	"the emulator refused it", "에뮬레이터가 거부했습니다",
 	"Language", "언어",
 	"Console's own", "본체 언어",
+	"Rewinding", "되감는 중",
 };
 static const char *const tx_nl[] = {
 	"Resume", "Hervatten",
@@ -570,6 +579,7 @@ static const char *const tx_nl[] = {
 	"the emulator refused it", "de emulator weigerde hem",
 	"Language", "Taal",
 	"Console's own", "Die van de console",
+	"Rewinding", "Terugspoelen",
 };
 static const char *const tx_pl[] = {
 	"Resume", "Wznów",
@@ -627,6 +637,7 @@ static const char *const tx_pl[] = {
 	"the emulator refused it", "emulator go odrzucił",
 	"Language", "Język",
 	"Console's own", "Jak w konsoli",
+	"Rewinding", "Przewijanie",
 };
 static const char *const tx_pt[] = {
 	"Resume", "Continuar",
@@ -684,6 +695,7 @@ static const char *const tx_pt[] = {
 	"the emulator refused it", "o emulador o recusou",
 	"Language", "Idioma",
 	"Console's own", "O do console",
+	"Rewinding", "Retrocedendo",
 };
 static const char *const tx_ru[] = {
 	"Resume", "Продолжить",
@@ -741,6 +753,7 @@ static const char *const tx_ru[] = {
 	"the emulator refused it", "эмулятор его отклонил",
 	"Language", "Язык",
 	"Console's own", "Как на консоли",
+	"Rewinding", "Перемотка назад",
 };
 static const char *const tx_tr[] = {
 	"Resume", "Sürdür",
@@ -798,6 +811,7 @@ static const char *const tx_tr[] = {
 	"the emulator refused it", "emülatör kabul etmedi",
 	"Language", "Dil",
 	"Console's own", "Konsolunki",
+	"Rewinding", "Geri sarılıyor",
 };
 static const char *const tx_zh[] = {
 	"Resume", "继续游戏",
@@ -855,22 +869,23 @@ static const char *const tx_zh[] = {
 	"the emulator refused it", "模拟器拒绝加载",
 	"Language", "语言",
 	"Console's own", "主机语言",
+	"Rewinding", "倒带中",
 };
 const lang_data_t lang_data[] = {
-	{"ar", tx_ar, 55},
-	{"da", tx_da, 55},
-	{"de", tx_de, 55},
-	{"es", tx_es, 55},
-	{"fr", tx_fr, 55},
-	{"id", tx_id, 55},
-	{"it", tx_it, 55},
-	{"ja", tx_ja, 55},
-	{"ko", tx_ko, 55},
-	{"nl", tx_nl, 55},
-	{"pl", tx_pl, 55},
-	{"pt", tx_pt, 55},
-	{"ru", tx_ru, 55},
-	{"tr", tx_tr, 55},
-	{"zh", tx_zh, 55},
+	{"ar", tx_ar, 56},
+	{"da", tx_da, 56},
+	{"de", tx_de, 56},
+	{"es", tx_es, 56},
+	{"fr", tx_fr, 56},
+	{"id", tx_id, 56},
+	{"it", tx_it, 56},
+	{"ja", tx_ja, 56},
+	{"ko", tx_ko, 56},
+	{"nl", tx_nl, 56},
+	{"pl", tx_pl, 56},
+	{"pt", tx_pt, 56},
+	{"ru", tx_ru, 56},
+	{"tr", tx_tr, 56},
+	{"zh", tx_zh, 56},
 };
 const int lang_data_count = 15;

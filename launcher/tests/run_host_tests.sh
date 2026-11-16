@@ -13,7 +13,7 @@ SRCS=$(sed -n '/^MGBA_SOURCES/,/^$/p' Makefile.ps3 | tr -d '\\' | tr ' \t' '\n\n
 [ -n "$CONSOLE_FONTS" ] && EXTRA="-DTEXT_CONSOLE_FONTS=\"$CONSOLE_FONTS\"" || EXTRA=
 DEFS="$EXTRA -DM_CORE_GBA -DMINIMAL_CORE=2 -DDISABLE_THREADING -DHAVE_STRDUP -DHAVE_LOCALE -DBUILD_STATIC -DINI_ALLOW_INLINE_COMMENTS=0 -DINI_ALLOW_MULTILINE=0 -DINI_MAX_LINE=1024"
 gcc -std=gnu99 -O1 -g -fwrapv -w $DEFS -Isrc -Ithird_party/mgba/include -Ithird_party/mgba/src -Ithird_party/mgba/src/third-party/inih \
-	tests/host_test.c src/emu.c src/config.c src/mgba_glue.c src/statefile.c src/menu.c src/overlay.c src/savecheck.c src/text.c src/lang.c src/lang_data.c $SRCS -lm -o "$OUT/host_test"
+	tests/host_test.c src/emu.c src/config.c src/mgba_glue.c src/statefile.c src/menu.c src/overlay.c src/savecheck.c src/text.c src/lang.c src/lang_data.c src/rewind.c $SRCS -lm -o "$OUT/host_test"
 "$OUT/host_test" "$OUT/test.gba"
 # again with the TrueType fonts (the pause menu's text measured as on the PS3; Arabic mirrored)
 FONTS="$HERE/fonts" "$OUT/host_test" "$OUT/test.gba" | tail -1

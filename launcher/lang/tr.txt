@@ -54,3 +54,4 @@ made by another launcher version	başka bir başlatıcı sürümüyle oluşturul
 the emulator refused it	emülatör kabul etmedi
 Language	Dil
 Console's own	Konsolunki
+Rewinding	Geri sarılıyor

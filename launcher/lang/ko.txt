@@ -54,3 +54,4 @@ made by another launcher version	다른 버전의 런처로 만들어졌습니�
 the emulator refused it	에뮬레이터가 거부했습니다
 Language	언어
 Console's own	본체 언어
+Rewinding	되감는 중

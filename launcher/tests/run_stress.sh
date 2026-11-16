@@ -13,5 +13,5 @@ DEFS="-DM_CORE_GBA -DMINIMAL_CORE=2 -DDISABLE_THREADING -DHAVE_STRDUP -DHAVE_LOC
 gcc -std=gnu99 -O1 -g -fwrapv -w -fsanitize=address,undefined -fno-sanitize-recover=undefined $DEFS \
 	-Isrc -Ithird_party/mgba/include -Ithird_party/mgba/src -Ithird_party/mgba/src/third-party/inih \
 	tests/stress_test.c src/emu.c src/config.c src/mgba_glue.c src/statefile.c src/menu.c src/overlay.c src/savecheck.c \
-	src/text.c src/lang.c src/lang_data.c $SRCS -lm -o "$OUT/stress_test"
+	src/text.c src/lang.c src/lang_data.c src/rewind.c $SRCS -lm -o "$OUT/stress_test"
 FONTS="$HERE/fonts" ASAN_OPTIONS=detect_leaks=1 "$OUT/stress_test" "$OUT/test.gba"

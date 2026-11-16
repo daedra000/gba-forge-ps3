@@ -133,7 +133,8 @@ differs from the EBOOT's: that's `GBAF00002`.)
 | D-pad or left stick | D-pad |
 | hold R2 | fast-forward ×4 (sound muted) |
 | L3 | show/hide the frame rate and emulation time |
-| L2, R3 pressed alone, or Start + Select | the pause menu (a lone Start or Select reaches the game 3 frames late: the other may be on its way). With ✕ or ○ held, Start and Select are the game's at once and never open the menu: A + B + Start + Select is many games' soft reset |
+| hold L2 | rewind: back through the last minute or so, about twice as fast as it was played (sound off) |
+| L2 tapped, R3 pressed alone, or Start + Select | the pause menu (a lone Start or Select reaches the game 3 frames late: the other may be on its way). With ✕ or ○ held, Start and Select are the game's at once and never open the menu: A + B + Start + Select is many games' soft reset |
 | hold R3 + L1 / R1 | quick save / quick load (the menu's current slot) |
 | PS button → Quit Game | back to the XMB (the battery save is written first, then where the game was left: `auto.ss`) |
 
