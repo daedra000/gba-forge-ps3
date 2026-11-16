@@ -94,6 +94,13 @@ using (var b = new System.Drawing.Bitmap(800, 200))
 using (var i = new System.Drawing.Bitmap(new MemoryStream(Art.FitImage(wide, 1920, 1080, tw))))
     Check(i.Width == 1920 && i.Height == 1080 && i.GetPixel(5, 5).R > 200 && i.GetPixel(1914, 1074).R > 200 && i.GetPixel(960, 2).R > 200,
         $"PIC1 covers 1920x1080, the overflow cropped (corners {i.GetPixel(5, 5)}, {i.GetPixel(1914, 1074)})");
+Check(Art.Initials("Pocket Hero Adventure") == "PH" && Art.Initials("The Urbz") == "UR" && Art.Initials("Pokémon Émeraude") == "PE" && Art.Initials("") == "GB",
+    $"initials ({Art.Initials("Pocket Hero Adventure")}, {Art.Initials("The Urbz")}, {Art.Initials("Pokémon Émeraude")})");
+foreach (var t in new[] { "The Urbz", "Golden Sun", "Metroid Fusion" })
+{
+    File.WriteAllBytes(Path.Combine(golden, $"sample-ICON0-{t.Replace(' ', '_')}.PNG"), Art.DefaultIcon0(t));
+    File.WriteAllBytes(Path.Combine(golden, $"sample-PIC1-{t.Replace(' ', '_')}.PNG"), Art.DefaultPic1(t));
+}
 File.WriteAllBytes(Path.Combine(golden, "out-ICON0.PNG"), icon);
 File.WriteAllBytes(Path.Combine(golden, "out-PIC1.PNG"), pic);
 

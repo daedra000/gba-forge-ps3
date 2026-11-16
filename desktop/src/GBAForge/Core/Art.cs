@@ -99,88 +99,226 @@ public static class Art
         return ms.ToArray();
     }
 
-    // ---- default art
+    // ---- default art: original, from the title. One colour per game (PS3 World Deployer's
+    // month colours, picked by the title), XMB-style waves, and the game's initials on a
+    // dot-matrix "screen" in the launcher's own 5x7 pixel font. No logos, no console shapes.
 
-    static (Color a, Color b) Palette(string title)
+    static readonly string[] Hues = { "#8E9AAB", "#C9A227", "#4E9F3D", "#D4729F", "#3FA06C", "#8A63C9", "#2A9D96", "#3F8FE0", "#5E55C9", "#C98F2A", "#A8673A", "#C64545" };
+    static readonly Color Night = Color.FromArgb(14, 18, 23), Paper = Color.FromArgb(22, 28, 36);
+
+    // launcher/src/font5x7.h: ASCII 32..126, 7 rows each, bit 4 = the leftmost of 5 columns
+    static readonly byte[] Font5x7 =
     {
-        uint h = Crc32.Compute(System.Text.Encoding.UTF8.GetBytes(title));
-        double hue = h % 360;
-        return (FromHsl(hue, 0.55, 0.30), FromHsl((hue + 40) % 360, 0.60, 0.16));
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x04, 0x04, 0x04, 0x04, 0x00, 0x04, 0x0A, 0x0A, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x0A, 0x1F, 0x0A, 0x0A, 0x1F, 0x0A, 0x00, 0x04, 0x0F, 0x14, 0x0E, 0x05, 0x1E,
+        0x04, 0x18, 0x19, 0x02, 0x04, 0x08, 0x13, 0x03, 0x0C, 0x12, 0x14, 0x08, 0x15, 0x12, 0x0D, 0x04, 0x04,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x04, 0x08, 0x08, 0x08, 0x04, 0x02, 0x08, 0x04, 0x02, 0x02, 0x02,
+        0x04, 0x08, 0x00, 0x04, 0x15, 0x0E, 0x15, 0x04, 0x00, 0x00, 0x04, 0x04, 0x1F, 0x04, 0x04, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x0C, 0x04, 0x08, 0x00, 0x00, 0x00, 0x1F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x0C, 0x0C, 0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x00, 0x0E, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0E,
+        0x04, 0x0C, 0x04, 0x04, 0x04, 0x04, 0x0E, 0x0E, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1F, 0x1F, 0x02, 0x04,
+        0x02, 0x01, 0x11, 0x0E, 0x02, 0x06, 0x0A, 0x12, 0x1F, 0x02, 0x02, 0x1F, 0x10, 0x1E, 0x01, 0x01, 0x11,
+        0x0E, 0x06, 0x08, 0x10, 0x1E, 0x11, 0x11, 0x0E, 0x1F, 0x01, 0x02, 0x04, 0x08, 0x08, 0x08, 0x0E, 0x11,
+        0x11, 0x0E, 0x11, 0x11, 0x0E, 0x0E, 0x11, 0x11, 0x0F, 0x01, 0x02, 0x0C, 0x00, 0x0C, 0x0C, 0x00, 0x0C,
+        0x0C, 0x00, 0x00, 0x0C, 0x0C, 0x00, 0x0C, 0x04, 0x08, 0x02, 0x04, 0x08, 0x10, 0x08, 0x04, 0x02, 0x00,
+        0x00, 0x1F, 0x00, 0x1F, 0x00, 0x00, 0x08, 0x04, 0x02, 0x01, 0x02, 0x04, 0x08, 0x0E, 0x11, 0x01, 0x02,
+        0x04, 0x00, 0x04, 0x0E, 0x11, 0x01, 0x0D, 0x15, 0x15, 0x0E, 0x0E, 0x11, 0x11, 0x11, 0x1F, 0x11, 0x11,
+        0x1E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x1E, 0x0E, 0x11, 0x10, 0x10, 0x10, 0x11, 0x0E, 0x1C, 0x12, 0x11,
+        0x11, 0x11, 0x12, 0x1C, 0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x1F, 0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10,
+        0x10, 0x0E, 0x11, 0x10, 0x17, 0x11, 0x11, 0x0F, 0x11, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11, 0x0E, 0x04,
+        0x04, 0x04, 0x04, 0x04, 0x0E, 0x07, 0x02, 0x02, 0x02, 0x02, 0x12, 0x0C, 0x11, 0x12, 0x14, 0x18, 0x14,
+        0x12, 0x11, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x1F, 0x11, 0x1B, 0x15, 0x15, 0x11, 0x11, 0x11, 0x11,
+        0x11, 0x19, 0x15, 0x13, 0x11, 0x11, 0x0E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E, 0x1E, 0x11, 0x11, 0x1E,
+        0x10, 0x10, 0x10, 0x0E, 0x11, 0x11, 0x11, 0x15, 0x12, 0x0D, 0x1E, 0x11, 0x11, 0x1E, 0x14, 0x12, 0x11,
+        0x0F, 0x10, 0x10, 0x0E, 0x01, 0x01, 0x1E, 0x1F, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x11, 0x11, 0x11,
+        0x11, 0x11, 0x11, 0x0E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0A, 0x04, 0x11, 0x11, 0x11, 0x15, 0x15, 0x15,
+        0x0A, 0x11, 0x11, 0x0A, 0x04, 0x0A, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0A, 0x04, 0x04, 0x04, 0x1F, 0x01,
+        0x02, 0x04, 0x08, 0x10, 0x1F, 0x0E, 0x08, 0x08, 0x08, 0x08, 0x08, 0x0E, 0x00, 0x10, 0x08, 0x04, 0x02,
+        0x01, 0x00, 0x0E, 0x02, 0x02, 0x02, 0x02, 0x02, 0x0E, 0x04, 0x0A, 0x11, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x1F, 0x08, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0E, 0x01,
+        0x0F, 0x11, 0x0F, 0x10, 0x10, 0x16, 0x19, 0x11, 0x11, 0x1E, 0x00, 0x00, 0x0E, 0x10, 0x10, 0x11, 0x0E,
+        0x01, 0x01, 0x0D, 0x13, 0x11, 0x11, 0x0F, 0x00, 0x00, 0x0E, 0x11, 0x1F, 0x10, 0x0E, 0x06, 0x09, 0x08,
+        0x1C, 0x08, 0x08, 0x08, 0x00, 0x0F, 0x11, 0x11, 0x0F, 0x01, 0x0E, 0x10, 0x10, 0x16, 0x19, 0x11, 0x11,
+        0x11, 0x04, 0x00, 0x0C, 0x04, 0x04, 0x04, 0x0E, 0x02, 0x00, 0x06, 0x02, 0x02, 0x12, 0x0C, 0x10, 0x10,
+        0x12, 0x14, 0x18, 0x14, 0x12, 0x0C, 0x04, 0x04, 0x04, 0x04, 0x04, 0x0E, 0x00, 0x00, 0x1A, 0x15, 0x15,
+        0x11, 0x11, 0x00, 0x00, 0x16, 0x19, 0x11, 0x11, 0x11, 0x00, 0x00, 0x0E, 0x11, 0x11, 0x11, 0x0E, 0x00,
+        0x00, 0x1E, 0x11, 0x1E, 0x10, 0x10, 0x00, 0x00, 0x0D, 0x13, 0x0F, 0x01, 0x01, 0x00, 0x00, 0x16, 0x19,
+        0x10, 0x10, 0x10, 0x00, 0x00, 0x0E, 0x10, 0x0E, 0x01, 0x1E, 0x08, 0x08, 0x1C, 0x08, 0x08, 0x09, 0x06,
+        0x00, 0x00, 0x11, 0x11, 0x11, 0x13, 0x0D, 0x00, 0x00, 0x11, 0x11, 0x11, 0x0A, 0x04, 0x00, 0x00, 0x11,
+        0x11, 0x15, 0x15, 0x0A, 0x00, 0x00, 0x11, 0x0A, 0x04, 0x0A, 0x11, 0x00, 0x00, 0x11, 0x11, 0x0F, 0x01,
+        0x0E, 0x00, 0x00, 0x1F, 0x02, 0x04, 0x08, 0x1F, 0x02, 0x04, 0x04, 0x08, 0x04, 0x04, 0x02, 0x04, 0x04,
+        0x04, 0x04, 0x04, 0x04, 0x04, 0x08, 0x04, 0x04, 0x02, 0x04, 0x04, 0x08, 0x00, 0x00, 0x08, 0x15, 0x02,
+        0x00, 0x00
+    };
+
+    static Color Hue(string title)
+    {
+        uint h = Crc32.Compute(System.Text.Encoding.UTF8.GetBytes(title.Trim().ToUpperInvariant()));
+        string x = Hues[h % (uint)Hues.Length];
+        return Color.FromArgb(Convert.ToInt32(x[1..3], 16), Convert.ToInt32(x[3..5], 16), Convert.ToInt32(x[5..7], 16));
     }
 
-    static Color FromHsl(double h, double s, double l)
+    static Color Mix(Color a, Color b, double t) => Color.FromArgb((int)(a.R + (b.R - a.R) * t), (int)(a.G + (b.G - a.G) * t), (int)(a.B + (b.B - a.B) * t));
+
+    /// <summary>Up to two letters for the title: the first letters of its first two words (skipping "the", "a"...), or of its one word.</summary>
+    public static string Initials(string title)
     {
-        double c = (1 - Math.Abs(2 * l - 1)) * s, x = c * (1 - Math.Abs(h / 60 % 2 - 1)), m = l - c / 2;
-        (double r, double g, double b) = h < 60 ? (c, x, 0.0) : h < 120 ? (x, c, 0.0) : h < 180 ? (0.0, c, x)
-            : h < 240 ? (0.0, x, c) : h < 300 ? (x, 0.0, c) : (c, 0.0, x);
-        return Color.FromArgb((int)((r + m) * 255), (int)((g + m) * 255), (int)((b + m) * 255));
+        var words = title.Split(new[] { ' ', '-', ':', '_', '.', '&' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(w => new string(w.Where(char.IsLetterOrDigit).ToArray())).Where(w => w.Length > 0).ToList();
+        var main = words.Where(w => !new[] { "the", "a", "an", "of", "and" }.Contains(w.ToLowerInvariant())).ToList();
+        if (main.Count == 0) main = words;
+        string r = main.Count >= 2 ? $"{main[0][0]}{main[1][0]}" : main.Count == 1 ? main[0][..Math.Min(2, main[0].Length)] : "GB";
+        // accents off (É -> E), then anything the pixel font lacks becomes '?'
+        // (a table, not Normalize: the app runs with invariant globalization, which has no normalization)
+        r = new string(r.ToUpperInvariant().Select(Unaccent).ToArray());
+        return new string(r.Select(c => c >= 32 && c <= 126 ? c : '?').ToArray());
     }
 
-    static void Background(Graphics g, int w, int h, string title, int cell)
+    static readonly string AccentFrom = "ÀÁÂÃÄÅĀĂĄÇĆĈĊČĎÐÈÉÊËĒĔĖĘĚĜĞĠĢĤÌÍÎÏĨĪĬĮİĴĶĹĻĽĿŁÑŃŅŇÒÓÔÕÖØŌŎŐŔŖŘŚŜŞŠŢŤÙÚÛÜŨŪŬŮŰŲŴÝŸŶŹŻŽ";
+    static readonly string AccentTo   = "AAAAAAAAACCCCCDDEEEEEEEEEGGGGHIIIIIIIIIJKLLLLLNNNNOOOOOOOOORRRSSSSTTUUUUUUUUUUWYYYZZZ";
+    static char Unaccent(char c) { int i = AccentFrom.IndexOf(c); return i >= 0 ? AccentTo[i] : c; }
+
+    /// <summary>The initials as a dot matrix: each font pixel a rounded dot, lit or faintly unlit.</summary>
+    static void DotMatrix(Graphics g, string text, float x, float y, float cell, Color lit, Color unlit)
     {
-        var (a, b) = Palette(title);
-        using (var br = new LinearGradientBrush(new Rectangle(0, 0, w, h), a, b, 35f)) g.FillRectangle(br, 0, 0, w, h);
-        // a faint grid of "pixels", denser towards one corner
-        using var dot = new SolidBrush(Color.FromArgb(22, 255, 255, 255));
-        uint seed = Crc32.Compute(System.Text.Encoding.UTF8.GetBytes(title + "#grid"));
-        for (int y = 0; y < h; y += cell)
-            for (int x = 0; x < w; x += cell)
+        float dot = cell * 0.82f, r = cell * 0.18f;
+        using var on = new SolidBrush(lit);
+        using var off = new SolidBrush(unlit);
+        for (int k = 0; k < text.Length; k++)
+        {
+            int ci = text[k] - 32;
+            float gx = x + k * 6 * cell;
+            for (int row = 0; row < 7; row++)
+                for (int col = 0; col < 5; col++)
+                {
+                    bool set = (Font5x7[ci * 7 + row] & (0x10 >> col)) != 0;
+                    var rect = new RectangleF(gx + col * cell, y + row * cell, dot, dot);
+                    using var path = Rounded(rect, r);
+                    g.FillPath(set ? on : off, path);
+                }
+        }
+    }
+
+    static GraphicsPath Rounded(RectangleF r, float radius)
+    {
+        var p = new GraphicsPath();
+        float d = Math.Min(radius * 2, Math.Min(r.Width, r.Height));
+        if (d <= 0.5f) { p.AddRectangle(r); return p; }
+        p.AddArc(r.X, r.Y, d, d, 180, 90);
+        p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+        p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+        p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+        p.CloseFigure();
+        return p;
+    }
+
+    /// <summary>XMB-style waves: soft sine ribbons across the picture.</summary>
+    static void Waves(Graphics g, int w, int h, Color c, float scale, int seed)
+    {
+        var lines = new (double baseY, double amp, double freq, double phase, float width, int alpha)[]
+        {
+            (0.62, 0.10, 1.10, 0.0, 2.2f, 90), (0.68, 0.08, 0.85, 1.7, 1.6f, 60),
+            (0.74, 0.12, 1.35, 3.1, 1.2f, 45), (0.58, 0.06, 0.70, 4.4, 1.0f, 35),
+        };
+        foreach (var (baseY, amp, freq, phase0, width, alpha) in lines)
+        {
+            double phase = phase0 + seed % 7 * 0.6;
+            var pts = new PointF[161];
+            for (int i = 0; i <= 160; i++)
             {
-                seed = seed * 1103515245 + 12345;
-                double chance = 0.15 + 0.5 * (x + y) / (double)(w + h);
-                if ((seed >> 16) % 1000 < chance * 1000) g.FillRectangle(dot, x + 1, y + 1, cell - 2, cell - 2);
+                double t = i / 160.0;
+                double y = baseY + amp * Math.Sin((t * freq * 2 + phase / Math.PI) * Math.PI) * (0.7 + 0.3 * Math.Sin(t * Math.PI));
+                pts[i] = new PointF((float)(t * w), (float)(y * h));
             }
+            using var pen = new Pen(Color.FromArgb(alpha, c), width * scale);
+            g.DrawCurve(pen, pts, 0.5f);
+        }
     }
 
-    static void TitleText(Graphics g, string title, RectangleF box, float maxSize, float minSize)
+    static void Base(Graphics g, int w, int h, Color hue, double glowX, double glowY, double strength)
     {
-        g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-        var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisWord };
-        float size = maxSize;
-        Font font;
-        while (true)
-        {
-            font = new Font("Segoe UI Semibold", size, FontStyle.Regular, GraphicsUnit.Pixel);
-            var m = g.MeasureString(title, font, (int)box.Width, fmt);
-            if ((m.Height <= box.Height && m.Width <= box.Width) || size <= minSize) break;
-            font.Dispose();
-            size -= 2;
-        }
-        using (font)
-        {
-            using var shadow = new SolidBrush(Color.FromArgb(120, 0, 0, 0));
-            var sb = box;
-            sb.Offset(size / 14, size / 14);
-            g.DrawString(title, font, shadow, sb, fmt);
-            g.DrawString(title, font, Brushes.White, box, fmt);
-        }
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+        using (var b = new LinearGradientBrush(new Rectangle(0, 0, w, h), Mix(Night, hue, 0.30 * strength), Night, 70f)) g.FillRectangle(b, 0, 0, w, h);
+        // a soft glow of the game's colour
+        using var glow = new GraphicsPath();
+        float gw = w * 1.2f, gh = h * 1.4f;
+        glow.AddEllipse((float)(w * glowX - gw / 2), (float)(h * glowY - gh / 2), gw, gh);
+        using var pb = new PathGradientBrush(glow) { CenterColor = Color.FromArgb((int)(150 * strength), hue), SurroundColors = new[] { Color.FromArgb(0, hue) } };
+        g.FillPath(pb, glow);
     }
 
     public static byte[] DefaultIcon0(string title)
     {
+        title = title.Trim().Length > 0 ? title.Trim() : "GBA game";
+        var hue = Hue(title);
+        int seed = (int)(Crc32.Compute(System.Text.Encoding.UTF8.GetBytes(title)) % 1000);
         using var bmp = new Bitmap(Icon0W, Icon0H, PixelFormat.Format32bppArgb);
         using (var g = Graphics.FromImage(bmp))
         {
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            Background(g, Icon0W, Icon0H, title, 8);
-            TitleText(g, title, new RectangleF(12, 14, Icon0W - 24, Icon0H - 46), 44, 16);
-            using var tag = new Font("Segoe UI", 13, FontStyle.Regular, GraphicsUnit.Pixel);
-            using var tb = new SolidBrush(Color.FromArgb(200, 255, 255, 255));
-            g.DrawString("GBA Forge for PS3", tag, tb, new RectangleF(0, Icon0H - 26, Icon0W, 20),
-                new StringFormat { Alignment = StringAlignment.Center });
+            Base(g, Icon0W, Icon0H, hue, 0.15, 0.10, 1.0);
+            Waves(g, Icon0W, Icon0H, Mix(hue, Color.White, 0.45), 1f, seed);
+
+            // the screen: a dark rounded panel, the initials lit in the game's colour
+            var screen = new RectangleF(14, 30, 116, 116);
+            using (var sp = Rounded(screen, 12))
+            {
+                using (var b = new SolidBrush(Color.FromArgb(235, Night))) g.FillPath(b, sp);
+                using (var p = new Pen(Color.FromArgb(120, Mix(hue, Color.White, 0.5)), 1.5f)) g.DrawPath(p, sp);
+            }
+            string ini = Initials(title);
+            float cell = ini.Length == 1 ? 12f : 8.6f;
+            float tw = (ini.Length * 6 - 1) * cell, th = 7 * cell;
+            DotMatrix(g, ini, screen.X + (screen.Width - tw) / 2 + cell * 0.09f, screen.Y + (screen.Height - th) / 2,
+                cell, Mix(hue, Color.White, 0.40), Color.FromArgb(16, 255, 255, 255));
+
+            // the title, right of the screen
+            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+            var box = new RectangleF(142, 22, Icon0W - 154, Icon0H - 44);
+            var fmt = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisWord };
+            float size = 32;
+            Font font;
+            while (true)
+            {
+                font = new Font("Segoe UI Semibold", size, FontStyle.Regular, GraphicsUnit.Pixel);
+                var m = g.MeasureString(title, font, (int)box.Width, fmt);
+                if ((m.Height <= box.Height && m.Width <= box.Width + 1) || size <= 14) break;
+                font.Dispose();
+                size -= 1.5f;
+            }
+            using (font)
+            {
+                var sb = box;
+                sb.Offset(0, 2);
+                using (var shadow = new SolidBrush(Color.FromArgb(150, 0, 0, 0))) g.DrawString(title, font, shadow, sb, fmt);
+                g.DrawString(title, font, Brushes.White, box, fmt);
+            }
+            // a hairline of the colour along the bottom
+            using (var b = new SolidBrush(Color.FromArgb(200, hue))) g.FillRectangle(b, 0, Icon0H - 3, Icon0W, 3);
         }
         return Png(bmp, opaque: false);
     }
 
     public static byte[] DefaultPic1(string title)
     {
+        title = title.Trim().Length > 0 ? title.Trim() : "GBA game";
+        var hue = Hue(title);
+        int seed = (int)(Crc32.Compute(System.Text.Encoding.UTF8.GetBytes(title)) % 1000);
         using var bmp = new Bitmap(Pic1W, Pic1H, PixelFormat.Format32bppArgb);
         using (var g = Graphics.FromImage(bmp))
         {
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            Background(g, Pic1W, Pic1H, title, 40);
-            // the title low on the left, out of the way of the XMB's own text
-            TitleText(g, title, new RectangleF(120, Pic1H - 360, Pic1W - 240, 220), 110, 40);
+            Base(g, Pic1W, Pic1H, hue, 0.80, 0.30, 0.85);
+            // the initials, huge and faint, on the right (the XMB's own text sits on the left)
+            string ini = Initials(title);
+            float cell = 64f;
+            float tw = (ini.Length * 6 - 1) * cell;
+            DotMatrix(g, ini, Pic1W - tw - 170, 170, cell, Color.FromArgb(92, Mix(hue, Color.White, 0.45)), Color.FromArgb(5, 255, 255, 255));
+            Waves(g, Pic1W, Pic1H, Mix(hue, Color.White, 0.35), 3.2f, seed);
+            // a gentle vignette
+            using var vig = new GraphicsPath();
+            vig.AddRectangle(new RectangleF(-Pic1W * 0.25f, -Pic1H * 0.25f, Pic1W * 1.5f, Pic1H * 1.5f));
+            using var vb = new PathGradientBrush(vig) { CenterColor = Color.FromArgb(0, 0, 0, 0), SurroundColors = new[] { Color.FromArgb(150, 0, 0, 0) } };
+            g.FillRectangle(vb, 0, 0, Pic1W, Pic1H);
         }
         return Png(bmp, opaque: true);
     }

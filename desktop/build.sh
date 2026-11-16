@@ -28,7 +28,7 @@ if [ "$1" != notest ]; then
 	(cd "$STAGE" && cmd.exe /c "$DN dotnet run -c Release --project tests\\GBAForge.Tests -- golden" 2>&1 | tr -d '\r')
 	grep -q . "$STAGE/golden/out-ICON0.PNG" || { echo "tests didn't finish"; exit 1; }
 	mkdir -p "$HERE/desktop/release"
-	cp "$STAGE/golden/out/"*.pkg "$STAGE/golden/out-ICON0.PNG" "$STAGE/golden/out-PIC1.PNG" "$HERE/desktop/release/" 2>/dev/null || true
+	cp "$STAGE/golden/out/"*.pkg "$STAGE/golden/out-ICON0.PNG" "$STAGE/golden/out-PIC1.PNG" "$STAGE/golden/"sample-*.PNG "$HERE/desktop/release/" 2>/dev/null || true
 fi
 
 echo "== publish"
