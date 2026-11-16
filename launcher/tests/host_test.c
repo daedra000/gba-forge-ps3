@@ -12,6 +12,7 @@ PC against tests/make_test_rom.py's ROM. Built and run by tests/run_host_tests.s
 #include "ring.h"
 #include "statefile.h"
 #include "menu.h"
+#include "savecheck.h"
 #include "pad/pad.h"
 
 void plat_log(const char *fmt, ...)
@@ -172,6 +173,15 @@ int main(int argc, char **argv)
 	memset(rom, 0, 0x100);
 	CHECK(!emu_init(rom, n, NULL, 0, NULL, 0, err, sizeof(err)), "emu: a non-ROM is refused: %s", err);
 
+	// save files: whole, blank, odd sizes
+	{
+		static uint8_t sv[131072 + 16];
+		memset(sv, 0xff, sizeof(sv));
+		CHECK(save_check(sv, 32768) == SAVE_BLANK && save_check(NULL, 0) == SAVE_MISSING && save_check(sv, 1000) == SAVE_DAMAGED, "save check: blank, missing, odd size");
+		sv[100] = 0x42;
+		CHECK(save_check(sv, 32768) == SAVE_OK && save_check(sv, 65536 + 16) == SAVE_OK && save_check(sv, 512) == SAVE_OK, "save check: real saves, with or without the clock record");
+	}
+
 	// the menu: opens on Resume, the opening button doesn't count, down/OK walk it
 	menu_t m;
 	memset(&m, 0, sizeof(m));
@@ -201,6 +211,11 @@ int main(int argc, char **argv)
 	m.cursor = 1;
 	menu_draw(&m, &ov, "Pocket Hero Adventure", sl, 0, 59.9, 3.2);
 	if (getenv("MENU_RAW")) { FILE *f = fopen(getenv("MENU_RAW"), "wb"); fwrite(ov.px, 4, OV_W * OV_H, f); fclose(f); }
+	menu_draw_prompt(&ov, "Continue where you left off?", "Left on 16 Nov 2026, 14:32.", NULL, sl[0].thumb, "Continue", "Start from the beginning", 0);
+	CHECK(ov.visible, "prompt: drawn");
+	if (getenv("PROMPT_RAW")) { FILE *f = fopen(getenv("PROMPT_RAW"), "wb"); fwrite(ov.px, 4, OV_W * OV_H, f); fclose(f); }
+	menu_draw_note(&ov, "Saved to slot 2", 1);
+	if (getenv("NOTE_RAW")) { FILE *f = fopen(getenv("NOTE_RAW"), "wb"); fwrite(ov.px, 4, OV_W * OV_H, f); fclose(f); }
 	CHECK(ov.visible && ov.px[90 * OV_W + 160] != 0, "menu: drawn on the overlay");
 
 	printf(fails ? "\n%d FAILED\n" : "\nall passed\n", fails);

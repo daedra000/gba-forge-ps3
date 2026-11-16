@@ -10,6 +10,7 @@ caller copies the save out and writes it (atomically, off the emulation thread).
 #include <string.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include <time.h>
 
 #include <mgba/core/core.h>
 #include <mgba/core/config.h>
@@ -189,6 +190,18 @@ void emu_run_frame(uint32_t keys)
 const uint32_t *emu_frame(void) { return framebuf; }
 
 void emu_reset(void) { if (core) core->reset(core); }
+
+static int64_t (*clock_fn)(void);
+static time_t Clock_Now(struct mRTCSource *src) { (void)src; return clock_fn ? (time_t)clock_fn() : time(0); }
+static struct mRTCSource clock_src = {.unixTime = Clock_Now};
+
+void emu_set_clock(int64_t (*local_now)(void))
+{
+	clock_fn = local_now;
+	if (!core) return;
+	core->rtc.custom = &clock_src;
+	core->rtc.override = RTC_CUSTOM_START;
+}
 
 void emu_audio_rate(double rate)
 {

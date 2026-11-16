@@ -32,4 +32,12 @@ void menu_message(menu_t *m, const char *text, int ok);
 // tz: seconds to add to UTC for the console's local time
 void menu_draw(const menu_t *m, overlay_t *ov, const char *title, const slot_info_t *slots, long tz, double fps, double emu_ms);
 
+// a question before the game starts (e.g. "Continue where you left off?"): a title, up to two
+// lines, an optional thumbnail (THUMB_W x THUMB_H, 0xAARRGGBB), and the two buttons' meanings
+void menu_draw_prompt(overlay_t *ov, const char *title, const char *line1, const char *line2,
+	const uint32_t *thumb, const char *ok_label, const char *back_label, int circle_confirms);
+
+// a short note at the bottom left, over the game ("Saved to slot 2")
+void menu_draw_note(overlay_t *ov, const char *text, int ok);
+
 #endif

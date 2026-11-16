@@ -22,6 +22,7 @@ int fs_write_atomic(const char *path, const void *data, size_t len);	// tmp + fs
 unsigned char *fs_read_part(const char *path, size_t max, size_t *len);
 int fs_exists(const char *path);
 long long fs_size(const char *path);		// -1 if it isn't there
+long long fs_mtime(const char *path);		// last written, seconds since 1970 UTC; 0 if it isn't there
 void fs_mkdir(const char *path);
 
 // ---- time ----

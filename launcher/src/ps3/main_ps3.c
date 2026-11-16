@@ -30,6 +30,7 @@ Buttons: see docs/INTERFACE.md. L3 shows/hides the frame rate. PS button > Quit 
 #include "../pad/pad.h"
 #include "../menu.h"
 #include "../statefile.h"
+#include "../savecheck.h"
 #include "ps3.h"
 
 #define ROM_MAX (32 * 1024 * 1024)
@@ -100,6 +101,63 @@ static void Error_Screen(const char *msg)
 		was = b;
 		if (!video_frame(black, &ov)) usleep(16000);
 	}
+}
+
+/*
+==================
+The console's clock and settings, and a yes/no question before the game starts
+==================
+*/
+static long tz_seconds;			// added to UTC for the console's local time
+static int circle_confirms;		// Japanese/Asian consoles confirm with O
+
+static void Read_Console_Settings(void)
+{
+	s32 tz = 0, summer = 0, a = 1;
+	sysUtilGetSystemParamInt(SYSUTIL_SYSTEMPARAM_ID_TIMEZONE, &tz);
+	sysUtilGetSystemParamInt(SYSUTIL_SYSTEMPARAM_ID_SUMMERTIME, &summer);
+	tz_seconds = (long)tz * 60 + (summer ? 3600 : 0);
+	circle_confirms = sysUtilGetSystemParamInt(SYSUTIL_SYSTEMPARAM_ID_ENTER_BUTTON_ASSIGN, &a) == 0 && a == 0;
+	plat_log("console: time zone %+ld min%s, confirm with %s", (long)tz, summer ? " + summer time" : "", circle_confirms ? "O" : "X");
+}
+
+static uint64_t Now_Utc(void)
+{
+	u64 sec = 0, nsec = 0;
+	sysGetCurrentTime(&sec, &nsec);
+	return sec;
+}
+
+// the cartridge clock's time: local, as the core reads it with no time zone of its own
+static int64_t Local_Now(void) { return (int64_t)Now_Utc() + tz_seconds; }
+
+static void When(char *out, size_t size, uint64_t utc)
+{
+	static const char *const mon[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+	time_t t = (time_t)(utc + tz_seconds);
+	struct tm tmv;
+	if (utc && gmtime_r(&t, &tmv)) snprintf(out, size, "%d %s %d, %02d:%02d", tmv.tm_mday, mon[tmv.tm_mon % 12], tmv.tm_year + 1900, tmv.tm_hour, tmv.tm_min);
+	else snprintf(out, size, "an earlier session");
+}
+
+// 1: the confirm button; 0: the back button (or the console is quitting)
+static int Prompt(const char *title, const char *line1, const char *line2, const uint32_t *thumb, const char *ok, const char *back)
+{
+	uint32_t okb = circle_confirms ? PAD_CIRCLE : PAD_CROSS, backb = circle_confirms ? PAD_CROSS : PAD_CIRCLE;
+	plat_log("prompt: %s", title);
+	menu_draw_prompt(&ov, title, line1, line2, thumb, ok, back, circle_confirms);
+	pad_poll();
+	uint32_t was = pad_buttons_any();
+	while (!quit_requested) {
+		sysUtilCheckCallback();
+		pad_poll();
+		uint32_t b = pad_buttons_any(), pressed = b & ~was;
+		was = b;
+		if (pressed & okb) { plat_log("prompt: yes"); ov_clear(&ov); ov.visible = 0; return 1; }
+		if (pressed & backb) { plat_log("prompt: no"); ov_clear(&ov); ov.visible = 0; return 0; }
+		if (!video_frame(black, &ov)) usleep(16000);
+	}
+	return 0;
 }
 
 /*
@@ -281,9 +339,34 @@ static int Start_Game(char *err, int errlen)
 	char *dot = strrchr(base, '.');
 	if (dot) *dot = 0;
 	snprintf(save_path, sizeof(save_path), "%s/%s.sav", dir, base);
-	size_t save_len = 0;
+	size_t save_len = 0, bak_len = 0;
 	uint8_t *save = Load_Save(&save_len);
-	plat_log("save: %s (%s)", save_path, save ? "found" : "none yet");
+	char bak_path[320];
+	snprintf(bak_path, sizeof(bak_path), "%s.bak", save_path);
+	uint8_t *bak = fs_read_all(bak_path, &bak_len);
+	int st = save_check(save, save_len), bst = save_check(bak, bak_len);
+	plat_log("save: %s %s (%u bytes); backup %s", save_path, save_check_name(st), (unsigned)save_len, save_check_name(bst));
+	// a save that's gone, the wrong size or wiped, with a good backup: offer the backup
+	if (st != SAVE_OK && bst == SAVE_OK) {
+		char when[48], line[96];
+		When(when, sizeof(when), (uint64_t)fs_mtime(bak_path));
+		snprintf(line, sizeof(line), "A backup from %s is there.", when);
+		const char *what = st == SAVE_MISSING ? "This game's save is missing." : st == SAVE_BLANK ? "This game's save is empty." : "This game's save looks damaged.";
+		if (Prompt("Restore your save?", what, line, NULL, "Restore the backup", "Keep it as it is")) {
+			free(save);
+			save = malloc(bak_len);
+			if (save) { memcpy(save, bak, bak_len); save_len = bak_len; }
+			if (save && fs_write_atomic(save_path, save, save_len)) plat_mark("save: restored from the backup");
+			else plat_mark("save: RESTORE FAILED");
+			st = SAVE_OK;
+		}
+	}
+	// the backup: the save as it was when this session started (kept until the next good one)
+	if (st == SAVE_OK && (bak_len != save_len || memcmp(bak, save, save_len) != 0)) {
+		if (fs_write_atomic(bak_path, save, save_len)) plat_log("save: backed up to %s", bak_path);
+		else plat_log("save: WARNING: backup not written");
+	}
+	free(bak);
 
 	int ok = emu_init(rom, len, bios, bios_len, save, save_len, err, errlen);
 	free(rom);
@@ -294,6 +377,7 @@ static int Start_Game(char *err, int errlen)
 	emu_game_title(title);
 	emu_game_code(code);
 	plat_mark("core: mGBA 0.10.5, game \"%s\" %s, BIOS %s", title, code, emu_bios_used());
+	emu_set_clock(Local_Now);		// cartridge clocks in the console's local time
 	return 1;
 }
 
@@ -340,9 +424,68 @@ The pause menu and save states (saves/slot1.ss .. slot9.ss)
 */
 static menu_t menu;
 static slot_info_t slots[STATE_SLOTS];
-static int slots_read;
-static long tz_seconds;
 
+// a short note over the game, bottom left, for 2.5 s ("Saved to slot 2")
+static char note_text[80];
+static int note_ok, note_frames;
+static void Note(const char *text, int ok)
+{
+	snprintf(note_text, sizeof(note_text), "%s", text);
+	note_ok = ok;
+	note_frames = 150;
+}
+
+/*
+==================
+Resume where you left off: saves/auto.ss, written when the game is left, offered at the next start
+==================
+*/
+static void Auto_Path(char *out, size_t size) { snprintf(out, size, "%s/saves/auto.ss", usrdir); }
+
+static void Auto_Save(unsigned frames_played)
+{
+	char path[300];
+	// (a session of a few seconds keeps the one before: "start from the beginning" and straight
+	// back out shouldn't lose where the player really was)
+	if (frames_played < 600) { plat_log("auto state: only %u frames played, the last one kept", frames_played); return; }
+	size_t size = emu_state_size(), len = 0;
+	void *state = size ? malloc(size) : NULL;
+	uint64_t t0 = plat_time_us();
+	if (!state || !emu_state_save(state)) { free(state); plat_log("auto state: core refused"); return; }
+	uint8_t *file = statefile_make(emu_frame(), rom_crc, Now_Utc(), state, size, &len);
+	free(state);
+	Auto_Path(path, sizeof(path));
+	int ok = file && fs_write_atomic(path, file, len);
+	free(file);
+	plat_mark("auto state: %s (%.0f ms)", ok ? "written" : "WRITE FAILED", (plat_time_us() - t0) / 1000.0);
+}
+
+static void Offer_Continue(void)
+{
+	char path[300], err[128], when[48], line[80];
+	size_t len;
+	slot_info_t info;
+	Auto_Path(path, sizeof(path));
+	uint8_t *head = fs_read_part(path, STATE_HEAD_BYTES, &len);
+	if (!head) return;
+	int usable = statefile_info(head, len, rom_crc, &info, err, sizeof(err));
+	free(head);
+	if (!usable) { plat_log("auto state: %s", err); return; }
+	When(when, sizeof(when), info.saved);
+	snprintf(line, sizeof(line), "Left on %s.", when);
+	if (!Prompt("Continue where you left off?", line, NULL, info.thumb, "Continue", "Start from the beginning")) return;
+	uint8_t *d = fs_read_all(path, &len);
+	const uint8_t *state;
+	if (d && statefile_state(d, len, rom_crc, emu_state_size(), &state, err, sizeof(err)) && emu_state_load(state)) {
+		emu_audio_drop();
+		plat_mark("auto state: continued");
+	} else {
+		plat_log("auto state: not loaded: %s", d ? err : "unreadable");
+		Note("Couldn't continue: starting from the beginning", 0);
+	}
+	free(d);
+}
+static int slots_read;
 static void Slot_Path(char *out, size_t size, int slot)
 {
 	snprintf(out, size, "%s/saves/slot%d.ss", usrdir, slot + 1);
@@ -367,27 +510,15 @@ static void Menu_Open(void)
 		uint64_t t0 = plat_time_us();
 		for (int i = 0; i < STATE_SLOTS; i++) Read_Slot(i);
 		slots_read = 1;
-		s32 tz = 0, summer = 0;
-		sysUtilGetSystemParamInt(SYSUTIL_SYSTEMPARAM_ID_TIMEZONE, &tz);
-		sysUtilGetSystemParamInt(SYSUTIL_SYSTEMPARAM_ID_SUMMERTIME, &summer);
-		tz_seconds = (long)tz * 60 + (summer ? 3600 : 0);
-		s32 a = 1;
-		menu.circle_confirms = sysUtilGetSystemParamInt(SYSUTIL_SYSTEMPARAM_ID_ENTER_BUTTON_ASSIGN, &a) == 0 && a == 0;
-		plat_log("menu: slots read in %.0f ms, time zone %+ld min", (plat_time_us() - t0) / 1000.0, tz_seconds / 60);
+		plat_log("menu: slots read in %.0f ms", (plat_time_us() - t0) / 1000.0);
 	}
+	menu.circle_confirms = circle_confirms;
 	menu.scale = cfg.scale;
 	menu.filter = cfg.filter;
 	menu.blend = cfg.frame_blend;
 	menu_open(&menu);
 	ps3_audio_mute(1);
 	plat_log("menu: opened");
-}
-
-static uint64_t Now_Utc(void)
-{
-	u64 sec = 0, nsec = 0;
-	sysGetCurrentTime(&sec, &nsec);
-	return sec;
 }
 
 static void Save_State(int slot)
@@ -411,6 +542,7 @@ static void Save_State(int slot)
 	if (ok) Read_Slot(slot);
 	snprintf(msg, sizeof(msg), ok ? "Saved to slot %d" : "Couldn't write slot %d", slot + 1);
 	menu_message(&menu, msg, ok);
+	Note(msg, ok);
 }
 
 static int Load_State(int slot)
@@ -423,6 +555,7 @@ static int Load_State(int slot)
 	if (!d) {
 		snprintf(msg, sizeof(msg), "Slot %d is empty", slot + 1);
 		menu_message(&menu, msg, 0);
+		Note(msg, 0);
 		return 0;
 	}
 	int ok = statefile_state(d, len, rom_crc, emu_state_size(), &state, err, sizeof(err)) && emu_state_load(state);
@@ -431,10 +564,13 @@ static int Load_State(int slot)
 		plat_log("state: slot %d not loaded: %s", slot + 1, err);
 		snprintf(msg, sizeof(msg), "Slot %d: %.60s", slot + 1, err);
 		menu_message(&menu, msg, 0);
+		Note(msg, 0);
 		return 0;
 	}
 	emu_audio_drop();
 	plat_mark("state: slot %d loaded", slot + 1);
+	snprintf(msg, sizeof(msg), "Loaded slot %d", slot + 1);
+	Note(msg, 1);
 	return 1;
 }
 
@@ -472,7 +608,7 @@ static void Run(void)
 	uint64_t sec_start = win_start, sec_mark_us = 0;
 	unsigned sec_mark_drawn = 0, sec_mark_emu = 0;
 	const uint32_t *last_shown = NULL;
-	int hold_off = 0;
+	int hold_off = 0, r3_combo = 0, prev_r3 = 0;
 
 	while (!quit_requested) {
 		sysUtilCheckCallback();
@@ -499,9 +635,18 @@ static void Run(void)
 		prev_buttons = b;
 		if (pressed & PAD_L3) { show_fps = !show_fps; ov.visible = show_fps; ov_clear(&ov); }
 
+		// R3 held: + L1 saves to the menu's slot, + R1 loads it; R3 let go alone opens the menu
+		if (pressed & PAD_R3) r3_combo = 0;
+		if (b & PAD_R3) {
+			if (pressed & PAD_L1) { r3_combo = 1; Save_State(menu.slot); }
+			if (pressed & PAD_R1) { r3_combo = 1; if (Load_State(menu.slot) && cfg.frame_blend) memcpy(prev_frame, emu_frame(), sizeof(prev_frame)); }
+		}
+		int r3_released = (prev_r3 && !(b & PAD_R3));
+		prev_r3 = (b & PAD_R3) != 0;
+
 		// the pause menu: L2 or R3. The game waits while it's up; after it, the buttons are
 		// kept from the game until they're let go (the X that chose Resume isn't an A press)
-		if (!menu.open && (pressed & (PAD_L2 | PAD_R3))) Menu_Open();
+		if (!menu.open && ((pressed & PAD_L2) || (r3_released && !r3_combo))) Menu_Open();
 		if (menu.open) {
 			Menu_Frame(b, last_shown ? last_shown : emu_frame(), shown_fps, shown_ms);
 			if (!menu.open) {
@@ -514,6 +659,7 @@ static void Run(void)
 			continue;
 		}
 		if (hold_off) { if (b) b = 0; else hold_off = 0; }
+		if (b & PAD_R3) b &= ~(PAD_L1 | PAD_R1);		// (the combo's L1/R1 aren't the game's L/R)
 
 		int ff = (b & PAD_R2) != 0;
 		ps3_audio_mute(ff);
@@ -554,7 +700,13 @@ static void Run(void)
 
 		if (emu_save_pending()) Save_Queue();
 
-		if (show_fps) Draw_Fps(shown_fps, shown_ms);
+		if (show_fps || note_frames > 0) {
+			if (show_fps) Draw_Fps(shown_fps, shown_ms);
+			else ov_clear(&ov);
+			if (note_frames > 0) menu_draw_note(&ov, note_text, note_ok);
+			ov.visible = 1;
+			if (note_frames > 0 && --note_frames == 0 && !show_fps) { ov_clear(&ov); ov.visible = 0; }
+		}
 		last_shown = cfg.frame_blend ? Blend(emu_frame()) : emu_frame();
 		if (video_frame(last_shown, &ov)) {
 			win_drawn++;
@@ -589,6 +741,7 @@ static void Run(void)
 		}
 	}
 	plat_mark("leaving after %u frames", total_frames);
+	Auto_Save(total_frames);
 }
 
 int main(int argc, char **argv)
@@ -600,6 +753,7 @@ int main(int argc, char **argv)
 	plat_mark("GBA Forge launcher %s (interface format %d) starting in %s", LAUNCHER_VERSION, INTERFACE_FORMAT, usrdir);
 	if (sysUtilRegisterCallback(SYSUTIL_EVENT_SLOT0, Sysutil_Callback, NULL) != 0)
 		plat_log("WARNING: sysUtilRegisterCallback failed");
+	Read_Console_Settings();
 	if (!pad_init()) plat_log("WARNING: pad_init failed");
 	plat_mark("video init");
 	if (!video_init(usrdir)) {
@@ -615,6 +769,7 @@ int main(int argc, char **argv)
 	} else if (!Start_Game(err, sizeof(err))) {
 		Error_Screen(err);
 	} else {
+		Offer_Continue();
 		plat_mark("running");
 		Run();
 		Save_Stop();

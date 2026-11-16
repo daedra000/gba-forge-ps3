@@ -114,6 +114,42 @@ static void Right(overlay_t *ov, int rx, int y, const char *s, uint32_t c)
 	ov_text(ov, rx - ov_text_width(s, 1) + 1, y, s, c, 1);
 }
 
+void menu_draw_prompt(overlay_t *ov, const char *title, const char *line1, const char *line2,
+	const uint32_t *thumb, const char *ok_label, const char *back_label, int circle)
+{
+	char s[96];
+	ov_clear(ov);
+	ov_rect(ov, 0, 0, OV_W, OV_H, 0xff000000 | C_PAGE);
+	const int pw = 256, ph = thumb ? 132 : 92, px = (OV_W - pw) / 2, py = (OV_H - ph) / 2;
+	Frame(ov, px, py, pw, ph, C_PAPER, C_RULE2);
+	ov_text(ov, px + 10, py + 10, title, C_INK, 1);
+	int y = py + 26;
+	if (thumb) {
+		int tx = px + (pw - THUMB_W - 2) / 2;
+		Frame(ov, tx, y, THUMB_W + 2, THUMB_H + 2, C_SUNK, C_RULE2);
+		for (int j = 0; j < THUMB_H; j++)
+			for (int i = 0; i < THUMB_W; i++) ov->px[(y + 1 + j) * OV_W + tx + 1 + i] = thumb[j * THUMB_W + i];
+		y += THUMB_H + 8;
+	}
+	if (line1) { ov_text_wrap(ov, px + 10, y, pw - 20, line1, C_INK2); y += 11; }
+	if (line2) ov_text_wrap(ov, px + 10, y, pw - 20, line2, C_SLATE);
+	ov_rect(ov, px + 1, py + ph - 17, pw - 2, 1, C_RULE);
+	snprintf(s, sizeof(s), "%s %s", circle ? "O" : "X", ok_label);
+	ov_text(ov, px + 10, py + ph - 11, s, C_BLUE, 1);
+	snprintf(s, sizeof(s), "%s %s", circle ? "X" : "O", back_label);
+	Right(ov, px + pw - 10, py + ph - 11, s, C_SLATE);
+	ov->visible = 1;
+}
+
+void menu_draw_note(overlay_t *ov, const char *text, int ok)
+{
+	int w = ov_text_width(text, 1) + 16;
+	ov_rect(ov, 6, OV_H - 22, w, 16, 0xe0000000 | (C_PAPER & 0xffffff));
+	ov_rect(ov, 6, OV_H - 22, 2, 16, ok ? C_LIVE : C_BAD);
+	ov_text(ov, 13, OV_H - 17, text, C_INK, 1);
+	ov->visible = 1;
+}
+
 void menu_draw(const menu_t *m, overlay_t *ov, const char *title, const slot_info_t *slots, long tz, double fps, double emu_ms)
 {
 	char s[64];

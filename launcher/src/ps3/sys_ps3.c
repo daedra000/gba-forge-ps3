@@ -188,6 +188,12 @@ long long fs_size(const char *path)
 	return sysLv2FsStat(path, &st) == 0 ? (long long)st.st_size : -1;
 }
 
+long long fs_mtime(const char *path)
+{
+	sysFSStat st;
+	return sysLv2FsStat(path, &st) == 0 ? (long long)st.st_mtime : 0;
+}
+
 void fs_mkdir(const char *path)
 {
 	if (!fs_exists(path)) sysLv2FsMkdir(path, 0777);
