@@ -378,6 +378,8 @@ public sealed class MainForm : Form
         music.Controls.Add(mrow);
         music.DragEnter += (_, e) => e.Effect = Files(e).Length > 0 ? DragDropEffects.Copy : DragDropEffects.None;
         music.DragDrop += (_, e) => { var f = Files(e).FirstOrDefault(); if (f != null) SetMusic(f); };
+        // (XMB music is parked for now: the .at3 support stays in Core/Music.cs and PackJob, not shown)
+        music.Visible = false;
         a.Controls.Add(music);
         art.Controls.Add(a);
 
