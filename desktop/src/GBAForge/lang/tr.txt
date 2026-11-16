@@ -282,3 +282,5 @@ Wait for the build or send to finish, then change the language.	Oluşturma veya 
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	PS3'teki {0} başka bir GBA oyunu ("{1}"). O oyunun ve kayıtlarının üzerine yazılmaması için buna farklı bir Title ID verin.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	PS3'teki {0}, GBA Forge for PS3 ile yapılmamış başka bir oyun. Üzerine yazılmaması için bu oyuna farklı bir Title ID verin.
 {0} on the PS3 is bigger than expected.	PS3'teki {0} beklenenden büyük.
+Console's own	Konsolunki
+The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.	Siz seçmedikçe PS3'ün dili. Arapça ve Endonezce PS3 dilleri değildir: bu dillerde oynamak için onları burada seçin.

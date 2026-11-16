@@ -282,3 +282,5 @@ Wait for the build or send to finish, then change the language.	만들기 또는
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	PS3의 {0}은(는) 다른 GBA 게임("{1}")입니다. 그 게임과 세이브를 덮어쓰지 않도록 이 게임에 다른 타이틀 ID를 지정하세요.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	PS3의 {0}은(는) GBA Forge for PS3로 만들지 않은 다른 게임입니다. 덮어쓰지 않도록 이 게임에 다른 타이틀 ID를 지정하세요.
 {0} on the PS3 is bigger than expected.	PS3의 {0}이(가) 예상보다 큽니다.
+Console's own	본체 언어
+The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.	따로 고르지 않으면 PS3 본체의 언어입니다. 아랍어와 인도네시아어는 PS3 언어가 아니므로 이 언어로 플레이하려면 여기서 고르세요.

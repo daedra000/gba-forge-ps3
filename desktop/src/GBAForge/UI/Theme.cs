@@ -374,6 +374,36 @@ sealed class Choice : Control
     }
 }
 
+/// <summary>The game's language on the PS3: a button that opens the list ("Console's own", then the 16).</summary>
+sealed class GameLanguagePicker
+{
+    public readonly Btn Button = new("", small: true);
+    string code = "auto";
+    public event EventHandler? Changed;
+
+    public GameLanguagePicker() { Show(); Button.Click += (_, _) => Open(); }
+
+    public string Code { get => code; set { value = L.All.Any(l => l.Code == value) ? value : "auto"; if (value != code) { code = value; Show(); Changed?.Invoke(this, EventArgs.Empty); } } }
+
+    static string Name(string c) => c == "auto" ? L.T("Console's own") : L.All.First(l => l.Code == c).Native;
+    void Show() => Button.Text = Name(code) + "   ▾";
+
+    void Open()
+    {
+        var menu = new ContextMenuStrip { RightToLeft = L.Rtl ? RightToLeft.Yes : RightToLeft.No, Renderer = new ToolStripProfessionalRenderer(new DarkMenuColors()), ShowImageMargin = false, ShowCheckMargin = true, Font = Theme.Body, BackColor = Theme.Paper, ForeColor = Theme.Ink };
+        void Add(string text, string c)
+        {
+            var item = new ToolStripMenuItem(text) { ForeColor = Theme.Ink, Checked = code == c, Padding = new Padding(0, Theme.S(3), 0, Theme.S(3)) };
+            item.Click += (_, _) => Code = c;
+            menu.Items.Add(item);
+        }
+        Add(L.T("Console's own"), "auto");
+        menu.Items.Add(new ToolStripSeparator());
+        foreach (var l in L.All) Add(l.Native == l.English ? l.Native : $"{l.Native}   ·   {l.English}", l.Code);
+        menu.Show(Button, new Point(0, Button.Height + Theme.S(2)));
+    }
+}
+
 /// <summary>The deployer's thin progress bar (6px, rounded, blue on rule).</summary>
 sealed class Progress : Control
 {

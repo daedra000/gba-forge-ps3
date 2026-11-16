@@ -70,6 +70,13 @@ layout = ps                     # ps (A=✕ B=○) | nintendo (A=○ B=✕) defa
 
 [emu]
 bios = auto                     # auto (use USRDIR/gba_bios.bin if valid, else HLE) | hle   default auto
+
+[launcher]
+language = ar                   # optional; auto (the console's own) | a language code (en, ar, id, ja...)   default auto
+                                # The PS3 has no Arabic or Indonesian setting: this is how a game plays in them.
+                                # Never fatal: anything that isn't 2-3 letters is auto, and a code the launcher
+                                # has no words for uses the console's language. Without USRDIR/fonts: English.
+                                # The app only writes this section when it isn't auto (older launchers ignore it, as any unknown key)
 ```
 
 Values are case-insensitive and trimmed.

@@ -283,3 +283,5 @@ Wait for the build or send to finish, then change the language.	Дождитес
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} на PS3 — другая игра GBA («{1}»). Задайте этой игре другой Title ID, чтобы не перезаписать ту игру и её сохранения.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} на PS3 — другая игра, созданная не в GBA Forge for PS3. Задайте этой игре другой Title ID, чтобы не перезаписать её.
 {0} on the PS3 is bigger than expected.	{0} на PS3 больше, чем ожидалось.
+Console's own	Как на консоли
+The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.	Язык PS3, если вы не выберете другой. Арабского и индонезийского нет среди языков PS3: выберите их здесь, чтобы играть на них.

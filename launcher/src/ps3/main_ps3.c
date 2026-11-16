@@ -323,8 +323,15 @@ static int Start_Game(char *err, int errlen)
 	} else {
 		plat_log("config: no gbaforge.ini: defaults (title GBA game, rom.gba, fit, sharp, A=X)");
 	}
-	plat_log("config: \"%s\" %s, rom %s, scale %d filter %d frame blend %d layout %d bios %d", cfg.title, cfg.title_id, cfg.rom,
-		cfg.scale, cfg.filter, cfg.frame_blend, cfg.layout, cfg.bios);
+	plat_log("config: \"%s\" %s, rom %s, scale %d filter %d frame blend %d layout %d bios %d language %s", cfg.title, cfg.title_id, cfg.rom,
+		cfg.scale, cfg.filter, cfg.frame_blend, cfg.layout, cfg.bios, cfg.language);
+	// the game's own language, if the PKG has one (Arabic and Indonesian aren't a PS3 setting: this
+	// is the only way to them); only with the bundled fonts, which have every language's letters
+	if (strcmp(cfg.language, "auto")) {
+		if (!lang_has(cfg.language)) plat_log("config: no words for language %s here: the console's (%s)", cfg.language, lang_code(0));
+		else if (!text_bundled()) plat_log("config: language %s needs USRDIR/fonts: English", cfg.language);
+		else { lang_set(cfg.language); plat_log("config: language %s (the game's own)", lang_code(0)); }
+	}
 	video_set_mode(cfg.scale, cfg.filter);
 
 	Path(path, sizeof(path), cfg.rom);

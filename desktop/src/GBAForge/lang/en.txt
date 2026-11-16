@@ -283,3 +283,5 @@ SOURCE-OFFER.txt isn't next to the app: unpack the zip again.	SOURCE-OFFER.txt i
 Couldn't open {0}: {1}	Couldn't open {0}: {1}
 Licences and source	Licences and source
 (missing)	(missing)
+Console's own	Console's own
+The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.	The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.

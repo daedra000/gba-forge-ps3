@@ -283,3 +283,5 @@ Wait for the build or send to finish, then change the language.	انتظر حت�
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} على PS3 لعبة GBA مختلفة ("{1}"). امنح هذه اللعبة Title ID مختلفًا حتى لا تُستبدل تلك اللعبة وحفظها.
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} على PS3 لعبة أخرى لم تُصنع باستخدام GBA Forge for PS3. امنح هذه اللعبة Title ID مختلفًا حتى لا تُستبدل تلك اللعبة.
 {0} on the PS3 is bigger than expected.	{0} على PS3 أكبر من المتوقع.
+Console's own	لغة الجهاز
+The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.	لغة جهاز PS3 ما لم تختر لغة. العربية والإندونيسية ليستا من لغات PS3: اخترهما هنا للعب بهما.

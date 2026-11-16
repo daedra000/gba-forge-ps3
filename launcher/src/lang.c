@@ -23,6 +23,14 @@ void lang_set(const char *code)
 		if (!strcmp(lang_data[i].code, code)) { cur = &lang_data[i]; cur_code = lang_data[i].code; }
 }
 
+int lang_has(const char *code)
+{
+	if (!strcmp(code, "en")) return 1;
+	for (int i = 0; i < lang_data_count; i++)
+		if (!strcmp(lang_data[i].code, code)) return 1;
+	return 0;
+}
+
 const char *lang_code(int unused) { (void)unused; return cur_code; }
 int lang_current(void) { return 0; }
 int lang_rtl(void) { return !strcmp(cur_code, "ar"); }

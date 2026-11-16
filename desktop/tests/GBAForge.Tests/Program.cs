@@ -56,6 +56,13 @@ Check(TitleIds.IsValid(rnd) && rnd.StartsWith("GBAF"), $"a random ID is valid ({
 Check(TitleIds.NextFree("GBAF99999", id => id == "GBAF00000") == "GBAF00001", "the next free ID wraps and skips taken ones");
 string ini = GameConfig.Write("Pocket #1; the best\nsecond line", "GBAF04121", 0x9A3F11C2, "AXVE", new GameOptions());
 Check(ini.Contains("title = Pocket #1; the best second line\n") && ini.Contains("scale = fit\n") && ini.Contains("frame_blend = on\n") && ini.Contains("rom_crc32 = 9A3F11C2\n"), "gbaforge.ini: one-line title, fit by default");
+Check(!ini.Contains("[launcher]"), "gbaforge.ini: no language key when it's the console's (an older launcher's file as it was)");
+{
+    string arIni = GameConfig.Write("x", "GBAF04121", 1, "", new GameOptions { Language = "ar" });
+    Check(arIni.EndsWith("\n[launcher]\nlanguage = ar\n"), "gbaforge.ini: a game's own language is [launcher] language");
+    var lj = new GameJob { Title = "x", TitleId = "GBAF00001", Options = new GameOptions { Language = "ar" } };
+    Check(lj.Copy().Options.Language == "ar" && lj.SameAs(lj.Copy()) && !lj.SameAs(new GameJob { Title = "x", TitleId = "GBAF00001" }), "a game's language is part of what it's built from");
+}
 Check(PackJob.OutputName("Pocket: Hero?", "GBAF00001") == "Pocket_ Hero_ [GBAF00001].pkg", "output names are valid Windows file names");
 var tooLong = new GameJob { Title = new string('é', 70), TitleId = "GBAF00001" };
 Check(PackJob.Check(tooLong, null, 0).Any(p => p.Field == PackJob.Field.Title && p.Message.Contains("127 bytes")), "a title over 127 UTF-8 bytes is refused");
@@ -157,9 +164,10 @@ Check(File.Exists(mres.OutputPath) && mres.Size > nres.Size, $"SND0.AT3 goes in 
 // ---- settings: the options a new game starts with come back as they were left
 {
     var set = new Settings();
-    set.RememberOptions(new GameOptions { Scale = ScaleMode.Stretch, Filter = FilterMode.Lcd, FrameBlend = false, Layout = ButtonLayout.Nintendo });
+    set.RememberOptions(new GameOptions { Scale = ScaleMode.Stretch, Filter = FilterMode.Lcd, FrameBlend = false, Layout = ButtonLayout.Nintendo, Language = "id" });
     var back = System.Text.Json.JsonSerializer.Deserialize<Settings>(System.Text.Json.JsonSerializer.Serialize(set))!.DefaultOptions();
-    Check(back.Scale == ScaleMode.Stretch && back.Filter == FilterMode.Lcd && !back.FrameBlend && back.Layout == ButtonLayout.Nintendo, "settings: default options survive a save and load");
+    Check(back.Scale == ScaleMode.Stretch && back.Filter == FilterMode.Lcd && !back.FrameBlend && back.Layout == ButtonLayout.Nintendo && back.Language == "id", "settings: default options survive a save and load");
+    Check(new Settings { GameLanguage = "klingon" }.DefaultOptions().Language == "auto" && new Settings().DefaultOptions().Language == "auto", "settings: an unknown game language is the console's");
     Check(new Settings().DefaultOptions().Scale == ScaleMode.Fit && new Settings().DefaultOptions().FrameBlend, "settings: first run defaults are fit and frame blending");
 }
 

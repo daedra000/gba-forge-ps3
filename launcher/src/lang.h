@@ -20,6 +20,7 @@ extern const lang_data_t lang_data[];
 extern const int lang_data_count;
 
 void lang_set(const char *code);		// "en" (or unknown): English
+int lang_has(const char *code);			// there are words for it ("en", or a translation)
 const char *lang_code(int unused);		// the current one ("en"...); (the argument: PS3 World's signature)
 int lang_current(void);
 int lang_rtl(void);						// the current language reads right to left (Arabic): the overlay is mirrored

@@ -14,6 +14,12 @@ public sealed class GameOptions
     public FilterMode Filter = FilterMode.Nearest;
     public bool FrameBlend = true;                   // stops the flicker of games' alternate-frame transparency
     public ButtonLayout Layout = ButtonLayout.PlayStation;
+    // the launcher's language: "auto" (the console's own) or a code. Arabic and Indonesian aren't
+    // PS3 system languages: this is how a game plays in them
+    public string Language = "auto";
+
+    public GameOptions Copy() => new() { Scale = Scale, Filter = Filter, FrameBlend = FrameBlend, Layout = Layout, Language = Language };
+    public bool SameAs(GameOptions o) => Scale == o.Scale && Filter == o.Filter && FrameBlend == o.FrameBlend && Layout == o.Layout && Language == o.Language;
 }
 
 public static class GameConfig
@@ -41,6 +47,8 @@ public static class GameConfig
         sb.Append($"layout = {(o.Layout == ButtonLayout.Nintendo ? "nintendo" : "ps")}\n");
         sb.Append("\n[emu]\n");
         sb.Append("bios = auto\n");
+        // (only when it's not the console's: a file for an older launcher stays as it was; it ignores the key)
+        if (!string.IsNullOrEmpty(o.Language) && o.Language != "auto") sb.Append($"\n[launcher]\nlanguage = {o.Language}\n");
         return sb.ToString();
     }
 }

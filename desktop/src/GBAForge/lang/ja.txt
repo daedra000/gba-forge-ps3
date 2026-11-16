@@ -282,3 +282,5 @@ Wait for the build or send to finish, then change the language.	作成または�
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	PS3 の {0} は別の GBA ゲーム（「{1}」）です。そのゲームとセーブデータを上書きしないよう、別のタイトル ID にしてください。
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	PS3 の {0} は GBA Forge for PS3 で作成されていない別のゲームです。上書きしないよう、別のタイトル ID にしてください。
 {0} on the PS3 is bigger than expected.	PS3 の {0} が予想より大きくなっています。
+Console's own	本体の言語
+The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.	選ばない限り PS3 本体の言語になります。アラビア語とインドネシア語は PS3 の言語にないため、それらで遊ぶにはここで選んでください。

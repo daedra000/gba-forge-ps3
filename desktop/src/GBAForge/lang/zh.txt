@@ -282,3 +282,5 @@ Wait for the build or send to finish, then change the language.	请等待创建�
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	PS3 上的 {0} 是另一款 GBA 游戏（“{1}”）。请为此游戏使用其他 Title ID，以免覆盖该游戏及其存档。
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	PS3 上的 {0} 是另一款游戏，并非由 GBA Forge for PS3 制作。请为此游戏使用其他 Title ID，以免覆盖它。
 {0} on the PS3 is bigger than expected.	PS3 上的 {0} 比预期的大。
+Console's own	主机语言
+The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them.	除非你另选一种，否则使用 PS3 主机的语言。阿拉伯语和印度尼西亚语不是 PS3 的语言：要用它们游玩，请在这里选择。

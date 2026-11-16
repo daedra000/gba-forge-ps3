@@ -109,6 +109,18 @@ static int Handler(void *user, const char *section, const char *name, const char
 		return Pick(p, key, value, layouts, &c->layout);
 	} else if (Eq(section, "emu") && Eq(name, "bios")) {
 		return Pick(p, key, value, bioses, &c->bios);
+	} else if (Eq(section, "launcher") && Eq(name, "language")) {
+		// "auto" or 2-3 letters. Never fatal: a code this launcher has no words for (from a newer app)
+		// is the console's language, as auto (main_ps3.c says so in the log)
+		size_t n = strlen(value), i = 0;
+		while (i < n && isalpha((unsigned char)value[i])) i++;
+		if (Eq(value, "auto") || n < 2 || n > 3 || i != n) {
+			if (!Eq(value, "auto")) plat_log("config: language \"%s\" isn't a language code: the console's", value);
+			Copy(c->language, sizeof(c->language), "auto");
+		} else {
+			for (i = 0; i < n; i++) c->language[i] = (char)tolower((unsigned char)value[i]);
+			c->language[n] = 0;
+		}
 	} else {
 		plat_log("config: unknown key %s: ignored", key);
 	}
@@ -126,6 +138,7 @@ void config_defaults(config_t *c)
 	c->layout = LAYOUT_PS;
 	c->bios = BIOS_AUTO;
 	c->frame_blend = 1;		// on: games that flicker sprites for transparency (water, shadows) look as on a GBA
+	Copy(c->language, sizeof(c->language), "auto");		// the console's own
 }
 
 int config_parse(config_t *c, const char *text, char *err, int errlen)

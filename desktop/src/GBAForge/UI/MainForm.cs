@@ -64,6 +64,7 @@ public sealed partial class MainForm : Form
     readonly Choice filter = new(L.T("Sharp"), L.T("Smooth"), L.T("LCD grid"));
     readonly Choice buttons = new("A = ✕   B = ○", "A = ○   B = ✕");
     readonly Toggle blend = new(L.T("Frame blending  ·  stops the flicker some games use for water and shadows"));
+    readonly GameLanguagePicker gameLang = new();
     readonly Btn buildOne = new(L.T("Build this game"));
     readonly Btn sendOne = new(L.T("Send to PS3"), Btn.Kind.Primary);
     readonly List<Control> gameOnly = new();
@@ -166,6 +167,7 @@ public sealed partial class MainForm : Form
         filter.Changed += (_, _) => SetOption(o => o.Filter = (FilterMode)filter.Selected);
         buttons.Changed += (_, _) => SetOption(o => o.Layout = (ButtonLayout)buttons.Selected);
         blend.Changed += (_, _) => SetOption(o => o.FrameBlend = blend.On);
+        gameLang.Changed += (_, _) => SetOption(o => o.Language = gameLang.Code);
         artTimer.Tick += (_, _) => { artTimer.Stop(); RefreshArt(); };
         addButton.Click += async (_, _) =>
         {
@@ -479,6 +481,7 @@ public sealed partial class MainForm : Form
         Option(og, L.T("Picture"), scale, L.T("Fit fills the height in the GBA's shape. Integer is sharpest. Stretch fills the screen."));
         Option(og, L.T("Filter"), filter, "");
         Option(og, L.T("Buttons"), buttons, "");
+        Option(og, L.T("Language"), gameLang.Button, L.T("The PS3's own language unless you pick one. Arabic and Indonesian aren't PS3 languages: pick them here to play in them."));
         og.Controls.Add(new Label { Width = Theme.S(1), BackColor = Theme.Paper });
         blend.Margin = new Padding(0, Theme.S(10), 0, Theme.S(4));
         og.Controls.Add(blend);
@@ -530,7 +533,8 @@ public sealed partial class MainForm : Form
         var col = Stack();
         col.Margin = new Padding(0, Theme.S(2), 0, Theme.S(10));
         col.Controls.Add(control);
-        if (note.Length > 0) { var n = Theme.Text(note, Theme.Small, Theme.Faint); n.Margin = new Padding(Theme.S(2), Theme.S(6), 0, 0); col.Controls.Add(n); }
+        // (wrapped within the section: 720 less the label column and the padding)
+        if (note.Length > 0) { var n = Theme.Text(note, Theme.Small, Theme.Faint); n.Margin = new Padding(Theme.S(2), Theme.S(6), 0, 0); n.MaximumSize = new Size(Theme.S(560), 0); col.Controls.Add(n); }
         grid.Controls.Add(col);
     }
 
@@ -766,6 +770,7 @@ public sealed partial class MainForm : Form
         filter.Selected = (int)it.Job.Options.Filter;
         buttons.Selected = (int)it.Job.Options.Layout;
         blend.On = it.Job.Options.FrameBlend;
+        gameLang.Code = it.Job.Options.Language;
         loading = false;
         RefreshArt();
         RefreshMusic();
@@ -865,7 +870,7 @@ public sealed partial class MainForm : Form
         var o = current.Job.Options;
         foreach (var it in items)
         {
-            it.Job.Options = new GameOptions { Scale = o.Scale, Filter = o.Filter, Layout = o.Layout, FrameBlend = o.FrameBlend };
+            it.Job.Options = o.Copy();
             if (it.Status is ItemStatus.Built or ItemStatus.Failed or ItemStatus.OnPs3) it.Status = ItemStatus.Ready;		// (built with the old ones)
         }
         Refresh_();

@@ -74,6 +74,20 @@ static void Test_Config(void)
 	CHECK(c.frame_blend == 1, "config: frame blending on by default");
 	config_defaults(&c);
 	CHECK(config_parse(&c, "[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\n[video]\nframe_blend = OFF\n", err, sizeof(err)) && c.frame_blend == 0, "config: frame_blend = off");
+	CHECK(!strcmp(c.language, "auto"), "config: language is the console's by default");
+	{
+		// [launcher] language: a code (any case) is kept; anything else is the console's, never fatal
+		static const char *const langs[][2] = {{"AR", "ar"}, {"id", "id"}, {"auto", "auto"}, {"xx", "xx"}, {"arabic", "auto"}, {"a1", "auto"}, {"", "auto"}};
+		int lang_ok = 1;
+		for (unsigned i = 0; i < sizeof(langs) / sizeof(langs[0]); i++) {
+			char t[200];
+			snprintf(t, sizeof(t), "[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\n[launcher]\nlanguage = %s\n", langs[i][0]);
+			config_defaults(&c);
+			if (!config_parse(&c, t, err, sizeof(err)) || strcmp(c.language, langs[i][1])) { lang_ok = 0; printf("     language = \"%s\" -> \"%s\"\n", langs[i][0], c.language); }
+		}
+		CHECK(lang_ok, "config: [launcher] language: codes kept (lowercased), anything else the console's");
+		CHECK(lang_has("ar") && lang_has("en") && !lang_has("xx"), "lang: knows which codes it has words for");
+	}
 	CHECK(!config_parse(&c, "[gbaforge]\nformat = 1abc\n[game]\ntitle = x\ntitle_id = GBAF00001\n", err, sizeof(err)), "config: format = 1abc refused: %s", err);
 	static const char *const crcs[] = {"0x1234567", "-1", "123456789", " 1234567", "1234567"};
 	int crc_bad = 0;
