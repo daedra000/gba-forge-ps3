@@ -6,6 +6,8 @@ GBA Forge for PS3 carries on; if something looks wrong, restart it.	GBA Forge fo
 {0} is {1}x{2}, under half of {3}x{4}: it will look blurry.	{0} is {1}x{2}, under half of {3}x{4}: it will look blurry.
 {0} isn't an image Windows can read (PNG, JPG, BMP or GIF).	{0} isn't an image Windows can read (PNG, JPG, BMP or GIF).
 {0} can't be read ({1}).	{0} can't be read ({1}).
+SteamGridDB didn't accept the API key in Settings.	SteamGridDB didn't accept the API key in Settings.
+That picture isn't there any more.	That picture isn't there any more.
 The PS3 launcher is missing: {0} isn't there. Keep the launcher folder from the GBA Forge for PS3 zip next to GBAForgeForPS3.exe.	The PS3 launcher is missing: {0} isn't there. Keep the launcher folder from the GBA Forge for PS3 zip next to GBAForgeForPS3.exe.
 The PS3 launcher's launcher.json is missing from {0}. Unpack the GBA Forge for PS3 zip again.	The PS3 launcher's launcher.json is missing from {0}. Unpack the GBA Forge for PS3 zip again.
 launcher.json can't be read ({0}).	launcher.json can't be read ({0}).
@@ -81,6 +83,21 @@ Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	Heade
 The size isn't a usual cartridge size (trimmed or padded dump?).	The size isn't a usual cartridge size (trimmed or padded dump?).
 {0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).
 Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.
+Search	Search
+Icon (ICON0)	Icon (ICON0)
+Background (PIC1)	Background (PIC1)
+Find art online	Find art online
+From libretro's thumbnails (title screens, box art, screenshots) and, with a key in Settings, SteamGridDB. What you pick is downloaded for this game.	From libretro's thumbnails (title screens, box art, screenshots) and, with a key in Settings, SteamGridDB. What you pick is downloaded for this game.
+Searching…	Searching…
+Nothing found for "{0}". Try other words.	Nothing found for "{0}". Try other words.
+Pick a picture to use it for this game.	Pick a picture to use it for this game.
+{0} couldn't be reached ({1}).	{0} couldn't be reached ({1}).
+Title screen	Title screen
+Box art	Box art
+Screenshot	Screenshot
+Wide icon	Wide icon
+Background	Background
+Downloading…	Downloading…
 Idle	Idle
 Games	Games
 Add games…	Add games…
@@ -135,6 +152,7 @@ Buttons	Buttons
 Use these for every game	Use these for every game
 Choose image…	Choose image…
 Use the built-in one	Use the built-in one
+Search online…	Search online…
 {0:0.#} MB	{0:0.#} MB
 {0} KB	{0} KB
 Ready	Ready
@@ -170,8 +188,6 @@ Same as your last build of this game: it installs as an update	Same as your last
 Not used by any other game	Not used by any other game
 None: the icon is silent	None: the icon is silent
 Images	Images
-Icon (ICON0)	Icon (ICON0)
-Background (PIC1)	Background (PIC1)
 Built-in, made from the title	Built-in, made from the title
 These options are now set for all {0} games.	These options are now set for all {0} games.
 Nothing to build: fix the games marked Can't build first.	Nothing to build: fix the games marked Can't build first.
@@ -284,6 +300,10 @@ IP address, e.g. 192.168.1.20	IP address, e.g. 192.168.1.20
 Test	Test
 Send to PS3 needs webMAN MOD on the console (HEN or CFW). The IP is on the PS3 under Settings > Network Settings > Settings and Connection Status List.	Send to PS3 needs webMAN MOD on the console (HEN or CFW). The IP is on the PS3 under Settings > Network Settings > Settings and Connection Status List.
 Your PS3	Your PS3
+Get a key	Get a key
+SteamGridDB API key (optional)	SteamGridDB API key (optional)
+Find art online always searches libretro's thumbnails (title screens, box art, screenshots). With a free SteamGridDB key (steamgriddb.com: your profile, Preferences, API), it also finds wide icons and backgrounds made for games.	Find art online always searches libretro's thumbnails (title screens, box art, screenshots). With a free SteamGridDB key (steamgriddb.com: your profile, Preferences, API), it also finds wide icons and backgrounds made for games.
+Online art	Online art
 Changing a game's options also makes them the starting point for the next game you add.	Changing a game's options also makes them the starting point for the next game you add.
 New games start with	New games start with
 Reset settings	Reset settings

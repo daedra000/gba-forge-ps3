@@ -349,3 +349,23 @@ Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this wi
 GBA, Game Boy and Game Boy Color ROMs	GBA-, Game Boy- und Game Boy Color-ROMs
 {0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0}: kein Game Boy-ROM, das der Emulator erkennt (sein Header ist keiner).
 {0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}: {1:0.#} MB ist größer als ein Game Boy-Modul (8 MB).
+Background	Hintergrund
+Box art	Verpackung
+Downloading…	Wird heruntergeladen…
+Find art online	Grafiken online suchen
+Find art online always searches libretro's thumbnails (title screens, box art, screenshots). With a free SteamGridDB key (steamgriddb.com: your profile, Preferences, API), it also finds wide icons and backgrounds made for games.	Die Online-Suche durchsucht immer die Vorschaubilder von libretro (Titelbildschirme, Verpackungen, Screenshots). Mit einem kostenlosen SteamGridDB-Schlüssel (steamgriddb.com: dein Profil, Preferences, API) findet sie auch breite Symbole und Hintergründe, die für Spiele gemacht sind.
+From libretro's thumbnails (title screens, box art, screenshots) and, with a key in Settings, SteamGridDB. What you pick is downloaded for this game.	Aus den Vorschaubildern von libretro (Titelbildschirme, Verpackungen, Screenshots) und, mit einem Schlüssel in den Einstellungen, von SteamGridDB. Was du wählst, wird für dieses Spiel heruntergeladen.
+Get a key	Schlüssel holen
+Nothing found for "{0}". Try other words.	Nichts gefunden für „{0}“. Versuche andere Wörter.
+Online art	Grafiken online
+Pick a picture to use it for this game.	Wähle ein Bild, um es für dieses Spiel zu verwenden.
+Screenshot	Screenshot
+Search	Suchen
+Search online…	Online suchen…
+Searching…	Suche läuft…
+SteamGridDB API key (optional)	SteamGridDB-API-Schlüssel (optional)
+SteamGridDB didn't accept the API key in Settings.	SteamGridDB hat den API-Schlüssel aus den Einstellungen nicht angenommen.
+That picture isn't there any more.	Dieses Bild gibt es nicht mehr.
+Title screen	Titelbildschirm
+Wide icon	Breites Symbol
+{0} couldn't be reached ({1}).	{0} war nicht erreichbar ({1}).

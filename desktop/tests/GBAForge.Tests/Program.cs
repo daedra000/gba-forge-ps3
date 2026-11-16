@@ -219,6 +219,40 @@ mjob.Snd0Path = null;
 var nres = PackJob.Build(mjob, launcher, Path.Combine(golden, "out-nomusic"), null);
 Check(File.Exists(mres.OutputPath) && mres.Size > nres.Size, $"SND0.AT3 goes in the PKG ({mres.Size} with, {nres.Size} without)");
 
+// ---- finding art online: the No-Intro catalogue read, a ROM matched, libretro's addresses, SteamGridDB's answers
+{
+    string dat = "clrmamepro (\n\tname \"Nintendo - Game Boy Advance\"\n)\n\n"
+        + "game (\n\tname \"Pokemon - FireRed Version (USA, Europe) (Rev 1)\"\n\tserial \"BPRE\"\n\trom ( name \"x.gba\" size 16777216 crc 84EE4776 md5 00 sha1 00 serial \"BPRE\" )\n)\n"
+        + "game (\n\tname \"Pokemon - FireRed Version (USA, Europe)\"\n\tserial \"BPRE\"\n\trom ( name \"y.gba\" size 16777216 crc DD88761C md5 00 sha1 00 serial \"BPRE\" )\n)\n"
+        + "game (\n\tname \"Mario & Luigi - Superstar Saga (USA)\"\n\trom ( name \"z.gba\" size 8388608 crc 2E7B5A9B md5 00 sha1 00 )\n)\n";
+    var games = ArtSearch.ParseDat(dat);
+    Check(games.Count == 3 && games[0].Crc32 == 0x84EE4776 && games[0].Serial == "BPRE" && games[2].Serial == "", $"art: the catalogue is read ({games.Count} games)");
+    var exact = ArtSearch.Match(games, 0x84EE4776, "", "anything");
+    Check(exact.Count >= 1 && exact[0] == "Pokemon - FireRed Version (USA, Europe) (Rev 1)", "art: a ROM is found by its CRC32 first");
+    var hack = ArtSearch.Match(games, 0x12345678, "BPRE", "Pokemon Memories");
+    Check(hack.Count == 2 && hack.All(n => n.Contains("FireRed")), $"art: a ROM hack is found by the game code it kept ({hack.Count})");
+    var words = ArtSearch.Match(games, 0, "", "mario luigi");
+    Check(words.Count == 1 && words[0].StartsWith("Mario & Luigi"), "art: and any game by the words searched for");
+    Check(ArtSearch.ThumbFileName("Mario & Luigi: A/B?") == "Mario _ Luigi_ A_B_", "art: libretro's file names (&*/:`<>?\\| as _)");
+    var lr = ArtSearch.Libretro("GBA", new[] { "Pokemon - FireRed Version (USA, Europe) (Rev 1)" }, forIcon: true);
+    Check(lr.Count == 3 && lr[0].Kind == "Title screen" && lr[0].Url.Contains("Nintendo%20-%20Game%20Boy%20Advance/Named_Titles/") && lr[0].AltUrl != null && !lr[0].AltUrl!.Contains("Rev"),
+        "art: libretro's title screen, box art and screenshot addresses, with the revision-less name to fall back on");
+    var json = System.Text.Json.JsonDocument.Parse("{\"success\":true,\"data\":[{\"url\":\"https://x/a.png\",\"thumb\":\"https://x/a_t.jpg\"},{\"url\":\"https://x/b.png\",\"nsfw\":true},{\"url\":\"https://x/c.png\",\"humor\":true}]}").RootElement;
+    var grid = ArtSearch.ParseGridItems(json, "Game", "Hero").ToList();
+    Check(grid.Count == 1 && grid[0].ThumbUrl == "https://x/a_t.jpg" && grid[0].Url == "https://x/a.png", "art: SteamGridDB's answers read, nsfw and joke images left out");
+    // (GBAFORGE_ONLINE=1: the real thing, over the network)
+    if (Environment.GetEnvironmentVariable("GBAFORGE_ONLINE") == "1")
+    {
+        var real = await ArtSearch.Dat("GBA");
+        var names = ArtSearch.Match(real, 0x84EE4776, "BPRE", "Pokemon FireRed");
+        Check(real.Count > 1000 && names.Any(n => n.Contains("FireRed")), $"art online: libretro's GBA catalogue ({real.Count} games), FireRed found: {string.Join(" | ", names.Take(3))}");
+        var pics = ArtSearch.Libretro("GBA", names.Take(2), forIcon: false);
+        string? got = null;
+        foreach (var r in pics) { try { got = await ArtSearch.Download(r); break; } catch (ArtSearchException) { } }
+        Check(got != null && File.Exists(got) && new FileInfo(got).Length > 1000, $"art online: a picture downloaded into the art cache ({got})");
+    }
+}
+
 // ---- settings: the options a new game starts with come back as they were left
 {
     var set = new Settings();

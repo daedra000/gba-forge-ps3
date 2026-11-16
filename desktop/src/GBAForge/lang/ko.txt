@@ -349,3 +349,23 @@ Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this wi
 GBA, Game Boy and Game Boy Color ROMs	GBA, 게임보이, 게임보이 컬러 ROM
 {0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0}: 에뮬레이터가 인식하는 게임보이 ROM이 아닙니다(헤더가 맞지 않습니다).
 {0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}: {1:0.#}MB는 게임보이 카트리지(8MB)보다 큽니다.
+Background	배경
+Box art	패키지
+Downloading…	다운로드 중…
+Find art online	온라인에서 이미지 찾기
+Find art online always searches libretro's thumbnails (title screens, box art, screenshots). With a free SteamGridDB key (steamgriddb.com: your profile, Preferences, API), it also finds wide icons and backgrounds made for games.	온라인 검색은 항상 libretro 썸네일(타이틀 화면, 패키지, 스크린샷)에서 찾습니다. 무료 SteamGridDB 키(steamgriddb.com: 내 프로필, Preferences, API)가 있으면 게임용으로 만든 와이드 아이콘과 배경도 찾습니다.
+From libretro's thumbnails (title screens, box art, screenshots) and, with a key in Settings, SteamGridDB. What you pick is downloaded for this game.	libretro 썸네일(타이틀 화면, 패키지, 스크린샷)과, 설정에 키가 있으면 SteamGridDB에서 찾습니다. 고른 이미지는 이 게임용으로 다운로드됩니다.
+Get a key	키 받기
+Nothing found for "{0}". Try other words.	"{0}"에 대한 결과가 없습니다. 다른 단어로 찾아보세요.
+Online art	온라인 이미지
+Pick a picture to use it for this game.	이 게임에 쓸 이미지를 고르세요.
+Screenshot	스크린샷
+Search	검색
+Search online…	온라인에서 찾기…
+Searching…	검색 중…
+SteamGridDB API key (optional)	SteamGridDB API 키(선택)
+SteamGridDB didn't accept the API key in Settings.	SteamGridDB가 설정의 API 키를 받아들이지 않았습니다.
+That picture isn't there any more.	그 이미지는 더 이상 없습니다.
+Title screen	타이틀 화면
+Wide icon	와이드 아이콘
+{0} couldn't be reached ({1}).	{0}에 연결할 수 없습니다({1}).

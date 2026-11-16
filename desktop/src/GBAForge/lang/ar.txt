@@ -350,3 +350,23 @@ Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this wi
 GBA, Game Boy and Game Boy Color ROMs	ملفات ROM لـ GBA وGame Boy وGame Boy Color
 {0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0}: ليس ملف ROM لـ Game Boy يتعرّف عليه المحاكي (ترويسته ليست كذلك).
 {0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}: ‏{1:0.#} ميغابايت أكبر من خرطوشة Game Boy ‏(8 ميغابايت).
+Background	الخلفية
+Box art	العلبة
+Downloading…	جارٍ التنزيل…
+Find art online	البحث عن صور على الإنترنت
+Find art online always searches libretro's thumbnails (title screens, box art, screenshots). With a free SteamGridDB key (steamgriddb.com: your profile, Preferences, API), it also finds wide icons and backgrounds made for games.	يبحث البحث على الإنترنت دائمًا في صور libretro المصغّرة (شاشات العنوان والعلب ولقطات الشاشة). ومع مفتاح SteamGridDB مجاني (steamgriddb.com: ملفك الشخصي، Preferences، API) يجد أيضًا أيقونات عريضة وخلفيات مصنوعة للألعاب.
+From libretro's thumbnails (title screens, box art, screenshots) and, with a key in Settings, SteamGridDB. What you pick is downloaded for this game.	من صور libretro المصغّرة (شاشات العنوان والعلب ولقطات الشاشة)، ومن SteamGridDB إذا وُضع مفتاح في الإعدادات. ما تختاره يُنزَّل لهذه اللعبة.
+Get a key	احصل على مفتاح
+Nothing found for "{0}". Try other words.	لم يُعثر على شيء لـ «{0}». جرّب كلمات أخرى.
+Online art	صور من الإنترنت
+Pick a picture to use it for this game.	اختر صورة لاستخدامها لهذه اللعبة.
+Screenshot	لقطة شاشة
+Search	بحث
+Search online…	بحث على الإنترنت…
+Searching…	جارٍ البحث…
+SteamGridDB API key (optional)	مفتاح API لـ SteamGridDB (اختياري)
+SteamGridDB didn't accept the API key in Settings.	لم يقبل SteamGridDB مفتاح API الموجود في الإعدادات.
+That picture isn't there any more.	تلك الصورة لم تعد موجودة.
+Title screen	شاشة العنوان
+Wide icon	أيقونة عريضة
+{0} couldn't be reached ({1}).	تعذّر الوصول إلى {0} ‏({1}).

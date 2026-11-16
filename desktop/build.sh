@@ -36,6 +36,8 @@ if [ "$1" != notest ]; then
 	FAKEENV="set GBAFORGE_FAKE_PS3=127.0.0.1&&"
 	# (GBAFORGE_STRESS=1 ./build.sh: the stress tests too: hostile ROMs, titles and art, big PKGs, a 32 MB game)
 	[ "$GBAFORGE_STRESS" = 1 ] && FAKEENV="$FAKEENV set GBAFORGE_STRESS=1&&"
+	# (GBAFORGE_ONLINE=1: Find art online's real search and download too, over the network)
+	[ "$GBAFORGE_ONLINE" = 1 ] && FAKEENV="$FAKEENV set GBAFORGE_ONLINE=1&&"
 	(cd "$STAGE" && cmd.exe /c "$DN $FAKEENV dotnet run -c Release --project tests\\GBAForge.Tests -- golden" 2>&1 | tr -d '\r') | tee "$STAGE/tests.log"
 	cmd.exe /c "curl -s http://127.0.0.1/fake-quit" > /dev/null 2>&1 || true
 	grep -qx "all passed" "$STAGE/tests.log" || { echo "tests failed or didn't build: no release"; exit 1; }

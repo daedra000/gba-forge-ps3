@@ -625,7 +625,10 @@ public sealed partial class MainForm : Form
         choose.Click += (_, _) => ChooseArt(isIcon);
         var auto = new Btn(L.T("Use the built-in one"), Btn.Kind.Ghost, small: true);
         auto.Click += (_, _) => SetArt(isIcon, null);
+        var online = new Btn(L.T("Search online…"), Btn.Kind.Ghost, small: true);
+        online.Click += (_, _) => SearchArt(isIcon);
         row.Controls.Add(choose);
+        row.Controls.Add(online);
         row.Controls.Add(auto);
         col.Controls.Add(row);
         box.Click += (_, _) => ChooseArt(isIcon);
@@ -913,6 +916,13 @@ public sealed partial class MainForm : Form
     {
         using var d = new OpenFileDialog { Filter = L.T("Images") + "|*.png;*.jpg;*.jpeg;*.bmp;*.gif", Title = icon ? L.T("Icon (ICON0)") : L.T("Background (PIC1)") };
         if (d.ShowDialog(this) == DialogResult.OK) SetArt(icon, d.FileName);
+    }
+
+    void SearchArt(bool icon)
+    {
+        if (current == null) return;
+        using var f = new ArtSearchForm(current.Rom, current.Job.Title, icon, settings.SteamGridDbKey ?? "");
+        if (f.ShowDialog(this) == DialogResult.OK && f.PickedPath != null) SetArt(icon, f.PickedPath);
     }
 
     void SetArt(bool icon, string? path)

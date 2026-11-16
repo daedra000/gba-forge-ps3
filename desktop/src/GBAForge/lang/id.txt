@@ -350,3 +350,23 @@ Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this wi
 GBA, Game Boy and Game Boy Color ROMs	ROM GBA, Game Boy, dan Game Boy Color
 {0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0}: bukan ROM Game Boy yang dikenali emulator (header-nya bukan header Game Boy).
 {0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}: {1:0.#} MB lebih besar dari kartrid Game Boy (8 MB).
+Background	Latar belakang
+Box art	Kotak
+Downloading…	Mengunduh…
+Find art online	Cari gambar online
+Find art online always searches libretro's thumbnails (title screens, box art, screenshots). With a free SteamGridDB key (steamgriddb.com: your profile, Preferences, API), it also finds wide icons and backgrounds made for games.	Pencarian online selalu mencari di thumbnail libretro (layar judul, kotak, tangkapan layar). Dengan kunci SteamGridDB gratis (steamgriddb.com: profil Anda, Preferences, API), pencarian juga menemukan ikon lebar dan latar belakang yang dibuat untuk game.
+From libretro's thumbnails (title screens, box art, screenshots) and, with a key in Settings, SteamGridDB. What you pick is downloaded for this game.	Dari thumbnail libretro (layar judul, kotak, tangkapan layar) dan, dengan kunci di Pengaturan, dari SteamGridDB. Yang Anda pilih diunduh untuk game ini.
+Get a key	Dapatkan kunci
+Nothing found for "{0}". Try other words.	Tidak ada hasil untuk "{0}". Coba kata lain.
+Online art	Gambar online
+Pick a picture to use it for this game.	Pilih gambar untuk dipakai di game ini.
+Screenshot	Tangkapan layar
+Search	Cari
+Search online…	Cari online…
+Searching…	Mencari…
+SteamGridDB API key (optional)	Kunci API SteamGridDB (opsional)
+SteamGridDB didn't accept the API key in Settings.	SteamGridDB tidak menerima kunci API di Pengaturan.
+That picture isn't there any more.	Gambar itu sudah tidak ada.
+Title screen	Layar judul
+Wide icon	Ikon lebar
+{0} couldn't be reached ({1}).	{0} tidak dapat dihubungi ({1}).

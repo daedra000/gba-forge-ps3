@@ -349,3 +349,23 @@ Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this wi
 GBA, Game Boy and Game Boy Color ROMs	GBA-, Game Boy- en Game Boy Color-ROM's
 {0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0}: geen Game Boy-ROM die de emulator herkent (de header is er geen).
 {0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}: {1:0.#} MB is groter dan een Game Boy-cartridge (8 MB).
+Background	Achtergrond
+Box art	Doos
+Downloading…	Downloaden…
+Find art online	Afbeeldingen online zoeken
+Find art online always searches libretro's thumbnails (title screens, box art, screenshots). With a free SteamGridDB key (steamgriddb.com: your profile, Preferences, API), it also finds wide icons and backgrounds made for games.	Online zoeken doorzoekt altijd de thumbnails van libretro (titelschermen, dozen, screenshots). Met een gratis SteamGridDB-sleutel (steamgriddb.com: je profiel, Preferences, API) vindt het ook brede iconen en achtergronden die voor games gemaakt zijn.
+From libretro's thumbnails (title screens, box art, screenshots) and, with a key in Settings, SteamGridDB. What you pick is downloaded for this game.	Uit de thumbnails van libretro (titelschermen, dozen, screenshots) en, met een sleutel bij Instellingen, van SteamGridDB. Wat je kiest, wordt voor deze game gedownload.
+Get a key	Sleutel aanvragen
+Nothing found for "{0}". Try other words.	Niets gevonden voor '{0}'. Probeer andere woorden.
+Online art	Online afbeeldingen
+Pick a picture to use it for this game.	Kies een afbeelding om die voor deze game te gebruiken.
+Screenshot	Screenshot
+Search	Zoeken
+Search online…	Online zoeken…
+Searching…	Zoeken…
+SteamGridDB API key (optional)	SteamGridDB-API-sleutel (optioneel)
+SteamGridDB didn't accept the API key in Settings.	SteamGridDB accepteerde de API-sleutel uit Instellingen niet.
+That picture isn't there any more.	Die afbeelding bestaat niet meer.
+Title screen	Titelscherm
+Wide icon	Breed icoon
+{0} couldn't be reached ({1}).	{0} was niet bereikbaar ({1}).

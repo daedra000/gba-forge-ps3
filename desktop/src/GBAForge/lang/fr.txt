@@ -350,3 +350,23 @@ Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this wi
 GBA, Game Boy and Game Boy Color ROMs	ROM GBA, Game Boy et Game Boy Color
 {0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0} : pas une ROM Game Boy que l'émulateur reconnaît (son en-tête n'en est pas une).
 {0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0} : {1:0.#} Mo, c'est plus qu'une cartouche Game Boy (8 Mo).
+Background	Arrière-plan
+Box art	Boîte
+Downloading…	Téléchargement…
+Find art online	Chercher des images en ligne
+Find art online always searches libretro's thumbnails (title screens, box art, screenshots). With a free SteamGridDB key (steamgriddb.com: your profile, Preferences, API), it also finds wide icons and backgrounds made for games.	La recherche en ligne fouille toujours les vignettes de libretro (écrans titres, boîtes, captures). Avec une clé SteamGridDB gratuite (steamgriddb.com : votre profil, Preferences, API), elle trouve aussi des icônes larges et des arrière-plans faits pour les jeux.
+From libretro's thumbnails (title screens, box art, screenshots) and, with a key in Settings, SteamGridDB. What you pick is downloaded for this game.	Depuis les vignettes de libretro (écrans titres, boîtes, captures) et, avec une clé dans les Paramètres, SteamGridDB. L'image choisie est téléchargée pour ce jeu.
+Get a key	Obtenir une clé
+Nothing found for "{0}". Try other words.	Rien trouvé pour « {0} ». Essayez d'autres mots.
+Online art	Images en ligne
+Pick a picture to use it for this game.	Choisissez une image pour l'utiliser pour ce jeu.
+Screenshot	Capture
+Search	Chercher
+Search online…	Chercher en ligne…
+Searching…	Recherche…
+SteamGridDB API key (optional)	Clé d'API SteamGridDB (facultative)
+SteamGridDB didn't accept the API key in Settings.	SteamGridDB n'a pas accepté la clé d'API des Paramètres.
+That picture isn't there any more.	Cette image n'existe plus.
+Title screen	Écran titre
+Wide icon	Icône large
+{0} couldn't be reached ({1}).	{0} injoignable ({1}).

@@ -232,6 +232,29 @@ public sealed partial class MainForm
         p.Controls.Add(removePkg);
         Section(stack, L.T("Your PS3"), PageW).Controls.Add(p);
 
+        // online art: SteamGridDB's key (optional: libretro's thumbnails need none)
+        var oa = Col();
+        var keyField = new Field(420);
+        keyField.Box.Text = settings.SteamGridDbKey ?? "";
+        Theme.LeftToRight(keyField.Box);
+        keyField.Box.TextChanged += (_, _) => settings.SteamGridDbKey = keyField.Box.Text.Trim().Length > 0 ? keyField.Box.Text.Trim() : null;
+        var keyRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
+        keyRow.Controls.Add(keyField);
+        var getKey = new Btn(L.T("Get a key"), Btn.Kind.Ghost);
+        getKey.Margin = new Padding(Theme.S(8), Theme.S(1), 0, 0);
+        getKey.Click += (_, _) =>
+        {
+            try { Process.Start(new ProcessStartInfo("https://www.steamgriddb.com/profile/preferences/api") { UseShellExecute = true }); }
+            catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { Toast(e.Message, false); }
+        };
+        keyRow.Controls.Add(getKey);
+        oa.Controls.Add(FieldLabel(L.T("SteamGridDB API key (optional)")));
+        oa.Controls.Add(keyRow);
+        var kn = Para(L.T("Find art online always searches libretro's thumbnails (title screens, box art, screenshots). With a free SteamGridDB key (steamgriddb.com: your profile, Preferences, API), it also finds wide icons and backgrounds made for games."), Theme.Faint, Theme.Small);
+        kn.Margin = new Padding(0, Theme.S(8), 0, 0);
+        oa.Controls.Add(kn);
+        Section(stack, L.T("Online art"), PageW).Controls.Add(oa);
+
         // new games start with
         var n = Col();
         var grid = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2 };

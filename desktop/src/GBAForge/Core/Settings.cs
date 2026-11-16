@@ -15,6 +15,7 @@ public sealed class Settings
     public string Language { get; set; } = "auto";		// "auto": Windows' own
     public bool AutoSend { get; set; }
     public bool RemoveUploadedPkg { get; set; } = true;
+    public string? SteamGridDbKey { get; set; }		// optional: Find art online also asks SteamGridDB
     public int WindowX { get; set; } = int.MinValue;
     public int WindowY { get; set; } = int.MinValue;
     public int WindowW { get; set; }

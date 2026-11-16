@@ -349,3 +349,23 @@ Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this wi
 GBA, Game Boy and Game Boy Color ROMs	ROM GBA, Game Boy e Game Boy Color
 {0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0}: non è una ROM Game Boy che l'emulatore riconosce (la sua intestazione non lo è).
 {0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}: {1:0.#} MB è più di una cartuccia Game Boy (8 MB).
+Background	Sfondo
+Box art	Confezione
+Downloading…	Download…
+Find art online	Cerca immagini online
+Find art online always searches libretro's thumbnails (title screens, box art, screenshots). With a free SteamGridDB key (steamgriddb.com: your profile, Preferences, API), it also finds wide icons and backgrounds made for games.	La ricerca online cerca sempre tra le miniature di libretro (schermate del titolo, confezioni, screenshot). Con una chiave SteamGridDB gratuita (steamgriddb.com: il tuo profilo, Preferences, API) trova anche icone larghe e sfondi fatti per i giochi.
+From libretro's thumbnails (title screens, box art, screenshots) and, with a key in Settings, SteamGridDB. What you pick is downloaded for this game.	Dalle miniature di libretro (schermate del titolo, confezioni, screenshot) e, con una chiave nelle Impostazioni, da SteamGridDB. Ciò che scegli viene scaricato per questo gioco.
+Get a key	Ottieni una chiave
+Nothing found for "{0}". Try other words.	Nessun risultato per «{0}». Prova altre parole.
+Online art	Immagini online
+Pick a picture to use it for this game.	Scegli un'immagine da usare per questo gioco.
+Screenshot	Screenshot
+Search	Cerca
+Search online…	Cerca online…
+Searching…	Ricerca…
+SteamGridDB API key (optional)	Chiave API di SteamGridDB (facoltativa)
+SteamGridDB didn't accept the API key in Settings.	SteamGridDB non ha accettato la chiave API delle Impostazioni.
+That picture isn't there any more.	Quell'immagine non c'è più.
+Title screen	Schermata del titolo
+Wide icon	Icona larga
+{0} couldn't be reached ({1}).	{0} non raggiungibile ({1}).

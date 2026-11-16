@@ -349,3 +349,23 @@ Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this wi
 GBA, Game Boy and Game Boy Color ROMs	GBA、Game Boy 和 Game Boy Color ROM
 {0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0}：不是模拟器能识别的 Game Boy ROM（其文件头不对）。
 {0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}：{1:0.#} MB 超过了 Game Boy 卡带的容量（8 MB）。
+Background	背景
+Box art	包装盒
+Downloading…	正在下载…
+Find art online	在线查找图片
+Find art online always searches libretro's thumbnails (title screens, box art, screenshots). With a free SteamGridDB key (steamgriddb.com: your profile, Preferences, API), it also finds wide icons and backgrounds made for games.	在线查找总会搜索 libretro 的缩略图（标题画面、包装盒、截图）。有免费的 SteamGridDB 密钥（steamgriddb.com：你的个人资料、Preferences、API）时，还能找到为游戏制作的宽图标和背景。
+From libretro's thumbnails (title screens, box art, screenshots) and, with a key in Settings, SteamGridDB. What you pick is downloaded for this game.	来自 libretro 的缩略图（标题画面、包装盒、截图），以及在“设置”中填写密钥后的 SteamGridDB。你选中的图片会为这个游戏下载。
+Get a key	获取密钥
+Nothing found for "{0}". Try other words.	没有找到“{0}”。换个关键词试试。
+Online art	在线图片
+Pick a picture to use it for this game.	选择一张图片用于这个游戏。
+Screenshot	截图
+Search	搜索
+Search online…	在线查找…
+Searching…	正在搜索…
+SteamGridDB API key (optional)	SteamGridDB API 密钥（可选）
+SteamGridDB didn't accept the API key in Settings.	SteamGridDB 不接受“设置”中的 API 密钥。
+That picture isn't there any more.	那张图片已经不在了。
+Title screen	标题画面
+Wide icon	宽图标
+{0} couldn't be reached ({1}).	无法连接 {0}（{1}）。

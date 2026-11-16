@@ -21,7 +21,7 @@ public static class ErrorLog
     }
 
     /// <summary>The exceptions whose messages are written for the user (shown as they are, not logged).</summary>
-    public static bool Expected(Exception e) => e is RomException or ArtException or MusicException or PackException or LauncherException or Ps3Exception
+    public static bool Expected(Exception e) => e is RomException or ArtException or MusicException or PackException or LauncherException or Ps3Exception or ArtSearchException
         or IOException or UnauthorizedAccessException;
 
     /// <summary>Appends the exception and where it happened. Never throws; returns the log's path.</summary>

@@ -349,3 +349,23 @@ Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this wi
 GBA, Game Boy and Game Boy Color ROMs	GBA, Game Boy ve Game Boy Color ROM'ları
 {0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0}: emülatörün tanıdığı bir Game Boy ROM'u değil (başlığı öyle değil).
 {0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}: {1:0.#} MB, bir Game Boy kartuşundan (8 MB) büyük.
+Background	Arka plan
+Box art	Kutu
+Downloading…	İndiriliyor…
+Find art online	Görselleri internette ara
+Find art online always searches libretro's thumbnails (title screens, box art, screenshots). With a free SteamGridDB key (steamgriddb.com: your profile, Preferences, API), it also finds wide icons and backgrounds made for games.	İnternette arama her zaman libretro'nun küçük resimlerinde (başlık ekranları, kutular, ekran görüntüleri) arar. Ücretsiz bir SteamGridDB anahtarıyla (steamgriddb.com: profiliniz, Preferences, API) oyunlar için yapılmış geniş simgeleri ve arka planları da bulur.
+From libretro's thumbnails (title screens, box art, screenshots) and, with a key in Settings, SteamGridDB. What you pick is downloaded for this game.	libretro'nun küçük resimlerinden (başlık ekranları, kutular, ekran görüntüleri) ve Ayarlar'da bir anahtar varsa SteamGridDB'den. Seçtiğiniz görsel bu oyun için indirilir.
+Get a key	Anahtar al
+Nothing found for "{0}". Try other words.	"{0}" için bir şey bulunamadı. Başka kelimeler deneyin.
+Online art	İnternetten görseller
+Pick a picture to use it for this game.	Bu oyunda kullanmak için bir görsel seçin.
+Screenshot	Ekran görüntüsü
+Search	Ara
+Search online…	İnternette ara…
+Searching…	Aranıyor…
+SteamGridDB API key (optional)	SteamGridDB API anahtarı (isteğe bağlı)
+SteamGridDB didn't accept the API key in Settings.	SteamGridDB, Ayarlar'daki API anahtarını kabul etmedi.
+That picture isn't there any more.	O görsel artık yok.
+Title screen	Başlık ekranı
+Wide icon	Geniş simge
+{0} couldn't be reached ({1}).	{0} adresine ulaşılamadı ({1}).

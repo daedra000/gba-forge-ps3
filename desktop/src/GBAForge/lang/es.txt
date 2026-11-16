@@ -350,3 +350,23 @@ Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this wi
 GBA, Game Boy and Game Boy Color ROMs	ROM de GBA, Game Boy y Game Boy Color
 {0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0}: no es una ROM de Game Boy que el emulador reconozca (su cabecera no lo es).
 {0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}: {1:0.#} MB es más que un cartucho de Game Boy (8 MB).
+Background	Fondo
+Box art	Caja
+Downloading…	Descargando…
+Find art online	Buscar imágenes en internet
+Find art online always searches libretro's thumbnails (title screens, box art, screenshots). With a free SteamGridDB key (steamgriddb.com: your profile, Preferences, API), it also finds wide icons and backgrounds made for games.	La búsqueda en internet siempre busca en las miniaturas de libretro (pantallas de título, cajas, capturas). Con una clave gratuita de SteamGridDB (steamgriddb.com: tu perfil, Preferences, API), también encuentra iconos anchos y fondos hechos para juegos.
+From libretro's thumbnails (title screens, box art, screenshots) and, with a key in Settings, SteamGridDB. What you pick is downloaded for this game.	De las miniaturas de libretro (pantallas de título, cajas, capturas) y, con una clave en Ajustes, de SteamGridDB. Lo que elijas se descarga para este juego.
+Get a key	Conseguir una clave
+Nothing found for "{0}". Try other words.	No se encontró nada para «{0}». Prueba con otras palabras.
+Online art	Imágenes en internet
+Pick a picture to use it for this game.	Elige una imagen para usarla en este juego.
+Screenshot	Captura
+Search	Buscar
+Search online…	Buscar en internet…
+Searching…	Buscando…
+SteamGridDB API key (optional)	Clave de API de SteamGridDB (opcional)
+SteamGridDB didn't accept the API key in Settings.	SteamGridDB no aceptó la clave de API de Ajustes.
+That picture isn't there any more.	Esa imagen ya no está.
+Title screen	Pantalla de título
+Wide icon	Icono ancho
+{0} couldn't be reached ({1}).	No se pudo contactar con {0} ({1}).

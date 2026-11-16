@@ -350,3 +350,23 @@ Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this wi
 GBA, Game Boy and Game Boy Color ROMs	ROMs de GBA, Game Boy e Game Boy Color
 {0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0}: não é uma ROM de Game Boy que o emulador reconheça (o cabeçalho não é de uma).
 {0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}: {1:0.#} MB é maior que um cartucho de Game Boy (8 MB).
+Background	Fundo
+Box art	Caixa
+Downloading…	Baixando…
+Find art online	Buscar imagens na internet
+Find art online always searches libretro's thumbnails (title screens, box art, screenshots). With a free SteamGridDB key (steamgriddb.com: your profile, Preferences, API), it also finds wide icons and backgrounds made for games.	A busca na internet sempre procura nas miniaturas do libretro (telas de título, caixas, capturas). Com uma chave gratuita do SteamGridDB (steamgriddb.com: seu perfil, Preferences, API), ela também encontra ícones largos e fundos feitos para jogos.
+From libretro's thumbnails (title screens, box art, screenshots) and, with a key in Settings, SteamGridDB. What you pick is downloaded for this game.	Das miniaturas do libretro (telas de título, caixas, capturas) e, com uma chave em Configurações, do SteamGridDB. O que você escolher é baixado para este jogo.
+Get a key	Obter uma chave
+Nothing found for "{0}". Try other words.	Nada encontrado para "{0}". Tente outras palavras.
+Online art	Imagens da internet
+Pick a picture to use it for this game.	Escolha uma imagem para usá-la neste jogo.
+Screenshot	Captura
+Search	Buscar
+Search online…	Buscar na internet…
+Searching…	Buscando…
+SteamGridDB API key (optional)	Chave de API do SteamGridDB (opcional)
+SteamGridDB didn't accept the API key in Settings.	O SteamGridDB não aceitou a chave de API das Configurações.
+That picture isn't there any more.	Essa imagem não existe mais.
+Title screen	Tela de título
+Wide icon	Ícone largo
+{0} couldn't be reached ({1}).	Não foi possível acessar {0} ({1}).
