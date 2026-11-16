@@ -51,6 +51,9 @@ public sealed partial class MainForm : Form
     // (the space below the last section is the content's own: a scrolling panel's bottom padding is lost once scrolled)
     readonly FlowLayoutPanel sections = new() { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, BackColor = Theme.Page, Padding = new Padding(0, 0, 0, Theme.S(36)) };
     readonly Columns detail = new(Theme.S(26));		// the picked game's sections: side by side when there's room
+    Control? startBlock;		// "How it works": the right column while there are no games
+    readonly Label sendHint = new() { AutoSize = true, Font = Theme.Small, ForeColor = Theme.Blue, Cursor = Cursors.Hand, Margin = new Padding(Theme.S(2), Theme.S(10), 0, 0),
+        Text = L.T("To send to a PS3, type its IP address in Settings.") };
     readonly Label pickHint = Theme.Text(L.T("Add a game, then pick it to check its name, art and options."), Theme.Body, Theme.Slate);
     readonly Label romFile = Theme.Text("", Theme.RowTitle, Theme.Ink);
     readonly Dictionary<string, Label> facts = new();
@@ -59,7 +62,7 @@ public sealed partial class MainForm : Form
     readonly Label titleNote = Theme.Text("", Theme.Small, Theme.Slate);
     readonly Field idField = new(140);
     readonly Label idNote = Theme.Text("", Theme.Small, Theme.Slate);
-    readonly PictureBox icon0 = new() { Width = Theme.S(288), Height = Theme.S(158), SizeMode = PictureBoxSizeMode.Zoom, AllowDrop = true, BackColor = Theme.Sunk, Cursor = Cursors.Hand };
+    readonly PictureBox icon0 = new() { Width = Theme.S(288), Height = Theme.S(162), SizeMode = PictureBoxSizeMode.Zoom, AllowDrop = true, BackColor = Theme.Sunk, Cursor = Cursors.Hand };		// (the background's height: the rows under the two line up)
     readonly PictureBox pic1 = new() { Width = Theme.S(288), Height = Theme.S(162), SizeMode = PictureBoxSizeMode.Zoom, AllowDrop = true, BackColor = Theme.Sunk, Cursor = Cursors.Hand };
     readonly Label icon0Note = Theme.Text("", Theme.Small, Theme.Slate);
     readonly Label pic1Note = Theme.Text("", Theme.Small, Theme.Slate);
@@ -164,6 +167,7 @@ public sealed partial class MainForm : Form
         list.DrawItem += DrawRow;
         list.SelectedIndexChanged += (_, _) => { if (!relisting && list.SelectedItem != current) Pick(list.SelectedItem as GameItem); };
         list.KeyDown += (_, e) => { if (e.KeyCode == Keys.Delete) RemoveSelected(); };
+        list.MouseUp += (_, e) => { if (e.Button == MouseButtons.Right) RowMenu(e.Location); };
         list.MouseMove += (_, e) => { int i = list.IndexFromPoint(e.Location); if (i != hoverIndex) { hoverIndex = i; list.Invalidate(); } };
         list.MouseLeave += (_, _) => { hoverIndex = -1; list.Invalidate(); };
         titleField.Box.TextChanged += (_, _) => { if (!loading && current != null) { current.Job.Title = titleField.Box.Text; Edited(art: true); } };
@@ -569,6 +573,37 @@ public sealed partial class MainForm : Form
         buildRow.Controls.Add(sendOne);
         buildRow.Margin = new Padding(0, Theme.S(16), 0, 0);
         opts.Parent!.Controls.Add(buildRow);		// (under the options: the two stay together in the columns)
+        // (why Send is greyed out, where it is: no PS3 address yet; a click goes to Settings)
+        sendHint.MaximumSize = new Size(Theme.S(W), 0);
+        sendHint.Click += (_, _) => ShowPage(settingsPage!);
+        opts.Parent!.Controls.Add(sendHint);
+
+        // A: what the app does, while there are no games
+        var start = Section(sections, L.T("How it works"), W);
+        var steps = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Margin = new Padding(0) };
+        steps.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        string[] stepWords =
+        {
+            L.T("Add a GBA, Game Boy or Game Boy Color ROM you own: drop it on this window, or click Add games."),
+            L.T("Check its name on the XMB, its icon and background, and how it plays on the PS3."),
+            L.T("Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW)."),
+        };
+        for (int i = 0; i < stepWords.Length; i++)
+        {
+            steps.Controls.Add(new Label { Text = $"{i + 1}", AutoSize = true, Font = Theme.H2, ForeColor = Theme.Blue, Margin = new Padding(0, 0, Theme.S(14), Theme.S(12)) });
+            var w = Theme.Text(stepWords[i], Theme.Body, Theme.Ink2);
+            w.MaximumSize = new Size(Theme.S(W - 110), 0);
+            w.Margin = new Padding(0, Theme.S(5), 0, Theme.S(12));
+            steps.Controls.Add(w);
+        }
+        var sc = Stack();
+        sc.Controls.Add(steps);
+        var startAdd = new Btn(L.T("Add games…"), Btn.Kind.Primary);
+        startAdd.Margin = new Padding(0, Theme.S(6), 0, 0);
+        startAdd.Click += (_, _) => addButton.PerformClick();
+        sc.Controls.Add(startAdd);
+        start.Controls.Add(sc);
+        startBlock = start.Parent;
         gameOnly.Add(detail);
 
         right.Controls.Add(sections);
@@ -625,7 +660,7 @@ public sealed partial class MainForm : Form
         choose.Click += (_, _) => ChooseArt(isIcon);
         var auto = new Btn(L.T("Use the built-in one"), Btn.Kind.Ghost, small: true);
         auto.Click += (_, _) => SetArt(isIcon, null);
-        var online = new Btn(L.T("Search online…"), Btn.Kind.Ghost, small: true);
+        var online = new Btn(L.T("Search online…"), small: true);
         online.Click += (_, _) => SearchArt(isIcon);
         row.Controls.Add(choose);
         row.Controls.Add(online);
@@ -738,6 +773,35 @@ public sealed partial class MainForm : Form
         if (last != null) Pick(last);
     }
 
+    // a game's own actions, on a right-click (Remove was only the Delete key before)
+    void RowMenu(Point at)
+    {
+        int i = list.IndexFromPoint(at);
+        if (i < 0 || i >= list.Items.Count) return;
+        var it = (GameItem)list.Items[i];
+        if (list.SelectedItem != it) Pick(it);
+        var menu = new ContextMenuStrip { RightToLeft = L.Rtl ? RightToLeft.Yes : RightToLeft.No, Renderer = new ToolStripProfessionalRenderer(new DarkMenuColors()), ShowImageMargin = false, Font = Theme.Body, BackColor = Theme.Paper, ForeColor = Theme.Ink };
+        ToolStripMenuItem Item(string text, bool on, Func<Task> act)
+        {
+            var mi = new ToolStripMenuItem(text) { ForeColor = on ? Theme.Ink : Theme.Faint, Enabled = on, Padding = new Padding(0, Theme.S(3), 0, Theme.S(3)) };
+            mi.Click += async (_, _) => await act();
+            menu.Items.Add(mi);
+            return mi;
+        }
+        bool canSend = !busy && launcher != null && ps3.Box.Text.Trim().Length > 0 && it.Status != ItemStatus.Error;
+        Item(L.T("Build this game"), !busy && launcher != null && it.Status != ItemStatus.Error, () => Build(new List<GameItem> { it }));
+        Item(L.T("Send to PS3"), canSend, () => Send(new List<GameItem> { it }));
+        Item(L.T("Show the PKG in its folder"), it.Output != null && File.Exists(it.Output), () =>
+        {
+            try { Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{it.Output}\"") { UseShellExecute = true }); }
+            catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { Toast(e.Message, false); }
+            return Task.CompletedTask;
+        });
+        menu.Items.Add(new ToolStripSeparator());
+        Item(L.T("Remove from the list"), !busy, () => { RemoveSelected(); return Task.CompletedTask; });
+        menu.Show(list, at);
+    }
+
     void RemoveSelected()
     {
         if (busy || current == null) return;
@@ -821,6 +885,9 @@ public sealed partial class MainForm : Form
         sendAll.Enabled = canSend && ready > 0;
         sendAll.Visible = items.Count > 1;
         sendAll.Text = L.T("Send all {0} to PS3", ready);
+        sendHint.Visible = ps3.Box.Text.Trim().Length == 0;
+        if (startBlock != null) startBlock.Visible = items.Count == 0;
+        pickHint.Visible = items.Count > 0 && current == null;
         headline.Text = items.Count == 0 ? L.T("Add your games") : bad > 0 ? L.N(bad, "{0} game needs a look", "{0} games need a look") : built == items.Count ? L.T("All built") : L.T("Ready to build");
         lead.Text = launcher == null ? L.T("The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.")
             : items.Count == 0 ? L.T("Drop GBA, Game Boy or Game Boy Color games (.gba, .gb, .gbc) anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.")
@@ -846,7 +913,8 @@ public sealed partial class MainForm : Form
     {
         current = it;
         if (list.SelectedItem != it) { relisting = true; list.SelectedItem = it; relisting = false; }
-        pickHint.Visible = it == null;
+        pickHint.Visible = it == null && items.Count > 0;
+        if (startBlock != null) startBlock.Visible = items.Count == 0;
         foreach (var c in gameOnly) c.Visible = it != null;
         if (it == null) { Refresh_(); return; }
         loading = true;

@@ -237,6 +237,7 @@ public sealed partial class MainForm
         var keyField = new Field(420);
         keyField.Box.Text = settings.SteamGridDbKey ?? "";
         Theme.LeftToRight(keyField.Box);
+        keyField.Box.UseSystemPasswordChar = true;		// (a key: not on screen, in a screenshot or over a shoulder)
         keyField.Box.TextChanged += (_, _) => settings.SteamGridDbKey = keyField.Box.Text.Trim().Length > 0 ? keyField.Box.Text.Trim() : null;
         var keyRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
         keyRow.Controls.Add(keyField);

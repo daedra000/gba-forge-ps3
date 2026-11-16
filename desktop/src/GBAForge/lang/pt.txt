@@ -371,3 +371,10 @@ Title screen	Tela de título
 Wide icon	Ícone largo
 {0} couldn't be reached ({1}).	Não foi possível acessar {0} ({1}).
 Logo	Logo
+How it works	Como funciona
+Add a GBA, Game Boy or Game Boy Color ROM you own: drop it on this window, or click Add games.	Adicione uma ROM de GBA, Game Boy ou Game Boy Color que seja sua: solte-a nesta janela ou clique em Adicionar jogos.
+Check its name on the XMB, its icon and background, and how it plays on the PS3.	Confira o nome no XMB, o ícone e o fundo, e como ele roda no PS3.
+Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	Crie o PKG, ou envie direto para um PS3 com webMAN MOD (HEN ou CFW).
+To send to a PS3, type its IP address in Settings.	Para enviar a um PS3, digite o endereço IP dele em Configurações.
+Show the PKG in its folder	Mostrar o PKG na pasta
+Remove from the list	Remover da lista

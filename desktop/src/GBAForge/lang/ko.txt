@@ -370,3 +370,10 @@ Title screen	타이틀 화면
 Wide icon	와이드 아이콘
 {0} couldn't be reached ({1}).	{0}에 연결할 수 없습니다({1}).
 Logo	로고
+How it works	사용 방법
+Add a GBA, Game Boy or Game Boy Color ROM you own: drop it on this window, or click Add games.	가지고 있는 GBA, 게임보이, 게임보이 컬러 ROM을 추가하세요. 이 창에 놓거나 게임 추가를 클릭하세요.
+Check its name on the XMB, its icon and background, and how it plays on the PS3.	XMB에서의 이름, 아이콘과 배경, PS3에서의 플레이 방식을 확인하세요.
+Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	PKG를 만들거나, webMAN MOD(HEN 또는 CFW)가 실행 중인 PS3로 바로 보내세요.
+To send to a PS3, type its IP address in Settings.	PS3로 보내려면 설정에 PS3의 IP 주소를 입력하세요.
+Show the PKG in its folder	폴더에서 PKG 보기
+Remove from the list	목록에서 제거

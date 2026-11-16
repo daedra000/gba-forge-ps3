@@ -371,3 +371,10 @@ Title screen	Титульный экран
 Wide icon	Широкий значок
 {0} couldn't be reached ({1}).	Не удалось связаться с {0} ({1}).
 Logo	Логотип
+How it works	Как это работает
+Add a GBA, Game Boy or Game Boy Color ROM you own: drop it on this window, or click Add games.	Добавьте свой ROM для GBA, Game Boy или Game Boy Color: перетащите его в это окно или нажмите «Добавить игры».
+Check its name on the XMB, its icon and background, and how it plays on the PS3.	Проверьте его название в XMB, значок и фон, а также то, как он идёт на PS3.
+Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	Соберите его PKG или отправьте прямо на PS3 с webMAN MOD (HEN или CFW).
+To send to a PS3, type its IP address in Settings.	Чтобы отправлять на PS3, укажите её IP-адрес в настройках.
+Show the PKG in its folder	Показать PKG в папке
+Remove from the list	Убрать из списка

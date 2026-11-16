@@ -371,3 +371,10 @@ Title screen	Layar judul
 Wide icon	Ikon lebar
 {0} couldn't be reached ({1}).	{0} tidak dapat dihubungi ({1}).
 Logo	Logo
+How it works	Cara kerjanya
+Add a GBA, Game Boy or Game Boy Color ROM you own: drop it on this window, or click Add games.	Tambahkan ROM GBA, Game Boy, atau Game Boy Color milik Anda: letakkan di jendela ini, atau klik Tambah game.
+Check its name on the XMB, its icon and background, and how it plays on the PS3.	Periksa namanya di XMB, ikon dan latar belakangnya, dan cara game itu berjalan di PS3.
+Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	Buat PKG-nya, atau kirim langsung ke PS3 yang menjalankan webMAN MOD (HEN atau CFW).
+To send to a PS3, type its IP address in Settings.	Untuk mengirim ke PS3, ketik alamat IP-nya di Pengaturan.
+Show the PKG in its folder	Tampilkan PKG di foldernya
+Remove from the list	Hapus dari daftar
