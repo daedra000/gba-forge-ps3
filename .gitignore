@@ -20,3 +20,6 @@ desktop/**/obj/
 
 # hardware logs and saves from the console (kept locally)
 test-results/
+
+# PS3 logs dropped at the root (they belong in test-results/ps3-logs/)
+/gbaforge_log*.txt
