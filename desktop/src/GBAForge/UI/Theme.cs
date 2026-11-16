@@ -350,15 +350,29 @@ sealed class Progress : Control
 /// <summary>The XMB wave behind the headline, in the month's colour, drifting slowly (as the deployer's hero).</summary>
 sealed class Hero : Panel
 {
-    readonly System.Windows.Forms.Timer timer = new() { Interval = 50 };
+    // 10 times a second is smooth for waves that take a minute to drift across
+    readonly System.Windows.Forms.Timer timer = new() { Interval = 100 };
     double t;
 
     public Hero()
     {
         DoubleBuffered = true;
         ResizeRedraw = true;
-        timer.Tick += (_, _) => { t += 0.05; Invalidate(); };
+        timer.Tick += (_, _) => { t += 0.1; Invalidate(true); };
         timer.Start();
+    }
+
+    // The headline, text and buttons on the waves have transparent backgrounds: painted one by
+    // one after the waves, they flickered at each redraw. WS_EX_COMPOSITED has Windows paint the
+    // hero and everything on it off-screen, bottom to top, and show the frame whole.
+    protected override CreateParams CreateParams
+    {
+        get
+        {
+            var cp = base.CreateParams;
+            cp.ExStyle |= 0x02000000;	// WS_EX_COMPOSITED
+            return cp;
+        }
     }
 
     protected override void Dispose(bool disposing) { if (disposing) timer.Dispose(); base.Dispose(disposing); }
