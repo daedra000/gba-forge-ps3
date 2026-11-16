@@ -197,7 +197,7 @@ D-pad, left stick	Tasti direzionali, levetta sinistra
 the D-pad	i tasti direzionali
 hold R2	tieni premuto R2
 fast-forward	avanti veloce
-L2, or R3	L2 o R3
+L2, R3, or Start + Select	L2, R3 o Start + Select
 the pause menu: save and load states, picture, language, reset, quit	il menu di pausa: salva e carica stati, immagine, lingua, reset, esci
 hold R3 + L1 / R1	tieni premuto R3 + L1 / R1
 quick save / quick load	salvataggio rapido / caricamento rapido

@@ -198,7 +198,7 @@ D-pad, left stick	Touches directionnelles, joystick gauche
 the D-pad	la croix directionnelle
 hold R2	maintenir R2
 fast-forward	avance rapide
-L2, or R3	L2 ou R3
+L2, R3, or Start + Select	L2, R3 ou Start + Select
 the pause menu: save and load states, picture, language, reset, quit	le menu pause : sauvegarder et charger des états, image, langue, redémarrer, quitter
 hold R3 + L1 / R1	maintenir R3 + L1 / R1
 quick save / quick load	sauvegarde rapide / chargement rapide

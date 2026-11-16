@@ -197,7 +197,7 @@ D-pad, left stick	Yön tuşları, sol çubuk
 the D-pad	yön tuşları
 hold R2	R2'yi basılı tutun
 fast-forward	hızlı ileri
-L2, or R3	L2 veya R3
+L2, R3, or Start + Select	L2, R3 veya Start + Select
 the pause menu: save and load states, picture, language, reset, quit	duraklatma menüsü: durum kaydetme ve yükleme, görüntü, dil, yeniden başlatma, çıkış
 hold R3 + L1 / R1	R3 + L1 / R1'i basılı tutun
 quick save / quick load	hızlı kayıt / hızlı yükleme

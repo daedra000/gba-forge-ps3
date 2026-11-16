@@ -197,7 +197,7 @@ D-pad, left stick	Steuerkreuz, linker Stick
 the D-pad	das Steuerkreuz
 hold R2	R2 halten
 fast-forward	Vorspulen
-L2, or R3	L2 oder R3
+L2, R3, or Start + Select	L2, R3 oder Start + Select
 the pause menu: save and load states, picture, language, reset, quit	das Pausenmenü: Zustände speichern und laden, Bild, Sprache, Neustart, Beenden
 hold R3 + L1 / R1	R3 + L1 / R1 halten
 quick save / quick load	Schnellspeichern / Schnellladen

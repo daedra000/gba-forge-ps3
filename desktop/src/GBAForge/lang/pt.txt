@@ -198,7 +198,7 @@ D-pad, left stick	Botões direcionais, analógico esquerdo
 the D-pad	o direcional
 hold R2	segure R2
 fast-forward	avançar rápido
-L2, or R3	L2 ou R3
+L2, R3, or Start + Select	L2, R3 ou Start + Select
 the pause menu: save and load states, picture, language, reset, quit	o menu de pausa: salvar e carregar estados, imagem, idioma, reiniciar, sair
 hold R3 + L1 / R1	segure R3 + L1 / R1
 quick save / quick load	salvar rápido / carregar rápido

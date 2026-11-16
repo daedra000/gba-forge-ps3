@@ -197,7 +197,7 @@ D-pad, left stick	Richtingstoetsen, linker joystick
 the D-pad	de richtingstoetsen
 hold R2	R2 ingedrukt houden
 fast-forward	vooruitspoelen
-L2, or R3	L2 of R3
+L2, R3, or Start + Select	L2, R3 of Start + Select
 the pause menu: save and load states, picture, language, reset, quit	het pauzemenu: states opslaan en laden, beeld, taal, resetten, afsluiten
 hold R3 + L1 / R1	R3 + L1 / R1 ingedrukt houden
 quick save / quick load	snel opslaan / snel laden

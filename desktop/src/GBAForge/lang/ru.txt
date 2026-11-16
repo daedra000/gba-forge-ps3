@@ -198,7 +198,7 @@ D-pad, left stick	Крестовина, левый стик
 the D-pad	крестовина
 hold R2	удерживать R2
 fast-forward	ускорение
-L2, or R3	L2 или R3
+L2, R3, or Start + Select	L2, R3 или Start + Select
 the pause menu: save and load states, picture, language, reset, quit	меню паузы: сохранение и загрузка состояний, изображение, язык, сброс, выход
 hold R3 + L1 / R1	удерживать R3 + L1 / R1
 quick save / quick load	быстрое сохранение / быстрая загрузка

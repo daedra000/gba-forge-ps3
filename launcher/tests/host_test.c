@@ -240,6 +240,28 @@ int main(int argc, char **argv)
 	menu_input(&m, 0);
 	menu_input(&m, PAD_DOWN);
 	CHECK(m.cursor == 1, "menu: once let go, it moves the cursor");
+	// Start + Select: together (or one then the other within the grace) open the menu and the game
+	// sees neither; a lone tap or hold still reaches the game, a little late
+	{
+		menu_combo_t c = {0};
+		uint32_t g, prev = 0, seen = 0;
+		int opened = 0;
+		#define FRAME(h) do { uint32_t h_ = (h); opened |= menu_combo(&c, h_, h_ & ~prev, &g); seen |= g; prev = h_; } while (0)
+		FRAME(PAD_START | PAD_SELECT);
+		CHECK(opened && !(seen & (PAD_START | PAD_SELECT)), "combo: Start + Select together open the menu, the game sees neither");
+		memset(&c, 0, sizeof(c)); prev = seen = 0; opened = 0;
+		FRAME(PAD_SELECT); FRAME(PAD_SELECT); FRAME(PAD_SELECT | PAD_START);
+		CHECK(opened && !(seen & (PAD_START | PAD_SELECT)), "combo: Select then Start two frames later: the menu, the game saw neither");
+		memset(&c, 0, sizeof(c)); prev = seen = 0; opened = 0;
+		FRAME(PAD_START); FRAME(0); FRAME(0); FRAME(0);
+		CHECK(!opened && (seen & PAD_START), "combo: a one-frame Start tap still reaches the game");
+		memset(&c, 0, sizeof(c)); prev = seen = 0; opened = 0;
+		int first = -1;
+		for (int f = 0; f < 10; f++) { FRAME(PAD_START | PAD_CROSS); if ((g & PAD_START) && first < 0) first = f; }
+		CHECK(!opened && first == COMBO_GRACE && (g & PAD_CROSS), "combo: Start held alone reaches the game after %d frames (at %d), other buttons at once", COMBO_GRACE, first);
+		#undef FRAME
+	}
+
 	// Language: the console's, then each of the sixteen, round and round; inert without the fonts
 	m.cursor = 6; m.languages_ok = 1; m.language = 0;
 	menu_input(&m, 0);

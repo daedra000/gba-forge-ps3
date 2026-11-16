@@ -44,6 +44,31 @@ void menu_open(menu_t *m)
 	m->repeat = 0;
 }
 
+int menu_combo(menu_combo_t *c, uint32_t held, uint32_t pressed, uint32_t *game)
+{
+	const uint32_t both = PAD_START | PAD_SELECT;
+	*game = held;
+	if ((held & both) == both && (pressed & both)) {
+		memset(c, 0, sizeof(*c));
+		*game = held & ~both;
+		return 1;
+	}
+	if (c->waiting) {
+		if (!(held & c->waiting)) { c->tap = c->waiting; c->tap_frames = 2; c->waiting = 0; }	// a tap: the game gets it now
+		else if (++c->frames >= COMBO_GRACE) c->waiting = 0;		// still held alone: the game's from here
+		else *game &= ~c->waiting;
+	} else if ((pressed & both) && (pressed & both) != both) {
+		c->waiting = pressed & both;
+		c->frames = 0;
+		*game &= ~c->waiting;
+	}
+	if (c->tap_frames > 0) {
+		*game |= c->tap;
+		if (--c->tap_frames == 0) c->tap = 0;
+	}
+	return 0;
+}
+
 void menu_message(menu_t *m, const char *text, int ok)
 {
 	snprintf(m->msg, sizeof(m->msg), "%s", text);

@@ -197,7 +197,7 @@ D-pad, left stick	Krzyżak, lewa gałka
 the D-pad	krzyżak
 hold R2	przytrzymaj R2
 fast-forward	przyspieszenie
-L2, or R3	L2 lub R3
+L2, R3, or Start + Select	L2, R3 lub Start + Select
 the pause menu: save and load states, picture, language, reset, quit	menu pauzy: zapis i wczytanie stanów, obraz, język, restart, wyjście
 hold R3 + L1 / R1	przytrzymaj R3 + L1 / R1
 quick save / quick load	szybki zapis / szybkie wczytanie

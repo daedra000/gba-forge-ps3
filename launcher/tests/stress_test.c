@@ -140,6 +140,23 @@ static void Stress_Menu(void)
 			|| m.language < 0 || m.language > lang_choice_count) bad++;
 	}
 	CHECK(bad == 0, "menu: 200000 random frames, cursor/slot/options always in range (%d actions)", actions);
+	// Start + Select under random input: the game only ever gets buttons held now, or a Start/Select
+	// tap the hold-back owes it; never both of them in the frame the menu opens
+	{
+		menu_combo_t c = {0};
+		uint32_t prev = 0;
+		int wrong = 0, opens = 0;
+		for (int f = 0; f < 200000; f++) {
+			uint32_t h = 0, g;
+			for (int k = R() % 3; k > 0; k--) h |= bits[R() % (sizeof(bits) / sizeof(bits[0]))];
+			if (R() % 4 == 0) h |= R() % 2 ? PAD_START : PAD_SELECT;
+			int o = menu_combo(&c, h, h & ~prev, &g);
+			opens += o;
+			if ((g & ~h & ~(PAD_START | PAD_SELECT)) || (o && (g & (PAD_START | PAD_SELECT)))) wrong++;
+			prev = h;
+		}
+		CHECK(wrong == 0 && opens > 0, "combo: 200000 random frames, the game gets only what's held or owed (%d opens)", opens);
+	}
 }
 
 static void Stress_Text(void)

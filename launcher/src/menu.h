@@ -29,6 +29,14 @@ typedef struct {
 } menu_t;
 
 void menu_open(menu_t *m);
+
+// Start + Select together open the menu too. So that the game doesn't see whichever came first
+// (and open its own pause screen under ours), a lone Start or Select is held back for a few frames
+// while the other may follow; a tap shorter than that still reaches the game, just late.
+typedef struct { uint32_t waiting; int frames; uint32_t tap; int tap_frames; } menu_combo_t;
+// held/pressed: the pad's PAD_* now and newly; *game: what the game gets. 1: open the menu
+int menu_combo(menu_combo_t *c, uint32_t held, uint32_t pressed, uint32_t *game);
+#define COMBO_GRACE 3		// frames a lone Start or Select waits (50 ms)
 // buttons: the pad's PAD_* held now. Returns what to do (MENU_DISPLAY: scale/filter/blend changed;
 // MENU_LANGUAGE: language changed)
 menu_action_t menu_input(menu_t *m, uint32_t buttons);

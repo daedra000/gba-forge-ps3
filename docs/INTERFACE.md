@@ -116,7 +116,7 @@ differs from the EBOOT's: that's `GBAF00002`.)
 | D-pad or left stick | D-pad |
 | hold R2 | fast-forward ×4 (sound muted) |
 | L3 | show/hide the frame rate and emulation time |
-| L2, or R3 pressed alone | the pause menu |
+| L2, R3 pressed alone, or Start + Select | the pause menu (a lone Start or Select reaches the game 3 frames late: the other may be on its way) |
 | hold R3 + L1 / R1 | quick save / quick load (the menu's current slot) |
 | PS button → Quit Game | back to the XMB (the save is written first) |
 

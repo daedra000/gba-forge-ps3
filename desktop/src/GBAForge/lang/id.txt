@@ -198,7 +198,7 @@ D-pad, left stick	D-pad, stik kiri
 the D-pad	D-pad
 hold R2	tahan R2
 fast-forward	percepat
-L2, or R3	L2, atau R3
+L2, R3, or Start + Select	L2, R3, atau Start + Select
 the pause menu: save and load states, picture, language, reset, quit	menu jeda: simpan dan muat state, tampilan, bahasa, mulai ulang, keluar
 hold R3 + L1 / R1	tahan R3 + L1 / R1
 quick save / quick load	simpan cepat / muat cepat

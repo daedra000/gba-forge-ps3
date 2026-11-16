@@ -484,6 +484,7 @@ The pause menu and save states (saves/slot1.ss .. slot9.ss)
 ==================
 */
 static menu_t menu;
+static menu_combo_t combo;
 static slot_info_t slots[STATE_SLOTS];
 
 // a short note over the game, bottom left, for 2.5 s ("Saved to slot 2")
@@ -743,9 +744,11 @@ static void Run(void)
 		int r3_released = (prev_r3 && !(b & PAD_R3));
 		prev_r3 = (b & PAD_R3) != 0;
 
-		// the pause menu: L2 or R3. The game waits while it's up; after it, the buttons are
-		// kept from the game until they're let go (the X that chose Resume isn't an A press)
-		if (!menu.open && ((pressed & PAD_L2) || (r3_released && !r3_combo))) Menu_Open();
+		// the pause menu: L2, R3, or Start + Select. The game waits while it's up; after it, the
+		// buttons are kept from the game until they're let go (the X that chose Resume isn't an A press)
+		uint32_t game_b = b;
+		int start_select = !menu.open && menu_combo(&combo, b, pressed, &game_b);
+		if (!menu.open && ((pressed & PAD_L2) || (r3_released && !r3_combo) || start_select)) Menu_Open();
 		if (menu.open) {
 			Menu_Frame(b, last_shown ? last_shown : emu_frame(), shown_fps, shown_ms);
 			if (!menu.open) {
@@ -760,6 +763,7 @@ static void Run(void)
 			continue;
 		}
 		if (hold_off) { if (b) b = 0; else hold_off = 0; }
+		else b = game_b;		// (a lone Start or Select held back a moment: menu_combo)
 		if (b & PAD_R3) b &= ~(PAD_L1 | PAD_R1);		// (the combo's L1/R1 aren't the game's L/R)
 
 		int ff = (b & PAD_R2) != 0;

@@ -197,7 +197,7 @@ D-pad, left stick	方向键、左摇杆
 the D-pad	方向键
 hold R2	按住 R2
 fast-forward	快进
-L2, or R3	L2 或 R3
+L2, R3, or Start + Select	L2、R3 或 Start + Select
 the pause menu: save and load states, picture, language, reset, quit	暂停菜单：保存和读取即时存档、画面、语言、重置、退出
 hold R3 + L1 / R1	按住 R3 + L1 / R1
 quick save / quick load	快速保存 / 快速读取

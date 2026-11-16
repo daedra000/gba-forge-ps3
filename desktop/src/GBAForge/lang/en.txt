@@ -211,7 +211,7 @@ D-pad, left stick	D-pad, left stick
 the D-pad	the D-pad
 hold R2	hold R2
 fast-forward	fast-forward
-L2, or R3	L2, or R3
+L2, R3, or Start + Select	L2, R3, or Start + Select
 the pause menu: save and load states, picture, language, reset, quit	the pause menu: save and load states, picture, language, reset, quit
 hold R3 + L1 / R1	hold R3 + L1 / R1
 quick save / quick load	quick save / quick load
