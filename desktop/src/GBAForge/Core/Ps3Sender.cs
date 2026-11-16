@@ -16,7 +16,7 @@ public static class Ps3Sender
     }
 
     public static async Task<Outcome> Send(string host, GameJob job, LauncherBundle launcher, string pkgPath,
-        Action<string, double>? progress = null, CancellationToken ct = default)
+        Action<string, double>? progress = null, CancellationToken ct = default, bool removePkg = true)
     {
         void P(string what, double f) => progress?.Invoke(what, f);
         using var ftp = new Ps3Ftp(host);
@@ -62,7 +62,7 @@ public static class Ps3Sender
             if (await ftp.Size($"{game}/USRDIR/EBOOT.BIN") > 0)
             {
                 await Task.Delay(1500, ct);			// (let the install finish its last files)
-                await ftp.Delete(remote);
+                if (removePkg) await ftp.Delete(remote);
                 P("Installed", 1.0);
                 return Outcome.Installed;
             }

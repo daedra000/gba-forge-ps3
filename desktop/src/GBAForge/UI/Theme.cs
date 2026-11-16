@@ -431,3 +431,39 @@ sealed class Toast : Control
         TextRenderer.DrawText(g, Text, Font, new Rectangle(Theme.S(34), Theme.S(12), Width - Theme.S(46), Height - Theme.S(20)), Theme.Ink, TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
     }
 }
+
+/// <summary>A tab in the top bar (the deployer's .nav): slate text, the active one ink with a blue underline.</summary>
+sealed class Tab : Control
+{
+    bool active, hover;
+
+    public Tab(string text)
+    {
+        Text = text;
+        Font = Theme.Bold;
+        Cursor = Cursors.Hand;
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
+        BackColor = Theme.Paper;
+        Height = Theme.S(58);
+        Width = TextRenderer.MeasureText(text, Font).Width + Theme.S(28);
+        Margin = new Padding(0);
+        TabStop = true;
+    }
+
+    [System.ComponentModel.Browsable(false), System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public bool Active { get => active; set { active = value; Invalidate(); } }
+
+    protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
+    protected override void OnMouseLeave(EventArgs e) { hover = false; Invalidate(); base.OnMouseLeave(e); }
+    protected override void OnKeyDown(KeyEventArgs e) { if (e.KeyCode is Keys.Enter or Keys.Space) OnClick(EventArgs.Empty); base.OnKeyDown(e); }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics;
+        g.Clear(Theme.Paper);
+        TextRenderer.DrawText(g, Text, Font, new Rectangle(0, 0, Width, Height - Theme.S(3)), active || hover ? Theme.Ink : Theme.Slate,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+        if (active) using (var b = new SolidBrush(Theme.Blue)) g.FillRectangle(b, Theme.S(8), Height - Theme.S(3), Width - Theme.S(16), Theme.S(3));
+        if (Focused && ShowFocusCues) using (var p = new Pen(Theme.Blue, 2)) g.DrawRectangle(p, 1, Theme.S(12), Width - 3, Height - Theme.S(26));
+    }
+}

@@ -20,7 +20,7 @@ sealed class GameItem
     public double Progress;
 }
 
-public sealed class MainForm : Form
+public sealed partial class MainForm : Form
 {
     // top bar and hero
     readonly Label pillText = Theme.Text("Idle", Theme.Small, Theme.Slate);
@@ -73,7 +73,7 @@ public sealed class MainForm : Form
     readonly System.Windows.Forms.Timer artTimer = new() { Interval = 350 };
     LauncherBundle? launcher;
     GameItem? current;
-    bool loading, busy, relisting;
+    bool loading, busy, relisting, sendingAfterBuild;
 
     public MainForm()
     {
@@ -105,9 +105,15 @@ public sealed class MainForm : Form
         };
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
 
-        Controls.Add(Body());
-        Controls.Add(HeroBar());
+        LoadLauncher();
+        gamesPage.Controls.Add(Body());
+        gamesPage.Controls.Add(HeroBar());
+        Controls.Add(gamesPage);
+        Controls.Add(guidePage = GuidePage());
+        Controls.Add(settingsPage = SettingsPage());
+        Controls.Add(creditsPage = CreditsPage(ver));
         Controls.Add(TopBar(ver));
+        ShowPage(gamesPage);
         HandleCreated += (_, _) => Theme.DarkTitleBar(this);
         Theme.DarkScrollbars(list);
         Theme.DarkScrollbars(right);
@@ -148,7 +154,6 @@ public sealed class MainForm : Form
         ps3.Box.Text = settings.Ps3Address ?? "";
         ps3.Box.TextChanged += (_, _) => Refresh_();
         Activity("GBA Forge for PS3. App icon: \"Game boy advance\" by Marcus Christensen, Flaticon (flaticon.com).");
-        LoadLauncher();
         Pick(null);
         Refresh_();
     }
@@ -174,6 +179,18 @@ public sealed class MainForm : Form
         verLabel.Location = new Point(name.Left + name.PreferredWidth + Theme.S(8), Theme.S(21));
         name.SizeChanged += (_, _) => verLabel.Location = new Point(name.Right + Theme.S(8), Theme.S(21));
         bar.Controls.Add(verLabel);
+        var tabs = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Theme.Paper, Height = Theme.S(58), Margin = new Padding(0) };
+        foreach (var (label, page) in new (string, Func<Control>)[] { ("Games", () => gamesPage), ("Install guide", () => guidePage!), ("Settings", () => settingsPage!), ("Credits", () => creditsPage!) })
+        {
+            var t = new Tab(label);
+            t.Click += (_, _) => ShowPage(page());
+            navTabs.Add((t, page));
+            tabs.Controls.Add(t);
+        }
+        void PlaceTabs() => tabs.Location = new Point(verLabel.Right + Theme.S(28), 0);
+        verLabel.LocationChanged += (_, _) => PlaceTabs();
+        PlaceTabs();
+        bar.Controls.Add(tabs);
 
         // the status pill (the deployer's .runpill)
         pill.BackColor = Theme.Paper;
@@ -251,17 +268,21 @@ public sealed class MainForm : Form
 
     Control LeftColumn()
     {
-        var col = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6, BackColor = Theme.Page, Margin = new Padding(0, 0, Theme.S(26), 0) };
+        var col = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, BackColor = Theme.Page, Margin = new Padding(0, 0, Theme.S(26), 0) };
         col.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(40)));
         col.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        col.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(52)));
-        col.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(130)));
         col.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(50)));
-        col.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(96)));
+        col.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(150)));
 
+        var acts = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Theme.Page };
+        var open = new Btn("Open PKG folder", Btn.Kind.Ghost, small: true);
+        open.Click += (_, _) => OpenFolder(output.Box.Text);
         var clear = new Btn("Clear", Btn.Kind.Ghost, small: true);
+        clear.Margin = new Padding(0);
         clear.Click += (_, _) => { if (!busy) { items.Clear(); Pick(null); Refresh_(); } };
-        col.Controls.Add(SecHead("Your games", countLabel, clear), 0, 0);
+        acts.Controls.Add(open);
+        acts.Controls.Add(clear);
+        col.Controls.Add(SecHead("Your games", countLabel, acts), 0, 0);
 
         var games = new Surface { Dock = DockStyle.Fill, Padding = new Padding(Theme.S(1), Theme.S(6), Theme.S(1), Theme.S(6)), Margin = new Padding(0) };
         games.Controls.Add(list);
@@ -276,65 +297,23 @@ public sealed class MainForm : Form
         }
         col.Controls.Add(games, 0, 1);
 
-        var openBtn = new Btn("Open", Btn.Kind.Ghost, small: true);
-        openBtn.Click += (_, _) =>
-        {
-            try
-            {
-                Directory.CreateDirectory(output.Box.Text);
-                Process.Start(new ProcessStartInfo("explorer.exe", $"\"{output.Box.Text}\"") { UseShellExecute = true });
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception) { Toast(e.Message, false); }
-        };
-        var saveHead = SecHead("Where they go", null, openBtn);
-        saveHead.Dock = DockStyle.Fill;
-        col.Controls.Add(Pad(saveHead, 12), 0, 2);
-        var outCard = new Surface { Dock = DockStyle.Fill, Margin = new Padding(0), Padding = new Padding(Theme.S(18), Theme.S(14), Theme.S(18), Theme.S(10)) };
-        var outRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
-        var browse = new Btn("Browse…");
-        browse.Margin = new Padding(Theme.S(8), Theme.S(1), 0, 0);
-        browse.Click += (_, _) =>
-        {
-            using var d = new FolderBrowserDialog { SelectedPath = output.Box.Text, Description = "Where the PKGs go" };
-            if (d.ShowDialog(this) == DialogResult.OK) output.Box.Text = d.SelectedPath;
-        };
-        var pkgLabel = Theme.Text("PKG folder", Theme.Small, Theme.Slate);
-        pkgLabel.Width = Theme.S(70);
-        pkgLabel.AutoSize = false;
-        pkgLabel.Height = Theme.S(40);
-        pkgLabel.TextAlign = ContentAlignment.MiddleLeft;
-        outRow.Controls.Add(pkgLabel);
-        output.Width = Theme.S(230);
-        outRow.Controls.Add(output);
-        outRow.Controls.Add(browse);
-        var stack = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Location = new Point(Theme.S(18), Theme.S(14)) };
-        stack.Controls.Add(outRow);
-        var ps3Row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, Theme.S(8), 0, 0) };
-        var ps3Label = Theme.Text("PS3 IP", Theme.Small, Theme.Slate);
-        ps3Label.AutoSize = false;
-        ps3Label.Width = Theme.S(70);
-        ps3Label.Height = Theme.S(40);
-        ps3Label.TextAlign = ContentAlignment.MiddleLeft;
-        ps3.Box.PlaceholderText = "e.g. 192.168.1.20";
-        ps3.Width = Theme.S(230);
-        var test = new Btn("Test");
-        test.Margin = new Padding(Theme.S(8), Theme.S(1), 0, 0);
-        test.Click += async (_, _) => await TestPs3();
-        new ToolTip().SetToolTip(test, "Send to PS3 copies over FTP: it needs webMAN MOD on the console. The PS3's IP is in Settings > Network Settings > Settings and Connection Status List.");
-        ps3Row.Controls.Add(ps3Label);
-        ps3Row.Controls.Add(ps3);
-        ps3Row.Controls.Add(test);
-        stack.Controls.Add(ps3Row);
-        outCard.Controls.Add(stack);
-        col.Controls.Add(outCard, 0, 3);
-
         var actHead = SecHead("Activity");
         actHead.Dock = DockStyle.Fill;
-        col.Controls.Add(Pad(actHead, 12), 0, 4);
+        col.Controls.Add(Pad(actHead, 12), 0, 2);
         var logCard = new Surface { Dock = DockStyle.Fill, Fill = Theme.LogBg, Padding = new Padding(Theme.S(12), Theme.S(10), Theme.S(4), Theme.S(10)), Margin = new Padding(0, 0, 0, Theme.S(22)) };
         logCard.Controls.Add(log);
-        col.Controls.Add(logCard, 0, 5);
+        col.Controls.Add(logCard, 0, 3);
         return col;
+    }
+
+    void OpenFolder(string folder)
+    {
+        try
+        {
+            Directory.CreateDirectory(folder);
+            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{folder}\"") { UseShellExecute = true });
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or ArgumentException) { Toast(e.Message, false); }
     }
 
     static Control Pad(Control c, int top)
@@ -870,6 +849,12 @@ public sealed class MainForm : Form
         Refresh_();
         if (failed == 0) Toast($"{done} PKG{(done == 1 ? "" : "s")} built in {sw.Elapsed.TotalSeconds:0} s.", true);
         else Toast($"{done} built, {failed} failed. The failed ones say why.", false);
+        // Settings > Send to the PS3 right after building
+        if (settings.AutoSend && !sendingAfterBuild && ps3.Box.Text.Trim().Length > 0)
+        {
+            var built = todo.Where(i => i.Status == ItemStatus.Built).ToList();
+            if (built.Count > 0) await Send(built);
+        }
     }
 
     // ================================================================ sending to the PS3
@@ -895,7 +880,7 @@ public sealed class MainForm : Form
         if (host.Length == 0) { Toast("Type your PS3's IP address under Your PS3 first.", false); return; }
         // build what isn't built yet (or was changed since)
         var need = todo.Where(i => i.Status != ItemStatus.Error && (i.Status is not (ItemStatus.Built or ItemStatus.OnPs3) || i.Output == null || !File.Exists(i.Output))).ToList();
-        if (need.Count > 0) await Build(need);
+        if (need.Count > 0) { sendingAfterBuild = true; try { await Build(need); } finally { sendingAfterBuild = false; } }
         todo = todo.Where(i => i.Status is ItemStatus.Built or ItemStatus.OnPs3 && i.Output != null).ToList();
         if (todo.Count == 0) return;
         busy = true;
@@ -918,7 +903,8 @@ public sealed class MainForm : Form
             {
                 var job = it.Job;
                 string pkg = it.Output!;
-                var outcome = await Task.Run(() => Ps3Sender.Send(host, job, launcher, pkg, (w, f) => ((IProgress<(string, double)>)report).Report((w, f))));
+                bool remove = settings.RemoveUploadedPkg;
+                var outcome = await Task.Run(() => Ps3Sender.Send(host, job, launcher, pkg, (w, f) => ((IProgress<(string, double)>)report).Report((w, f)), default, remove));
                 it.Status = ItemStatus.OnPs3;
                 if (outcome == Ps3Sender.Outcome.Installed) { installed++; Activity($"✓ {job.Title.Trim()}: installed on the PS3 ({job.TitleId})"); }
                 else { updated++; Activity($"✓ {job.Title.Trim()}: updated on the PS3, saves kept ({job.TitleId})"); }
@@ -973,4 +959,5 @@ public sealed class MainForm : Form
 
     // (the off-screen preview tool)
     internal Task PreviewAddRom(string[] paths) => AddRoms(paths);
+    internal void PreviewPage(int i) => ShowPage(new[] { gamesPage, guidePage!, settingsPage!, creditsPage! }[i]);
 }
