@@ -1063,7 +1063,7 @@ int video_init(const char *usrdir)
 				for (int j = 0; j < 4; j++)
 					for (int i = 0; i < 4; i++) ((volatile u32 *)tex_white.px)[j * (tex_white.pitch / 4) + i] = 0xffffffff;
 				memset(tex_ov.px, 0, tex_ov.pitch * OV_H);
-				tex_ov.nearest = 1;
+				tex_ov.nearest = 0;		// (smooth: TrueType text scaled 1.5x at 1080p)
 				*(vu32 *)gcmGetLabelAddress(FRAME_LABEL) = frame_seq;	// (the fence starts out passed)
 				__sync_synchronize();
 				gpu_mode = 1;

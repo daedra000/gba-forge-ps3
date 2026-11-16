@@ -11,8 +11,9 @@ version 2 or later (launcher-GPL-2.0.txt). It contains:
 - blip_buf (in mGBA), by Shay Green, GNU LGPL 2.1 or later (blip_buf-LGPL-2.1.txt).
 - inih (in mGBA), by Ben Hoyt, New BSD licence (inih-BSD.txt).
 - PSL1GHT (the PS3 SDK it is built with), MIT licence.
-- RSX, audio, pad and logging code from PS3 World's apps (PS3 World Pad Tester, Lumina,
-  Grid Siege 3D), GPL-2.0.
+- stb_truetype by Sean Barrett, public domain (or MIT), draws the text.
+- DejaVu Sans (USRDIR/fonts), Bitstream Vera licence with DejaVu changes in the public domain
+  (fonts/DejaVu.LICENSE). Japanese, Korean and Chinese are drawn with the console's own fonts.
 - Lessons on running mGBA on the PS3 from ps3gba by Khoxle (MPL-2.0),
   https://github.com/Khoxle21/ps3gba (no code copied).
 

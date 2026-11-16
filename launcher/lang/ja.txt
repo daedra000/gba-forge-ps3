@@ -1,0 +1,46 @@
+# The launcher in Japanese: "English<TAB>translation" a line; keep %s, %d... in the same order.
+Resume	ゲームに戻る
+Save state	ステートセーブ
+Load state	ステートロード
+Picture	画面
+Filter	フィルター
+Frame blending	フレームブレンド
+Reset game	ゲームをリセット
+Quit to XMB	XMBに戻る
+Integer	整数倍
+Fit	フィット
+Stretch	引き伸ばし
+Sharp	シャープ
+Smooth	スムーズ
+LCD grid	液晶グリッド
+Paused	ポーズ中
+Press again to reset	もう一度押すとリセットします
+On	オン
+Off	オフ
+Empty	空き
+Slot %d	スロット %d
+Nothing saved	セーブなし
+L1 R1: slot	L1 R1：スロット
+choose	決定
+back	戻る
+This game can't start:	このゲームを起動できません：
+Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	詳しくはゲームの USRDIR にある gbaforge_log.txt と gbaforge_crash.txt を見てください。
+Press %s or Start to return to the XMB.	%s か Start で XMB に戻ります。
+A backup from %s is there.	%s のバックアップがあります。
+This game's save is missing.	このゲームのセーブデータがありません。
+This game's save is empty.	このゲームのセーブデータが空です。
+This game's save looks damaged.	このゲームのセーブデータが壊れているようです。
+Restore your save?	セーブデータを復元しますか？
+Restore the backup	バックアップを復元する
+Keep it as it is	このままにする
+Left on %s.	%s に中断しました。
+Continue where you left off?	中断したところから続けますか？
+Continue	続きから
+Start from the beginning	最初から始める
+Couldn't continue: starting from the beginning	続きから始められませんでした：最初から始めます
+Couldn't save the state	ステートセーブできませんでした
+Saved to slot %d	スロット %d にセーブしました
+Couldn't write slot %d	スロット %d に書き込めませんでした
+Slot %d is empty	スロット %d は空です
+Slot %d can't be loaded: %s	スロット %d をロードできません：%s
+Loaded slot %d	スロット %d をロードしました

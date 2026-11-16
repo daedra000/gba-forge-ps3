@@ -1,0 +1,272 @@
+# GBA Forge for PS3 in Arabic: "English<TAB>translation" a line.
+# Keep {0}, {1:0.#}... as they are. Corrections welcome.
+{0} is {1}x{2}, under half of {3}x{4}: it will look blurry.	أبعاد {0} هي {1}x{2}، أي أقل من نصف {3}x{4}: ستبدو ضبابية.
+{0} isn't an image Windows can read (PNG, JPG, BMP or GIF).	{0} ليست صورة يستطيع Windows قراءتها (PNG أو JPG أو BMP أو GIF).
+The PS3 launcher is missing: {0} isn't there. Keep the launcher folder from the GBA Forge for PS3 zip next to GBAForgeForPS3.exe.	مشغّل PS3 مفقود: {0} غير موجود. أبقِ مجلد launcher من ملف zip الخاص بـ GBA Forge for PS3 بجانب GBAForgeForPS3.exe.
+The PS3 launcher's launcher.json is missing from {0}. Unpack the GBA Forge for PS3 zip again.	ملف launcher.json الخاص بمشغّل PS3 مفقود من {0}. فك ضغط ملف zip الخاص بـ GBA Forge for PS3 مرة أخرى.
+launcher.json can't be read ({0}).	تعذرت قراءة launcher.json ({0}).
+The PS3 launcher is interface format {0}; this GBA Forge for PS3 writes format {1}. Use the launcher folder that came with this GBA Forge for PS3.	مشغّل PS3 بتنسيق الواجهة {0}، بينما يكتب إصدار GBA Forge for PS3 هذا التنسيق {1}. استخدم مجلد launcher المرفق مع هذا الإصدار من GBA Forge for PS3.
+The PS3 launcher's EBOOT.BIN doesn't match launcher.json (damaged or swapped). Unpack the GBA Forge for PS3 zip again.	ملف EBOOT.BIN الخاص بمشغّل PS3 لا يطابق launcher.json (تالف أو مُستبدَل). فك ضغط ملف zip الخاص بـ GBA Forge for PS3 مرة أخرى.
+The launcher's LICENSES folder is incomplete ({0}): every PKG must carry mGBA's licence and the source offer.	مجلد LICENSES الخاص بالمشغّل غير مكتمل ({0}): يجب أن تحمل كل حزمة PKG ترخيص mGBA وعرض الشيفرة المصدرية.
+{0} can't be read ({1}).	تعذرت قراءة {0} ({1}).
+{0} is {1}, not ATRAC3: the PS3 only plays .at3 (ATRAC3 / ATRAC3plus) as XMB music.	{0} بتنسيق {1} وليس ATRAC3: لا يشغّل PS3 كموسيقى XMB إلا ملفات .at3 (ATRAC3 / ATRAC3plus).
+{0} is {1} Hz: the PS3 plays SND0 at 48000 Hz, so it will sound too fast or slow.	تردد {0} هو {1} Hz: يشغّل PS3 ملف SND0 بتردد 48000 Hz، لذا سيبدو الصوت سريعًا جدًا أو بطيئًا جدًا.
+{0} is {1:0.0} MB: XMB music is usually a short loop under 1 MB.	حجم {0} هو {1:0.0} MB: موسيقى XMB عادةً مقطع قصير متكرر أقل من 1 MB.
+The title is empty.	العنوان فارغ.
+The title is longer than {0} bytes.	العنوان أطول من {0} بايت.
+Title ID "{0}" must be 4 capital letters and 5 digits (e.g. GBAF01234).	يجب أن يتكون Title ID "{0}" من 4 أحرف لاتينية كبيرة و5 أرقام (مثل GBAF01234).
+Title ID {0} was already used for "{1}": the two would install over each other.	سبق استخدام Title ID {0} للعبة "{1}": ستُثبَّت كل منهما فوق الأخرى.
+Title ID {0} is used by another game in this list.	Title ID {0} مستخدم للعبة أخرى في هذه القائمة.
+Reading the ROM	جارٍ قراءة ROM
+Making the art	جارٍ إنشاء الصور
+Writing PARAM.SFO and gbaforge.ini	جارٍ كتابة PARAM.SFO وgbaforge.ini
+Building the PKG	جارٍ بناء PKG
+Encrypting the PKG	جارٍ تشفير PKG
+Saving	جارٍ الحفظ
+Done	تم
+No FTP server at {0}:21. Is the PS3 on, on this network, with webMAN MOD running?	لا يوجد خادم FTP على {0}:21. هل PS3 قيد التشغيل وعلى هذه الشبكة، وwebMAN MOD يعمل؟
+The PS3 closed the FTP connection ({0}). Try again; if it keeps happening, restart webMAN MOD or the PS3.	أغلق PS3 اتصال FTP ({0}). حاول مرة أخرى؛ إذا تكرر ذلك، أعد تشغيل webMAN MOD أو PS3.
+The PS3's FTP server closed the connection.	أغلق خادم FTP على PS3 الاتصال.
+The PS3 closed the FTP connection ({0}).	أغلق PS3 اتصال FTP ({0}).
+The PS3's FTP server refused the {0}: {1}	رفض خادم FTP على PS3 الطلب ({0}): {1}
+Couldn't make {0} on the PS3: {1}	تعذر إنشاء {0} على PS3: {1}
+The PS3 didn't accept the data connection ({0}).	لم يقبل PS3 اتصال البيانات ({0}).
+The PS3 refused to receive {0}: {1}	رفض PS3 استلام {0}: {1}
+Sending {0} to the PS3 was cut off ({1}).	انقطع إرسال {0} إلى PS3 ({1}).
+Connecting	جارٍ الاتصال
+Updating {0}	جارٍ تحديث {0}
+Uploading the PKG	جارٍ رفع PKG
+Installing	جارٍ التثبيت
+The PKG is on the PS3 ({0}) but webMAN didn't answer to install it ({1}). Install it from Package Manager > Install Package Files > Standard.	حزمة PKG موجودة على PS3 ({0}) لكن webMAN لم يستجب لتثبيتها ({1}). ثبّتها من مدير الحزم > تثبيت ملفات الحزم > قياسي.
+Installed	مثبّت
+webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check the PS3's screen; the PKG is at {1}.	طُلب من webMAN تثبيت PKG، لكن {0} لم يظهر خلال 90 ثانية. تحقق من شاشة PS3؛ حزمة PKG موجودة في {1}.
+{0}: the file isn't there.	{0}: الملف غير موجود.
+{0}: {1} bytes is too small for a GBA ROM (bad header).	{0}: حجم {1} بايت صغير جدًا على ROM لـ GBA (ترويسة تالفة).
+{0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).	{0}: حجم {1:0.#} MB أكبر من خرطوشة GBA (32 MB).
+{0}: too small for a GBA ROM (bad header).	{0}: صغير جدًا على ROM لـ GBA (ترويسة تالفة).
+{0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?	{0}: ترويسة ROM تالفة (لا يوجد تفرّع دخول ARM، والبايت 0xB2 ليس 0x96). أليس هذا ROM لـ GBA؟
+Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).	البايت 0xB2 ليس 0x96 (ترويسة غير معتادة؛ قد يشغّله mGBA مع ذلك).
+Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	المجموع الاختباري للترويسة {0:X2}، والمتوقع {1:X2} (نسخة تالفة أو ROM من نوع homebrew).
+The size isn't a usual cartridge size (trimmed or padded dump?).	الحجم ليس حجم خرطوشة معتادًا (نسخة مقتطعة أو مُكمّلة بحشو؟).
+Idle	خامل
+Games	الألعاب
+Add games…	إضافة ألعاب…
+Build all	بناء الكل
+Send all to PS3	إرسال الكل إلى PS3
+Drop .gba files anywhere on this window\nor click Add games	أفلت ملفات .gba في أي مكان من هذه النافذة\nأو انقر إضافة ألعاب
+Add a game, then pick it to check its name, art and options.	أضف لعبة، ثم اخترها لمراجعة اسمها وصورها وخياراتها.
+Fit	ملاءمة
+Integer	مضاعف صحيح
+Stretch	تمديد
+Sharp	حاد
+Smooth	ناعم
+LCD grid	شبكة LCD
+Frame blending  ·  stops the flicker some games use for water and shadows	مزج الإطارات  ·  يمنع الوميض الذي تستخدمه بعض الألعاب للماء والظلال
+Build this game	بناء هذه اللعبة
+Send to PS3	إرسال إلى PS3
+GBA Forge for PS3. App icon: "Game boy advance" by Marcus Christensen, Flaticon (flaticon.com).	GBA Forge for PS3. أيقونة التطبيق: "Game boy advance" من Marcus Christensen، Flaticon (flaticon.com).
+App icon: Game boy advance icon by Marcus Christensen, Flaticon	أيقونة التطبيق: أيقونة Game boy advance من Marcus Christensen، Flaticon
+Install guide	دليل التثبيت
+Settings	الإعدادات
+Credits	الشكر والتقدير
+Open PKG folder	فتح مجلد PKG
+Clear	مسح
+Your games	ألعابك
+Activity	النشاط
+Game	اللعبة
+Internal title	العنوان الداخلي
+Game code	رمز اللعبة
+Size	الحجم
+Maker	الصانع
+Header checksum	المجموع الاختباري للترويسة
+Title on the XMB	العنوان على XMB
+Title ID	Title ID
+Reset	إعادة تعيين
+Random	عشوائي
+Art	الصور
+Drop an image on a picture, or keep GBA Forge for PS3's own. The background is cropped to fill the screen.	أفلت صورة على إحدى الصور، أو أبقِ صور GBA Forge for PS3 الافتراضية. تُقص الخلفية لتملأ الشاشة.
+Icon  ·  ICON0  320 × 176	الأيقونة  ·  ICON0  320 × 176
+Background  ·  PIC1  1920 × 1080	الخلفية  ·  PIC1  1920 × 1080
+On the PS3	على PS3
+Picture	الصورة
+Fit fills the height in the GBA's shape. Integer is sharpest. Stretch fills the screen.	"ملاءمة" تملأ الارتفاع بأبعاد GBA. "مضاعف صحيح" هو الأوضح. "تمديد" يملأ الشاشة.
+Filter	الفلتر
+Buttons	الأزرار
+Use these for every game	استخدمها لكل الألعاب
+Choose image…	اختيار صورة…
+Use the built-in one	استخدام المدمجة
+{0:0.#} MB	{0:0.#} MB
+{0} KB	{0} KB
+Ready	جاهزة
+Can't build	لا يمكن البناء
+Building {0:0}%	جارٍ البناء {0:0}%
+Built	تم البناء
+Sending {0:0}%	جارٍ الإرسال {0:0}%
+On PS3	على PS3
+Failed	فشل
+no code	بلا رمز
+{0} is already in the list.	{0} موجود في القائمة بالفعل.
+Added {0}: "{1}" {2}, {3}	تمت إضافة {0}: "{1}" {2}، {3}
+GBA game	لعبة GBA
+Build all {0}	بناء الكل ({0})
+Build PKG	بناء PKG
+Send all {0} to PS3	إرسال الكل ({0}) إلى PS3
+Add your GBA games	أضف ألعاب GBA الخاصة بك
+All built	تم بناء الكل
+Ready to build	جاهز للبناء
+The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.	مشغّل PS3 مفقود، لذا لا يمكن بناء أي شيء. فك ضغط ملف zip مرة أخرى مع إبقاء مجلد launcher بجانب ملف exe.
+Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	أفلت ملفات .gba في أي مكان من هذه النافذة. يصبح كل ملف حزمة PKG مستقلة بأيقونتها الخاصة على XMB.
+The games marked Can't build say what's wrong underneath. The others can be built now.	يظهر أسفل الألعاب الموسومة بـ "لا يمكن البناء" سبب المشكلة. يمكن بناء البقية الآن.
+Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.	حزم PKG موجودة في المجلد {0}. انسخها إلى ذاكرة USB أو إلى /dev_hdd0/packages/ وثبّتها باستخدام مدير الحزم.
+Launcher missing	المشغّل مفقود
+Launcher {0}	المشغّل {0}
+(none)	(لا شيء)
+{0}  ·  version {1}	{0}  ·  الإصدار {1}
+OK	سليم
+Wrong	خاطئ
+{0} of {1} bytes	{0} من {1} بايت
+Same as your last build of this game: it installs as an update	مطابق لآخر بناء لهذه اللعبة: ستُثبَّت كتحديث
+Not used by any other game	لا تستخدمه أي لعبة أخرى
+None: the icon is silent	لا شيء: الأيقونة بلا صوت
+Built-in, made from the title	مدمجة، مصنوعة من العنوان
+These options are now set for all {0} games.	أصبحت هذه الخيارات مضبوطة لكل الألعاب ({0}).
+Nothing to build: fix the games marked Can't build first.	لا شيء للبناء: أصلح أولًا الألعاب الموسومة بـ "لا يمكن البناء".
+Choose where the PKGs go.	اختر مكان حفظ حزم PKG.
+Building {0} of {1}  ·  {2}	جارٍ بناء {0} من {1}  ·  {2}
+{0}  ({1:0.0} MB)	{0}  ({1:0.0} MB)
+{0} built, {1} failed. The failed ones say why.	تم بناء {0}، وفشل {1}. يظهر سبب الفشل لكل منها.
+Type your PS3's IP address first.	اكتب عنوان IP لجهاز PS3 أولًا.
+Connecting to {0}…	جارٍ الاتصال بـ {0}…
+Connected to the PS3 at {0}.	تم الاتصال بـ PS3 على {0}.
+Connected to {0}, but it has no /dev_hdd0/game: is it a PS3 with webMAN MOD?	تم الاتصال بـ {0}، لكن لا يوجد /dev_hdd0/game: هل هو PS3 مع webMAN MOD؟
+PS3 at {0}: FTP works	PS3 على {0}: FTP يعمل
+{0}: FTP answered but no /dev_hdd0/game	{0}: استجاب FTP لكن لا يوجد /dev_hdd0/game
+Type your PS3's IP address in Settings first.	اكتب عنوان IP لجهاز PS3 في الإعدادات أولًا.
+Sending {0} of {1}  ·  {2}	جارٍ إرسال {0} من {1}  ·  {2}
+{0}: installed on the PS3 ({1})	{0}: تم التثبيت على PS3 ({1})
+{0}: updated on the PS3, saves kept ({1})	{0}: تم التحديث على PS3 مع الاحتفاظ بملفات الحفظ ({1})
+{0} installed	تم تثبيت {0}
+{0} updated (saves kept)	تم تحديث {0} (مع الاحتفاظ بملفات الحفظ)
+On your PS3: {0}.	على PS3 لديك: {0}.
+{0} couldn't be sent. Activity says why.	تعذر إرسال {0}. السبب مذكور في النشاط.
+Reading {0} file…	جارٍ قراءة {0} ملف…
+Reading {0} files…	جارٍ قراءة الملفات ({0})…
+{0} game	{0} لعبة
+{0} games	الألعاب: {0}
+{0} game needs a look	{0} لعبة تحتاج إلى مراجعة
+{0} games need a look	ألعاب تحتاج إلى مراجعة: {0}
+{0} game ready. Each becomes its own PKG in the {1} folder.	{0} لعبة جاهزة. تصبح كل لعبة حزمة PKG مستقلة في المجلد {1}.
+{0} games ready. Each becomes its own PKG in the {1} folder.	ألعاب جاهزة: {0}. تصبح كل لعبة حزمة PKG مستقلة في المجلد {1}.
+{0} PKG built in {1:0} s.	تم بناء {0} PKG في {1:0} ثانية.
+{0} PKGs built in {1:0} s.	تم بناء حزم PKG ({0}) في {1:0} ثانية.
+How to get your PKGs onto the PS3, keep your saves, and play. GBA Forge for PS3's packages install on HEN and on custom firmware.	كيف تنقل حزم PKG إلى PS3 وتحتفظ بملفات الحفظ وتلعب. تُثبَّت حزم GBA Forge for PS3 على HEN وعلى البرامج الثابتة المعدّلة.
+The easiest: Send to PS3	الأسهل: إرسال إلى PS3
+On the PS3, have webMAN MOD running (on HEN, enable HEN first: webMAN starts with it).	على PS3، شغّل webMAN MOD (على HEN، فعّل HEN أولًا: يبدأ webMAN معه).
+In Settings here, type the PS3's IP address. It's on the PS3 under Settings > Network Settings > Settings and Connection Status List. Click Test.	في إعدادات هذا التطبيق، اكتب عنوان IP لجهاز PS3. تجده على PS3 في الإعدادات > إعدادات الشبكة > قائمة الإعدادات وحالة الاتصال. انقر اختبار.
+Pick a game (or several) and click Send to PS3. A new game is installed for you; one that's already on the PS3 is updated, keeping its saves.	اختر لعبة (أو عدة ألعاب) وانقر إرسال إلى PS3. تُثبَّت اللعبة الجديدة تلقائيًا، وتُحدَّث اللعبة الموجودة على PS3 مع الاحتفاظ بملفات حفظها.
+With a USB stick	باستخدام ذاكرة USB
+Copy the .pkg from the PKG folder to the top of a FAT32 USB stick.	انسخ ملف .pkg من مجلد PKG إلى المجلد الرئيسي لذاكرة USB بتنسيق FAT32.
+Plug it into the PS3's right-most USB port. On HEN, enable HEN first.	صِلها بمنفذ USB الأيمن في PS3. على HEN، فعّل HEN أولًا.
+On the XMB: Game > Package Manager > Install Package Files > Standard, then pick the game.	على XMB: الألعاب > مدير الحزم > تثبيت ملفات الحزم > قياسي، ثم اختر اللعبة.
+When it's done, the game is in the Game column with its own icon.	عند الانتهاء، تظهر اللعبة في عمود الألعاب بأيقونتها الخاصة.
+Over FTP, by hand	عبر FTP يدويًا
+Copy the .pkg to /dev_hdd0/packages/ on the PS3 (any FTP program; webMAN MOD's FTP takes any login).	انسخ ملف .pkg إلى /dev_hdd0/packages/ على PS3 (أي برنامج FTP؛ يقبل FTP في webMAN MOD أي اسم دخول).
+On the XMB: Game > Package Manager > Install Package Files > Standard, then pick it.	على XMB: الألعاب > مدير الحزم > تثبيت ملفات الحزم > قياسي، ثم اختره.
+Install a PKG	تثبيت PKG
+Send to PS3 updates a game that's already installed in place: its title, art, options and the game itself change, and its saves stay.	يحدّث إرسال إلى PS3 اللعبة المثبتة في مكانها: يتغير عنوانها وصورها وخياراتها واللعبة نفسها، وتبقى ملفات حفظها.
+By hand, don't install a new PKG over an installed copy (it once froze a console). Instead:	عند التثبيت اليدوي، لا تثبّت PKG جديدة فوق نسخة مثبتة (تسبب ذلك مرة في تجميد جهاز). بدلًا من ذلك:
+Copy the game's saves off the PS3 over FTP: /dev_hdd0/game/<title ID>/USRDIR/saves/	انسخ ملفات حفظ اللعبة من PS3 عبر FTP: /dev_hdd0/game/<title ID>/USRDIR/saves/
+On the XMB, highlight the game, press triangle, Delete.	على XMB، حدد اللعبة واضغط المثلث، ثم حذف.
+Install the new PKG, then copy the saves folder back.	ثبّت PKG الجديدة، ثم انسخ مجلد saves إليها مرة أخرى.
+A rebuilt game keeps its title ID (it's made from the ROM), so it lands in the same place.	تحتفظ اللعبة المعاد بناؤها بـ Title ID نفسه (فهو مأخوذ من ROM)، لذا تُثبَّت في المكان نفسه.
+Update a game	تحديث لعبة
+Everything a game saves is in /dev_hdd0/game/<title ID>/USRDIR/saves/ on the PS3:	كل ما تحفظه اللعبة موجود في /dev_hdd0/game/<title ID>/USRDIR/saves/ على PS3:
+rom.sav	rom.sav
+the game's own save (as the cartridge kept it)	ملف الحفظ الخاص باللعبة (كما كانت الخرطوشة تحفظه)
+rom.sav.bak	rom.sav.bak
+the save as it was when you last started the game; offered back if rom.sav is ever lost or damaged	الحفظ كما كان عند آخر تشغيل للعبة؛ يُعرض لاستعادته إذا فُقد rom.sav أو تلف
+slot1.ss … slot9.ss	slot1.ss … slot9.ss
+save states, from the pause menu or R3 + L1	حالات الحفظ، من قائمة الإيقاف المؤقت أو R3 + L1
+auto.ss	auto.ss
+where you left off: offered as Continue when you start the game	حيث توقفت: يُعرض كخيار متابعة عند تشغيل اللعبة
+Your saves	ملفات الحفظ
+A and B (swap them in the game's options)	A وB (يمكن تبديلهما في خيارات اللعبة)
+L and R	L وR
+Start  Select	Start  Select
+Start and Select	Start وSelect
+D-pad, left stick	أزرار الاتجاهات، العصا اليسرى
+the D-pad	أزرار الاتجاهات
+hold R2	اضغط مطولًا على R2
+fast-forward	التقديم السريع
+L2, or R3	L2، أو R3
+the pause menu: save and load states, picture, reset, quit	قائمة الإيقاف المؤقت: حفظ الحالات وتحميلها، الصورة، إعادة التشغيل، الخروج
+hold R3 + L1 / R1	اضغط مطولًا على R3 + L1 / R1
+quick save / quick load	حفظ سريع / تحميل سريع
+show the frame rate	إظهار معدل الإطارات
+PS button > Quit Game	زر PS > إنهاء اللعبة
+back to the XMB (the game saves first)	العودة إلى XMB (تحفظ اللعبة أولًا)
+Playing	أثناء اللعب
+Games run on mGBA's own built-in BIOS: nothing else is needed. If you have a dump of your own GBA's BIOS, copy it as gba_bios.bin (16 KB) into the game's USRDIR over FTP and it's used instead. GBA Forge for PS3 never includes a BIOS.	تعمل الألعاب على BIOS المدمج في mGBA: لا حاجة إلى أي شيء آخر. إذا كانت لديك نسخة من BIOS جهاز GBA الخاص بك، فانسخها باسم gba_bios.bin (16 KB) إلى مجلد USRDIR الخاص باللعبة عبر FTP وسيُستخدم بدلًا من المدمج. لا يتضمن GBA Forge for PS3 أي BIOS أبدًا.
+Your own BIOS (optional)	BIOS الخاص بك (اختياري)
+Black screen at start	شاشة سوداء عند البدء
+Hold L1 while the game starts: the picture is drawn without the graphics chip that time. Hold R1 to try the graphics chip again.	اضغط مطولًا على L1 أثناء بدء اللعبة: تُرسم الصورة هذه المرة دون شريحة الرسوميات. اضغط مطولًا على R1 لتجربة شريحة الرسوميات مرة أخرى.
+"This game can't start"	"لا يمكن تشغيل هذه اللعبة"
+The screen says why. gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR have the details.	تعرض الشاشة السبب. تجد التفاصيل في gbaforge_log.txt وgbaforge_crash.txt داخل مجلد USRDIR الخاص باللعبة.
+Send to PS3 fails	فشل الإرسال إلى PS3
+Check webMAN MOD is running, the PS3 and this PC are on the same network, and the IP in Settings (Test it). On HEN, HEN must be enabled.	تحقق من أن webMAN MOD يعمل، وأن PS3 وهذا الكمبيوتر على الشبكة نفسها، ومن عنوان IP في الإعدادات (انقر اختبار). على HEN، يجب تفعيل HEN.
+Flickering water or shadows	وميض في الماء أو الظلال
+Turn Frame blending on for that game (it's on by default).	شغّل مزج الإطارات لتلك اللعبة (مفعّل افتراضيًا).
+If something's wrong	إذا حدثت مشكلة
+Send to the PS3 right after building	الإرسال إلى PS3 مباشرة بعد البناء
+Remove the uploaded PKG from the PS3 after it's installed	حذف PKG المرفوعة من PS3 بعد تثبيتها
+Frame blending	مزج الإطارات
+Kept between runs, next to the app (settings.json).	تُحفظ بين مرات التشغيل، بجانب التطبيق (settings.json).
+Automatic ({0})	تلقائي ({0})
+The window changes at once. On the PS3, games follow the console's own language (Settings > System Settings > Language).	تتغير النافذة فورًا. على PS3، تتبع الألعاب لغة الجهاز نفسه (الإعدادات > إعدادات النظام > اللغة).
+Language	اللغة
+Browse…	استعراض…
+Where the PKGs go	مكان حفظ حزم PKG
+Open	فتح
+Next to the app	بجانب التطبيق
+One .pkg per game, named after its title and title ID.	ملف .pkg واحد لكل لعبة، يُسمّى باسم عنوانها وTitle ID الخاص بها.
+PKG folder	مجلد PKG
+IP address, e.g. 192.168.1.20	عنوان IP، مثل 192.168.1.20
+Test	اختبار
+Send to PS3 needs webMAN MOD on the console (HEN or CFW). The IP is on the PS3 under Settings > Network Settings > Settings and Connection Status List.	تحتاج ميزة الإرسال إلى PS3 إلى webMAN MOD على الجهاز (HEN أو CFW). تجد عنوان IP على PS3 في الإعدادات > إعدادات الشبكة > قائمة الإعدادات وحالة الاتصال.
+Your PS3	جهاز PS3 الخاص بك
+Changing a game's options also makes them the starting point for the next game you add.	تغيير خيارات لعبة يجعلها أيضًا نقطة البداية للعبة التالية التي تضيفها.
+New games start with	خيارات الألعاب الجديدة
+Reset settings	إعادة تعيين الإعدادات
+Settings are back to how they started (your games and built PKGs are untouched).	عادت الإعدادات إلى وضعها الأصلي (لم تتأثر ألعابك وحزم PKG المبنية).
+The PKG folder, the PS3's IP and the starting options go back to their first-run values.	سيعود مجلد PKG وعنوان IP لجهاز PS3 والخيارات الأولية إلى قيم التشغيل الأول.
+Start over	البدء من جديد
+GBA Forge for PS3 {0}, with the PS3 launcher {1}. Free software: no games, BIOS files or box art are included.	GBA Forge for PS3 {0}، مع مشغّل PS3 {1}. برنامج حر: لا يتضمن ألعابًا أو ملفات BIOS أو صور أغلفة.
+GBA Forge for PS3	GBA Forge for PS3
+by daedra000 · ps3.world · GPL-3.0-or-later (the Windows app), GPL-2.0-or-later (the PS3 launcher)	من daedra000 · ps3.world · GPL-3.0-or-later (تطبيق Windows)، GPL-2.0-or-later (مشغّل PS3)
+Made by	صُنع بواسطة
+mGBA 0.10.5	mGBA 0.10.5
+the Game Boy Advance emulator inside every game, by Jeffrey Pfau (endrift) and contributors · MPL-2.0 · mgba.io	محاكي Game Boy Advance داخل كل لعبة، من Jeffrey Pfau (endrift) والمساهمين · MPL-2.0 · mgba.io
+blip_buf	blip_buf
+sound resampling (in mGBA), by Shay Green · LGPL-2.1	إعادة تشكيل عينات الصوت (في mGBA)، من Shay Green · LGPL-2.1
+inih	inih
+reading gbaforge.ini (in mGBA), by Ben Hoyt · BSD	قراءة gbaforge.ini (في mGBA)، من Ben Hoyt · BSD
+PSL1GHT	PSL1GHT
+the open PS3 SDK the launcher is built with; its pkg.py and sfo.py are the basis of this app's PKG and PARAM.SFO writers · PSL1GHT Development Team · MIT	حزمة SDK المفتوحة لـ PS3 التي بُني بها المشغّل؛ ملفاها pkg.py وsfo.py أساس كاتبَي PKG وPARAM.SFO في هذا التطبيق · PSL1GHT Development Team · MIT
+package_finalize	package_finalize
+from ps3publictools, ported to make the PKGs installable · geohot · GPL-3.0	من ps3publictools، نُقل لجعل حزم PKG قابلة للتثبيت · geohot · GPL-3.0
+ps3gba	ps3gba
+lessons on running mGBA on the PS3 (no code copied), by Khoxle · MPL-2.0 · github.com/Khoxle21/ps3gba	دروس حول تشغيل mGBA على PS3 (دون نسخ أي شيفرة)، من Khoxle · MPL-2.0 · github.com/Khoxle21/ps3gba
+App icon	أيقونة التطبيق
+"Game boy advance" by Marcus Christensen, Flaticon (flaticon.com), recoloured	"Game boy advance" من Marcus Christensen، Flaticon (flaticon.com)، مع تغيير الألوان
+.NET	.NET
+the runtime inside the app · Microsoft · MIT	بيئة التشغيل داخل التطبيق · Microsoft · MIT
+Built with	بُني باستخدام
+Every PKG carries the launcher's licences and a written offer of its source code (USRDIR/LICENSES). The same files are in the LICENSES folder next to this app.	تحمل كل حزمة PKG تراخيص المشغّل وعرضًا مكتوبًا لشيفرتها المصدرية (USRDIR/LICENSES). الملفات نفسها موجودة في مجلد LICENSES بجانب هذا التطبيق.
+Open the licences	فتح التراخيص
+Source code offer	عرض الشيفرة المصدرية
+SOURCE-OFFER.txt isn't next to the app: unpack the zip again.	SOURCE-OFFER.txt غير موجود بجانب التطبيق: فك ضغط ملف zip مرة أخرى.
+Licences and source	التراخيص والشيفرة المصدرية
+(missing)	(مفقود)
+The launcher's fonts folder is missing ({0}): the PS3 menus need it. Unpack the GBA Forge for PS3 zip again.	مجلد خطوط المشغّل مفقود ({0}): تحتاج إليه قوائم PS3. فك ضغط ملف zip الخاص بـ GBA Forge for PS3 مرة أخرى.
+draws the launcher's text on the PS3, by Sean Barrett · public domain / MIT	يرسم نصوص المشغّل على PS3، من Sean Barrett · ملكية عامة / MIT
+the launcher's font (Japanese, Korean and Chinese use the PS3's own) · DejaVu fonts team · Bitstream Vera licence	خط المشغّل (اليابانية والكورية والصينية تستخدم خطوط PS3 نفسها) · فريق DejaVu · رخصة Bitstream Vera

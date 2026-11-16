@@ -18,12 +18,12 @@ public static class Music
         string name = Path.GetFileName(path);
         byte[] d;
         try { d = File.ReadAllBytes(path); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw new MusicException($"{name} can't be read ({e.Message})."); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw new MusicException(L.T("{0} can't be read ({1}).", name, e.Message)); }
         string kind = Describe(d, out int rate);
         if (kind != "ATRAC3" && kind != "ATRAC3plus")
-            throw new MusicException($"{name} is {kind}, not ATRAC3: the PS3 only plays .at3 (ATRAC3 / ATRAC3plus) as XMB music.");
-        if (rate != 48000) warnings.Add($"{name} is {rate} Hz: the PS3 plays SND0 at 48000 Hz, so it will sound too fast or slow.");
-        if (d.Length > WarnBytes) warnings.Add($"{name} is {d.Length / 1048576.0:0.0} MB: XMB music is usually a short loop under 1 MB.");
+            throw new MusicException(L.T("{0} is {1}, not ATRAC3: the PS3 only plays .at3 (ATRAC3 / ATRAC3plus) as XMB music.", name, kind));
+        if (rate != 48000) warnings.Add(L.T("{0} is {1} Hz: the PS3 plays SND0 at 48000 Hz, so it will sound too fast or slow.", name, rate));
+        if (d.Length > WarnBytes) warnings.Add(L.T("{0} is {1:0.0} MB: XMB music is usually a short loop under 1 MB.", name, d.Length / 1048576.0));
         return d;
     }
 

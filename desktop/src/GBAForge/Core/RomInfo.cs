@@ -24,9 +24,9 @@ public sealed class RomInfo
     public static RomInfo Load(string path)
     {
         var fi = new FileInfo(path);
-        if (!fi.Exists) throw new RomException($"{fi.Name}: the file isn't there.");
-        if (fi.Length < MinSize) throw new RomException($"{fi.Name}: {fi.Length} bytes is too small for a GBA ROM (bad header).");
-        if (fi.Length > MaxSize) throw new RomException($"{fi.Name}: {fi.Length / 1048576.0:0.#} MB is bigger than a GBA cartridge (32 MB).");
+        if (!fi.Exists) throw new RomException(L.T("{0}: the file isn't there.", fi.Name));
+        if (fi.Length < MinSize) throw new RomException(L.T("{0}: {1} bytes is too small for a GBA ROM (bad header).", fi.Name, fi.Length));
+        if (fi.Length > MaxSize) throw new RomException(L.T("{0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).", fi.Name, fi.Length / 1048576.0));
         byte[] data = File.ReadAllBytes(path);
         return Parse(data, path);
     }
@@ -34,10 +34,10 @@ public sealed class RomInfo
     public static RomInfo Parse(byte[] data, string path)
     {
         string name = System.IO.Path.GetFileName(path);
-        if (data.Length < MinSize) throw new RomException($"{name}: too small for a GBA ROM (bad header).");
+        if (data.Length < MinSize) throw new RomException(L.T("{0}: too small for a GBA ROM (bad header).", name));
         // the entry point is an ARM branch (0xEA in its top byte); 0xB2 is always 0x96
         if (data[3] != 0xEA && data[0xB2] != 0x96)
-            throw new RomException($"{name}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?");
+            throw new RomException(L.T("{0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?", name));
         int chk = 0;
         for (int i = 0xA0; i <= 0xBC; i++) chk -= data[i];
         chk = (chk - 0x19) & 0xFF;
@@ -52,9 +52,9 @@ public sealed class RomInfo
             Version = data[0xBC],
             ChecksumOk = chk == data[0xBD],
         };
-        if (data[0xB2] != 0x96) info.Warnings.Add("Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).");
-        if (!info.ChecksumOk) info.Warnings.Add($"Header checksum is {data[0xBD]:X2}, expected {chk:X2} (a bad dump or a homebrew ROM).");
-        if (data.Length % 0x10000 != 0 && data.Length > 0x100000) info.Warnings.Add("The size isn't a usual cartridge size (trimmed or padded dump?).");
+        if (data[0xB2] != 0x96) info.Warnings.Add(L.T("Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it)."));
+        if (!info.ChecksumOk) info.Warnings.Add(L.T("Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).", data[0xBD], chk));
+        if (data.Length % 0x10000 != 0 && data.Length > 0x100000) info.Warnings.Add(L.T("The size isn't a usual cartridge size (trimmed or padded dump?)."));
         return info;
     }
 

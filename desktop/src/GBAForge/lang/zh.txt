@@ -1,0 +1,271 @@
+# GBA Forge for PS3 in Chinese Simplified: "English<TAB>translation" a line; keep {0}, {1:0.#}... as they are.
+{0} is {1}x{2}, under half of {3}x{4}: it will look blurry.	{0} 为 {1}x{2}，不到 {3}x{4} 的一半：画面会显得模糊。
+{0} isn't an image Windows can read (PNG, JPG, BMP or GIF).	{0} 不是 Windows 能读取的图片（PNG、JPG、BMP 或 GIF）。
+The PS3 launcher is missing: {0} isn't there. Keep the launcher folder from the GBA Forge for PS3 zip next to GBAForgeForPS3.exe.	缺少 PS3 启动器：找不到 {0}。请把 GBA Forge for PS3 压缩包里的 launcher 文件夹放在 GBAForgeForPS3.exe 旁边。
+The PS3 launcher's launcher.json is missing from {0}. Unpack the GBA Forge for PS3 zip again.	{0} 中缺少 PS3 启动器的 launcher.json。请重新解压 GBA Forge for PS3 压缩包。
+launcher.json can't be read ({0}).	无法读取 launcher.json（{0}）。
+The PS3 launcher is interface format {0}; this GBA Forge for PS3 writes format {1}. Use the launcher folder that came with this GBA Forge for PS3.	PS3 启动器的接口格式为 {0}；此版本 GBA Forge for PS3 写入的是格式 {1}。请使用此版本 GBA Forge for PS3 自带的 launcher 文件夹。
+The PS3 launcher's EBOOT.BIN doesn't match launcher.json (damaged or swapped). Unpack the GBA Forge for PS3 zip again.	PS3 启动器的 EBOOT.BIN 与 launcher.json 不匹配（已损坏或被替换）。请重新解压 GBA Forge for PS3 压缩包。
+The launcher's LICENSES folder is incomplete ({0}): every PKG must carry mGBA's licence and the source offer.	启动器的 LICENSES 文件夹不完整（{0}）：每个 PKG 都必须附带 mGBA 的许可证和源代码提供声明。
+{0} can't be read ({1}).	无法读取 {0}（{1}）。
+{0} is {1}, not ATRAC3: the PS3 only plays .at3 (ATRAC3 / ATRAC3plus) as XMB music.	{0} 是 {1}，不是 ATRAC3：PS3 只能将 .at3（ATRAC3 / ATRAC3plus）作为 XMB 音乐播放。
+{0} is {1} Hz: the PS3 plays SND0 at 48000 Hz, so it will sound too fast or slow.	{0} 为 {1} Hz：PS3 以 48000 Hz 播放 SND0，听起来会太快或太慢。
+{0} is {1:0.0} MB: XMB music is usually a short loop under 1 MB.	{0} 为 {1:0.0} MB：XMB 音乐通常是 1 MB 以下的短循环。
+The title is empty.	标题为空。
+The title is longer than {0} bytes.	标题超过 {0} 字节。
+Title ID "{0}" must be 4 capital letters and 5 digits (e.g. GBAF01234).	Title ID“{0}”必须是 4 个大写字母加 5 个数字（例如 GBAF01234）。
+Title ID {0} was already used for "{1}": the two would install over each other.	Title ID {0} 已用于“{1}”：两者会互相覆盖安装。
+Title ID {0} is used by another game in this list.	Title ID {0} 已被列表中的另一个游戏使用。
+Reading the ROM	正在读取 ROM
+Making the art	正在制作图片
+Writing PARAM.SFO and gbaforge.ini	正在写入 PARAM.SFO 和 gbaforge.ini
+Building the PKG	正在生成 PKG
+Encrypting the PKG	正在加密 PKG
+Saving	正在保存
+Done	完成
+No FTP server at {0}:21. Is the PS3 on, on this network, with webMAN MOD running?	{0}:21 上没有 FTP 服务器。PS3 是否已开机、连在此网络上并运行着 webMAN MOD？
+The PS3 closed the FTP connection ({0}). Try again; if it keeps happening, restart webMAN MOD or the PS3.	PS3 关闭了 FTP 连接（{0}）。请重试；如果反复出现，请重启 webMAN MOD 或 PS3。
+The PS3's FTP server closed the connection.	PS3 的 FTP 服务器关闭了连接。
+The PS3 closed the FTP connection ({0}).	PS3 关闭了 FTP 连接（{0}）。
+The PS3's FTP server refused the {0}: {1}	PS3 的 FTP 服务器拒绝了 {0}：{1}
+Couldn't make {0} on the PS3: {1}	无法在 PS3 上创建 {0}：{1}
+The PS3 didn't accept the data connection ({0}).	PS3 没有接受数据连接（{0}）。
+The PS3 refused to receive {0}: {1}	PS3 拒绝接收 {0}：{1}
+Sending {0} to the PS3 was cut off ({1}).	向 PS3 发送 {0} 时中断（{1}）。
+Connecting	正在连接
+Updating {0}	正在更新 {0}
+Uploading the PKG	正在上传 PKG
+Installing	正在安装
+The PKG is on the PS3 ({0}) but webMAN didn't answer to install it ({1}). Install it from Package Manager > Install Package Files > Standard.	PKG 已在 PS3 上（{0}），但 webMAN 没有响应安装请求（{1}）。请从“软件包管理器 > 安装软件包文件 > 标准”中安装。
+Installed	已安装
+webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check the PS3's screen; the PKG is at {1}.	已请求 webMAN 安装 PKG，但 {0} 在 90 秒内没有出现。请查看 PS3 的画面；PKG 位于 {1}。
+{0}: the file isn't there.	{0}：文件不存在。
+{0}: {1} bytes is too small for a GBA ROM (bad header).	{0}：{1} 字节，对 GBA ROM 来说太小（文件头错误）。
+{0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).	{0}：{1:0.#} MB，超过了 GBA 卡带的容量（32 MB）。
+{0}: too small for a GBA ROM (bad header).	{0}：对 GBA ROM 来说太小（文件头错误）。
+{0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?	{0}：ROM 文件头错误（没有 ARM 入口跳转，字节 0xB2 不是 0x96）。不是 GBA ROM？
+Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).	字节 0xB2 不是 0x96（不常见的文件头；mGBA 可能仍能运行）。
+Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	文件头校验和为 {0:X2}，应为 {1:X2}（不良转储或自制 ROM）。
+The size isn't a usual cartridge size (trimmed or padded dump?).	大小不是常见的卡带容量（裁剪或填充过的转储？）。
+Idle	空闲
+Games	游戏
+Add games…	添加游戏…
+Build all	全部生成
+Send all to PS3	全部发送到 PS3
+Drop .gba files anywhere on this window\nor click Add games	将 .gba 文件拖放到此窗口任意位置\n或点击“添加游戏”
+Add a game, then pick it to check its name, art and options.	添加一个游戏，然后选中它来检查名称、图片和选项。
+Fit	适应
+Integer	整数倍
+Stretch	拉伸
+Sharp	锐利
+Smooth	平滑
+LCD grid	LCD 网格
+Frame blending  ·  stops the flicker some games use for water and shadows	帧混合  ·  消除部分游戏在水面和阴影上使用的闪烁
+Build this game	生成此游戏
+Send to PS3	发送到 PS3
+GBA Forge for PS3. App icon: "Game boy advance" by Marcus Christensen, Flaticon (flaticon.com).	GBA Forge for PS3。应用图标：Marcus Christensen 的“Game boy advance”，Flaticon（flaticon.com）。
+App icon: Game boy advance icon by Marcus Christensen, Flaticon	应用图标：Marcus Christensen 的 Game boy advance 图标，Flaticon
+Install guide	安装指南
+Settings	设置
+Credits	致谢
+Open PKG folder	打开 PKG 文件夹
+Clear	清空
+Your games	你的游戏
+Activity	动态
+Game	游戏
+Internal title	内部标题
+Game code	游戏代码
+Size	大小
+Maker	厂商
+Header checksum	文件头校验和
+Title on the XMB	XMB 上的标题
+Title ID	Title ID
+Reset	还原
+Random	随机
+Art	图片
+Drop an image on a picture, or keep GBA Forge for PS3's own. The background is cropped to fill the screen.	将图片拖放到画面上，或保留 GBA Forge for PS3 自带的图片。背景会被裁剪以填满屏幕。
+Icon  ·  ICON0  320 × 176	图标  ·  ICON0  320 × 176
+Background  ·  PIC1  1920 × 1080	背景  ·  PIC1  1920 × 1080
+On the PS3	在 PS3 上
+Picture	画面
+Fit fills the height in the GBA's shape. Integer is sharpest. Stretch fills the screen.	“适应”按 GBA 的比例填满高度。“整数倍”最清晰。“拉伸”填满整个屏幕。
+Filter	滤镜
+Buttons	按键
+Use these for every game	用于所有游戏
+Choose image…	选择图片…
+Use the built-in one	使用内置图片
+{0:0.#} MB	{0:0.#} MB
+{0} KB	{0} KB
+Ready	就绪
+Can't build	无法生成
+Building {0:0}%	正在生成 {0:0}%
+Built	已生成
+Sending {0:0}%	正在发送 {0:0}%
+On PS3	已在 PS3 上
+Failed	失败
+no code	无代码
+{0} is already in the list.	{0} 已在列表中。
+Added {0}: "{1}" {2}, {3}	已添加 {0}：“{1}” {2}，{3}
+GBA game	GBA 游戏
+Build all {0}	全部生成（{0}）
+Build PKG	生成 PKG
+Send all {0} to PS3	全部 {0} 个发送到 PS3
+Add your GBA games	添加你的 GBA 游戏
+All built	全部已生成
+Ready to build	可以生成
+The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.	缺少 PS3 启动器，因此无法生成任何内容。请重新解压压缩包，并把 launcher 文件夹放在 exe 旁边。
+Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	将 .gba 文件拖放到此窗口任意位置。每个文件都会生成独立的 PKG，并在 XMB 上有自己的图标。
+The games marked Can't build say what's wrong underneath. The others can be built now.	标有“无法生成”的游戏会在下方说明问题所在。其他游戏现在就可以生成。
+Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.	你的 PKG 位于 {0} 文件夹。将它们复制到 USB 闪存盘或 /dev_hdd0/packages/，然后用软件包管理器安装。
+Launcher missing	缺少启动器
+Launcher {0}	启动器 {0}
+(none)	（无）
+{0}  ·  version {1}	{0}  ·  版本 {1}
+OK	正确
+Wrong	错误
+{0} of {1} bytes	{0} / {1} 字节
+Same as your last build of this game: it installs as an update	与你上次生成的此游戏相同：将作为更新安装
+Not used by any other game	没有被其他游戏使用
+None: the icon is silent	无：图标没有声音
+Built-in, made from the title	内置，由标题生成
+These options are now set for all {0} games.	这些选项现已应用于全部 {0} 个游戏。
+Nothing to build: fix the games marked Can't build first.	没有可生成的内容：请先修正标有“无法生成”的游戏。
+Choose where the PKGs go.	选择 PKG 的保存位置。
+Building {0} of {1}  ·  {2}	正在生成第 {0} 个，共 {1} 个  ·  {2}
+{0}  ({1:0.0} MB)	{0}  （{1:0.0} MB）
+{0} built, {1} failed. The failed ones say why.	已生成 {0} 个，失败 {1} 个。失败的游戏会说明原因。
+Type your PS3's IP address first.	请先输入 PS3 的 IP 地址。
+Connecting to {0}…	正在连接 {0}…
+Connected to the PS3 at {0}.	已连接到位于 {0} 的 PS3。
+Connected to {0}, but it has no /dev_hdd0/game: is it a PS3 with webMAN MOD?	已连接到 {0}，但没有 /dev_hdd0/game：这是装有 webMAN MOD 的 PS3 吗？
+PS3 at {0}: FTP works	{0} 上的 PS3：FTP 正常
+{0}: FTP answered but no /dev_hdd0/game	{0}：FTP 有响应，但没有 /dev_hdd0/game
+Type your PS3's IP address in Settings first.	请先在“设置”中输入 PS3 的 IP 地址。
+Sending {0} of {1}  ·  {2}	正在发送第 {0} 个，共 {1} 个  ·  {2}
+{0}: installed on the PS3 ({1})	{0}：已安装到 PS3（{1}）
+{0}: updated on the PS3, saves kept ({1})	{0}：已在 PS3 上更新，存档已保留（{1}）
+{0} installed	已安装 {0}
+{0} updated (saves kept)	已更新 {0}（存档已保留）
+On your PS3: {0}.	在你的 PS3 上：{0}。
+{0} couldn't be sent. Activity says why.	无法发送 {0}。原因请见“动态”。
+Reading {0} file…	正在读取 {0} 个文件…
+Reading {0} files…	正在读取 {0} 个文件…
+{0} game	{0} 个游戏
+{0} games	{0} 个游戏
+{0} game needs a look	{0} 个游戏需要检查
+{0} games need a look	{0} 个游戏需要检查
+{0} game ready. Each becomes its own PKG in the {1} folder.	{0} 个游戏已就绪。每个都会在 {1} 文件夹中生成独立的 PKG。
+{0} games ready. Each becomes its own PKG in the {1} folder.	{0} 个游戏已就绪。每个都会在 {1} 文件夹中生成独立的 PKG。
+{0} PKG built in {1:0} s.	已在 {1:0} 秒内生成 {0} 个 PKG。
+{0} PKGs built in {1:0} s.	已在 {1:0} 秒内生成 {0} 个 PKG。
+How to get your PKGs onto the PS3, keep your saves, and play. GBA Forge for PS3's packages install on HEN and on custom firmware.	如何把 PKG 装到 PS3 上、保留存档以及开始游戏。GBA Forge for PS3 生成的软件包可在 HEN 和自制固件（CFW）上安装。
+The easiest: Send to PS3	最简单的方法：发送到 PS3
+On the PS3, have webMAN MOD running (on HEN, enable HEN first: webMAN starts with it).	在 PS3 上运行 webMAN MOD（使用 HEN 时，请先启用 HEN：webMAN 会随之启动）。
+In Settings here, type the PS3's IP address. It's on the PS3 under Settings > Network Settings > Settings and Connection Status List. Click Test.	在本应用的“设置”中输入 PS3 的 IP 地址。可在 PS3 的“设定 > 网络设定 > 设定与连接状况一览”中查看。点击“测试”。
+Pick a game (or several) and click Send to PS3. A new game is installed for you; one that's already on the PS3 is updated, keeping its saves.	选择一个（或多个）游戏，然后点击“发送到 PS3”。新游戏会自动安装；已在 PS3 上的游戏会被更新，并保留存档。
+With a USB stick	使用 USB 闪存盘
+Copy the .pkg from the PKG folder to the top of a FAT32 USB stick.	将 .pkg 从 PKG 文件夹复制到 FAT32 格式 USB 闪存盘的根目录。
+Plug it into the PS3's right-most USB port. On HEN, enable HEN first.	插入 PS3 最右侧的 USB 接口。使用 HEN 时，请先启用 HEN。
+On the XMB: Game > Package Manager > Install Package Files > Standard, then pick the game.	在 XMB 中：“游戏 > 软件包管理器 > 安装软件包文件 > 标准”，然后选择该游戏。
+When it's done, the game is in the Game column with its own icon.	安装完成后，游戏会带着自己的图标出现在“游戏”栏中。
+Over FTP, by hand	手动通过 FTP
+Copy the .pkg to /dev_hdd0/packages/ on the PS3 (any FTP program; webMAN MOD's FTP takes any login).	将 .pkg 复制到 PS3 上的 /dev_hdd0/packages/（任何 FTP 软件均可；webMAN MOD 的 FTP 接受任意登录信息）。
+On the XMB: Game > Package Manager > Install Package Files > Standard, then pick it.	在 XMB 中：“游戏 > 软件包管理器 > 安装软件包文件 > 标准”，然后选择它。
+Install a PKG	安装 PKG
+Send to PS3 updates a game that's already installed in place: its title, art, options and the game itself change, and its saves stay.	“发送到 PS3”会直接更新已安装的游戏：标题、图片、选项和游戏本身都会更新，存档保留不变。
+By hand, don't install a new PKG over an installed copy (it once froze a console). Instead:	手动操作时，请不要在已安装的游戏上覆盖安装新的 PKG（曾导致主机死机）。请改为：
+Copy the game's saves off the PS3 over FTP: /dev_hdd0/game/<title ID>/USRDIR/saves/	通过 FTP 将游戏存档从 PS3 复制出来：/dev_hdd0/game/<title ID>/USRDIR/saves/
+On the XMB, highlight the game, press triangle, Delete.	在 XMB 中选中该游戏，按三角键，选择“删除”。
+Install the new PKG, then copy the saves folder back.	安装新的 PKG，然后把 saves 文件夹复制回去。
+A rebuilt game keeps its title ID (it's made from the ROM), so it lands in the same place.	重新生成的游戏会保留原来的 Title ID（它由 ROM 生成），因此会安装到同一位置。
+Update a game	更新游戏
+Everything a game saves is in /dev_hdd0/game/<title ID>/USRDIR/saves/ on the PS3:	游戏保存的所有内容都在 PS3 的 /dev_hdd0/game/<title ID>/USRDIR/saves/ 中：
+rom.sav	rom.sav
+the game's own save (as the cartridge kept it)	游戏本身的存档（与卡带保存的一样）
+rom.sav.bak	rom.sav.bak
+the save as it was when you last started the game; offered back if rom.sav is ever lost or damaged	你上次启动游戏时的存档；如果 rom.sav 丢失或损坏，会提示恢复
+slot1.ss … slot9.ss	slot1.ss … slot9.ss
+save states, from the pause menu or R3 + L1	即时存档，可从暂停菜单或 R3 + L1 进行
+auto.ss	auto.ss
+where you left off: offered as Continue when you start the game	上次离开的位置：启动游戏时作为“继续”提供
+Your saves	你的存档
+A and B (swap them in the game's options)	A 和 B（可在游戏选项中互换）
+L and R	L 和 R
+Start  Select	Start  Select
+Start and Select	Start 和 Select
+D-pad, left stick	方向键、左摇杆
+the D-pad	方向键
+hold R2	按住 R2
+fast-forward	快进
+L2, or R3	L2 或 R3
+the pause menu: save and load states, picture, reset, quit	暂停菜单：保存和读取即时存档、画面、重置、退出
+hold R3 + L1 / R1	按住 R3 + L1 / R1
+quick save / quick load	快速保存 / 快速读取
+show the frame rate	显示帧率
+PS button > Quit Game	PS 键 > 结束游戏
+back to the XMB (the game saves first)	返回 XMB（游戏会先保存）
+Playing	游戏操作
+Games run on mGBA's own built-in BIOS: nothing else is needed. If you have a dump of your own GBA's BIOS, copy it as gba_bios.bin (16 KB) into the game's USRDIR over FTP and it's used instead. GBA Forge for PS3 never includes a BIOS.	游戏使用 mGBA 内置的 BIOS 运行：无需其他文件。如果你有自己 GBA 的 BIOS 转储，可将其命名为 gba_bios.bin（16 KB）并通过 FTP 复制到游戏的 USRDIR 中，就会改用它。GBA Forge for PS3 从不包含任何 BIOS。
+Your own BIOS (optional)	你自己的 BIOS（可选）
+Black screen at start	启动时黑屏
+Hold L1 while the game starts: the picture is drawn without the graphics chip that time. Hold R1 to try the graphics chip again.	在游戏启动时按住 L1：这一次将不使用图形芯片绘制画面。按住 R1 可再次尝试使用图形芯片。
+"This game can't start"	“此游戏无法启动”
+The screen says why. gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR have the details.	画面上会显示原因。游戏 USRDIR 中的 gbaforge_log.txt 和 gbaforge_crash.txt 有详细信息。
+Send to PS3 fails	发送到 PS3 失败
+Check webMAN MOD is running, the PS3 and this PC are on the same network, and the IP in Settings (Test it). On HEN, HEN must be enabled.	请确认 webMAN MOD 正在运行、PS3 与这台电脑在同一网络中，以及“设置”中的 IP 正确（点击测试）。使用 HEN 时，必须先启用 HEN。
+Flickering water or shadows	水面或阴影闪烁
+Turn Frame blending on for that game (it's on by default).	为该游戏开启“帧混合”（默认已开启）。
+If something's wrong	遇到问题时
+Send to the PS3 right after building	生成后立即发送到 PS3
+Remove the uploaded PKG from the PS3 after it's installed	安装完成后从 PS3 删除上传的 PKG
+Frame blending	帧混合
+Kept between runs, next to the app (settings.json).	在每次运行之间保留，保存在应用旁边（settings.json）。
+Automatic ({0})	自动（{0}）
+The window changes at once. On the PS3, games follow the console's own language (Settings > System Settings > Language).	窗口会立即切换。在 PS3 上，游戏跟随主机自身的语言（“设定 > 系统设定 > 语言”）。
+Language	语言
+Browse…	浏览…
+Where the PKGs go	PKG 保存位置
+Open	打开
+Next to the app	应用旁边
+One .pkg per game, named after its title and title ID.	每个游戏一个 .pkg，以其标题和 Title ID 命名。
+PKG folder	PKG 文件夹
+IP address, e.g. 192.168.1.20	IP 地址，例如 192.168.1.20
+Test	测试
+Send to PS3 needs webMAN MOD on the console (HEN or CFW). The IP is on the PS3 under Settings > Network Settings > Settings and Connection Status List.	“发送到 PS3”需要主机上运行 webMAN MOD（HEN 或 CFW）。IP 可在 PS3 的“设定 > 网络设定 > 设定与连接状况一览”中查看。
+Your PS3	你的 PS3
+Changing a game's options also makes them the starting point for the next game you add.	更改某个游戏的选项后，这些选项也会成为下一个添加的游戏的初始设置。
+New games start with	新游戏的初始设置
+Reset settings	重置设置
+Settings are back to how they started (your games and built PKGs are untouched).	设置已恢复到初始状态（你的游戏和已生成的 PKG 不受影响）。
+The PKG folder, the PS3's IP and the starting options go back to their first-run values.	PKG 文件夹、PS3 的 IP 和初始选项将恢复为首次运行时的值。
+Start over	重新开始
+GBA Forge for PS3 {0}, with the PS3 launcher {1}. Free software: no games, BIOS files or box art are included.	GBA Forge for PS3 {0}，附带 PS3 启动器 {1}。自由软件：不包含任何游戏、BIOS 文件或封面图。
+GBA Forge for PS3	GBA Forge for PS3
+by daedra000 · ps3.world · GPL-3.0-or-later (the Windows app), GPL-2.0-or-later (the PS3 launcher)	作者 daedra000 · ps3.world · GPL-3.0-or-later（Windows 应用），GPL-2.0-or-later（PS3 启动器）
+Made by	制作
+mGBA 0.10.5	mGBA 0.10.5
+the Game Boy Advance emulator inside every game, by Jeffrey Pfau (endrift) and contributors · MPL-2.0 · mgba.io	内置于每个游戏中的 Game Boy Advance 模拟器，作者 Jeffrey Pfau（endrift）及贡献者 · MPL-2.0 · mgba.io
+blip_buf	blip_buf
+sound resampling (in mGBA), by Shay Green · LGPL-2.1	声音重采样（mGBA 中），作者 Shay Green · LGPL-2.1
+inih	inih
+reading gbaforge.ini (in mGBA), by Ben Hoyt · BSD	读取 gbaforge.ini（mGBA 中），作者 Ben Hoyt · BSD
+PSL1GHT	PSL1GHT
+the open PS3 SDK the launcher is built with; its pkg.py and sfo.py are the basis of this app's PKG and PARAM.SFO writers · PSL1GHT Development Team · MIT	构建启动器所用的开源 PS3 SDK；其 pkg.py 和 sfo.py 是本应用 PKG 和 PARAM.SFO 写入功能的基础 · PSL1GHT Development Team · MIT
+package_finalize	package_finalize
+from ps3publictools, ported to make the PKGs installable · geohot · GPL-3.0	来自 ps3publictools，经移植用于使 PKG 可安装 · geohot · GPL-3.0
+ps3gba	ps3gba
+lessons on running mGBA on the PS3 (no code copied), by Khoxle · MPL-2.0 · github.com/Khoxle21/ps3gba	在 PS3 上运行 mGBA 的经验（未复制代码），作者 Khoxle · MPL-2.0 · github.com/Khoxle21/ps3gba
+App icon	应用图标
+"Game boy advance" by Marcus Christensen, Flaticon (flaticon.com), recoloured	Marcus Christensen 的“Game boy advance”，Flaticon（flaticon.com），已重新着色
+.NET	.NET
+the runtime inside the app · Microsoft · MIT	应用内置的运行时 · Microsoft · MIT
+Built with	使用的组件
+Every PKG carries the launcher's licences and a written offer of its source code (USRDIR/LICENSES). The same files are in the LICENSES folder next to this app.	每个 PKG 都附带启动器的许可证和源代码书面提供声明（USRDIR/LICENSES）。本应用旁边的 LICENSES 文件夹中也有相同的文件。
+Open the licences	打开许可证
+Source code offer	源代码提供声明
+SOURCE-OFFER.txt isn't next to the app: unpack the zip again.	应用旁边没有 SOURCE-OFFER.txt：请重新解压压缩包。
+Licences and source	许可证和源代码
+(missing)	（缺失）
+The launcher's fonts folder is missing ({0}): the PS3 menus need it. Unpack the GBA Forge for PS3 zip again.	找不到启动器的字体文件夹（{0}）：PS3 菜单需要它。请重新解压 GBA Forge for PS3 的 zip 文件。
+draws the launcher's text on the PS3, by Sean Barrett · public domain / MIT	在 PS3 上绘制启动器的文字，作者 Sean Barrett · 公有领域 / MIT
+the launcher's font (Japanese, Korean and Chinese use the PS3's own) · DejaVu fonts team · Bitstream Vera licence	启动器的字体（日文、韩文和中文使用 PS3 自带字体）· DejaVu 字体团队 · Bitstream Vera 许可证

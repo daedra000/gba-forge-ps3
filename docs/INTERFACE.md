@@ -14,7 +14,9 @@ refuse a format they don't know, with a clear message.
     ├── EBOOT.BIN               launcher, copied unchanged from the tool's launcher/ folder
     ├── gbaforge.ini            config (below)
     ├── rom.gba                 the user's ROM, always this name
-    └── LICENSES/               copied unchanged from the launcher build
+    ├── LICENSES/               copied unchanged from the launcher build
+    └── fonts/                  DejaVuSans.ttf, DejaVuSans-Bold.ttf, DejaVu.LICENSE (the launcher's text;
+                                Japanese, Korean and Chinese come from the console's /dev_flash fonts)
         ├── launcher-GPL-2.0.txt
         ├── mGBA-MPL-2.0.txt
         └── SOURCE-OFFER.txt

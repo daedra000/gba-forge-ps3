@@ -1,0 +1,46 @@
+# The GBA Forge for PS3 launcher in Danish: "English<TAB>translation" a line.
+Resume	Genoptag
+Save state	Gem tilstand
+Load state	Indlæs tilstand
+Picture	Billede
+Filter	Filter
+Frame blending	Billedblanding
+Reset game	Genstart spil
+Quit to XMB	Afslut til XMB
+Integer	Heltal
+Fit	Tilpas
+Stretch	Stræk
+Sharp	Skarp
+Smooth	Blød
+LCD grid	LCD-gitter
+Paused	Pause
+Press again to reset	Tryk igen for at genstarte
+On	Til
+Off	Fra
+Empty	Tom
+Slot %d	Plads %d
+Nothing saved	Intet gemt
+L1 R1: slot	L1 R1: plads
+choose	vælg
+back	tilbage
+This game can't start:	Dette spil kan ikke starte:
+Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	Detaljerne står i gbaforge_log.txt og gbaforge_crash.txt i spillets USRDIR.
+Press %s or Start to return to the XMB.	Tryk på %s eller Start for at gå tilbage til XMB.
+A backup from %s is there.	Der er en sikkerhedskopi fra %s.
+This game's save is missing.	Spillets gemte data mangler.
+This game's save is empty.	Spillets gemte data er tomme.
+This game's save looks damaged.	Spillets gemte data ser beskadigede ud.
+Restore your save?	Gendan dine gemte data?
+Restore the backup	Gendan sikkerhedskopien
+Keep it as it is	Lad det være, som det er
+Left on %s.	Sidst spillet %s.
+Continue where you left off?	Fortsæt, hvor du slap?
+Continue	Fortsæt
+Start from the beginning	Start fra begyndelsen
+Couldn't continue: starting from the beginning	Kunne ikke fortsætte: starter fra begyndelsen
+Couldn't save the state	Kunne ikke gemme tilstanden
+Saved to slot %d	Gemt i plads %d
+Couldn't write slot %d	Kunne ikke skrive plads %d
+Slot %d is empty	Plads %d er tom
+Slot %d can't be loaded: %s	Plads %d kan ikke indlæses: %s
+Loaded slot %d	Indlæste plads %d

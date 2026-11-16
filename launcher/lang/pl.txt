@@ -1,0 +1,46 @@
+# The GBA Forge for PS3 launcher in Polish: "English<TAB>translation" a line.
+Resume	Wznów
+Save state	Zapisz stan
+Load state	Wczytaj stan
+Picture	Obraz
+Filter	Filtr
+Frame blending	Mieszanie klatek
+Reset game	Zrestartuj grę
+Quit to XMB	Wyjdź do XMB
+Integer	Całkowite
+Fit	Dopasowane
+Stretch	Rozciągnięte
+Sharp	Ostry
+Smooth	Gładki
+LCD grid	Siatka LCD
+Paused	Pauza
+Press again to reset	Naciśnij ponownie, aby zrestartować
+On	Wł.
+Off	Wył.
+Empty	Pusty
+Slot %d	Slot %d
+Nothing saved	Nic nie zapisano
+L1 R1: slot	L1 R1: slot
+choose	wybierz
+back	wstecz
+This game can't start:	Ta gra nie może się uruchomić:
+Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	Szczegóły są w gbaforge_log.txt i gbaforge_crash.txt w USRDIR gry.
+Press %s or Start to return to the XMB.	Naciśnij %s lub Start, aby wrócić do XMB.
+A backup from %s is there.	Jest kopia zapasowa z %s.
+This game's save is missing.	Brakuje zapisu tej gry.
+This game's save is empty.	Zapis tej gry jest pusty.
+This game's save looks damaged.	Zapis tej gry wygląda na uszkodzony.
+Restore your save?	Przywrócić zapis?
+Restore the backup	Przywróć kopię zapasową
+Keep it as it is	Zostaw bez zmian
+Left on %s.	Ostatnio grano: %s.
+Continue where you left off?	Kontynuować od miejsca, w którym skończyłeś?
+Continue	Kontynuuj
+Start from the beginning	Zacznij od początku
+Couldn't continue: starting from the beginning	Nie można kontynuować: start od początku
+Couldn't save the state	Nie można zapisać stanu
+Saved to slot %d	Zapisano w slocie %d
+Couldn't write slot %d	Nie można zapisać slotu %d
+Slot %d is empty	Slot %d jest pusty
+Slot %d can't be loaded: %s	Nie można wczytać slotu %d: %s
+Loaded slot %d	Wczytano slot %d

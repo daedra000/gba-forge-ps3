@@ -58,7 +58,7 @@ string ini = GameConfig.Write("Pocket #1; the best\nsecond line", "GBAF04121", 0
 Check(ini.Contains("title = Pocket #1; the best second line\n") && ini.Contains("scale = fit\n") && ini.Contains("frame_blend = on\n") && ini.Contains("rom_crc32 = 9A3F11C2\n"), "gbaforge.ini: one-line title, fit by default");
 Check(PackJob.OutputName("Pocket: Hero?", "GBAF00001") == "Pocket_ Hero_ [GBAF00001].pkg", "output names are valid Windows file names");
 var tooLong = new GameJob { Title = new string('é', 70), TitleId = "GBAF00001" };
-Check(PackJob.Check(tooLong, null, 0).Any(p => p.Contains("127 bytes")), "a title over 127 UTF-8 bytes is refused");
+Check(PackJob.Check(tooLong, null, 0).Any(p => p.Field == PackJob.Field.Title && p.Message.Contains("127 bytes")), "a title over 127 UTF-8 bytes is refused");
 
 // ---- bad ROMs are refused with a reason
 var bad = new byte[0x200];
@@ -115,6 +115,10 @@ byte[] made = File.ReadAllBytes(res.OutputPath);
 Check(Path.GetFileName(res.OutputPath) == "GBA Forge app test [GBAF00003].pkg" && made[4] == 0x80 && made.Length == res.Size,
     $"PackJob made {Path.GetFileName(res.OutputPath)} ({made.Length} bytes, finalized, {res.ContentId})");
 Check(!Directory.GetFiles(outDir, "*.part").Any(), "no half-written file left behind");
+var madeTree = PackJob.MakeTree(job, launcher, null, new PackResult());
+Check(madeTree.ContainsKey("USRDIR/fonts/DejaVuSans.ttf") && madeTree.ContainsKey("USRDIR/fonts/DejaVuSans-Bold.ttf") && madeTree.ContainsKey("USRDIR/fonts/DejaVu.LICENSE")
+    && madeTree.ContainsKey("USRDIR/LICENSES/NOTICE.txt") && madeTree.ContainsKey("USRDIR/EBOOT.BIN") && madeTree.ContainsKey("USRDIR/gbaforge.ini"),
+    $"the game's files include the launcher's fonts and licences ({madeTree.Count} items)");
 // a missing launcher is a clear error
 try { LauncherBundle.Load(Path.Combine(golden, "no-launcher")); Check(false, "a missing launcher is refused"); }
 catch (LauncherException e) { Check(e.Message.Contains("missing") && e.Message.Contains("GBAForgeForPS3.exe"), "a missing launcher is refused: " + e.Message); }
@@ -188,6 +192,129 @@ else
     Check(G("USRDIR/saves/rom.sav") == Sha(Enumerable.Repeat((byte)0x42, 32768).ToArray()), "send: the game's save is left alone");
     try { await Ps3Sender.Test("127.0.0.2"); Check(false, "send: no PS3 is a clear error"); }
     catch (Ps3Exception e) { Check(e.Message.Contains("No FTP server"), "send: no PS3 is a clear error: " + e.Message); }
+}
+
+// ---- stress (GBAFORGE_STRESS=1): hostile and huge input
+if (Environment.GetEnvironmentVariable("GBAFORGE_STRESS") == "1")
+{
+    var srnd = new Random(7);
+    string sdir = Path.Combine(golden, "stress");
+    if (Directory.Exists(sdir)) Directory.Delete(sdir, true);
+    Directory.CreateDirectory(sdir);
+
+    // ROMs: random bytes, random sizes: a RomException or a RomInfo, nothing else
+    int romOther = 0, romOk = 0;
+    for (int i = 0; i < 400; i++)
+    {
+        int size = i % 4 == 0 ? srnd.Next(0, 300) : srnd.Next(0, 200000);
+        var b = new byte[size];
+        srnd.NextBytes(b);
+        if (i % 3 == 0 && size > 0xC0) { b[3] = 0xEA; b[0xB2] = 0x96; }
+        string f = Path.Combine(sdir, $"r{i}.gba");
+        File.WriteAllBytes(f, b);
+        try { RomInfo.Load(f).SuggestedTitle(); romOk++; }
+        catch (RomException) { }
+        catch (Exception e) { romOther++; Console.WriteLine($"     srom {i} ({size} B): {e.GetType().Name}: {e.Message}"); }
+    }
+    Check(romOther == 0, $"stress: 400 random ROM files, only RomInfo or RomException ({romOk} read as ROMs)");
+
+    // titles: every awkward kind, through Check, the SFO, the ini and the file name
+    string srom = Tree("USRDIR/rom.gba");
+    var titles = new[] { "ポケット ヒーロー アドベンチャー", "مغامرة البطل", "Hero 🎮 Quest", new string('a', 127), new string('é', 63) + "a", new string('é', 64),
+        "Line\nbreak", "Hash # semi ; equals = ", "Bad <>:\"/\\|?* name", "CON", "trailing dots...", "   spaces   ", "\t\ttabs", "" };
+    int titleOther = 0;
+    foreach (var t in titles)
+    {
+        var j = new GameJob { RomPath = srom, Title = t, TitleId = "GBAF00777" };
+        var probs = PackJob.Check(j, null, 0);
+        try
+        {
+            if (probs.Count == 0)
+            {
+                byte[] sfoBytes = Sfo.Build(t.Trim().Replace("\r", " ").Replace("\n", " "), "GBAF00777");
+                string sini = GameConfig.Write(t, "GBAF00777", 1, "ABCD", new GameOptions());
+                string name = PackJob.OutputName(t.Trim(), "GBAF00777");
+                if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || sini.Split('\n').Count(l => l.StartsWith("title = ")) != 1) titleOther++;
+                if (sfoBytes.Length == 0) titleOther++;
+                var r2 = PackJob.Build(j, launcher, sdir, null);
+                if (!File.Exists(r2.OutputPath)) titleOther++;
+            }
+        }
+        catch (Exception e) { titleOther++; Console.WriteLine($"     title {t[..Math.Min(12, t.Length)]}: {e.GetType().Name}: {e.Message}"); }
+    }
+    Check(titleOther == 0, $"stress: {titles.Length} awkward titles: checked, written, packed, valid file names");
+    Check(PackJob.Check(new GameJob { RomPath = srom, Title = new string('é', 64), TitleId = "GBAF00777" }, null, 0).Count == 1, "stress: 128 bytes of title is refused, 127 is fine");
+
+    // art: huge, tiny, broken, not an image, extreme shapes
+    var artFiles = new List<(string path, bool ok)>();
+    void Img(string name, int w, int h)
+    {
+        using var b = new System.Drawing.Bitmap(w, h);
+        using (var g = System.Drawing.Graphics.FromImage(b)) g.Clear(System.Drawing.Color.Teal);
+        string f = Path.Combine(sdir, name);
+        b.Save(f, System.Drawing.Imaging.ImageFormat.Png);
+        artFiles.Add((f, true));
+    }
+    Img("huge.png", 8000, 8000); Img("tiny.png", 1, 1); Img("wide.png", 4000, 20); Img("tall.png", 20, 4000);
+    string broken = Path.Combine(sdir, "broken.png"); var bb = new byte[5000]; srnd.NextBytes(bb); bb[0] = 0x89; bb[1] = (byte)'P'; File.WriteAllBytes(broken, bb); artFiles.Add((broken, false));
+    string text = Path.Combine(sdir, "notes.png"); File.WriteAllText(text, "not an image"); artFiles.Add((text, false));
+    int artBad = 0;
+    foreach (var (f, ok) in artFiles)
+        foreach (var (w, h) in new[] { (Art.Icon0W, Art.Icon0H), (Art.Pic1W, Art.Pic1H) })
+        {
+            try
+            {
+                var bytes = Art.FitImage(f, w, h, new List<string>());
+                using var im = System.Drawing.Image.FromStream(new MemoryStream(bytes));
+                if (!ok || im.Width != w || im.Height != h) artBad++;
+            }
+            catch (ArtException) { if (ok) artBad++; }
+            catch (Exception e) { artBad++; Console.WriteLine($"     art {Path.GetFileName(f)}: {e.GetType().Name}: {e.Message}"); }
+        }
+    Check(artBad == 0, "stress: art 8000x8000, 1x1, 4000x20, 20x4000 fitted; a broken PNG and a text file refused with ArtException");
+    foreach (var t in new[] { "", "a", "ポケット", "مغامرة", new string('W', 300), "🎮🎮🎮", "The Urbz", "A B C D E F G H I J K L M N O P" })
+    {
+        try { Art.DefaultIcon0(t); Art.DefaultPic1(t); }
+        catch (Exception e) { artBad++; Console.WriteLine($"     default art {t[..Math.Min(8, t.Length)]}: {e.Message}"); }
+    }
+    Check(artBad == 0, "stress: default art for empty, CJK, Arabic, emoji and 300-character titles");
+
+    // a PKG of 2,000 files (PSL1GHT's C pkg tool drops past 1,024)
+    var big = new SortedDictionary<string, byte[]?>(StringComparer.Ordinal) { ["USRDIR"] = null, ["USRDIR/many"] = null };
+    for (int i = 0; i < 2000; i++) big[$"USRDIR/many/f{i:D4}.bin"] = new byte[srnd.Next(1, 300)];
+    var bigEntries = PkgBuilder.FromTree(big);
+    var bigPkg = PkgBuilder.Build(bigEntries, "UP0001-GBAF00888_00-GBAFORGEXXXX0000");
+    uint items = System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(bigPkg.AsSpan(0x14));
+    Check(items == 2002 && bigPkg[4] == 0x80, $"stress: a PKG of 2,000 files lists them all ({items} items)");
+
+    // a 32 MB ROM, built (timed) and sent whole
+    string bigRom = Path.Combine(sdir, "big.gba");
+    var romBytes = new byte[32 * 1024 * 1024];
+    srnd.NextBytes(romBytes);
+    File.ReadAllBytes(srom).CopyTo(romBytes, 0);
+    File.WriteAllBytes(bigRom, romBytes);
+    var bigJob = new GameJob { RomPath = bigRom, Title = "Big game", TitleId = "GBAF00999" };
+    var sw32 = System.Diagnostics.Stopwatch.StartNew();
+    var bigRes = PackJob.Build(bigJob, launcher, sdir, null);
+    Check(bigRes.Size > 32 * 1024 * 1024, $"stress: a 32 MB ROM packs in {sw32.Elapsed.TotalSeconds:0.0} s ({bigRes.Size / 1048576.0:0.0} MB)");
+    if (fake != null)
+    {
+        using var http2 = new HttpClient();
+        sw32.Restart();
+        var o = await Ps3Sender.Send(fake, bigJob, launcher, bigRes.OutputPath);
+        (await http2.GetAsync($"http://{fake}/fake-seed-save/dev_hdd0/game/GBAF00999")).Dispose();
+        var o2 = await Ps3Sender.Send(fake, bigJob, launcher, bigRes.OutputPath);
+        var st = System.Text.Json.JsonDocument.Parse(await http2.GetStringAsync($"http://{fake}/fake-state")).RootElement.GetProperty("files");
+        string got = st.TryGetProperty("/dev_hdd0/game/GBAF00999/USRDIR/rom.gba", out var v) ? v[1].GetString()! : "";
+        Check(o == Ps3Sender.Outcome.Installed && o2 == Ps3Sender.Outcome.Updated && got == Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(romBytes)).ToLowerInvariant(),
+            $"stress: a 32 MB game installed, then updated over FTP, the ROM whole on the PS3 ({sw32.Elapsed.TotalSeconds:0.0} s)");
+    }
+
+    // title IDs: nearly all taken
+    var taken = new HashSet<string>(Enumerable.Range(0, 100000).Where(n => n != 31337).Select(n => $"GBAF{n:D5}"));
+    Check(TitleIds.Random(taken.Contains, new Random(3)) == "GBAF31337" && TitleIds.NextFree("GBAF00000", taken.Contains) == "GBAF31337", "stress: the one free ID of 100,000 is found");
+    try { TitleIds.NextFree("GBAF00000", _ => true); Check(false, "stress: no free ID is an error"); }
+    catch (InvalidOperationException) { Check(true, "stress: no free ID left is an error, not a hang"); }
 }
 
 Console.WriteLine(fails == 0 ? "\nall passed" : $"\n{fails} FAILED");

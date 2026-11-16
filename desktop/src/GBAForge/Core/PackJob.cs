@@ -53,20 +53,23 @@ public static class PackJob
         return $"{t} [{titleId}].pkg";
     }
 
-    /// <summary>The reasons this job can't be built (empty: it can).</summary>
-    public static List<string> Check(GameJob job, TitleRegistry? registry, uint crc, IEnumerable<GameJob>? others = null)
+    public enum Field { Title, TitleId }
+    public sealed record Problem(Field Field, string Message);
+
+    /// <summary>The reasons this job can't be built (empty: it can), each with the field it's about.</summary>
+    public static List<Problem> Check(GameJob job, TitleRegistry? registry, uint crc, IEnumerable<GameJob>? others = null)
     {
-        var e = new List<string>();
+        var e = new List<Problem>();
         string title = job.Title.Trim();
-        if (title.Length == 0) e.Add("The title is empty.");
-        else if (Encoding.UTF8.GetByteCount(title) > Sfo.TitleMaxBytes) e.Add($"The title is longer than {Sfo.TitleMaxBytes} bytes.");
-        if (!TitleIds.IsValid(job.TitleId)) e.Add($"Title ID \"{job.TitleId}\" must be 4 capital letters and 5 digits (e.g. GBAF01234).");
+        if (title.Length == 0) e.Add(new(Field.Title, L.T("The title is empty.")));
+        else if (Encoding.UTF8.GetByteCount(title) > Sfo.TitleMaxBytes) e.Add(new(Field.Title, L.T("The title is longer than {0} bytes.", Sfo.TitleMaxBytes)));
+        if (!TitleIds.IsValid(job.TitleId)) e.Add(new(Field.TitleId, L.T("Title ID \"{0}\" must be 4 capital letters and 5 digits (e.g. GBAF01234).", job.TitleId)));
         else
         {
             if (registry != null && registry.TakenByOther(job.TitleId, crc))
-                e.Add($"Title ID {job.TitleId} was already used for \"{registry.Entries[job.TitleId].Title}\": the two would install over each other.");
+                e.Add(new(Field.TitleId, L.T("Title ID {0} was already used for \"{1}\": the two would install over each other.", job.TitleId, registry.Entries[job.TitleId].Title)));
             if (others != null && others.Any(o => !ReferenceEquals(o, job) && o.TitleId == job.TitleId))
-                e.Add($"Title ID {job.TitleId} is used by another game in this list.");
+                e.Add(new(Field.TitleId, L.T("Title ID {0} is used by another game in this list.", job.TitleId)));
         }
         return e;
     }
@@ -76,19 +79,19 @@ public static class PackJob
         Action<string, double>? progress = null)
     {
         void P(string what, double f) => progress?.Invoke(what, f);
-        P("Reading the ROM", 0.02);
+        P(L.T("Reading the ROM"), 0.02);
         var rom = RomInfo.Load(job.RomPath);
         result.Warnings.AddRange(rom.Warnings);
         var problems = Check(job, registry, rom.Crc32);
-        if (problems.Count > 0) throw new PackException(string.Join(" ", problems));
+        if (problems.Count > 0) throw new PackException(string.Join(" ", problems.Select(p => p.Message)));
         string title = job.Title.Trim();
         byte[] romData = File.ReadAllBytes(job.RomPath);
 
-        P("Making the art", 0.10);
+        P(L.T("Making the art"), 0.10);
         byte[] icon0 = job.Icon0Path != null ? Art.FitImage(job.Icon0Path, Art.Icon0W, Art.Icon0H, result.Warnings) : Art.DefaultIcon0(title);
         byte[] pic1 = job.Pic1Path != null ? Art.FitImage(job.Pic1Path, Art.Pic1W, Art.Pic1H, result.Warnings) : Art.DefaultPic1(title);
 
-        P("Writing PARAM.SFO and gbaforge.ini", 0.20);
+        P(L.T("Writing PARAM.SFO and gbaforge.ini"), 0.20);
         var tree = new SortedDictionary<string, byte[]?>(StringComparer.Ordinal)
         {
             ["ICON0.PNG"] = icon0,
@@ -101,6 +104,8 @@ public static class PackJob
             ["USRDIR/LICENSES"] = null,
         };
         foreach (var (name, data) in launcher.Licenses) tree["USRDIR/LICENSES/" + name] = data;
+        tree["USRDIR/fonts"] = null;
+        foreach (var (name, data) in launcher.Fonts) tree["USRDIR/fonts/" + name] = data;
         if (job.Snd0Path != null) tree["SND0.AT3"] = Music.Load(job.Snd0Path, result.Warnings);
         result.ContentId = TitleIds.ContentId(job.TitleId, rom.GameCode);
         result.Crc32 = rom.Crc32;
@@ -115,10 +120,10 @@ public static class PackJob
         var tree = MakeTree(job, launcher, registry, result, progress);
         string title = job.Title.Trim();
 
-        P("Building the PKG", 0.25);
-        byte[] pkg = PkgBuilder.Build(PkgBuilder.FromTree(tree), result.ContentId, true, f => P("Encrypting the PKG", 0.25 + 0.65 * f));
+        P(L.T("Building the PKG"), 0.25);
+        byte[] pkg = PkgBuilder.Build(PkgBuilder.FromTree(tree), result.ContentId, true, f => P(L.T("Encrypting the PKG"), 0.25 + 0.65 * f));
 
-        P("Saving", 0.92);
+        P(L.T("Saving"), 0.92);
         Directory.CreateDirectory(outputFolder);
         string outPath = Path.Combine(outputFolder, OutputName(title, job.TitleId));
         string tmp = outPath + ".part";
@@ -127,7 +132,7 @@ public static class PackJob
         registry?.Record(job.TitleId, title, result.Crc32);
         result.OutputPath = outPath;
         result.Size = pkg.Length;
-        P("Done", 1.0);
+        P(L.T("Done"), 1.0);
         return result;
     }
 }

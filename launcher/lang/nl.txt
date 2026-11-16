@@ -1,0 +1,46 @@
+# The launcher in Dutch: "English<TAB>translation" a line; keep %s, %d... in the same order.
+Resume	Hervatten
+Save state	State opslaan
+Load state	State laden
+Picture	Beeld
+Filter	Filter
+Frame blending	Frames mengen
+Reset game	Game resetten
+Quit to XMB	Terug naar XMB
+Integer	Geheel
+Fit	Passend
+Stretch	Uitrekken
+Sharp	Scherp
+Smooth	Zacht
+LCD grid	LCD-raster
+Paused	Gepauzeerd
+Press again to reset	Druk nogmaals om te resetten
+On	Aan
+Off	Uit
+Empty	Leeg
+Slot %d	Slot %d
+Nothing saved	Niets opgeslagen
+L1 R1: slot	L1 R1: slot
+choose	kiezen
+back	terug
+This game can't start:	Deze game kan niet starten:
+Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	De details staan in gbaforge_log.txt en gbaforge_crash.txt in de USRDIR van de game.
+Press %s or Start to return to the XMB.	Druk op %s of Start om terug te gaan naar het XMB.
+A backup from %s is there.	Er is een back-up van %s.
+This game's save is missing.	De save van deze game ontbreekt.
+This game's save is empty.	De save van deze game is leeg.
+This game's save looks damaged.	De save van deze game lijkt beschadigd.
+Restore your save?	Je save herstellen?
+Restore the backup	De back-up herstellen
+Keep it as it is	Laten zoals het is
+Left on %s.	Laatst gespeeld: %s.
+Continue where you left off?	Doorgaan waar je gebleven was?
+Continue	Doorgaan
+Start from the beginning	Vanaf het begin starten
+Couldn't continue: starting from the beginning	Kan niet doorgaan: start vanaf het begin
+Couldn't save the state	Kan de state niet opslaan
+Saved to slot %d	Opgeslagen in slot %d
+Couldn't write slot %d	Kan slot %d niet schrijven
+Slot %d is empty	Slot %d is leeg
+Slot %d can't be loaded: %s	Slot %d kan niet worden geladen: %s
+Loaded slot %d	Slot %d geladen

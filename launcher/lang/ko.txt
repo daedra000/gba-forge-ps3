@@ -1,0 +1,46 @@
+# The launcher in Korean: "English<TAB>translation" a line; keep %s, %d... in the same order.
+Resume	계속하기
+Save state	상태 저장
+Load state	상태 불러오기
+Picture	화면
+Filter	필터
+Frame blending	프레임 블렌딩
+Reset game	게임 리셋
+Quit to XMB	XMB로 돌아가기
+Integer	정수배
+Fit	맞춤
+Stretch	늘이기
+Sharp	선명하게
+Smooth	부드럽게
+LCD grid	LCD 격자
+Paused	일시 정지
+Press again to reset	한 번 더 누르면 리셋합니다
+On	켜기
+Off	끄기
+Empty	비어 있음
+Slot %d	슬롯 %d
+Nothing saved	저장된 것 없음
+L1 R1: slot	L1 R1: 슬롯
+choose	선택
+back	뒤로
+This game can't start:	이 게임을 시작할 수 없습니다:
+Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	자세한 내용은 게임의 USRDIR에 있는 gbaforge_log.txt와 gbaforge_crash.txt에 있습니다.
+Press %s or Start to return to the XMB.	%s 또는 Start를 누르면 XMB로 돌아갑니다.
+A backup from %s is there.	%s의 백업이 있습니다.
+This game's save is missing.	이 게임의 저장 데이터가 없습니다.
+This game's save is empty.	이 게임의 저장 데이터가 비어 있습니다.
+This game's save looks damaged.	이 게임의 저장 데이터가 손상된 것 같습니다.
+Restore your save?	저장 데이터를 복원할까요?
+Restore the backup	백업 복원
+Keep it as it is	그대로 두기
+Left on %s.	%s에 멈췄습니다.
+Continue where you left off?	마지막으로 멈춘 곳부터 계속할까요?
+Continue	계속하기
+Start from the beginning	처음부터 시작
+Couldn't continue: starting from the beginning	계속할 수 없습니다: 처음부터 시작합니다
+Couldn't save the state	상태를 저장할 수 없습니다
+Saved to slot %d	슬롯 %d에 저장했습니다
+Couldn't write slot %d	슬롯 %d에 쓸 수 없습니다
+Slot %d is empty	슬롯 %d이(가) 비어 있습니다
+Slot %d can't be loaded: %s	슬롯 %d을(를) 불러올 수 없습니다: %s
+Loaded slot %d	슬롯 %d을(를) 불러왔습니다

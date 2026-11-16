@@ -1,0 +1,271 @@
+# GBA Forge for PS3 in Danish: "English<TAB>translation" a line.
+{0} is {1}x{2}, under half of {3}x{4}: it will look blurry.	{0} er {1}x{2}, under halvdelen af {3}x{4}: det vil se sløret ud.
+{0} isn't an image Windows can read (PNG, JPG, BMP or GIF).	{0} er ikke et billede, Windows kan læse (PNG, JPG, BMP eller GIF).
+The PS3 launcher is missing: {0} isn't there. Keep the launcher folder from the GBA Forge for PS3 zip next to GBAForgeForPS3.exe.	PS3-launcheren mangler: {0} findes ikke. Behold launcher-mappen fra GBA Forge for PS3-zip-filen ved siden af GBAForgeForPS3.exe.
+The PS3 launcher's launcher.json is missing from {0}. Unpack the GBA Forge for PS3 zip again.	PS3-launcherens launcher.json mangler i {0}. Pak GBA Forge for PS3-zip-filen ud igen.
+launcher.json can't be read ({0}).	launcher.json kan ikke læses ({0}).
+The PS3 launcher is interface format {0}; this GBA Forge for PS3 writes format {1}. Use the launcher folder that came with this GBA Forge for PS3.	PS3-launcheren bruger grænsefladeformat {0}; denne GBA Forge for PS3 skriver format {1}. Brug launcher-mappen, der fulgte med denne GBA Forge for PS3.
+The PS3 launcher's EBOOT.BIN doesn't match launcher.json (damaged or swapped). Unpack the GBA Forge for PS3 zip again.	PS3-launcherens EBOOT.BIN passer ikke med launcher.json (beskadiget eller byttet om). Pak GBA Forge for PS3-zip-filen ud igen.
+The launcher's LICENSES folder is incomplete ({0}): every PKG must carry mGBA's licence and the source offer.	Launcherens LICENSES-mappe er ufuldstændig ({0}): hver PKG skal indeholde mGBA's licens og kildekodetilbuddet.
+{0} can't be read ({1}).	{0} kan ikke læses ({1}).
+{0} is {1}, not ATRAC3: the PS3 only plays .at3 (ATRAC3 / ATRAC3plus) as XMB music.	{0} er {1}, ikke ATRAC3: PS3'en afspiller kun .at3 (ATRAC3 / ATRAC3plus) som XMB-musik.
+{0} is {1} Hz: the PS3 plays SND0 at 48000 Hz, so it will sound too fast or slow.	{0} er {1} Hz: PS3'en afspiller SND0 ved 48000 Hz, så det vil lyde for hurtigt eller for langsomt.
+{0} is {1:0.0} MB: XMB music is usually a short loop under 1 MB.	{0} er {1:0.0} MB: XMB-musik er normalt en kort løkke under 1 MB.
+The title is empty.	Titlen er tom.
+The title is longer than {0} bytes.	Titlen er længere end {0} bytes.
+Title ID "{0}" must be 4 capital letters and 5 digits (e.g. GBAF01234).	Titel-ID'et "{0}" skal være 4 store bogstaver og 5 cifre (f.eks. GBAF01234).
+Title ID {0} was already used for "{1}": the two would install over each other.	Titel-ID'et {0} er allerede brugt til "{1}": de to ville blive installeret oven i hinanden.
+Title ID {0} is used by another game in this list.	Titel-ID'et {0} bruges af et andet spil på listen.
+Reading the ROM	Læser ROM'en
+Making the art	Laver grafikken
+Writing PARAM.SFO and gbaforge.ini	Skriver PARAM.SFO og gbaforge.ini
+Building the PKG	Bygger PKG'en
+Encrypting the PKG	Krypterer PKG'en
+Saving	Gemmer
+Done	Færdig
+No FTP server at {0}:21. Is the PS3 on, on this network, with webMAN MOD running?	Ingen FTP-server på {0}:21. Er PS3'en tændt, på dette netværk og med webMAN MOD kørende?
+The PS3 closed the FTP connection ({0}). Try again; if it keeps happening, restart webMAN MOD or the PS3.	PS3'en lukkede FTP-forbindelsen ({0}). Prøv igen; hvis det bliver ved, så genstart webMAN MOD eller PS3'en.
+The PS3's FTP server closed the connection.	PS3'ens FTP-server lukkede forbindelsen.
+The PS3 closed the FTP connection ({0}).	PS3'en lukkede FTP-forbindelsen ({0}).
+The PS3's FTP server refused the {0}: {1}	PS3'ens FTP-server afviste {0}: {1}
+Couldn't make {0} on the PS3: {1}	Kunne ikke oprette {0} på PS3'en: {1}
+The PS3 didn't accept the data connection ({0}).	PS3'en accepterede ikke dataforbindelsen ({0}).
+The PS3 refused to receive {0}: {1}	PS3'en nægtede at modtage {0}: {1}
+Sending {0} to the PS3 was cut off ({1}).	Afsendelsen af {0} til PS3'en blev afbrudt ({1}).
+Connecting	Forbinder
+Updating {0}	Opdaterer {0}
+Uploading the PKG	Overfører PKG'en
+Installing	Installerer
+The PKG is on the PS3 ({0}) but webMAN didn't answer to install it ({1}). Install it from Package Manager > Install Package Files > Standard.	PKG'en er på PS3'en ({0}), men webMAN svarede ikke på at installere den ({1}). Installer den fra Pakkehåndtering > Installer pakkefiler > Standard.
+Installed	Installeret
+webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check the PS3's screen; the PKG is at {1}.	webMAN blev bedt om at installere PKG'en, men {0} dukkede ikke op inden for 90 s. Tjek PS3'ens skærm; PKG'en ligger i {1}.
+{0}: the file isn't there.	{0}: filen findes ikke.
+{0}: {1} bytes is too small for a GBA ROM (bad header).	{0}: {1} bytes er for lidt til en GBA-ROM (forkert header).
+{0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).	{0}: {1:0.#} MB er større end en GBA-kassette (32 MB).
+{0}: too small for a GBA ROM (bad header).	{0}: for lille til en GBA-ROM (forkert header).
+{0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?	{0}: forkert ROM-header (intet ARM-indgangshop, byte 0xB2 er ikke 0x96). Ikke en GBA-ROM?
+Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).	Byte 0xB2 er ikke 0x96 (en usædvanlig header; mGBA kan måske stadig køre den).
+Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	Headerens kontrolsum er {0:X2}, forventet {1:X2} (et dårligt dump eller en homebrew-ROM).
+The size isn't a usual cartridge size (trimmed or padded dump?).	Størrelsen er ikke en almindelig kassettestørrelse (beskåret eller udfyldt dump?).
+Idle	Ledig
+Games	Spil
+Add games…	Tilføj spil…
+Build all	Byg alle
+Send all to PS3	Send alle til PS3
+Drop .gba files anywhere on this window\nor click Add games	Slip .gba-filer hvor som helst i dette vindue\neller klik på Tilføj spil
+Add a game, then pick it to check its name, art and options.	Tilføj et spil, og vælg det derefter for at tjekke navn, grafik og indstillinger.
+Fit	Tilpas
+Integer	Heltal
+Stretch	Stræk
+Sharp	Skarp
+Smooth	Blød
+LCD grid	LCD-gitter
+Frame blending  ·  stops the flicker some games use for water and shadows	Billedblanding  ·  stopper det flimmer, nogle spil bruger til vand og skygger
+Build this game	Byg dette spil
+Send to PS3	Send til PS3
+GBA Forge for PS3. App icon: "Game boy advance" by Marcus Christensen, Flaticon (flaticon.com).	GBA Forge for PS3. App-ikon: "Game boy advance" af Marcus Christensen, Flaticon (flaticon.com).
+App icon: Game boy advance icon by Marcus Christensen, Flaticon	App-ikon: Game boy advance-ikon af Marcus Christensen, Flaticon
+Install guide	Installationsvejledning
+Settings	Indstillinger
+Credits	Medvirkende
+Open PKG folder	Åbn PKG-mappen
+Clear	Ryd
+Your games	Dine spil
+Activity	Aktivitet
+Game	Spil
+Internal title	Intern titel
+Game code	Spilkode
+Size	Størrelse
+Maker	Udgiver
+Header checksum	Header-kontrolsum
+Title on the XMB	Titel i XMB
+Title ID	Titel-ID
+Reset	Nulstil
+Random	Tilfældig
+Art	Grafik
+Drop an image on a picture, or keep GBA Forge for PS3's own. The background is cropped to fill the screen.	Slip et billede på et af billederne, eller behold GBA Forge for PS3's eget. Baggrunden beskæres, så den fylder skærmen.
+Icon  ·  ICON0  320 × 176	Ikon  ·  ICON0  320 × 176
+Background  ·  PIC1  1920 × 1080	Baggrund  ·  PIC1  1920 × 1080
+On the PS3	På PS3'en
+Picture	Billede
+Fit fills the height in the GBA's shape. Integer is sharpest. Stretch fills the screen.	Tilpas fylder højden i GBA'ens format. Heltal er skarpest. Stræk fylder skærmen.
+Filter	Filter
+Buttons	Knapper
+Use these for every game	Brug disse til alle spil
+Choose image…	Vælg billede…
+Use the built-in one	Brug det indbyggede
+{0:0.#} MB	{0:0.#} MB
+{0} KB	{0} KB
+Ready	Klar
+Can't build	Kan ikke bygges
+Building {0:0}%	Bygger {0:0}%
+Built	Bygget
+Sending {0:0}%	Sender {0:0}%
+On PS3	På PS3
+Failed	Mislykkedes
+no code	ingen kode
+{0} is already in the list.	{0} er allerede på listen.
+Added {0}: "{1}" {2}, {3}	Tilføjede {0}: "{1}" {2}, {3}
+GBA game	GBA-spil
+Build all {0}	Byg alle {0}
+Build PKG	Byg PKG
+Send all {0} to PS3	Send alle {0} til PS3
+Add your GBA games	Tilføj dine GBA-spil
+All built	Alle bygget
+Ready to build	Klar til at bygge
+The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.	PS3-launcheren mangler, så intet kan bygges. Pak zip-filen ud igen, og behold launcher-mappen ved siden af exe-filen.
+Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	Slip .gba-filer hvor som helst i dette vindue. Hver fil bliver sin egen PKG med sit eget ikon i XMB.
+The games marked Can't build say what's wrong underneath. The others can be built now.	Spil markeret med Kan ikke bygges viser, hvad der er galt, nedenunder. De andre kan bygges nu.
+Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.	Dine PKG'er ligger i mappen {0}. Kopier dem til et USB-stik eller /dev_hdd0/packages/, og installer dem med Pakkehåndtering.
+Launcher missing	Launcher mangler
+Launcher {0}	Launcher {0}
+(none)	(ingen)
+{0}  ·  version {1}	{0}  ·  version {1}
+OK	OK
+Wrong	Forkert
+{0} of {1} bytes	{0} af {1} bytes
+Same as your last build of this game: it installs as an update	Samme som din sidste build af dette spil: det installeres som en opdatering
+Not used by any other game	Bruges ikke af andre spil
+None: the icon is silent	Ingen: ikonet er lydløst
+Built-in, made from the title	Indbygget, lavet ud fra titlen
+These options are now set for all {0} games.	Disse indstillinger gælder nu for alle {0} spil.
+Nothing to build: fix the games marked Can't build first.	Intet at bygge: ret først de spil, der er markeret med Kan ikke bygges.
+Choose where the PKGs go.	Vælg, hvor PKG'erne skal gemmes.
+Building {0} of {1}  ·  {2}	Bygger {0} af {1}  ·  {2}
+{0}  ({1:0.0} MB)	{0}  ({1:0.0} MB)
+{0} built, {1} failed. The failed ones say why.	{0} bygget, {1} mislykkedes. De mislykkede viser hvorfor.
+Type your PS3's IP address first.	Skriv først PS3'ens IP-adresse.
+Connecting to {0}…	Forbinder til {0}…
+Connected to the PS3 at {0}.	Forbundet til PS3'en på {0}.
+Connected to {0}, but it has no /dev_hdd0/game: is it a PS3 with webMAN MOD?	Forbundet til {0}, men der er ingen /dev_hdd0/game: er det en PS3 med webMAN MOD?
+PS3 at {0}: FTP works	PS3 på {0}: FTP virker
+{0}: FTP answered but no /dev_hdd0/game	{0}: FTP svarede, men ingen /dev_hdd0/game
+Type your PS3's IP address in Settings first.	Skriv først PS3'ens IP-adresse i Indstillinger.
+Sending {0} of {1}  ·  {2}	Sender {0} af {1}  ·  {2}
+{0}: installed on the PS3 ({1})	{0}: installeret på PS3'en ({1})
+{0}: updated on the PS3, saves kept ({1})	{0}: opdateret på PS3'en, gemte data bevaret ({1})
+{0} installed	{0} installeret
+{0} updated (saves kept)	{0} opdateret (gemte data bevaret)
+On your PS3: {0}.	På din PS3: {0}.
+{0} couldn't be sent. Activity says why.	{0} kunne ikke sendes. Aktivitet viser hvorfor.
+Reading {0} file…	Læser {0} fil…
+Reading {0} files…	Læser {0} filer…
+{0} game	{0} spil
+{0} games	{0} spil
+{0} game needs a look	{0} spil skal tjekkes
+{0} games need a look	{0} spil skal tjekkes
+{0} game ready. Each becomes its own PKG in the {1} folder.	{0} spil klar. Det bliver sin egen PKG i mappen {1}.
+{0} games ready. Each becomes its own PKG in the {1} folder.	{0} spil klar. Hvert bliver sin egen PKG i mappen {1}.
+{0} PKG built in {1:0} s.	{0} PKG bygget på {1:0} s.
+{0} PKGs built in {1:0} s.	{0} PKG'er bygget på {1:0} s.
+How to get your PKGs onto the PS3, keep your saves, and play. GBA Forge for PS3's packages install on HEN and on custom firmware.	Sådan får du dine PKG'er over på PS3'en, beholder dine gemte data og spiller. GBA Forge for PS3's pakker kan installeres på HEN og på custom firmware.
+The easiest: Send to PS3	Det nemmeste: Send til PS3
+On the PS3, have webMAN MOD running (on HEN, enable HEN first: webMAN starts with it).	Sørg for, at webMAN MOD kører på PS3'en (på HEN skal du først aktivere HEN: webMAN starter sammen med det).
+In Settings here, type the PS3's IP address. It's on the PS3 under Settings > Network Settings > Settings and Connection Status List. Click Test.	Skriv PS3'ens IP-adresse her i Indstillinger. Du finder den på PS3'en under Indstillinger > Netværksindstillinger > Indstillinger og liste over forbindelsesstatus. Klik på Test.
+Pick a game (or several) and click Send to PS3. A new game is installed for you; one that's already on the PS3 is updated, keeping its saves.	Vælg et spil (eller flere), og klik på Send til PS3. Et nyt spil bliver installeret for dig; et, der allerede er på PS3'en, bliver opdateret, og de gemte data bevares.
+With a USB stick	Med et USB-stik
+Copy the .pkg from the PKG folder to the top of a FAT32 USB stick.	Kopier .pkg-filen fra PKG-mappen til roden af et FAT32-USB-stik.
+Plug it into the PS3's right-most USB port. On HEN, enable HEN first.	Sæt det i PS3'ens USB-port længst til højre. På HEN skal du først aktivere HEN.
+On the XMB: Game > Package Manager > Install Package Files > Standard, then pick the game.	I XMB: Spil > Pakkehåndtering > Installer pakkefiler > Standard, og vælg så spillet.
+When it's done, the game is in the Game column with its own icon.	Når det er færdigt, ligger spillet i Spil-kolonnen med sit eget ikon.
+Over FTP, by hand	Via FTP, manuelt
+Copy the .pkg to /dev_hdd0/packages/ on the PS3 (any FTP program; webMAN MOD's FTP takes any login).	Kopier .pkg-filen til /dev_hdd0/packages/ på PS3'en (et hvilket som helst FTP-program; webMAN MOD's FTP accepterer ethvert login).
+On the XMB: Game > Package Manager > Install Package Files > Standard, then pick it.	I XMB: Spil > Pakkehåndtering > Installer pakkefiler > Standard, og vælg den så.
+Install a PKG	Installer en PKG
+Send to PS3 updates a game that's already installed in place: its title, art, options and the game itself change, and its saves stay.	Send til PS3 opdaterer et spil, der allerede er installeret, på stedet: titel, grafik, indstillinger og selve spillet ændres, og de gemte data bliver.
+By hand, don't install a new PKG over an installed copy (it once froze a console). Instead:	Når du gør det manuelt, må du ikke installere en ny PKG oven på en installeret kopi (det har engang fået en konsol til at fryse). Gør i stedet sådan:
+Copy the game's saves off the PS3 over FTP: /dev_hdd0/game/<title ID>/USRDIR/saves/	Kopier spillets gemte data fra PS3'en via FTP: /dev_hdd0/game/<titel-ID>/USRDIR/saves/
+On the XMB, highlight the game, press triangle, Delete.	Marker spillet i XMB, tryk på trekant, Slet.
+Install the new PKG, then copy the saves folder back.	Installer den nye PKG, og kopier så saves-mappen tilbage.
+A rebuilt game keeps its title ID (it's made from the ROM), so it lands in the same place.	Et genopbygget spil beholder sit titel-ID (det laves ud fra ROM'en), så det havner samme sted.
+Update a game	Opdater et spil
+Everything a game saves is in /dev_hdd0/game/<title ID>/USRDIR/saves/ on the PS3:	Alt, hvad et spil gemmer, ligger i /dev_hdd0/game/<titel-ID>/USRDIR/saves/ på PS3'en:
+rom.sav	rom.sav
+the game's own save (as the cartridge kept it)	spillets egne gemte data (som kassetten gemte dem)
+rom.sav.bak	rom.sav.bak
+the save as it was when you last started the game; offered back if rom.sav is ever lost or damaged	de gemte data, som de var, da du sidst startede spillet; tilbydes igen, hvis rom.sav nogensinde forsvinder eller bliver beskadiget
+slot1.ss … slot9.ss	slot1.ss … slot9.ss
+save states, from the pause menu or R3 + L1	gemte tilstande fra pausemenuen eller R3 + L1
+auto.ss	auto.ss
+where you left off: offered as Continue when you start the game	hvor du slap: tilbydes som Fortsæt, når du starter spillet
+Your saves	Dine gemte data
+A and B (swap them in the game's options)	A og B (byt om på dem i spillets indstillinger)
+L and R	L og R
+Start  Select	Start  Select
+Start and Select	Start og Select
+D-pad, left stick	Retningsknapper, venstre stik
+the D-pad	retningsknapperne
+hold R2	hold R2
+fast-forward	spol frem
+L2, or R3	L2 eller R3
+the pause menu: save and load states, picture, reset, quit	pausemenuen: gem og indlæs tilstande, billede, genstart, afslut
+hold R3 + L1 / R1	hold R3 + L1 / R1
+quick save / quick load	hurtig gem / hurtig indlæsning
+show the frame rate	vis billedhastigheden
+PS button > Quit Game	PS-knap > Afslut spil
+back to the XMB (the game saves first)	tilbage til XMB (spillet gemmer først)
+Playing	Sådan spiller du
+Games run on mGBA's own built-in BIOS: nothing else is needed. If you have a dump of your own GBA's BIOS, copy it as gba_bios.bin (16 KB) into the game's USRDIR over FTP and it's used instead. GBA Forge for PS3 never includes a BIOS.	Spillene kører på mGBA's egen indbyggede BIOS: der skal ikke bruges andet. Har du et dump af BIOS'en fra din egen GBA, så kopier det som gba_bios.bin (16 KB) til spillets USRDIR via FTP, så bruges det i stedet. GBA Forge for PS3 indeholder aldrig en BIOS.
+Your own BIOS (optional)	Din egen BIOS (valgfri)
+Black screen at start	Sort skærm ved start
+Hold L1 while the game starts: the picture is drawn without the graphics chip that time. Hold R1 to try the graphics chip again.	Hold L1, mens spillet starter: billedet tegnes uden grafikchippen den gang. Hold R1 for at prøve grafikchippen igen.
+"This game can't start"	"Dette spil kan ikke starte"
+The screen says why. gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR have the details.	Skærmen viser hvorfor. gbaforge_log.txt og gbaforge_crash.txt i spillets USRDIR indeholder detaljerne.
+Send to PS3 fails	Send til PS3 mislykkes
+Check webMAN MOD is running, the PS3 and this PC are on the same network, and the IP in Settings (Test it). On HEN, HEN must be enabled.	Tjek, at webMAN MOD kører, at PS3'en og denne pc er på samme netværk, og IP-adressen i Indstillinger (test den). På HEN skal HEN være aktiveret.
+Flickering water or shadows	Flimrende vand eller skygger
+Turn Frame blending on for that game (it's on by default).	Slå Billedblanding til for det spil (det er slået til som standard).
+If something's wrong	Hvis noget går galt
+Send to the PS3 right after building	Send til PS3'en lige efter bygning
+Remove the uploaded PKG from the PS3 after it's installed	Fjern den overførte PKG fra PS3'en, når den er installeret
+Frame blending	Billedblanding
+Kept between runs, next to the app (settings.json).	Gemmes mellem kørsler, ved siden af appen (settings.json).
+Automatic ({0})	Automatisk ({0})
+The window changes at once. On the PS3, games follow the console's own language (Settings > System Settings > Language).	Vinduet skifter med det samme. På PS3'en følger spillene konsollens eget sprog (Indstillinger > Systemindstillinger > Sprog).
+Language	Sprog
+Browse…	Gennemse…
+Where the PKGs go	Hvor PKG'erne gemmes
+Open	Åbn
+Next to the app	Ved siden af appen
+One .pkg per game, named after its title and title ID.	Én .pkg pr. spil, opkaldt efter dets titel og titel-ID.
+PKG folder	PKG-mappe
+IP address, e.g. 192.168.1.20	IP-adresse, f.eks. 192.168.1.20
+Test	Test
+Send to PS3 needs webMAN MOD on the console (HEN or CFW). The IP is on the PS3 under Settings > Network Settings > Settings and Connection Status List.	Send til PS3 kræver webMAN MOD på konsollen (HEN eller CFW). IP-adressen findes på PS3'en under Indstillinger > Netværksindstillinger > Indstillinger og liste over forbindelsesstatus.
+Your PS3	Din PS3
+Changing a game's options also makes them the starting point for the next game you add.	Når du ændrer et spils indstillinger, bliver de også udgangspunktet for det næste spil, du tilføjer.
+New games start with	Nye spil starter med
+Reset settings	Nulstil indstillinger
+Settings are back to how they started (your games and built PKGs are untouched).	Indstillingerne er tilbage, som de var fra start (dine spil og byggede PKG'er er urørte).
+The PKG folder, the PS3's IP and the starting options go back to their first-run values.	PKG-mappen, PS3'ens IP-adresse og startindstillingerne går tilbage til deres værdier fra første kørsel.
+Start over	Start forfra
+GBA Forge for PS3 {0}, with the PS3 launcher {1}. Free software: no games, BIOS files or box art are included.	GBA Forge for PS3 {0} med PS3-launcheren {1}. Fri software: ingen spil, BIOS-filer eller coverbilleder medfølger.
+GBA Forge for PS3	GBA Forge for PS3
+by daedra000 · ps3.world · GPL-3.0-or-later (the Windows app), GPL-2.0-or-later (the PS3 launcher)	af daedra000 · ps3.world · GPL-3.0-or-later (Windows-appen), GPL-2.0-or-later (PS3-launcheren)
+Made by	Lavet af
+mGBA 0.10.5	mGBA 0.10.5
+the Game Boy Advance emulator inside every game, by Jeffrey Pfau (endrift) and contributors · MPL-2.0 · mgba.io	Game Boy Advance-emulatoren i hvert spil, af Jeffrey Pfau (endrift) og bidragydere · MPL-2.0 · mgba.io
+blip_buf	blip_buf
+sound resampling (in mGBA), by Shay Green · LGPL-2.1	lyd-resampling (i mGBA), af Shay Green · LGPL-2.1
+inih	inih
+reading gbaforge.ini (in mGBA), by Ben Hoyt · BSD	læser gbaforge.ini (i mGBA), af Ben Hoyt · BSD
+PSL1GHT	PSL1GHT
+the open PS3 SDK the launcher is built with; its pkg.py and sfo.py are the basis of this app's PKG and PARAM.SFO writers · PSL1GHT Development Team · MIT	det åbne PS3-SDK, som launcheren er bygget med; dets pkg.py og sfo.py er grundlaget for denne apps PKG- og PARAM.SFO-skrivere · PSL1GHT Development Team · MIT
+package_finalize	package_finalize
+from ps3publictools, ported to make the PKGs installable · geohot · GPL-3.0	fra ps3publictools, porteret for at gøre PKG'erne installerbare · geohot · GPL-3.0
+ps3gba	ps3gba
+lessons on running mGBA on the PS3 (no code copied), by Khoxle · MPL-2.0 · github.com/Khoxle21/ps3gba	erfaringer med at køre mGBA på PS3 (ingen kode kopieret), af Khoxle · MPL-2.0 · github.com/Khoxle21/ps3gba
+App icon	App-ikon
+"Game boy advance" by Marcus Christensen, Flaticon (flaticon.com), recoloured	"Game boy advance" af Marcus Christensen, Flaticon (flaticon.com), omfarvet
+.NET	.NET
+the runtime inside the app · Microsoft · MIT	runtime-miljøet i appen · Microsoft · MIT
+Built with	Bygget med
+Every PKG carries the launcher's licences and a written offer of its source code (USRDIR/LICENSES). The same files are in the LICENSES folder next to this app.	Hver PKG indeholder launcherens licenser og et skriftligt tilbud om dens kildekode (USRDIR/LICENSES). De samme filer ligger i LICENSES-mappen ved siden af denne app.
+Open the licences	Åbn licenserne
+Source code offer	Tilbud om kildekode
+SOURCE-OFFER.txt isn't next to the app: unpack the zip again.	SOURCE-OFFER.txt ligger ikke ved siden af appen: pak zip-filen ud igen.
+Licences and source	Licenser og kildekode
+(missing)	(mangler)
+The launcher's fonts folder is missing ({0}): the PS3 menus need it. Unpack the GBA Forge for PS3 zip again.	Launcherens skrifttypemappe mangler ({0}): PS3-menuerne har brug for den. Pak zip-filen med GBA Forge for PS3 ud igen.
+draws the launcher's text on the PS3, by Sean Barrett · public domain / MIT	tegner launcherens tekst på PS3'en, af Sean Barrett · public domain / MIT
+the launcher's font (Japanese, Korean and Chinese use the PS3's own) · DejaVu fonts team · Bitstream Vera licence	launcherens skrifttype (japansk, koreansk og kinesisk bruger PS3'ens egne) · DejaVu-holdet · Bitstream Vera-licens

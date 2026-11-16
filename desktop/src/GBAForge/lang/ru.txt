@@ -1,0 +1,272 @@
+# GBA Forge for PS3 in Russian: "English<TAB>translation" a line.
+# Keep {0}, {1:0.#}... as they are. Corrections welcome.
+{0} is {1}x{2}, under half of {3}x{4}: it will look blurry.	{0}: {1}x{2}, меньше половины от {3}x{4}, будет выглядеть размыто.
+{0} isn't an image Windows can read (PNG, JPG, BMP or GIF).	{0} — не изображение, которое может прочитать Windows (PNG, JPG, BMP или GIF).
+The PS3 launcher is missing: {0} isn't there. Keep the launcher folder from the GBA Forge for PS3 zip next to GBAForgeForPS3.exe.	Нет лаунчера для PS3: {0} не найден. Держите папку launcher из архива GBA Forge for PS3 рядом с GBAForgeForPS3.exe.
+The PS3 launcher's launcher.json is missing from {0}. Unpack the GBA Forge for PS3 zip again.	В {0} нет файла launcher.json лаунчера PS3. Распакуйте архив GBA Forge for PS3 заново.
+launcher.json can't be read ({0}).	Не удаётся прочитать launcher.json ({0}).
+The PS3 launcher is interface format {0}; this GBA Forge for PS3 writes format {1}. Use the launcher folder that came with this GBA Forge for PS3.	У лаунчера PS3 формат интерфейса {0}, а эта версия GBA Forge for PS3 записывает формат {1}. Используйте папку launcher, которая шла с этой версией GBA Forge for PS3.
+The PS3 launcher's EBOOT.BIN doesn't match launcher.json (damaged or swapped). Unpack the GBA Forge for PS3 zip again.	EBOOT.BIN лаунчера PS3 не соответствует launcher.json (повреждён или подменён). Распакуйте архив GBA Forge for PS3 заново.
+The launcher's LICENSES folder is incomplete ({0}): every PKG must carry mGBA's licence and the source offer.	Папка LICENSES лаунчера неполная ({0}): каждый PKG должен содержать лицензию mGBA и предложение исходного кода.
+{0} can't be read ({1}).	Не удаётся прочитать {0} ({1}).
+{0} is {1}, not ATRAC3: the PS3 only plays .at3 (ATRAC3 / ATRAC3plus) as XMB music.	{0} — это {1}, а не ATRAC3: PS3 воспроизводит как музыку XMB только .at3 (ATRAC3 / ATRAC3plus).
+{0} is {1} Hz: the PS3 plays SND0 at 48000 Hz, so it will sound too fast or slow.	{0}: {1} Гц, а PS3 воспроизводит SND0 на 48000 Гц, поэтому звук будет слишком быстрым или медленным.
+{0} is {1:0.0} MB: XMB music is usually a short loop under 1 MB.	{0}: {1:0.0} МБ, а музыка XMB обычно — короткий цикл меньше 1 МБ.
+The title is empty.	Название пустое.
+The title is longer than {0} bytes.	Название длиннее {0} байт.
+Title ID "{0}" must be 4 capital letters and 5 digits (e.g. GBAF01234).	Title ID «{0}» должен состоять из 4 заглавных латинских букв и 5 цифр (например, GBAF01234).
+Title ID {0} was already used for "{1}": the two would install over each other.	Title ID {0} уже использовался для «{1}»: игры установятся одна поверх другой.
+Title ID {0} is used by another game in this list.	Title ID {0} уже занят другой игрой в этом списке.
+Reading the ROM	Чтение ROM
+Making the art	Создание оформления
+Writing PARAM.SFO and gbaforge.ini	Запись PARAM.SFO и gbaforge.ini
+Building the PKG	Сборка PKG
+Encrypting the PKG	Шифрование PKG
+Saving	Сохранение
+Done	Готово
+No FTP server at {0}:21. Is the PS3 on, on this network, with webMAN MOD running?	По адресу {0}:21 нет FTP-сервера. PS3 включена, подключена к этой сети и webMAN MOD запущен?
+The PS3 closed the FTP connection ({0}). Try again; if it keeps happening, restart webMAN MOD or the PS3.	PS3 закрыла FTP-соединение ({0}). Попробуйте снова; если это повторяется, перезапустите webMAN MOD или PS3.
+The PS3's FTP server closed the connection.	FTP-сервер PS3 закрыл соединение.
+The PS3 closed the FTP connection ({0}).	PS3 закрыла FTP-соединение ({0}).
+The PS3's FTP server refused the {0}: {1}	FTP-сервер PS3 отклонил запрос ({0}): {1}
+Couldn't make {0} on the PS3: {1}	Не удалось создать {0} на PS3: {1}
+The PS3 didn't accept the data connection ({0}).	PS3 не приняла соединение для передачи данных ({0}).
+The PS3 refused to receive {0}: {1}	PS3 отказалась принять {0}: {1}
+Sending {0} to the PS3 was cut off ({1}).	Отправка {0} на PS3 прервалась ({1}).
+Connecting	Подключение
+Updating {0}	Обновление {0}
+Uploading the PKG	Загрузка PKG на PS3
+Installing	Установка
+The PKG is on the PS3 ({0}) but webMAN didn't answer to install it ({1}). Install it from Package Manager > Install Package Files > Standard.	PKG уже на PS3 ({0}), но webMAN не ответил на запрос установки ({1}). Установите его через «Диспетчер пакетов > Установить файл пакета > Стандартный».
+Installed	Установлено
+webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check the PS3's screen; the PKG is at {1}.	webMAN получил запрос на установку PKG, но за 90 с так и не появилось: {0}. Посмотрите на экран PS3; PKG лежит в {1}.
+{0}: the file isn't there.	{0}: файл не найден.
+{0}: {1} bytes is too small for a GBA ROM (bad header).	{0}: {1} байт — слишком мало для ROM GBA (неверный заголовок).
+{0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).	{0}: {1:0.#} МБ — больше картриджа GBA (32 МБ).
+{0}: too small for a GBA ROM (bad header).	{0}: слишком мал для ROM GBA (неверный заголовок).
+{0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?	{0}: неверный заголовок ROM (нет перехода ARM в точке входа, байт 0xB2 не равен 0x96). Это не ROM GBA?
+Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).	Байт 0xB2 не равен 0x96 (необычный заголовок; mGBA, возможно, всё равно его запустит).
+Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	Контрольная сумма заголовка {0:X2}, ожидалась {1:X2} (плохой дамп или homebrew-ROM).
+The size isn't a usual cartridge size (trimmed or padded dump?).	Размер не совпадает с обычным размером картриджа (обрезанный или дополненный дамп?).
+Idle	Ожидание
+Games	Игры
+Add games…	Добавить игры…
+Build all	Собрать все
+Send all to PS3	Отправить все на PS3
+Drop .gba files anywhere on this window\nor click Add games	Перетащите файлы .gba в любое место этого окна\nили нажмите «Добавить игры»
+Add a game, then pick it to check its name, art and options.	Добавьте игру и выберите её, чтобы проверить название, оформление и параметры.
+Fit	Вписать
+Integer	Кратно
+Stretch	Растянуть
+Sharp	Чёткий
+Smooth	Сглаженный
+LCD grid	Сетка LCD
+Frame blending  ·  stops the flicker some games use for water and shadows	Смешивание кадров  ·  убирает мерцание, которым некоторые игры рисуют воду и тени
+Build this game	Собрать эту игру
+Send to PS3	Отправить на PS3
+GBA Forge for PS3. App icon: "Game boy advance" by Marcus Christensen, Flaticon (flaticon.com).	GBA Forge for PS3. Значок приложения: «Game boy advance», автор Marcus Christensen, Flaticon (flaticon.com).
+App icon: Game boy advance icon by Marcus Christensen, Flaticon	Значок приложения: Game boy advance, автор Marcus Christensen, Flaticon
+Install guide	Как установить
+Settings	Настройки
+Credits	Авторы
+Open PKG folder	Открыть папку PKG
+Clear	Очистить
+Your games	Ваши игры
+Activity	Журнал
+Game	Игра
+Internal title	Внутреннее название
+Game code	Код игры
+Size	Размер
+Maker	Издатель
+Header checksum	Контрольная сумма заголовка
+Title on the XMB	Название в XMB
+Title ID	Title ID
+Reset	Сбросить
+Random	Случайный
+Art	Оформление
+Drop an image on a picture, or keep GBA Forge for PS3's own. The background is cropped to fill the screen.	Перетащите изображение на картинку или оставьте стандартное от GBA Forge for PS3. Фон обрезается, чтобы заполнить экран.
+Icon  ·  ICON0  320 × 176	Значок  ·  ICON0  320 × 176
+Background  ·  PIC1  1920 × 1080	Фон  ·  PIC1  1920 × 1080
+On the PS3	На PS3
+Picture	Изображение
+Fit fills the height in the GBA's shape. Integer is sharpest. Stretch fills the screen.	«Вписать» заполняет высоту с пропорциями GBA. «Кратно» — самое чёткое. «Растянуть» заполняет весь экран.
+Filter	Фильтр
+Buttons	Кнопки
+Use these for every game	Применить ко всем играм
+Choose image…	Выбрать изображение…
+Use the built-in one	Использовать встроенное
+{0:0.#} MB	{0:0.#} МБ
+{0} KB	{0} КБ
+Ready	Готова
+Can't build	Нельзя собрать
+Building {0:0}%	Сборка {0:0}%
+Built	Собрана
+Sending {0:0}%	Отправка {0:0}%
+On PS3	На PS3
+Failed	Ошибка
+no code	нет кода
+{0} is already in the list.	{0} уже в списке.
+Added {0}: "{1}" {2}, {3}	Добавлено {0}: «{1}» {2}, {3}
+GBA game	Игра GBA
+Build all {0}	Собрать все ({0})
+Build PKG	Собрать PKG
+Send all {0} to PS3	Отправить все ({0}) на PS3
+Add your GBA games	Добавьте свои игры GBA
+All built	Всё собрано
+Ready to build	Готово к сборке
+The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.	Нет лаунчера PS3, поэтому собрать ничего нельзя. Распакуйте архив заново, оставив папку launcher рядом с exe.
+Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	Перетащите файлы .gba в любое место этого окна. Каждый станет отдельным PKG со своим значком в XMB.
+The games marked Can't build say what's wrong underneath. The others can be built now.	Под играми с пометкой «Нельзя собрать» указано, что не так. Остальные можно собрать уже сейчас.
+Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.	Ваши PKG лежат в папке {0}. Скопируйте их на USB-флешку или в /dev_hdd0/packages/ и установите через «Диспетчер пакетов».
+Launcher missing	Нет лаунчера
+Launcher {0}	Лаунчер {0}
+(none)	(нет)
+{0}  ·  version {1}	{0}  ·  версия {1}
+OK	Верна
+Wrong	Неверна
+{0} of {1} bytes	{0} из {1} байт
+Same as your last build of this game: it installs as an update	Как в прошлой сборке этой игры: установится как обновление
+Not used by any other game	Не используется другими играми
+None: the icon is silent	Нет: значок без звука
+Built-in, made from the title	Встроенное, создано из названия
+These options are now set for all {0} games.	Эти параметры теперь заданы для всех игр ({0}).
+Nothing to build: fix the games marked Can't build first.	Нечего собирать: сначала исправьте игры с пометкой «Нельзя собрать».
+Choose where the PKGs go.	Выберите, куда сохранять PKG.
+Building {0} of {1}  ·  {2}	Сборка {0} из {1}  ·  {2}
+{0}  ({1:0.0} MB)	{0}  ({1:0.0} МБ)
+{0} built, {1} failed. The failed ones say why.	Собрано: {0}, с ошибкой: {1}. У каждой ошибки указана причина.
+Type your PS3's IP address first.	Сначала введите IP-адрес PS3.
+Connecting to {0}…	Подключение к {0}…
+Connected to the PS3 at {0}.	Подключено к PS3 по адресу {0}.
+Connected to {0}, but it has no /dev_hdd0/game: is it a PS3 with webMAN MOD?	Подключено к {0}, но там нет /dev_hdd0/game: это точно PS3 с webMAN MOD?
+PS3 at {0}: FTP works	PS3 по адресу {0}: FTP работает
+{0}: FTP answered but no /dev_hdd0/game	{0}: FTP ответил, но нет /dev_hdd0/game
+Type your PS3's IP address in Settings first.	Сначала введите IP-адрес PS3 в настройках.
+Sending {0} of {1}  ·  {2}	Отправка {0} из {1}  ·  {2}
+{0}: installed on the PS3 ({1})	{0}: установлено на PS3 ({1})
+{0}: updated on the PS3, saves kept ({1})	{0}: обновлено на PS3, сохранения на месте ({1})
+{0} installed	{0}: установлено
+{0} updated (saves kept)	{0}: обновлено (сохранения на месте)
+On your PS3: {0}.	На вашей PS3: {0}.
+{0} couldn't be sent. Activity says why.	Не удалось отправить: {0}. Причина — в «Журнале».
+Reading {0} file…	Чтение файла: {0}…
+Reading {0} files…	Чтение файлов: {0}…
+{0} game	{0} игра
+{0} games	Игр: {0}
+{0} game needs a look	{0} игра требует внимания
+{0} games need a look	Требуют внимания: {0}
+{0} game ready. Each becomes its own PKG in the {1} folder.	{0} игра готова. Она станет отдельным PKG в папке {1}.
+{0} games ready. Each becomes its own PKG in the {1} folder.	Готово игр: {0}. Каждая станет отдельным PKG в папке {1}.
+{0} PKG built in {1:0} s.	{0} PKG собран за {1:0} с.
+{0} PKGs built in {1:0} s.	Собрано PKG: {0} за {1:0} с.
+How to get your PKGs onto the PS3, keep your saves, and play. GBA Forge for PS3's packages install on HEN and on custom firmware.	Как перенести PKG на PS3, не потерять сохранения и играть. Пакеты GBA Forge for PS3 устанавливаются на HEN и на кастомной прошивке.
+The easiest: Send to PS3	Проще всего: «Отправить на PS3»
+On the PS3, have webMAN MOD running (on HEN, enable HEN first: webMAN starts with it).	На PS3 должен работать webMAN MOD (на HEN сначала включите HEN: webMAN запускается вместе с ним).
+In Settings here, type the PS3's IP address. It's on the PS3 under Settings > Network Settings > Settings and Connection Status List. Click Test.	Введите IP-адрес PS3 в настройках этого приложения. Он есть на PS3 в «Настройки > Настройки сети > Список настроек и состояний соединения». Нажмите «Проверить».
+Pick a game (or several) and click Send to PS3. A new game is installed for you; one that's already on the PS3 is updated, keeping its saves.	Выберите игру (или несколько) и нажмите «Отправить на PS3». Новая игра установится сама, а та, что уже есть на PS3, обновится, и сохранения останутся.
+With a USB stick	Через USB-флешку
+Copy the .pkg from the PKG folder to the top of a FAT32 USB stick.	Скопируйте .pkg из папки PKG в корень USB-флешки с FAT32.
+Plug it into the PS3's right-most USB port. On HEN, enable HEN first.	Вставьте её в крайний правый порт USB на PS3. На HEN сначала включите HEN.
+On the XMB: Game > Package Manager > Install Package Files > Standard, then pick the game.	В XMB: «Игра > Диспетчер пакетов > Установить файл пакета > Стандартный», затем выберите игру.
+When it's done, the game is in the Game column with its own icon.	Когда установка завершится, игра появится в столбце «Игра» со своим значком.
+Over FTP, by hand	Через FTP вручную
+Copy the .pkg to /dev_hdd0/packages/ on the PS3 (any FTP program; webMAN MOD's FTP takes any login).	Скопируйте .pkg в /dev_hdd0/packages/ на PS3 (подойдёт любой FTP-клиент; FTP webMAN MOD принимает любой логин).
+On the XMB: Game > Package Manager > Install Package Files > Standard, then pick it.	В XMB: «Игра > Диспетчер пакетов > Установить файл пакета > Стандартный», затем выберите его.
+Install a PKG	Установка PKG
+Send to PS3 updates a game that's already installed in place: its title, art, options and the game itself change, and its saves stay.	«Отправить на PS3» обновляет уже установленную игру на месте: меняются название, оформление, параметры и сама игра, а сохранения остаются.
+By hand, don't install a new PKG over an installed copy (it once froze a console). Instead:	Вручную не устанавливайте новый PKG поверх установленной копии (однажды это повесило консоль). Вместо этого:
+Copy the game's saves off the PS3 over FTP: /dev_hdd0/game/<title ID>/USRDIR/saves/	Скопируйте сохранения игры с PS3 по FTP: /dev_hdd0/game/<title ID>/USRDIR/saves/
+On the XMB, highlight the game, press triangle, Delete.	В XMB выберите игру, нажмите «Треугольник» и выберите «Удалить».
+Install the new PKG, then copy the saves folder back.	Установите новый PKG, затем скопируйте папку saves обратно.
+A rebuilt game keeps its title ID (it's made from the ROM), so it lands in the same place.	Пересобранная игра сохраняет свой Title ID (он берётся из ROM), поэтому устанавливается туда же.
+Update a game	Обновление игры
+Everything a game saves is in /dev_hdd0/game/<title ID>/USRDIR/saves/ on the PS3:	Всё, что сохраняет игра, лежит на PS3 в /dev_hdd0/game/<title ID>/USRDIR/saves/:
+rom.sav	rom.sav
+the game's own save (as the cartridge kept it)	собственное сохранение игры (как его хранил картридж)
+rom.sav.bak	rom.sav.bak
+the save as it was when you last started the game; offered back if rom.sav is ever lost or damaged	сохранение на момент последнего запуска игры; предлагается для восстановления, если rom.sav пропадёт или повредится
+slot1.ss … slot9.ss	slot1.ss … slot9.ss
+save states, from the pause menu or R3 + L1	сохранения состояния из меню паузы или по R3 + L1
+auto.ss	auto.ss
+where you left off: offered as Continue when you start the game	место, где вы остановились: предлагается как «Продолжить» при запуске игры
+Your saves	Ваши сохранения
+A and B (swap them in the game's options)	A и B (можно поменять местами в параметрах игры)
+L and R	L и R
+Start  Select	Start  Select
+Start and Select	Start и Select
+D-pad, left stick	Крестовина, левый стик
+the D-pad	крестовина
+hold R2	удерживать R2
+fast-forward	ускорение
+L2, or R3	L2 или R3
+the pause menu: save and load states, picture, reset, quit	меню паузы: сохранение и загрузка состояний, изображение, сброс, выход
+hold R3 + L1 / R1	удерживать R3 + L1 / R1
+quick save / quick load	быстрое сохранение / быстрая загрузка
+show the frame rate	показать частоту кадров
+PS button > Quit Game	Кнопка PS > Выйти из игры
+back to the XMB (the game saves first)	возврат в XMB (игра сначала сохраняется)
+Playing	В игре
+Games run on mGBA's own built-in BIOS: nothing else is needed. If you have a dump of your own GBA's BIOS, copy it as gba_bios.bin (16 KB) into the game's USRDIR over FTP and it's used instead. GBA Forge for PS3 never includes a BIOS.	Игры работают на встроенном BIOS mGBA: больше ничего не нужно. Если у вас есть дамп BIOS вашей собственной GBA, скопируйте его как gba_bios.bin (16 КБ) в USRDIR игры по FTP, и будет использоваться он. GBA Forge for PS3 никогда не содержит BIOS.
+Your own BIOS (optional)	Свой BIOS (необязательно)
+Black screen at start	Чёрный экран при запуске
+Hold L1 while the game starts: the picture is drawn without the graphics chip that time. Hold R1 to try the graphics chip again.	Удерживайте L1 при запуске игры: в этот раз изображение будет выводиться без графического чипа. Удерживайте R1, чтобы снова попробовать графический чип.
+"This game can't start"	«Эта игра не может запуститься»
+The screen says why. gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR have the details.	Причина указана на экране. Подробности — в gbaforge_log.txt и gbaforge_crash.txt в папке USRDIR игры.
+Send to PS3 fails	Не работает «Отправить на PS3»
+Check webMAN MOD is running, the PS3 and this PC are on the same network, and the IP in Settings (Test it). On HEN, HEN must be enabled.	Проверьте, что webMAN MOD запущен, PS3 и этот ПК в одной сети, а IP в настройках верный (нажмите «Проверить»). На HEN должен быть включён HEN.
+Flickering water or shadows	Мерцают вода или тени
+Turn Frame blending on for that game (it's on by default).	Включите для этой игры «Смешивание кадров» (по умолчанию включено).
+If something's wrong	Если что-то не так
+Send to the PS3 right after building	Отправлять на PS3 сразу после сборки
+Remove the uploaded PKG from the PS3 after it's installed	Удалять загруженный PKG с PS3 после установки
+Frame blending	Смешивание кадров
+Kept between runs, next to the app (settings.json).	Сохраняются между запусками, рядом с приложением (settings.json).
+Automatic ({0})	Автоматически ({0})
+The window changes at once. On the PS3, games follow the console's own language (Settings > System Settings > Language).	Окно меняется сразу. На PS3 игры используют язык консоли («Настройки > Системные настройки > Язык»).
+Language	Язык
+Browse…	Обзор…
+Where the PKGs go	Куда сохранять PKG
+Open	Открыть
+Next to the app	Рядом с приложением
+One .pkg per game, named after its title and title ID.	Один .pkg на игру, в имени — название игры и её Title ID.
+PKG folder	Папка PKG
+IP address, e.g. 192.168.1.20	IP-адрес, например 192.168.1.20
+Test	Проверить
+Send to PS3 needs webMAN MOD on the console (HEN or CFW). The IP is on the PS3 under Settings > Network Settings > Settings and Connection Status List.	Для «Отправить на PS3» на консоли нужен webMAN MOD (HEN или CFW). IP-адрес есть на PS3 в «Настройки > Настройки сети > Список настроек и состояний соединения».
+Your PS3	Ваша PS3
+Changing a game's options also makes them the starting point for the next game you add.	Изменённые параметры игры также становятся исходными для следующей добавленной игры.
+New games start with	Для новых игр
+Reset settings	Сбросить настройки
+Settings are back to how they started (your games and built PKGs are untouched).	Настройки сброшены к исходным (ваши игры и собранные PKG не затронуты).
+The PKG folder, the PS3's IP and the starting options go back to their first-run values.	Папка PKG, IP-адрес PS3 и исходные параметры вернутся к значениям первого запуска.
+Start over	Начать заново
+GBA Forge for PS3 {0}, with the PS3 launcher {1}. Free software: no games, BIOS files or box art are included.	GBA Forge for PS3 {0} с лаунчером PS3 {1}. Свободное ПО: игры, файлы BIOS и обложки не входят в комплект.
+GBA Forge for PS3	GBA Forge for PS3
+by daedra000 · ps3.world · GPL-3.0-or-later (the Windows app), GPL-2.0-or-later (the PS3 launcher)	автор daedra000 · ps3.world · GPL-3.0-or-later (приложение для Windows), GPL-2.0-or-later (лаунчер PS3)
+Made by	Автор
+mGBA 0.10.5	mGBA 0.10.5
+the Game Boy Advance emulator inside every game, by Jeffrey Pfau (endrift) and contributors · MPL-2.0 · mgba.io	эмулятор Game Boy Advance внутри каждой игры, авторы Jeffrey Pfau (endrift) и участники проекта · MPL-2.0 · mgba.io
+blip_buf	blip_buf
+sound resampling (in mGBA), by Shay Green · LGPL-2.1	передискретизация звука (в mGBA), автор Shay Green · LGPL-2.1
+inih	inih
+reading gbaforge.ini (in mGBA), by Ben Hoyt · BSD	чтение gbaforge.ini (в mGBA), автор Ben Hoyt · BSD
+PSL1GHT	PSL1GHT
+the open PS3 SDK the launcher is built with; its pkg.py and sfo.py are the basis of this app's PKG and PARAM.SFO writers · PSL1GHT Development Team · MIT	открытый SDK для PS3, на котором собран лаунчер; его pkg.py и sfo.py легли в основу записи PKG и PARAM.SFO в этом приложении · PSL1GHT Development Team · MIT
+package_finalize	package_finalize
+from ps3publictools, ported to make the PKGs installable · geohot · GPL-3.0	из ps3publictools, портирован, чтобы PKG можно было установить · geohot · GPL-3.0
+ps3gba	ps3gba
+lessons on running mGBA on the PS3 (no code copied), by Khoxle · MPL-2.0 · github.com/Khoxle21/ps3gba	опыт запуска mGBA на PS3 (код не копировался), автор Khoxle · MPL-2.0 · github.com/Khoxle21/ps3gba
+App icon	Значок приложения
+"Game boy advance" by Marcus Christensen, Flaticon (flaticon.com), recoloured	«Game boy advance», автор Marcus Christensen, Flaticon (flaticon.com), перекрашен
+.NET	.NET
+the runtime inside the app · Microsoft · MIT	среда выполнения внутри приложения · Microsoft · MIT
+Built with	Создано с помощью
+Every PKG carries the launcher's licences and a written offer of its source code (USRDIR/LICENSES). The same files are in the LICENSES folder next to this app.	Каждый PKG содержит лицензии лаунчера и письменное предложение предоставить исходный код (USRDIR/LICENSES). Те же файлы лежат в папке LICENSES рядом с этим приложением.
+Open the licences	Открыть лицензии
+Source code offer	Предложение исходного кода
+SOURCE-OFFER.txt isn't next to the app: unpack the zip again.	Рядом с приложением нет SOURCE-OFFER.txt: распакуйте архив заново.
+Licences and source	Лицензии и исходный код
+(missing)	(отсутствует)
+The launcher's fonts folder is missing ({0}): the PS3 menus need it. Unpack the GBA Forge for PS3 zip again.	Не найдена папка шрифтов загрузчика ({0}): она нужна для меню на PS3. Распакуйте архив GBA Forge for PS3 заново.
+draws the launcher's text on the PS3, by Sean Barrett · public domain / MIT	отрисовывает текст загрузчика на PS3, автор Sean Barrett · общественное достояние / MIT
+the launcher's font (Japanese, Korean and Chinese use the PS3's own) · DejaVu fonts team · Bitstream Vera licence	шрифт загрузчика (для японского, корейского и китайского используются шрифты самой PS3) · команда DejaVu · лицензия Bitstream Vera

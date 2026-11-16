@@ -1,0 +1,47 @@
+# GBA Forge for PS3's launcher in Spanish: "English<TAB>translation" a line.
+# Keep every %s, %d... in the same order. Corrections welcome.
+Resume	Reanudar
+Save state	Guardar estado
+Load state	Cargar estado
+Picture	Imagen
+Filter	Filtro
+Frame blending	Mezcla de fotogramas
+Reset game	Reiniciar juego
+Quit to XMB	Salir al XMB
+Integer	Entero
+Fit	Ajustar
+Stretch	Estirar
+Sharp	Nítido
+Smooth	Suave
+LCD grid	Cuadrícula LCD
+Paused	En pausa
+Press again to reset	Pulsa de nuevo: reiniciar
+On	Sí
+Off	No
+Empty	Vacía
+Slot %d	Ranura %d
+Nothing saved	Nada guardado
+L1 R1: slot	L1 R1: ranura
+choose	elegir
+back	atrás
+This game can't start:	Este juego no puede iniciarse:
+Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	Los detalles están en gbaforge_log.txt y gbaforge_crash.txt, en la carpeta USRDIR del juego.
+Press %s or Start to return to the XMB.	Pulsa %s o Start para volver al XMB.
+A backup from %s is there.	Hay una copia de seguridad del %s.
+This game's save is missing.	Falta la partida guardada de este juego.
+This game's save is empty.	La partida guardada de este juego está vacía.
+This game's save looks damaged.	La partida guardada de este juego parece dañada.
+Restore your save?	¿Restaurar tu partida?
+Restore the backup	Restaurar la copia
+Keep it as it is	Dejarla como está
+Left on %s.	Lo dejaste el %s.
+Continue where you left off?	¿Continuar donde lo dejaste?
+Continue	Continuar
+Start from the beginning	Empezar de cero
+Couldn't continue: starting from the beginning	No se pudo continuar: empezando de cero
+Couldn't save the state	No se pudo guardar el estado
+Saved to slot %d	Guardado en la ranura %d
+Couldn't write slot %d	No se pudo escribir la ranura %d
+Slot %d is empty	La ranura %d está vacía
+Slot %d can't be loaded: %s	No se puede cargar la ranura %d: %s
+Loaded slot %d	Ranura %d cargada

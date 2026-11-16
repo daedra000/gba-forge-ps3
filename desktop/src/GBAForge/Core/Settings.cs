@@ -12,6 +12,7 @@ public sealed class Settings
     public string Filter { get; set; } = "nearest";
     public bool FrameBlend { get; set; } = true;
     public string Layout { get; set; } = "ps";
+    public string Language { get; set; } = "auto";		// "auto": Windows' own
     public bool AutoSend { get; set; }
     public bool RemoveUploadedPkg { get; set; } = true;
     public int WindowX { get; set; } = int.MinValue;

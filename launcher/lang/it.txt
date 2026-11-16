@@ -1,0 +1,46 @@
+# The launcher in Italian: "English<TAB>translation" a line; keep %s, %d... in the same order.
+Resume	Riprendi
+Save state	Salva stato
+Load state	Carica stato
+Picture	Immagine
+Filter	Filtro
+Frame blending	Fusione fotogrammi
+Reset game	Riavvia gioco
+Quit to XMB	Torna al XMB
+Integer	Intero
+Fit	Adatta
+Stretch	Allunga
+Sharp	Nitido
+Smooth	Morbido
+LCD grid	Griglia LCD
+Paused	In pausa
+Press again to reset	Premi di nuovo per riavviare
+On	Attivo
+Off	Disattivo
+Empty	Vuoto
+Slot %d	Slot %d
+Nothing saved	Nessun salvataggio
+L1 R1: slot	L1 R1: slot
+choose	scegli
+back	indietro
+This game can't start:	Impossibile avviare questo gioco:
+Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	I dettagli sono in gbaforge_log.txt e gbaforge_crash.txt nella USRDIR del gioco.
+Press %s or Start to return to the XMB.	Premi %s o Start per tornare al XMB.
+A backup from %s is there.	C'è un backup del %s.
+This game's save is missing.	Il salvataggio di questo gioco manca.
+This game's save is empty.	Il salvataggio di questo gioco è vuoto.
+This game's save looks damaged.	Il salvataggio di questo gioco sembra danneggiato.
+Restore your save?	Ripristinare il salvataggio?
+Restore the backup	Ripristina il backup
+Keep it as it is	Lascialo così
+Left on %s.	Ultima partita: %s.
+Continue where you left off?	Riprendere da dove eri rimasto?
+Continue	Continua
+Start from the beginning	Ricomincia dall'inizio
+Couldn't continue: starting from the beginning	Impossibile continuare: si ricomincia dall'inizio
+Couldn't save the state	Impossibile salvare lo stato
+Saved to slot %d	Salvato nello slot %d
+Couldn't write slot %d	Impossibile scrivere lo slot %d
+Slot %d is empty	Lo slot %d è vuoto
+Slot %d can't be loaded: %s	Impossibile caricare lo slot %d: %s
+Loaded slot %d	Slot %d caricato

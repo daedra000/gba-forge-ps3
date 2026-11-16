@@ -1,0 +1,46 @@
+# The GBA Forge for PS3 launcher in Turkish: "English<TAB>translation" a line.
+Resume	Sürdür
+Save state	Durum kaydet
+Load state	Durum yükle
+Picture	Görüntü
+Filter	Filtre
+Frame blending	Kare harmanlama
+Reset game	Oyunu yeniden başlat
+Quit to XMB	XMB'ye dön
+Integer	Tam sayı
+Fit	Sığdır
+Stretch	Uzat
+Sharp	Keskin
+Smooth	Yumuşak
+LCD grid	LCD ızgarası
+Paused	Duraklatıldı
+Press again to reset	Yeniden başlatmak için tekrar basın
+On	Açık
+Off	Kapalı
+Empty	Boş
+Slot %d	Yuva %d
+Nothing saved	Kayıt yok
+L1 R1: slot	L1 R1: yuva
+choose	seç
+back	geri
+This game can't start:	Bu oyun başlatılamıyor:
+Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	Ayrıntılar oyunun USRDIR klasöründeki gbaforge_log.txt ve gbaforge_crash.txt dosyalarında.
+Press %s or Start to return to the XMB.	XMB'ye dönmek için %s veya Start'a basın.
+A backup from %s is there.	%s tarihli bir yedek var.
+This game's save is missing.	Bu oyunun kaydı eksik.
+This game's save is empty.	Bu oyunun kaydı boş.
+This game's save looks damaged.	Bu oyunun kaydı hasarlı görünüyor.
+Restore your save?	Kaydınız geri yüklensin mi?
+Restore the backup	Yedeği geri yükle
+Keep it as it is	Olduğu gibi bırak
+Left on %s.	Son oynama: %s.
+Continue where you left off?	Kaldığınız yerden devam edilsin mi?
+Continue	Devam et
+Start from the beginning	Baştan başla
+Couldn't continue: starting from the beginning	Devam edilemedi: baştan başlanıyor
+Couldn't save the state	Durum kaydedilemedi
+Saved to slot %d	Kaydedildi: yuva %d
+Couldn't write slot %d	Yuva %d yazılamadı
+Slot %d is empty	Yuva %d boş
+Slot %d can't be loaded: %s	Yuva %d yüklenemiyor: %s
+Loaded slot %d	Yüklendi: yuva %d

@@ -13,6 +13,8 @@ PC against tests/make_test_rom.py's ROM. Built and run by tests/run_host_tests.s
 #include "statefile.h"
 #include "menu.h"
 #include "savecheck.h"
+#include "text.h"
+#include "lang.h"
 #include "pad/pad.h"
 
 void plat_log(const char *fmt, ...)
@@ -23,6 +25,22 @@ void plat_log(const char *fmt, ...)
 	vprintf(fmt, ap);
 	printf("\n");
 	va_end(ap);
+}
+
+// plat.h's file read, for text.c's fonts on the PC
+unsigned char *fs_read_all(const char *path, size_t *len)
+{
+	FILE *f = fopen(path, "rb");
+	if (!f) return NULL;
+	fseek(f, 0, SEEK_END);
+	long n = ftell(f);
+	fseek(f, 0, SEEK_SET);
+	unsigned char *b = malloc(n + 1);
+	if (!b || fread(b, 1, n, f) != (size_t)n) { fclose(f); free(b); return NULL; }
+	fclose(f);
+	b[n] = 0;
+	if (len) *len = n;
+	return b;
 }
 
 static int fails;
@@ -92,6 +110,9 @@ int main(int argc, char **argv)
 	size_t n;
 	unsigned char *rom = Read(argv[1], &n);
 	char err[256] = "";
+	// (FONTS=launcher/fonts LANGCODE=fr: the menu pictures in TrueType, in a language)
+	if (getenv("FONTS")) text_init(getenv("FONTS"));
+	if (getenv("LANGCODE")) lang_set(getenv("LANGCODE"));
 	Test_Config();
 	Test_Ring();
 	if (!rom) { printf("FAIL no ROM at %s\n", argv[1]); return 1; }
@@ -211,7 +232,9 @@ int main(int argc, char **argv)
 	m.cursor = 1;
 	menu_draw(&m, &ov, "Pocket Hero Adventure", sl, 0, 59.9, 3.2);
 	if (getenv("MENU_RAW")) { FILE *f = fopen(getenv("MENU_RAW"), "wb"); fwrite(ov.px, 4, OV_W * OV_H, f); fclose(f); }
-	menu_draw_prompt(&ov, "Continue where you left off?", "Left on 16 Nov 2026, 14:32.", NULL, sl[0].thumb, "Continue", "Start from the beginning", 0);
+	char left[96];
+	snprintf(left, sizeof(left), tr("Left on %s."), "2026-11-16 14:32");
+	menu_draw_prompt(&ov, tr("Continue where you left off?"), left, NULL, sl[0].thumb, tr("Continue"), tr("Start from the beginning"), 0);
 	CHECK(ov.visible, "prompt: drawn");
 	if (getenv("PROMPT_RAW")) { FILE *f = fopen(getenv("PROMPT_RAW"), "wb"); fwrite(ov.px, 4, OV_W * OV_H, f); fclose(f); }
 	menu_draw_note(&ov, "Saved to slot 2", 1);

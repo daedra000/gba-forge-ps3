@@ -1,0 +1,47 @@
+# The GBA Forge for PS3 launcher in Indonesian: "English<TAB>translation" a line.
+# Keep %s, %d... in the same order. Corrections welcome.
+Resume	Lanjutkan
+Save state	Simpan state
+Load state	Muat state
+Picture	Tampilan
+Filter	Filter
+Frame blending	Pencampuran frame
+Reset game	Mulai ulang game
+Quit to XMB	Keluar ke XMB
+Integer	Kelipatan
+Fit	Pas
+Stretch	Regang
+Sharp	Tajam
+Smooth	Halus
+LCD grid	Grid LCD
+Paused	Dijeda
+Press again to reset	Tekan lagi untuk mulai ulang
+On	Aktif
+Off	Mati
+Empty	Kosong
+Slot %d	Slot %d
+Nothing saved	Belum ada simpanan
+L1 R1: slot	L1 R1: slot
+choose	pilih
+back	kembali
+This game can't start:	Game ini tidak bisa dimulai:
+Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	Detailnya ada di gbaforge_log.txt dan gbaforge_crash.txt di USRDIR game.
+Press %s or Start to return to the XMB.	Tekan %s atau Start untuk kembali ke XMB.
+A backup from %s is there.	Ada cadangan dari %s.
+This game's save is missing.	Data simpanan game ini hilang.
+This game's save is empty.	Data simpanan game ini kosong.
+This game's save looks damaged.	Data simpanan game ini tampaknya rusak.
+Restore your save?	Pulihkan data simpanan?
+Restore the backup	Pulihkan cadangan
+Keep it as it is	Biarkan apa adanya
+Left on %s.	Terakhir dimainkan %s.
+Continue where you left off?	Lanjutkan dari posisi terakhir?
+Continue	Lanjutkan
+Start from the beginning	Mulai dari awal
+Couldn't continue: starting from the beginning	Tidak bisa melanjutkan: mulai dari awal
+Couldn't save the state	Tidak bisa menyimpan state
+Saved to slot %d	Disimpan ke slot %d
+Couldn't write slot %d	Tidak bisa menulis slot %d
+Slot %d is empty	Slot %d kosong
+Slot %d can't be loaded: %s	Slot %d tidak bisa dimuat: %s
+Loaded slot %d	Slot %d dimuat

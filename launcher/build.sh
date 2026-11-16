@@ -16,8 +16,10 @@ PY=$TOP/psl1ght-py/tools/ps3py
 VER=$(sed -n 's/.*LAUNCHER_VERSION "\([^"]*\)".*/\1/p' "$HERE/src/version.h")
 EBOOT_CONTENTID=UP0001-GBAF00001_00-GBAFORGELAUNCHER
 
-# the source, without Windows line endings or old builds (only ever this one folder is cleared)
+# the translations compiled in the source tree (so it and the tests have them too), then the
+# source, without Windows line endings or old builds (only ever this one folder is cleared)
 case "$STAGE" in /opt/ps3/gbaforge) ;; *) echo "refusing to clear $STAGE"; exit 1 ;; esac
+(cd "$HERE" && python3 -I tools/make_lang.py)
 mkdir -p "$STAGE"
 (cd "$HERE" && tar cf - --exclude=./build --exclude=./release .) | (cd "$STAGE" && tar xf -)
 find "$STAGE/src" "$STAGE/third_party" -type f \( -name '*.c' -o -name '*.h' \) -exec sed -i 's/\r$//' {} +
@@ -35,6 +37,7 @@ OUT="$HERE/release"
 mkdir -p "$OUT"
 cp build/ps3/EBOOT.BIN "$OUT/EBOOT.BIN"
 cp build/ps3/launcher.elf "$OUT/launcher-$VER.elf"		# (symbols, for reading a crash address)
+rm -rf "${OUT:?}/fonts" && cp -r fonts "$OUT/fonts"			# (the desktop app ships them: USRDIR/fonts)
 echo "EBOOT: $OUT/EBOOT.BIN ($(stat -c %s "$OUT/EBOOT.BIN") bytes, content ID $EBOOT_CONTENTID)"
 
 [ -n "$TEST_ROM" ] || exit 0
@@ -48,6 +51,8 @@ make_pkg() {
 	cp build/ps3/EBOOT.BIN "$D/USRDIR/EBOOT.BIN"
 	cp "$TEST_ROM" "$D/USRDIR/rom.gba"
 	cp LICENSES/* "$D/USRDIR/LICENSES/"
+	mkdir -p "$D/USRDIR/fonts"
+	cp fonts/* "$D/USRDIR/fonts/"
 	CRC=$(python3 -c "import zlib,sys;print('%08X'%(zlib.crc32(open(sys.argv[1],'rb').read())&0xffffffff))" "$TEST_ROM")
 	printf '[gbaforge]\nformat = 1\n\n[game]\ntitle = %s\ntitle_id = %s\nrom = rom.gba\nrom_crc32 = %s\n\n[video]\nscale = fit\nfilter = nearest\nframe_blend = on\n\n[input]\nlayout = ps\n\n[emu]\nbios = auto\n' "$3" "$1" "$CRC" > "$D/USRDIR/gbaforge.ini"
 	cp pkg/ICON0.PNG "$D/ICON0.PNG"

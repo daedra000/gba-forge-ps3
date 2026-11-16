@@ -1,0 +1,47 @@
+# The GBA Forge for PS3 launcher in Arabic: "English<TAB>translation" a line.
+# Keep %s, %d... in the same order. Corrections welcome.
+Resume	متابعة
+Save state	حفظ الحالة
+Load state	تحميل الحالة
+Picture	الصورة
+Filter	الفلتر
+Frame blending	مزج الإطارات
+Reset game	إعادة تشغيل اللعبة
+Quit to XMB	الخروج إلى XMB
+Integer	مضاعف صحيح
+Fit	ملاءمة
+Stretch	تمديد
+Sharp	حاد
+Smooth	ناعم
+LCD grid	شبكة LCD
+Paused	إيقاف مؤقت
+Press again to reset	اضغط مرة أخرى لإعادة التشغيل
+On	تشغيل
+Off	إيقاف
+Empty	فارغ
+Slot %d	الخانة %d
+Nothing saved	لا يوجد حفظ
+L1 R1: slot	L1 R1: الخانة
+choose	اختيار
+back	رجوع
+This game can't start:	لا يمكن تشغيل هذه اللعبة:
+Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	التفاصيل في gbaforge_log.txt وgbaforge_crash.txt داخل مجلد USRDIR الخاص باللعبة.
+Press %s or Start to return to the XMB.	اضغط %s أو Start للعودة إلى XMB.
+A backup from %s is there.	توجد نسخة احتياطية من %s.
+This game's save is missing.	ملف حفظ هذه اللعبة مفقود.
+This game's save is empty.	ملف حفظ هذه اللعبة فارغ.
+This game's save looks damaged.	يبدو أن ملف حفظ هذه اللعبة تالف.
+Restore your save?	استعادة ملف الحفظ؟
+Restore the backup	استعادة النسخة الاحتياطية
+Keep it as it is	إبقاؤه كما هو
+Left on %s.	توقفت في %s.
+Continue where you left off?	المتابعة من حيث توقفت؟
+Continue	متابعة
+Start from the beginning	البدء من البداية
+Couldn't continue: starting from the beginning	تعذرت المتابعة: البدء من البداية
+Couldn't save the state	تعذر حفظ الحالة
+Saved to slot %d	تم الحفظ في الخانة %d
+Couldn't write slot %d	تعذرت الكتابة في الخانة %d
+Slot %d is empty	الخانة %d فارغة
+Slot %d can't be loaded: %s	تعذر تحميل الخانة %d: %s
+Loaded slot %d	تم تحميل الخانة %d

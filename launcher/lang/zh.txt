@@ -1,0 +1,46 @@
+# The launcher in Chinese Simplified: "English<TAB>translation" a line; keep %s, %d... in the same order.
+Resume	继续游戏
+Save state	即时存档
+Load state	读取即时存档
+Picture	画面
+Filter	滤镜
+Frame blending	帧混合
+Reset game	重置游戏
+Quit to XMB	返回 XMB
+Integer	整数倍
+Fit	适应
+Stretch	拉伸
+Sharp	锐利
+Smooth	平滑
+LCD grid	LCD 网格
+Paused	已暂停
+Press again to reset	再按一次重置
+On	开
+Off	关
+Empty	空
+Slot %d	存档位 %d
+Nothing saved	没有存档
+L1 R1: slot	L1 R1：存档位
+choose	选择
+back	返回
+This game can't start:	此游戏无法启动：
+Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	详细信息在游戏 USRDIR 中的 gbaforge_log.txt 和 gbaforge_crash.txt 里。
+Press %s or Start to return to the XMB.	按 %s 或 Start 返回 XMB。
+A backup from %s is there.	有一个 %s 的备份。
+This game's save is missing.	此游戏的存档丢失了。
+This game's save is empty.	此游戏的存档是空的。
+This game's save looks damaged.	此游戏的存档似乎已损坏。
+Restore your save?	要恢复存档吗？
+Restore the backup	恢复备份
+Keep it as it is	保持原样
+Left on %s.	上次停在 %s。
+Continue where you left off?	要从上次离开的地方继续吗？
+Continue	继续
+Start from the beginning	从头开始
+Couldn't continue: starting from the beginning	无法继续：将从头开始
+Couldn't save the state	无法保存即时存档
+Saved to slot %d	已保存到存档位 %d
+Couldn't write slot %d	无法写入存档位 %d
+Slot %d is empty	存档位 %d 是空的
+Slot %d can't be loaded: %s	无法读取存档位 %d：%s
+Loaded slot %d	已读取存档位 %d

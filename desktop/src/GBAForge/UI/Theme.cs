@@ -467,3 +467,19 @@ sealed class Tab : Control
         if (Focused && ShowFocusCues) using (var p = new Pen(Theme.Blue, 2)) g.DrawRectangle(p, 1, Theme.S(12), Width - 3, Height - Theme.S(26));
     }
 }
+
+/// <summary>Drop-down menus in the night theme.</summary>
+sealed class DarkMenuColors : ProfessionalColorTable
+{
+    public override Color ToolStripDropDownBackground => Theme.Paper;
+    public override Color MenuBorder => Theme.Rule2;
+    public override Color MenuItemBorder => Theme.Hover;
+    public override Color MenuItemSelected => Theme.Hover;
+    public override Color ImageMarginGradientBegin => Theme.Paper;
+    public override Color ImageMarginGradientMiddle => Theme.Paper;
+    public override Color ImageMarginGradientEnd => Theme.Paper;
+    public override Color SeparatorDark => Theme.Rule;
+    public override Color SeparatorLight => Theme.Rule;
+    public override Color CheckBackground => Theme.BlueSoft;
+    public override Color CheckSelectedBackground => Theme.BlueSoft;
+}

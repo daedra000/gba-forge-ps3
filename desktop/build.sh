@@ -33,9 +33,11 @@ if [ "$1" != notest ]; then
 	sleep 2
 	FAKEENV=""
 	grep -q "fake webMAN" "$STAGE/fake_webman.log" && FAKEENV="set GBAFORGE_FAKE_PS3=127.0.0.1&&"
-	(cd "$STAGE" && cmd.exe /c "$DN $FAKEENV dotnet run -c Release --project tests\\GBAForge.Tests -- golden" 2>&1 | tr -d '\r')
+	# (GBAFORGE_STRESS=1 ./build.sh: the stress tests too: hostile ROMs, titles and art, big PKGs, a 32 MB game)
+	[ "$GBAFORGE_STRESS" = 1 ] && FAKEENV="$FAKEENV set GBAFORGE_STRESS=1&&"
+	(cd "$STAGE" && cmd.exe /c "$DN $FAKEENV dotnet run -c Release --project tests\\GBAForge.Tests -- golden" 2>&1 | tr -d '\r') | tee "$STAGE/tests.log"
 	cmd.exe /c "curl -s http://127.0.0.1/fake-quit" > /dev/null 2>&1 || true
-	grep -q . "$STAGE/golden/out-ICON0.PNG" || { echo "tests didn't finish"; exit 1; }
+	grep -qx "all passed" "$STAGE/tests.log" || { echo "tests failed or didn't build: no release"; exit 1; }
 	mkdir -p "$HERE/desktop/release"
 	cp "$STAGE/golden/out/"*.pkg "$STAGE/golden/out-ICON0.PNG" "$STAGE/golden/out-PIC1.PNG" "$STAGE/golden/"sample-*.PNG "$HERE/desktop/release/" 2>/dev/null || true
 fi
@@ -68,6 +70,8 @@ mkdir -p "$PKGDIR/launcher/LICENSES" "$PKGDIR/LICENSES"
 cp "$STAGE/out/app/GBAForgeForPS3.exe" "$PKGDIR/"
 cp "$HERE/launcher/release/EBOOT.BIN" "$PKGDIR/launcher/"
 cp "$HERE/launcher/LICENSES/"* "$PKGDIR/launcher/LICENSES/"
+mkdir -p "$PKGDIR/launcher/fonts"
+cp "$HERE/launcher/fonts/"* "$PKGDIR/launcher/fonts/"
 SHA=$(sha1sum "$PKGDIR/launcher/EBOOT.BIN" | cut -d' ' -f1)
 printf '{ "launcher_version": "%s", "interface_format": 1, "eboot_sha1": "%s" }\n' "$LVER" "$SHA" > "$PKGDIR/launcher/launcher.json"
 cp "$HERE/desktop/LICENSES/"* "$PKGDIR/LICENSES/"

@@ -8,6 +8,15 @@ static class Program
     static void Main()
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(new UI.MainForm());
+        // a language change rebuilds the window in the new one, the games list carried over
+        Core.L.Use(Core.Settings.Load().Language);
+        var form = new UI.MainForm();
+        while (true)
+        {
+            Application.Run(form);
+            if (form.Relaunch == null) break;
+            Core.L.Use(Core.Settings.Load().Language);
+            form = form.Relaunch();
+        }
     }
 }

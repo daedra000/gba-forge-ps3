@@ -31,6 +31,8 @@ Buttons: see docs/INTERFACE.md. L3 shows/hides the frame rate. PS button > Quit 
 #include "../menu.h"
 #include "../statefile.h"
 #include "../savecheck.h"
+#include "../lang.h"
+#include "../text.h"
 #include "ps3.h"
 
 #define ROM_MAX (32 * 1024 * 1024)
@@ -84,13 +86,15 @@ static void Error_Screen(const char *msg)
 {
 	plat_crash("%s", msg);
 	ov_clear(&ov);
-	ov_rect(&ov, 0, 0, OV_W, OV_H, 0xff101418);
-	ov_rect(&ov, 16, 16, OV_W - 32, 1, 0xff3a8fd8);
-	ov_text(&ov, 16, 24, "GBA Forge for PS3", 0xffffffff, 2);
-	ov_text(&ov, 16, 46, "This game can't start:", 0xffd0d4d8, 1);
-	int y = ov_text_wrap(&ov, 16, 62, OV_W - 32, msg, 0xffffc070);
-	ov_text_wrap(&ov, 16, y + 10, OV_W - 32, "Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.", 0xff9098a0);
-	ov_text(&ov, 16, OV_H - 22, "Press X or Start to return to the XMB.", 0xffd0d4d8, 1);
+	char line[160];
+	ov_rect(&ov, 0, 0, OV_UW, OV_UH, 0xff0e1217);
+	ov_rect(&ov, 16, 16, OV_UW - 32, 1, 0xff8fbeff);
+	ov_text(&ov, 16, 22, "GBA Forge for PS3", 0xffe7ecf3, 2);
+	ov_text(&ov, 16, 46, tr("This game can't start:"), 0xffc9d1dc, 1);
+	int y = ov_text_wrap(&ov, 16, 60, OV_UW - 32, msg, 0xfff0b860);
+	ov_text_wrap(&ov, 16, y + 8, OV_UW - 32, tr("Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR."), 0xff95a0af);
+	snprintf(line, sizeof(line), tr("Press %s or Start to return to the XMB."), text_ok() ? "\xe2\x9c\x95" : "X");
+	ov_text(&ov, 16, OV_UH - 22, line, 0xffc9d1dc, 1);
 	ov.visible = 1;
 	uint32_t was = pad_buttons_any();
 	while (!quit_requested) {
@@ -119,6 +123,15 @@ static void Read_Console_Settings(void)
 	tz_seconds = (long)tz * 60 + (summer ? 3600 : 0);
 	circle_confirms = sysUtilGetSystemParamInt(SYSUTIL_SYSTEMPARAM_ID_ENTER_BUTTON_ASSIGN, &a) == 0 && a == 0;
 	plat_log("console: time zone %+ld min%s, confirm with %s", (long)tz, summer ? " + summer time" : "", circle_confirms ? "O" : "X");
+	// the PS3's language, and the fonts to write it in (DejaVu in USRDIR/fonts, the console's own for CJK)
+	s32 l = SYSUTIL_LANG_ENGLISH_US;
+	sysUtilGetSystemParamInt(SYSUTIL_SYSTEMPARAM_ID_LANG, &l);
+	lang_set(lang_for_ps3(l));
+	char fonts[300];
+	snprintf(fonts, sizeof(fonts), "%s/fonts", usrdir);
+	text_init(fonts);
+	plat_log("console: language %d -> %s%s", (int)l, lang_code(0), text_ok() ? "" : " (no fonts: English)");
+	if (!text_ok()) lang_set("en");		// (the pixel font is ASCII only)
 }
 
 static uint64_t Now_Utc(void)
@@ -133,11 +146,10 @@ static int64_t Local_Now(void) { return (int64_t)Now_Utc() + tz_seconds; }
 
 static void When(char *out, size_t size, uint64_t utc)
 {
-	static const char *const mon[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 	time_t t = (time_t)(utc + tz_seconds);
 	struct tm tmv;
-	if (utc && gmtime_r(&t, &tmv)) snprintf(out, size, "%d %s %d, %02d:%02d", tmv.tm_mday, mon[tmv.tm_mon % 12], tmv.tm_year + 1900, tmv.tm_hour, tmv.tm_min);
-	else snprintf(out, size, "an earlier session");
+	if (utc && gmtime_r(&t, &tmv)) snprintf(out, size, "%04d-%02d-%02d %02d:%02d", tmv.tm_year + 1900, tmv.tm_mon + 1, tmv.tm_mday, tmv.tm_hour, tmv.tm_min);
+	else snprintf(out, size, "?");
 }
 
 // 1: the confirm button; 0: the back button (or the console is quitting)
@@ -350,9 +362,9 @@ static int Start_Game(char *err, int errlen)
 	if (st != SAVE_OK && bst == SAVE_OK) {
 		char when[48], line[96];
 		When(when, sizeof(when), (uint64_t)fs_mtime(bak_path));
-		snprintf(line, sizeof(line), "A backup from %s is there.", when);
-		const char *what = st == SAVE_MISSING ? "This game's save is missing." : st == SAVE_BLANK ? "This game's save is empty." : "This game's save looks damaged.";
-		if (Prompt("Restore your save?", what, line, NULL, "Restore the backup", "Keep it as it is")) {
+		snprintf(line, sizeof(line), tr("A backup from %s is there."), when);
+		const char *what = st == SAVE_MISSING ? tr("This game's save is missing.") : st == SAVE_BLANK ? tr("This game's save is empty.") : tr("This game's save looks damaged.");
+		if (Prompt(tr("Restore your save?"), what, line, NULL, tr("Restore the backup"), tr("Keep it as it is"))) {
 			free(save);
 			save = malloc(bak_len);
 			if (save) { memcpy(save, bak, bak_len); save_len = bak_len; }
@@ -411,7 +423,6 @@ static const uint32_t *Blend(const uint32_t *cur)
 static void Draw_Fps(double fps, double emu_ms)
 {
 	char s[64];
-	ov_clear(&ov);
 	snprintf(s, sizeof(s), "%.1f fps  %.1f ms", fps, emu_ms);
 	ov_rect(&ov, 2, 2, ov_text_width(s, 1) + 4, 11, 0xa0000000);
 	ov_text(&ov, 4, 4, s, 0xffffffff, 1);
@@ -426,13 +437,15 @@ static menu_t menu;
 static slot_info_t slots[STATE_SLOTS];
 
 // a short note over the game, bottom left, for 2.5 s ("Saved to slot 2")
-static char note_text[80];
+static char note_text[160];
+static int ov_dirty;			// the fps readout or a note changed: draw the overlay again
 static int note_ok, note_frames;
 static void Note(const char *text, int ok)
 {
 	snprintf(note_text, sizeof(note_text), "%s", text);
 	note_ok = ok;
 	note_frames = 150;
+	ov_dirty = 1;
 }
 
 /*
@@ -472,8 +485,8 @@ static void Offer_Continue(void)
 	free(head);
 	if (!usable) { plat_log("auto state: %s", err); return; }
 	When(when, sizeof(when), info.saved);
-	snprintf(line, sizeof(line), "Left on %s.", when);
-	if (!Prompt("Continue where you left off?", line, NULL, info.thumb, "Continue", "Start from the beginning")) return;
+	snprintf(line, sizeof(line), tr("Left on %s."), when);
+	if (!Prompt(tr("Continue where you left off?"), line, NULL, info.thumb, tr("Continue"), tr("Start from the beginning"))) return;
 	uint8_t *d = fs_read_all(path, &len);
 	const uint8_t *state;
 	if (d && statefile_state(d, len, rom_crc, emu_state_size(), &state, err, sizeof(err)) && emu_state_load(state)) {
@@ -481,7 +494,7 @@ static void Offer_Continue(void)
 		plat_mark("auto state: continued");
 	} else {
 		plat_log("auto state: not loaded: %s", d ? err : "unreadable");
-		Note("Couldn't continue: starting from the beginning", 0);
+		Note(tr("Couldn't continue: starting from the beginning"), 0);
 	}
 	free(d);
 }
@@ -530,7 +543,7 @@ static void Save_State(int slot)
 	if (!state || !emu_state_save(state)) {
 		free(state);
 		plat_log("state: save to slot %d failed (core)", slot + 1);
-		menu_message(&menu, "Couldn't save the state", 0);
+		menu_message(&menu, tr("Couldn't save the state"), 0);
 		return;
 	}
 	uint8_t *file = statefile_make(emu_frame(), rom_crc, Now_Utc(), state, size, &len);
@@ -540,7 +553,7 @@ static void Save_State(int slot)
 	free(file);
 	plat_mark("state: slot %d %s (%u bytes, %.0f ms)", slot + 1, ok ? "saved" : "WRITE FAILED", (unsigned)len, (plat_time_us() - t0) / 1000.0);
 	if (ok) Read_Slot(slot);
-	snprintf(msg, sizeof(msg), ok ? "Saved to slot %d" : "Couldn't write slot %d", slot + 1);
+	snprintf(msg, sizeof(msg), ok ? tr("Saved to slot %d") : tr("Couldn't write slot %d"), slot + 1);
 	menu_message(&menu, msg, ok);
 	Note(msg, ok);
 }
@@ -553,7 +566,7 @@ static int Load_State(int slot)
 	Slot_Path(path, sizeof(path), slot);
 	uint8_t *d = fs_read_all(path, &len);
 	if (!d) {
-		snprintf(msg, sizeof(msg), "Slot %d is empty", slot + 1);
+		snprintf(msg, sizeof(msg), tr("Slot %d is empty"), slot + 1);
 		menu_message(&menu, msg, 0);
 		Note(msg, 0);
 		return 0;
@@ -562,14 +575,14 @@ static int Load_State(int slot)
 	free(d);
 	if (!ok) {
 		plat_log("state: slot %d not loaded: %s", slot + 1, err);
-		snprintf(msg, sizeof(msg), "Slot %d: %.60s", slot + 1, err);
+		snprintf(msg, sizeof(msg), tr("Slot %d can't be loaded: %s"), slot + 1, err);
 		menu_message(&menu, msg, 0);
 		Note(msg, 0);
 		return 0;
 	}
 	emu_audio_drop();
 	plat_mark("state: slot %d loaded", slot + 1);
-	snprintf(msg, sizeof(msg), "Loaded slot %d", slot + 1);
+	snprintf(msg, sizeof(msg), tr("Loaded slot %d"), slot + 1);
 	Note(msg, 1);
 	return 1;
 }
@@ -590,7 +603,13 @@ static void Menu_Frame(uint32_t buttons, const uint32_t *still, double fps, doub
 		break;
 	default: break;
 	}
-	if (menu.open) menu_draw(&menu, &ov, cfg.title, slots, tz_seconds, fps, ms);
+	if (menu.open) {
+		static char last[128];
+		char now[128];
+		snprintf(now, sizeof(now), "%d %d %d %d %d %d %s %.0f", menu.cursor, menu.slot, menu.reset_armed, menu.scale * 9 + menu.filter * 3 + menu.blend,
+			slots[menu.slot].used, (int)slots[menu.slot].saved, menu.msg, fps * 10);
+		if (strcmp(now, last) || !ov.visible) { menu_draw(&menu, &ov, cfg.title, slots, tz_seconds, fps, ms); snprintf(last, sizeof(last), "%s", now); }
+	}
 	if (!video_frame(still, &ov)) usleep(16000);
 }
 
@@ -633,7 +652,7 @@ static void Run(void)
 		if (port < PAD_PORTS) { pad_get(port, &p); b = p.buttons; }
 		uint32_t pressed = b & ~prev_buttons;
 		prev_buttons = b;
-		if (pressed & PAD_L3) { show_fps = !show_fps; ov.visible = show_fps; ov_clear(&ov); }
+		if (pressed & PAD_L3) { show_fps = !show_fps; ov.visible = show_fps; ov_clear(&ov); ov_dirty = 1; }
 
 		// R3 held: + L1 saves to the menu's slot, + R1 loads it; R3 let go alone opens the menu
 		if (pressed & PAD_R3) r3_combo = 0;
@@ -652,6 +671,7 @@ static void Run(void)
 			if (!menu.open) {
 				ov_clear(&ov);
 				ov.visible = show_fps;
+				ov_dirty = 1;
 				hold_off = 1;
 				plat_log("menu: closed");
 			}
@@ -700,12 +720,14 @@ static void Run(void)
 
 		if (emu_save_pending()) Save_Queue();
 
-		if (show_fps || note_frames > 0) {
+		// the overlay over the game is drawn again only when it changes (1280x720: not every frame)
+		if (note_frames > 0 && --note_frames == 0) ov_dirty = 1;
+		if (ov_dirty) {
+			ov_dirty = 0;
+			ov_clear(&ov);
 			if (show_fps) Draw_Fps(shown_fps, shown_ms);
-			else ov_clear(&ov);
 			if (note_frames > 0) menu_draw_note(&ov, note_text, note_ok);
-			ov.visible = 1;
-			if (note_frames > 0 && --note_frames == 0 && !show_fps) { ov_clear(&ov); ov.visible = 0; }
+			ov.visible = show_fps || note_frames > 0;
 		}
 		last_shown = cfg.frame_blend ? Blend(emu_frame()) : emu_frame();
 		if (video_frame(last_shown, &ov)) {
@@ -722,6 +744,7 @@ static void Run(void)
 		uint64_t now = plat_time_us();
 		if (now - sec_start >= 1000000) {
 			shown_fps = (win_drawn - sec_mark_drawn) * 1e6 / (now - sec_start);
+			if (show_fps) ov_dirty = 1;
 			shown_ms = win_emu > sec_mark_emu ? (win_emu_us - sec_mark_us) / 1000.0 / (win_emu - sec_mark_emu) : 0;
 			sec_start = now;
 			sec_mark_drawn = win_drawn;

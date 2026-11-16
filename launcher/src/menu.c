@@ -8,6 +8,8 @@ menu.c: menu.h, in PS3 World Deployer's colours (night theme), on the 320x180 ov
 #include "menu.h"
 #include "config.h"
 #include "pad/pad.h"
+#include "lang.h"
+#include "text.h"
 
 // the deployer's tokens
 #define C_PAGE   0xff0e1217u
@@ -26,10 +28,10 @@ menu.c: menu.h, in PS3 World Deployer's colours (night theme), on the 320x180 ov
 
 enum { IT_RESUME, IT_SAVE, IT_LOAD, IT_PICTURE, IT_FILTER, IT_BLEND, IT_RESET, IT_QUIT, IT_COUNT };
 static const char *const labels[IT_COUNT] = {
-	"Resume", "Save state", "Load state", "Picture", "Filter", "Frame blending", "Reset game", "Quit to XMB",
+	N_("Resume"), N_("Save state"), N_("Load state"), N_("Picture"), N_("Filter"), N_("Frame blending"), N_("Reset game"), N_("Quit to XMB"),
 };
-static const char *const scales[] = {"Integer", "Fit", "Stretch"};
-static const char *const filters[] = {"Sharp", "Smooth", "LCD grid"};
+static const char *const scales[] = {N_("Integer"), N_("Fit"), N_("Stretch")};
+static const char *const filters[] = {N_("Sharp"), N_("Smooth"), N_("LCD grid")};
 
 void menu_open(menu_t *m)
 {
@@ -114,39 +116,66 @@ static void Right(overlay_t *ov, int rx, int y, const char *s, uint32_t c)
 	ov_text(ov, rx - ov_text_width(s, 1) + 1, y, s, c, 1);
 }
 
+// s cut to fit max units, with "…" (whole UTF-8 characters)
+static const char *Fit(const char *s, int max)
+{
+	static char out[160];
+	if (ov_text_width(s, 1) <= max) return s;
+	const char *ell = text_ok() ? "\xe2\x80\xa6" : "...";
+	int n = (int)strlen(s);
+	if (n > 150) n = 150;
+	while (n > 0) {
+		do n--; while (n > 0 && ((unsigned char)s[n] & 0xc0) == 0x80);
+		snprintf(out, sizeof(out), "%.*s%s", n, s, ell);
+		if (ov_text_width(out, 1) <= max) return out;
+	}
+	return ell;
+}
+
+// the face buttons: their own symbols with fonts, letters without
+static const char *Btn_Ok(int circle) { return text_ok() ? (circle ? "\xe2\x97\x8b" : "\xe2\x9c\x95") : (circle ? "O" : "X"); }
+static const char *Btn_Back(int circle) { return Btn_Ok(!circle); }
+
+static void When(char *out, size_t size, uint64_t utc, long tz)
+{
+	time_t t = (time_t)(utc + tz);
+	struct tm tmv;
+	if (gmtime_r(&t, &tmv)) snprintf(out, size, "%04d-%02d-%02d %02d:%02d", tmv.tm_year + 1900, tmv.tm_mon + 1, tmv.tm_mday, tmv.tm_hour, tmv.tm_min);
+	else out[0] = 0;
+}
+
 void menu_draw_prompt(overlay_t *ov, const char *title, const char *line1, const char *line2,
 	const uint32_t *thumb, const char *ok_label, const char *back_label, int circle)
 {
 	char s[96];
 	ov_clear(ov);
-	ov_rect(ov, 0, 0, OV_W, OV_H, 0xff000000 | C_PAGE);
-	const int pw = 256, ph = thumb ? 132 : 92, px = (OV_W - pw) / 2, py = (OV_H - ph) / 2;
+	ov_rect(ov, 0, 0, OV_UW, OV_UH, 0xff000000 | C_PAGE);
+	const int pw = 256, ph = thumb ? 132 : 92, px = (OV_UW - pw) / 2, py = (OV_UH - ph) / 2;
 	Frame(ov, px, py, pw, ph, C_PAPER, C_RULE2);
-	ov_text(ov, px + 10, py + 10, title, C_INK, 1);
+	ov_text_bold(ov, px + 10, py + 9, Fit(title, pw - 20), C_INK, 1);
 	int y = py + 26;
 	if (thumb) {
 		int tx = px + (pw - THUMB_W - 2) / 2;
 		Frame(ov, tx, y, THUMB_W + 2, THUMB_H + 2, C_SUNK, C_RULE2);
-		for (int j = 0; j < THUMB_H; j++)
-			for (int i = 0; i < THUMB_W; i++) ov->px[(y + 1 + j) * OV_W + tx + 1 + i] = thumb[j * THUMB_W + i];
+		ov_image(ov, tx + 1, y + 1, THUMB_W, THUMB_H, thumb, THUMB_W, THUMB_H);
 		y += THUMB_H + 8;
 	}
 	if (line1) { ov_text_wrap(ov, px + 10, y, pw - 20, line1, C_INK2); y += 11; }
 	if (line2) ov_text_wrap(ov, px + 10, y, pw - 20, line2, C_SLATE);
 	ov_rect(ov, px + 1, py + ph - 17, pw - 2, 1, C_RULE);
-	snprintf(s, sizeof(s), "%s %s", circle ? "O" : "X", ok_label);
-	ov_text(ov, px + 10, py + ph - 11, s, C_BLUE, 1);
-	snprintf(s, sizeof(s), "%s %s", circle ? "X" : "O", back_label);
-	Right(ov, px + pw - 10, py + ph - 11, s, C_SLATE);
+	snprintf(s, sizeof(s), "%s %s", Btn_Ok(circle), ok_label);
+	ov_text(ov, px + 10, py + ph - 12, Fit(s, pw / 2 - 12), C_BLUE, 1);
+	snprintf(s, sizeof(s), "%s %s", Btn_Back(circle), back_label);
+	Right(ov, px + pw - 10, py + ph - 12, Fit(s, pw / 2 - 12), C_SLATE);
 	ov->visible = 1;
 }
 
 void menu_draw_note(overlay_t *ov, const char *text, int ok)
 {
 	int w = ov_text_width(text, 1) + 16;
-	ov_rect(ov, 6, OV_H - 22, w, 16, 0xe0000000 | (C_PAPER & 0xffffff));
-	ov_rect(ov, 6, OV_H - 22, 2, 16, ok ? C_LIVE : C_BAD);
-	ov_text(ov, 13, OV_H - 17, text, C_INK, 1);
+	ov_rect(ov, 6, OV_UH - 22, w, 16, 0xe0000000 | (C_PAPER & 0xffffff));
+	ov_rect(ov, 6, OV_UH - 22, 2, 16, ok ? C_LIVE : C_BAD);
+	ov_text(ov, 13, OV_UH - 18, text, C_INK, 1);
 	ov->visible = 1;
 }
 
@@ -154,16 +183,16 @@ void menu_draw(const menu_t *m, overlay_t *ov, const char *title, const slot_inf
 {
 	char s[64];
 	ov_clear(ov);
-	ov_rect(ov, 0, 0, OV_W, OV_H, 0xb8000000);		// the game, dimmed behind
+	ov_rect(ov, 0, 0, OV_UW, OV_UH, 0xb8000000);		// the game, dimmed behind
 
 	const int px = 22, py = 14, pw = 276, ph = 152;
 	Frame(ov, px, py, pw, ph, C_PAPER, C_RULE2);
 	// the title bar
 	ov_rect(ov, px + 1, py + 1, pw - 2, 17, C_SUNK);
 	ov_rect(ov, px + 1, py + 18, pw - 2, 1, C_RULE);
-	snprintf(s, sizeof(s), "%.34s", title);
-	ov_text(ov, px + 8, py + 6, s, C_INK, 1);
-	Right(ov, px + pw - 9, py + 6, "Paused", C_BLUE);
+	const char *paused = tr("Paused");
+	ov_text_bold(ov, px + 8, py + 5, Fit(title, pw - 30 - ov_text_width(paused, 1)), C_INK, 1);
+	Right(ov, px + pw - 9, py + 5, paused, C_BLUE);
 
 	// the items
 	int lx = px + 8, ly = py + 26;
@@ -175,49 +204,46 @@ void menu_draw(const menu_t *m, overlay_t *ov, const char *title, const slot_inf
 			ov_rect(ov, lx - 4, y - 3, 2, 13, C_BLUE);
 		}
 		uint32_t c = sel ? C_INK : C_INK2;
-		if (i == IT_RESET && m->reset_armed) { ov_text(ov, lx + 2, y, "Press again to reset", C_BAD, 1); continue; }
-		ov_text(ov, lx + 2, y, labels[i], c, 1);
+		if (i == IT_RESET && m->reset_armed) { ov_text(ov, lx + 2, y - 1, Fit(tr("Press again to reset"), 158), C_BAD, 1); continue; }
 		const char *v = NULL;
 		if (i == IT_SAVE || i == IT_LOAD) { snprintf(s, sizeof(s), "< %d >", m->slot + 1); v = s; }
-		if (i == IT_PICTURE) v = scales[m->scale % 3];
-		if (i == IT_FILTER) v = filters[m->filter % 3];
-		if (i == IT_BLEND) v = m->blend ? "On" : "Off";
-		if (v) Right(ov, lx + 160, y, v, sel ? C_BLUE : C_SLATE);
+		if (i == IT_PICTURE) v = tr(scales[m->scale % 3]);
+		if (i == IT_FILTER) v = tr(filters[m->filter % 3]);
+		if (i == IT_BLEND) v = m->blend ? tr("On") : tr("Off");
+		int vw = v ? ov_text_width(v, 1) + 6 : 0;
+		ov_text(ov, lx + 2, y - 1, Fit(tr(labels[i]), 158 - vw), c, 1);
+		if (v) Right(ov, lx + 160, y - 1, v, sel ? C_BLUE : C_SLATE);
 	}
 
 	// the slot: thumbnail and when
 	const slot_info_t *sl = &slots[m->slot];
 	int tx = px + pw - 8 - (THUMB_W + 2), ty = py + 26;
 	Frame(ov, tx, ty, THUMB_W + 2, THUMB_H + 2, C_SUNK, C_RULE2);
-	if (sl->used)
-		for (int y = 0; y < THUMB_H; y++)
-			for (int x = 0; x < THUMB_W; x++) ov->px[(ty + 1 + y) * OV_W + tx + 1 + x] = sl->thumb[y * THUMB_W + x];
-	else
-		ov_text(ov, tx + 1 + (THUMB_W - ov_text_width("Empty", 1)) / 2, ty + 24, "Empty", C_FAINT, 1);
-	snprintf(s, sizeof(s), "Slot %d", m->slot + 1);
-	ov_text(ov, tx, ty + THUMB_H + 6, s, C_INK, 1);
 	if (sl->used) {
-		time_t t = (time_t)(sl->saved + tz);
-		struct tm tmv;
-		static const char *const mon[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
-		if (gmtime_r(&t, &tmv)) {
-			snprintf(s, sizeof(s), "%d %s %02d:%02d", tmv.tm_mday, mon[tmv.tm_mon % 12], tmv.tm_hour, tmv.tm_min);
-			ov_text(ov, tx, ty + THUMB_H + 17, s, C_SLATE, 1);
-		}
+		ov_image(ov, tx + 1, ty + 1, THUMB_W, THUMB_H, sl->thumb, THUMB_W, THUMB_H);
 	} else {
-		ov_text(ov, tx, ty + THUMB_H + 17, "Nothing saved", C_FAINT, 1);
+		const char *e = Fit(tr("Empty"), THUMB_W - 4);
+		ov_text(ov, tx + 1 + (THUMB_W - ov_text_width(e, 1)) / 2, ty + 23, e, C_FAINT, 1);
 	}
-	ov_text(ov, tx, ty + THUMB_H + 30, "L1 R1: slot", C_FAINT, 1);
+	snprintf(s, sizeof(s), tr("Slot %d"), m->slot + 1);
+	ov_text(ov, tx, ty + THUMB_H + 5, Fit(s, THUMB_W + 4), C_INK, 1);
+	if (sl->used) {
+		When(s, sizeof(s), sl->saved, tz);
+		ov_text(ov, tx, ty + THUMB_H + 16, Fit(s, THUMB_W + 4), C_SLATE, 1);
+	} else {
+		ov_text(ov, tx, ty + THUMB_H + 16, Fit(tr("Nothing saved"), THUMB_W + 4), C_FAINT, 1);
+	}
+	ov_text(ov, tx, ty + THUMB_H + 29, Fit(tr("L1 R1: slot"), THUMB_W + 4), C_FAINT, 1);
 
 	// the bottom line: a message, or the buttons and the frame rate
 	ov_rect(ov, px + 1, py + ph - 16, pw - 2, 1, C_RULE);
 	if (m->msg[0]) {
-		ov_text(ov, px + 8, py + ph - 11, m->msg, m->msg_ok ? C_LIVE : C_BAD, 1);
+		ov_text(ov, px + 8, py + ph - 12, Fit(m->msg, pw - 16), m->msg_ok ? C_LIVE : C_BAD, 1);
 	} else {
-		snprintf(s, sizeof(s), "%s choose  %s back", m->circle_confirms ? "O" : "X", m->circle_confirms ? "X" : "O");
-		ov_text(ov, px + 8, py + ph - 11, s, C_SLATE, 1);
+		snprintf(s, sizeof(s), "%s %s   %s %s", Btn_Ok(m->circle_confirms), tr("choose"), Btn_Back(m->circle_confirms), tr("back"));
+		ov_text(ov, px + 8, py + ph - 12, Fit(s, pw - 90), C_SLATE, 1);
 		snprintf(s, sizeof(s), "%.1f fps  %.1f ms", fps, emu_ms);
-		Right(ov, px + pw - 9, py + ph - 11, s, C_FAINT);
+		Right(ov, px + pw - 9, py + ph - 12, s, C_FAINT);
 	}
 	ov->visible = 1;
 }

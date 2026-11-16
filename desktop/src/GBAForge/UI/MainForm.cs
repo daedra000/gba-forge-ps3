@@ -23,19 +23,19 @@ sealed class GameItem
 public sealed partial class MainForm : Form
 {
     // top bar and hero
-    readonly Label pillText = Theme.Text("Idle", Theme.Small, Theme.Slate);
+    readonly Label pillText = Theme.Text(L.T("Idle"), Theme.Small, Theme.Slate);
     readonly Panel pill = new() { Height = Theme.S(32) };
     Color pillDot = Theme.Faint;
     double pillProgress = -1;
-    readonly Label headline = Theme.Text("Games", Theme.H1, Theme.Ink);
+    readonly Label headline = Theme.Text(L.T("Games"), Theme.H1, Theme.Ink);
     readonly Label lead = Theme.Text("", Theme.Body, Theme.Slate);
-    readonly Btn addButton = new("Add games…");
-    readonly Btn buildAll = new("Build all", Btn.Kind.Primary);
-    readonly Btn sendAll = new("Send all to PS3");
+    readonly Btn addButton = new(L.T("Add games…"));
+    readonly Btn buildAll = new(L.T("Build all"), Btn.Kind.Primary);
+    readonly Btn sendAll = new(L.T("Send all to PS3"));
 
     // left: games, output, activity
     readonly ListBox list = new() { DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = Theme.S(74), BorderStyle = BorderStyle.None, IntegralHeight = false, Dock = DockStyle.Fill, BackColor = Theme.Paper };
-    readonly Label empty = new() { Text = "Drop .gba files anywhere on this window\nor click Add games", Font = Theme.Body, ForeColor = Theme.Slate, TextAlign = ContentAlignment.MiddleCenter, Dock = DockStyle.Fill, BackColor = Theme.Paper, Cursor = Cursors.Hand };
+    readonly Label empty = new() { Text = L.T("Drop .gba files anywhere on this window\nor click Add games"), Font = Theme.Body, ForeColor = Theme.Slate, TextAlign = ContentAlignment.MiddleCenter, Dock = DockStyle.Fill, BackColor = Theme.Paper, Cursor = Cursors.Hand };
     readonly Label countLabel = Theme.Text("", Theme.Small, Theme.Slate);
     readonly Field output = new(268);
     readonly Field ps3 = new(200);
@@ -46,7 +46,7 @@ public sealed partial class MainForm : Form
     // right: the picked game
     readonly Panel right = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Page, Padding = new Padding(0, 0, Theme.S(18), Theme.S(24)) };
     readonly FlowLayoutPanel sections = new() { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, BackColor = Theme.Page };
-    readonly Label pickHint = Theme.Text("Add a game, then pick it to check its name, art and options.", Theme.Body, Theme.Slate);
+    readonly Label pickHint = Theme.Text(L.T("Add a game, then pick it to check its name, art and options."), Theme.Body, Theme.Slate);
     readonly Label romFile = Theme.Text("", Theme.RowTitle, Theme.Ink);
     readonly Dictionary<string, Label> facts = new();
     readonly Label romWarn = Theme.Text("", Theme.Small, Theme.Wait);
@@ -59,12 +59,12 @@ public sealed partial class MainForm : Form
     readonly Label icon0Note = Theme.Text("", Theme.Small, Theme.Slate);
     readonly Label pic1Note = Theme.Text("", Theme.Small, Theme.Slate);
     readonly Label musicNote = Theme.Text("", Theme.Small, Theme.Slate);
-    readonly Choice scale = new("Fit", "Integer", "Stretch");
-    readonly Choice filter = new("Sharp", "Smooth", "LCD grid");
+    readonly Choice scale = new(L.T("Fit"), L.T("Integer"), L.T("Stretch"));
+    readonly Choice filter = new(L.T("Sharp"), L.T("Smooth"), L.T("LCD grid"));
     readonly Choice buttons = new("A = ✕   B = ○", "A = ○   B = ✕");
-    readonly Toggle blend = new("Frame blending  ·  stops the flicker some games use for water and shadows");
-    readonly Btn buildOne = new("Build this game");
-    readonly Btn sendOne = new("Send to PS3", Btn.Kind.Primary);
+    readonly Toggle blend = new(L.T("Frame blending  ·  stops the flicker some games use for water and shadows"));
+    readonly Btn buildOne = new(L.T("Build this game"));
+    readonly Btn sendOne = new(L.T("Send to PS3"), Btn.Kind.Primary);
     readonly List<Control> gameOnly = new();
 
     readonly List<GameItem> items = new();
@@ -75,7 +75,12 @@ public sealed partial class MainForm : Form
     GameItem? current;
     bool loading, busy, relisting, sendingAfterBuild;
 
-    public MainForm()
+    /// <summary>Set when the window should be built again (a language change): makes the new one.</summary>
+    public Func<MainForm>? Relaunch { get; private set; }
+
+    public MainForm() : this(null) { }
+
+    MainForm(List<GameItem>? carry)
     {
         string ver = Application.ProductVersion.Split('+')[0];
         Text = $"GBA Forge for PS3 {ver}";
@@ -153,9 +158,24 @@ public sealed partial class MainForm : Form
         output.Box.Text = !string.IsNullOrWhiteSpace(settings.OutputFolder) ? settings.OutputFolder : PackJob.DefaultOutputFolder();
         ps3.Box.Text = settings.Ps3Address ?? "";
         ps3.Box.TextChanged += (_, _) => Refresh_();
-        Activity("GBA Forge for PS3. App icon: \"Game boy advance\" by Marcus Christensen, Flaticon (flaticon.com).");
+        Activity(L.T("GBA Forge for PS3. App icon: \"Game boy advance\" by Marcus Christensen, Flaticon (flaticon.com)."));
         Pick(null);
         Refresh_();
+        if (carry != null)
+        {
+            items.AddRange(carry);
+            foreach (var it in items) MakeThumb(it);
+            Refresh_();
+            if (items.Count > 0) Pick(items[0]);
+        }
+    }
+
+    void RebuildInLanguage(string code)
+    {
+        settings.Language = code;
+        var keep = items.ToList();
+        Relaunch = () => new MainForm(keep);
+        Close();		// (FormClosing saves the settings; Program builds the window again)
     }
 
     // ================================================================ layout
@@ -170,7 +190,7 @@ public sealed partial class MainForm : Form
             if (s != null) mark.Image = Image.FromStream(s);
         }
         catch (ArgumentException) { }
-        new ToolTip().SetToolTip(mark, "App icon: Game boy advance icon by Marcus Christensen, Flaticon");
+        new ToolTip().SetToolTip(mark, L.T("App icon: Game boy advance icon by Marcus Christensen, Flaticon"));
         var name = Theme.Text("GBA Forge for PS3", Theme.Brand, Theme.Ink);
         name.Location = new Point(Theme.S(62), Theme.S(18));
         var verLabel = Theme.Text(ver, Theme.Small, Theme.Faint);
@@ -180,7 +200,7 @@ public sealed partial class MainForm : Form
         name.SizeChanged += (_, _) => verLabel.Location = new Point(name.Right + Theme.S(8), Theme.S(21));
         bar.Controls.Add(verLabel);
         var tabs = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Theme.Paper, Height = Theme.S(58), Margin = new Padding(0) };
-        foreach (var (label, page) in new (string, Func<Control>)[] { ("Games", () => gamesPage), ("Install guide", () => guidePage!), ("Settings", () => settingsPage!), ("Credits", () => creditsPage!) })
+        foreach (var (label, page) in new (string, Func<Control>)[] { (L.T("Games"), () => gamesPage), (L.T("Install guide"), () => guidePage!), (L.T("Settings"), () => settingsPage!), (L.T("Credits"), () => creditsPage!) })
         {
             var t = new Tab(label);
             t.Click += (_, _) => ShowPage(page());
@@ -275,14 +295,14 @@ public sealed partial class MainForm : Form
         col.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(150)));
 
         var acts = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Theme.Page };
-        var open = new Btn("Open PKG folder", Btn.Kind.Ghost, small: true);
+        var open = new Btn(L.T("Open PKG folder"), Btn.Kind.Ghost, small: true);
         open.Click += (_, _) => OpenFolder(output.Box.Text);
-        var clear = new Btn("Clear", Btn.Kind.Ghost, small: true);
+        var clear = new Btn(L.T("Clear"), Btn.Kind.Ghost, small: true);
         clear.Margin = new Padding(0);
         clear.Click += (_, _) => { if (!busy) { items.Clear(); Pick(null); Refresh_(); } };
         acts.Controls.Add(open);
         acts.Controls.Add(clear);
-        col.Controls.Add(SecHead("Your games", countLabel, acts), 0, 0);
+        col.Controls.Add(SecHead(L.T("Your games"), countLabel, acts), 0, 0);
 
         var games = new Surface { Dock = DockStyle.Fill, Padding = new Padding(Theme.S(1), Theme.S(6), Theme.S(1), Theme.S(6)), Margin = new Padding(0) };
         games.Controls.Add(list);
@@ -297,7 +317,7 @@ public sealed partial class MainForm : Form
         }
         col.Controls.Add(games, 0, 1);
 
-        var actHead = SecHead("Activity");
+        var actHead = SecHead(L.T("Activity"));
         actHead.Dock = DockStyle.Fill;
         col.Controls.Add(Pad(actHead, 12), 0, 2);
         var logCard = new Surface { Dock = DockStyle.Fill, Fill = Theme.LogBg, Padding = new Padding(Theme.S(12), Theme.S(10), Theme.S(4), Theme.S(10)), Margin = new Padding(0, 0, 0, Theme.S(22)) };
@@ -331,13 +351,14 @@ public sealed partial class MainForm : Form
         sections.Controls.Add(pickHint);
 
         // ---- Game
-        var game = Section(sections, "Game", W);
+        var game = Section(sections, L.T("Game"), W);
         var g = Stack();
         g.Controls.Add(romFile);
         var grid = new TableLayoutPanel { AutoSize = true, ColumnCount = 4, Margin = new Padding(0, Theme.S(10), 0, 0) };
-        foreach (var k in new[] { "Internal title", "Game code", "Size", "CRC32", "Maker", "Header checksum" })
+        foreach (var (k, shown) in new[] { ("Internal title", L.T("Internal title")), ("Game code", L.T("Game code")), ("Size", L.T("Size")),
+            ("CRC32", "CRC32"), ("Maker", L.T("Maker")), ("Header checksum", L.T("Header checksum")) })
         {
-            grid.Controls.Add(new Label { Text = k, AutoSize = true, ForeColor = Theme.Slate, Font = Theme.Small, Margin = new Padding(0, Theme.S(4), Theme.S(12), Theme.S(4)) });
+            grid.Controls.Add(new Label { Text = shown, AutoSize = true, ForeColor = Theme.Slate, Font = Theme.Small, Margin = new Padding(0, Theme.S(4), Theme.S(12), Theme.S(4)) });
             var v = new Label { AutoSize = true, ForeColor = Theme.Ink, Font = Theme.Bold, Margin = new Padding(0, Theme.S(3), Theme.S(40), Theme.S(3)), MinimumSize = new Size(Theme.S(170), 0) };
             facts[k] = v;
             grid.Controls.Add(v);
@@ -347,14 +368,14 @@ public sealed partial class MainForm : Form
         romWarn.Margin = new Padding(0, Theme.S(6), 0, 0);
         g.Controls.Add(romWarn);
         var names = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Margin = new Padding(0, Theme.S(16), 0, 0) };
-        names.Controls.Add(FieldLabel("Title on the XMB"), 0, 0);
-        names.Controls.Add(FieldLabel("Title ID"), 1, 0);
+        names.Controls.Add(FieldLabel(L.T("Title on the XMB")), 0, 0);
+        names.Controls.Add(FieldLabel(L.T("Title ID")), 1, 0);
         names.Controls.Add(titleField, 0, 1);
         var idRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(Theme.S(16), 0, 0, 0) };
-        var reset = new Btn("Reset", Btn.Kind.Ghost, small: true);
+        var reset = new Btn(L.T("Reset"), Btn.Kind.Ghost, small: true);
         reset.Margin = new Padding(Theme.S(6), Theme.S(4), 0, 0);
         reset.Click += (_, _) => { if (current != null) idField.Box.Text = SuggestId(current.Rom, current); };
-        var random = new Btn("Random", Btn.Kind.Ghost, small: true);
+        var random = new Btn(L.T("Random"), Btn.Kind.Ghost, small: true);
         random.Margin = new Padding(Theme.S(2), Theme.S(4), 0, 0);
         random.Click += (_, _) =>
         {
@@ -375,11 +396,11 @@ public sealed partial class MainForm : Form
         game.Controls.Add(g);
 
         // ---- Art
-        var art = Section(sections, "Art", W, "Drop an image on a picture, or keep GBA Forge for PS3's own. The background is cropped to fill the screen.");
+        var art = Section(sections, L.T("Art"), W, L.T("Drop an image on a picture, or keep GBA Forge for PS3's own. The background is cropped to fill the screen."));
         var a = Stack();
         var artRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
-        artRow.Controls.Add(ArtColumn("Icon  ·  ICON0  320 × 176", icon0, icon0Note, isIcon: true));
-        artRow.Controls.Add(ArtColumn("Background  ·  PIC1  1920 × 1080", pic1, pic1Note, isIcon: false));
+        artRow.Controls.Add(ArtColumn(L.T("Icon  ·  ICON0  320 × 176"), icon0, icon0Note, isIcon: true));
+        artRow.Controls.Add(ArtColumn(L.T("Background  ·  PIC1  1920 × 1080"), pic1, pic1Note, isIcon: false));
         a.Controls.Add(artRow);
         // XMB music
         var music = Stack();
@@ -409,19 +430,19 @@ public sealed partial class MainForm : Form
         art.Controls.Add(a);
 
         // ---- On the PS3
-        var opts = Section(sections, "On the PS3", W);
+        var opts = Section(sections, L.T("On the PS3"), W);
         var o = Stack();
         var og = new TableLayoutPanel { AutoSize = true, ColumnCount = 2 };
         og.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Theme.S(104)));
-        Option(og, "Picture", scale, "Fit fills the height in the GBA's shape. Integer is sharpest. Stretch fills the screen.");
-        Option(og, "Filter", filter, "");
-        Option(og, "Buttons", buttons, "");
+        Option(og, L.T("Picture"), scale, L.T("Fit fills the height in the GBA's shape. Integer is sharpest. Stretch fills the screen."));
+        Option(og, L.T("Filter"), filter, "");
+        Option(og, L.T("Buttons"), buttons, "");
         og.Controls.Add(new Label { Width = Theme.S(1), BackColor = Theme.Paper });
         blend.Margin = new Padding(0, Theme.S(10), 0, Theme.S(4));
         og.Controls.Add(blend);
         o.Controls.Add(og);
         var acts = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, Theme.S(16), 0, 0) };
-        var applyAll = new Btn("Use these for every game", small: true);
+        var applyAll = new Btn(L.T("Use these for every game"), small: true);
         applyAll.Click += (_, _) => ApplyOptionsToAll();
         acts.Controls.Add(applyAll);
         o.Controls.Add(acts);
@@ -441,8 +462,16 @@ public sealed partial class MainForm : Form
     {
         var block = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, BackColor = Theme.Page, Margin = new Padding(0, 0, 0, Theme.S(26)) };
         var head = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Theme.Page, Margin = new Padding(0, 0, 0, Theme.S(10)) };
-        head.Controls.Add(Theme.Text(title, Theme.H2, Theme.Ink));
-        if (note != null) { var n = Theme.Text(note, Theme.Small, Theme.Slate); n.Margin = new Padding(Theme.S(8), Theme.S(9), 0, 0); head.Controls.Add(n); }
+        var heading = Theme.Text(title, Theme.H2, Theme.Ink);
+        head.Controls.Add(heading);
+        if (note != null)
+        {
+            // wrapped within the section's width (a long translation mustn't widen the page)
+            var n = Theme.Text(note, Theme.Small, Theme.Slate);
+            n.Margin = new Padding(Theme.S(8), Theme.S(9), 0, 0);
+            n.MaximumSize = new Size(Math.Max(Theme.S(120), Theme.S(width) - heading.PreferredWidth - heading.Margin.Horizontal - n.Margin.Horizontal), 0);
+            head.Controls.Add(n);
+        }
         block.Controls.Add(head);
         var s = new Surface { Width = Theme.S(width), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MinimumSize = new Size(Theme.S(width), 0), Margin = new Padding(0), Padding = new Padding(Theme.S(22), Theme.S(18), Theme.S(22), Theme.S(20)) };
         block.Controls.Add(s);
@@ -473,9 +502,9 @@ public sealed partial class MainForm : Form
         note.MaximumSize = new Size(Theme.S(320), 0);
         col.Controls.Add(note);
         var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
-        var choose = new Btn("Choose image…", small: true);
+        var choose = new Btn(L.T("Choose image…"), small: true);
         choose.Click += (_, _) => ChooseArt(isIcon);
-        var auto = new Btn("Use the built-in one", Btn.Kind.Ghost, small: true);
+        var auto = new Btn(L.T("Use the built-in one"), Btn.Kind.Ghost, small: true);
         auto.Click += (_, _) => SetArt(isIcon, null);
         row.Controls.Add(choose);
         row.Controls.Add(auto);
@@ -486,7 +515,7 @@ public sealed partial class MainForm : Form
         return col;
     }
 
-    static string SizeText(long b) => b >= 1048576 ? $"{b / 1048576.0:0.#} MB" : $"{Math.Max(1, b / 1024)} KB";
+    static string SizeText(long b) => b >= 1048576 ? L.T("{0:0.#} MB", b / 1048576.0) : L.T("{0} KB", Math.Max(1, b / 1024));
 
     static string[] Files(DragEventArgs e) => e.Data?.GetData(DataFormats.FileDrop) as string[] ?? Array.Empty<string>();
     static bool IsRom(string f) => f.EndsWith(".gba", StringComparison.OrdinalIgnoreCase);
@@ -518,14 +547,14 @@ public sealed partial class MainForm : Form
         int x = thumb.Right + S(14), w = r.Right - x - S(14);
         var (word, colour) = it.Status switch
         {
-            ItemStatus.Ready => ("Ready", Theme.Live),
-            ItemStatus.Warning => ("Ready", Theme.Wait),
-            ItemStatus.Error => ("Can't build", Theme.Bad),
-            ItemStatus.Building => ($"Building {it.Progress * 100:0}%", Theme.Blue),
-            ItemStatus.Built => ("Built", Theme.Live),
-            ItemStatus.Sending => ($"Sending {it.Progress * 100:0}%", Theme.Blue),
-            ItemStatus.OnPs3 => ("On PS3", Theme.Live),
-            _ => ("Failed", Theme.Bad),
+            ItemStatus.Ready => (L.T("Ready"), Theme.Live),
+            ItemStatus.Warning => (L.T("Ready"), Theme.Wait),
+            ItemStatus.Error => (L.T("Can't build"), Theme.Bad),
+            ItemStatus.Building => (L.T("Building {0:0}%", it.Progress * 100), Theme.Blue),
+            ItemStatus.Built => (L.T("Built"), Theme.Live),
+            ItemStatus.Sending => (L.T("Sending {0:0}%", it.Progress * 100), Theme.Blue),
+            ItemStatus.OnPs3 => (L.T("On PS3"), Theme.Live),
+            _ => (L.T("Failed"), Theme.Bad),
         };
         int wordW = TextRenderer.MeasureText(word, Theme.Bold).Width;
         string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : "(no title)";
@@ -533,7 +562,7 @@ public sealed partial class MainForm : Form
         TextRenderer.DrawText(g, word, Theme.Bold, new Rectangle(r.Right - S(14) - wordW, r.Y + S(12), wordW, S(26)), colour, TextFormatFlags.NoPrefix);
         string sub = it.Status is ItemStatus.Error or ItemStatus.Failed or ItemStatus.Warning && it.Message.Length > 0
             ? it.Message
-            : $"{it.Job.TitleId}  ·  {(it.Rom.GameCode.Length > 0 ? it.Rom.GameCode : "no code")}  ·  {SizeText(it.Rom.Size)}";
+            : $"{it.Job.TitleId}  ·  {(it.Rom.GameCode.Length > 0 ? it.Rom.GameCode : L.T("no code"))}  ·  {SizeText(it.Rom.Size)}";
         var subColour = it.Status is ItemStatus.Error or ItemStatus.Failed ? Theme.Bad : it.Status == ItemStatus.Warning ? Theme.Wait : Theme.Slate;
         TextRenderer.DrawText(g, sub, Theme.Small, new Rectangle(x, r.Y + S(39), w, S(24)), subColour, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         if (it.Status is ItemStatus.Building or ItemStatus.Sending)
@@ -548,11 +577,11 @@ public sealed partial class MainForm : Form
     async Task AddRoms(string[] paths)
     {
         if (busy || paths.Length == 0) return;
-        Activity($"Reading {paths.Length} file{(paths.Length == 1 ? "" : "s")}…");
+        Activity(L.N(paths.Length, "Reading {0} file…", "Reading {0} files…"));
         GameItem? last = null;
         foreach (var p in paths)
         {
-            if (items.Any(i => string.Equals(i.Rom.Path, p, StringComparison.OrdinalIgnoreCase))) { Activity($"{Path.GetFileName(p)} is already in the list."); continue; }
+            if (items.Any(i => string.Equals(i.Rom.Path, p, StringComparison.OrdinalIgnoreCase))) { Activity(L.T("{0} is already in the list.", Path.GetFileName(p))); continue; }
             RomInfo rom;
             try { rom = await Task.Run(() => RomInfo.Load(p)); }
             catch (Exception e) when (e is RomException or IOException or UnauthorizedAccessException)
@@ -566,7 +595,7 @@ public sealed partial class MainForm : Form
             items.Add(it);
             MakeThumb(it);
             last = it;
-            Activity($"Added {Path.GetFileName(p)}: \"{rom.InternalTitle}\" {rom.GameCode}, {it.Job.TitleId}");
+            Activity(L.T("Added {0}: \"{1}\" {2}, {3}", Path.GetFileName(p), rom.InternalTitle, rom.GameCode, it.Job.TitleId));
         }
         Refresh_();
         if (last != null) Pick(last);
@@ -594,7 +623,7 @@ public sealed partial class MainForm : Form
         try
         {
             var warnings = new List<string>();
-            string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : "GBA game";
+            string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : L.T("GBA game");
             byte[] png = it.Job.Icon0Path != null ? Art.FitImage(it.Job.Icon0Path, Art.Icon0W, Art.Icon0H, warnings) : Art.DefaultIcon0(title);
             var old = it.Thumb;
             it.Thumb = Image.FromStream(new MemoryStream(png));
@@ -610,7 +639,7 @@ public sealed partial class MainForm : Form
         {
             if (it.Status is ItemStatus.Building or ItemStatus.Sending) continue;
             var problems = PackJob.Check(it.Job, registry, it.Rom.Crc32, items.Select(i => i.Job));
-            if (problems.Count > 0) { it.Status = ItemStatus.Error; it.Message = problems[0]; }
+            if (problems.Count > 0) { it.Status = ItemStatus.Error; it.Message = problems[0].Message; }
             else if (it.Status is ItemStatus.Built or ItemStatus.Failed or ItemStatus.OnPs3) { }
             else if (it.Rom.Warnings.Count > 0) { it.Status = ItemStatus.Warning; it.Message = it.Rom.Warnings[0]; }
             else { it.Status = ItemStatus.Ready; it.Message = ""; }
@@ -633,8 +662,8 @@ public sealed partial class MainForm : Form
         int ready = items.Count(i => i.Status is not ItemStatus.Error);
         int bad = items.Count - ready;
         int built = items.Count(i => i.Status == ItemStatus.Built);
-        countLabel.Text = items.Count == 0 ? "" : $"{items.Count} game{(items.Count == 1 ? "" : "s")}";
-        buildAll.Text = items.Count > 1 ? $"Build all {ready}" : "Build PKG";
+        countLabel.Text = items.Count == 0 ? "" : L.N(items.Count, "{0} game", "{0} games");
+        buildAll.Text = items.Count > 1 ? L.T("Build all {0}", ready) : L.T("Build PKG");
         buildAll.Enabled = !busy && launcher != null && ready > 0;
         buildOne.Enabled = !busy && launcher != null && current != null && current.Status != ItemStatus.Error;
         buildOne.Visible = items.Count > 1;
@@ -642,14 +671,14 @@ public sealed partial class MainForm : Form
         sendOne.Enabled = canSend && current != null && current.Status != ItemStatus.Error;
         sendAll.Enabled = canSend && ready > 0;
         sendAll.Visible = items.Count > 1;
-        sendAll.Text = $"Send all {ready} to PS3";
-        headline.Text = items.Count == 0 ? "Add your GBA games" : bad > 0 ? $"{bad} game{(bad == 1 ? " needs" : "s need")} a look" : built == items.Count ? "All built" : "Ready to build";
-        lead.Text = launcher == null ? "The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe."
-            : items.Count == 0 ? "Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB."
-            : bad > 0 ? "The games marked Can't build say what's wrong underneath. The others can be built now."
-            : built == items.Count ? $"Your PKGs are in the {FolderName()} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager."
-            : $"{ready} game{(ready == 1 ? "" : "s")} ready. Each becomes its own PKG in the {FolderName()} folder.";
-        if (!busy) SetPill(launcher == null ? "Launcher missing" : $"Launcher {launcher.Version}", launcher == null ? Theme.Bad : Theme.Live, -1);
+        sendAll.Text = L.T("Send all {0} to PS3", ready);
+        headline.Text = items.Count == 0 ? L.T("Add your GBA games") : bad > 0 ? L.N(bad, "{0} game needs a look", "{0} games need a look") : built == items.Count ? L.T("All built") : L.T("Ready to build");
+        lead.Text = launcher == null ? L.T("The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.")
+            : items.Count == 0 ? L.T("Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.")
+            : bad > 0 ? L.T("The games marked Can't build say what's wrong underneath. The others can be built now.")
+            : built == items.Count ? L.T("Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.", FolderName())
+            : L.N(ready, "{0} game ready. Each becomes its own PKG in the {1} folder.", "{0} games ready. Each becomes its own PKG in the {1} folder.", FolderName());
+        if (!busy) SetPill(launcher == null ? L.T("Launcher missing") : L.T("Launcher {0}", launcher.Version), launcher == null ? Theme.Bad : Theme.Live, -1);
         RefreshNotes();
     }
 
@@ -673,12 +702,12 @@ public sealed partial class MainForm : Form
         if (it == null) { Refresh_(); return; }
         loading = true;
         romFile.Text = Path.GetFileName(it.Rom.Path);
-        facts["Internal title"].Text = it.Rom.InternalTitle.Length > 0 ? it.Rom.InternalTitle : "(none)";
-        facts["Game code"].Text = it.Rom.GameCode.Length > 0 ? $"AGB-{it.Rom.GameCode}" : "(none)";
+        facts["Internal title"].Text = it.Rom.InternalTitle.Length > 0 ? it.Rom.InternalTitle : L.T("(none)");
+        facts["Game code"].Text = it.Rom.GameCode.Length > 0 ? $"AGB-{it.Rom.GameCode}" : L.T("(none)");
         facts["Size"].Text = SizeText(it.Rom.Size);
         facts["CRC32"].Text = it.Rom.Crc32.ToString("X8");
-        facts["Maker"].Text = $"{it.Rom.MakerCode}  ·  version {it.Rom.Version}";
-        facts["Header checksum"].Text = it.Rom.ChecksumOk ? "OK" : "Wrong";
+        facts["Maker"].Text = L.T("{0}  ·  version {1}", it.Rom.MakerCode, it.Rom.Version);
+        facts["Header checksum"].Text = it.Rom.ChecksumOk ? L.T("OK") : L.T("Wrong");
         facts["Header checksum"].ForeColor = it.Rom.ChecksumOk ? Theme.Live : Theme.Wait;
         romWarn.Text = string.Join("\n", it.Rom.Warnings);
         romWarn.Visible = it.Rom.Warnings.Count > 0;
@@ -698,15 +727,15 @@ public sealed partial class MainForm : Form
     {
         if (current == null) return;
         var problems = PackJob.Check(current.Job, registry, current.Rom.Crc32, items.Select(i => i.Job));
-        string? tp = problems.FirstOrDefault(p => p.StartsWith("The title"));
-        string? ip = problems.FirstOrDefault(p => p.StartsWith("Title ID"));
+        string? tp = problems.FirstOrDefault(p => p.Field == PackJob.Field.Title)?.Message;
+        string? ip = problems.FirstOrDefault(p => p.Field == PackJob.Field.TitleId)?.Message;
         int bytes = System.Text.Encoding.UTF8.GetByteCount(current.Job.Title.Trim());
-        titleNote.Text = tp ?? $"{bytes} of {Sfo.TitleMaxBytes} bytes";
+        titleNote.Text = tp ?? L.T("{0} of {1} bytes", bytes, Sfo.TitleMaxBytes);
         titleNote.ForeColor = tp != null ? Theme.Bad : Theme.Faint;
         titleField.Problem = tp != null;
         titleField.Invalidate();
         bool update = ip == null && registry.Entries.ContainsKey(current.Job.TitleId);
-        idNote.Text = ip ?? (update ? "Same as your last build of this game: it installs as an update" : "Not used by any other game");
+        idNote.Text = ip ?? (update ? L.T("Same as your last build of this game: it installs as an update") : L.T("Not used by any other game"));
         idNote.ForeColor = ip != null ? Theme.Bad : Theme.Live;
         idField.Problem = ip != null;
         idField.Invalidate();
@@ -729,7 +758,7 @@ public sealed partial class MainForm : Form
     void RefreshMusic()
     {
         if (current == null) return;
-        musicNote.Text = current.Job.Snd0Path == null ? "None: the icon is silent" : Path.GetFileName(current.Job.Snd0Path);
+        musicNote.Text = current.Job.Snd0Path == null ? L.T("None: the icon is silent") : Path.GetFileName(current.Job.Snd0Path);
         musicNote.ForeColor = current.Job.Snd0Path == null ? Theme.Faint : Theme.Live;
     }
 
@@ -750,7 +779,7 @@ public sealed partial class MainForm : Form
     {
         if (current == null) return;
         var it = current;
-        string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : "GBA game";
+        string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : L.T("GBA game");
         var warnings = new List<string>();
         Show(icon0, icon0Note, it.Job.Icon0Path, p => Art.FitImage(p, Art.Icon0W, Art.Icon0H, warnings), () => Art.DefaultIcon0(title), v => it.Job.Icon0Path = v);
         Show(pic1, pic1Note, it.Job.Pic1Path, p => Art.FitImage(p, Art.Pic1W, Art.Pic1H, warnings), () => Art.DefaultPic1(title), v => it.Job.Pic1Path = v);
@@ -765,7 +794,7 @@ public sealed partial class MainForm : Form
                 var old = box.Image;
                 box.Image = Image.FromStream(new MemoryStream(path != null ? fit(path) : make()));
                 old?.Dispose();
-                note.Text = path == null ? "Built-in, made from the title" : Path.GetFileName(path);
+                note.Text = path == null ? L.T("Built-in, made from the title") : Path.GetFileName(path);
                 note.ForeColor = Theme.Faint;
             }
             catch (ArtException e)
@@ -782,7 +811,7 @@ public sealed partial class MainForm : Form
         if (current == null) return;
         var o = current.Job.Options;
         foreach (var it in items) it.Job.Options = new GameOptions { Scale = o.Scale, Filter = o.Filter, Layout = o.Layout, FrameBlend = o.FrameBlend };
-        Toast($"These options are now set for all {items.Count} games.", true);
+        Toast(L.T("These options are now set for all {0} games.", items.Count), true);
     }
 
     // ================================================================ launcher, building
@@ -806,9 +835,9 @@ public sealed partial class MainForm : Form
         if (launcher == null || busy) return;
         Refresh_();
         todo = todo.Where(i => i.Status != ItemStatus.Error).ToList();
-        if (todo.Count == 0) { Toast("Nothing to build: fix the games marked Can't build first.", false); return; }
+        if (todo.Count == 0) { Toast(L.T("Nothing to build: fix the games marked Can't build first."), false); return; }
         string outDir = output.Box.Text.Trim();
-        if (outDir.Length == 0) { Toast("Choose where the PKGs go.", false); return; }
+        if (outDir.Length == 0) { Toast(L.T("Choose where the PKGs go."), false); return; }
         busy = true;
         Refresh_();
         var sw = Stopwatch.StartNew();
@@ -824,14 +853,14 @@ public sealed partial class MainForm : Form
             {
                 it.Progress = f;
                 list.Invalidate();
-                SetPill($"Building {k + 1} of {todo.Count}  ·  {it.Job.Title.Trim()}", Theme.Blue, (k + f) / todo.Count);
+                SetPill(L.T("Building {0} of {1}  ·  {2}", k + 1, todo.Count, it.Job.Title.Trim()), Theme.Blue, (k + f) / todo.Count);
             });
             try
             {
                 var job = it.Job;
                 var r = await Task.Run(() => PackJob.Build(job, launcher, outDir, registry, (_, f) => ((IProgress<double>)report).Report(f)));
                 foreach (var w in r.Warnings) Activity($"▲ {it.Job.Title.Trim()}: {w}");
-                Activity($"✓ {Path.GetFileName(r.OutputPath)}  ({r.Size / 1048576.0:0.0} MB)");
+                Activity("✓ " + L.T("{0}  ({1:0.0} MB)", Path.GetFileName(r.OutputPath), r.Size / 1048576.0));
                 it.Status = ItemStatus.Built;
                 it.Output = r.OutputPath;
                 done++;
@@ -847,8 +876,8 @@ public sealed partial class MainForm : Form
         }
         busy = false;
         Refresh_();
-        if (failed == 0) Toast($"{done} PKG{(done == 1 ? "" : "s")} built in {sw.Elapsed.TotalSeconds:0} s.", true);
-        else Toast($"{done} built, {failed} failed. The failed ones say why.", false);
+        if (failed == 0) Toast(L.N(done, "{0} PKG built in {1:0} s.", "{0} PKGs built in {1:0} s.", sw.Elapsed.TotalSeconds), true);
+        else Toast(L.T("{0} built, {1} failed. The failed ones say why.", done, failed), false);
         // Settings > Send to the PS3 right after building
         if (settings.AutoSend && !sendingAfterBuild && ps3.Box.Text.Trim().Length > 0)
         {
@@ -861,13 +890,13 @@ public sealed partial class MainForm : Form
     async Task TestPs3()
     {
         string host = ps3.Box.Text.Trim();
-        if (host.Length == 0) { Toast("Type your PS3's IP address first.", false); return; }
-        SetPill($"Connecting to {host}…", Theme.Blue, -1);
+        if (host.Length == 0) { Toast(L.T("Type your PS3's IP address first."), false); return; }
+        SetPill(L.T("Connecting to {0}…", host), Theme.Blue, -1);
         try
         {
             bool ok = await Ps3Sender.Test(host);
-            Toast(ok ? $"Connected to the PS3 at {host}." : $"Connected to {host}, but it has no /dev_hdd0/game: is it a PS3 with webMAN MOD?", ok);
-            Activity(ok ? $"✓ PS3 at {host}: FTP works" : $"▲ {host}: FTP answered but no /dev_hdd0/game");
+            Toast(ok ? L.T("Connected to the PS3 at {0}.", host) : L.T("Connected to {0}, but it has no /dev_hdd0/game: is it a PS3 with webMAN MOD?", host), ok);
+            Activity(ok ? "✓ " + L.T("PS3 at {0}: FTP works", host) : "▲ " + L.T("{0}: FTP answered but no /dev_hdd0/game", host));
         }
         catch (Ps3Exception e) { Toast(e.Message, false); Activity("✕ " + e.Message); }
         Refresh_();
@@ -877,7 +906,7 @@ public sealed partial class MainForm : Form
     {
         string host = ps3.Box.Text.Trim();
         if (launcher == null || busy) return;
-        if (host.Length == 0) { Toast("Type your PS3's IP address under Your PS3 first.", false); return; }
+        if (host.Length == 0) { Toast(L.T("Type your PS3's IP address in Settings first."), false); return; }
         // build what isn't built yet (or was changed since)
         var need = todo.Where(i => i.Status != ItemStatus.Error && (i.Status is not (ItemStatus.Built or ItemStatus.OnPs3) || i.Output == null || !File.Exists(i.Output))).ToList();
         if (need.Count > 0) { sendingAfterBuild = true; try { await Build(need); } finally { sendingAfterBuild = false; } }
@@ -897,7 +926,7 @@ public sealed partial class MainForm : Form
             {
                 it.Progress = p.f;
                 list.Invalidate();
-                SetPill($"Sending {k + 1} of {todo.Count}  ·  {p.what}", Theme.Blue, (k + p.f) / todo.Count);
+                SetPill(L.T("Sending {0} of {1}  ·  {2}", k + 1, todo.Count, p.what), Theme.Blue, (k + p.f) / todo.Count);
             });
             try
             {
@@ -906,8 +935,8 @@ public sealed partial class MainForm : Form
                 bool remove = settings.RemoveUploadedPkg;
                 var outcome = await Task.Run(() => Ps3Sender.Send(host, job, launcher, pkg, (w, f) => ((IProgress<(string, double)>)report).Report((w, f)), default, remove));
                 it.Status = ItemStatus.OnPs3;
-                if (outcome == Ps3Sender.Outcome.Installed) { installed++; Activity($"✓ {job.Title.Trim()}: installed on the PS3 ({job.TitleId})"); }
-                else { updated++; Activity($"✓ {job.Title.Trim()}: updated on the PS3, saves kept ({job.TitleId})"); }
+                if (outcome == Ps3Sender.Outcome.Installed) { installed++; Activity("✓ " + L.T("{0}: installed on the PS3 ({1})", job.Title.Trim(), job.TitleId)); }
+                else { updated++; Activity("✓ " + L.T("{0}: updated on the PS3, saves kept ({1})", job.Title.Trim(), job.TitleId)); }
             }
             catch (Exception e) when (e is Ps3Exception or PackException or RomException or ArtException or MusicException or IOException or System.Net.Sockets.SocketException)
             {
@@ -920,9 +949,9 @@ public sealed partial class MainForm : Form
         }
         busy = false;
         Refresh_();
-        string what = string.Join(", ", new[] { installed > 0 ? $"{installed} installed" : null, updated > 0 ? $"{updated} updated (saves kept)" : null }.Where(x => x != null));
-        if (failed == 0) Toast($"On your PS3: {what}.", true);
-        else Toast($"{(what.Length > 0 ? what + "; " : "")}{failed} couldn't be sent. Activity says why.", false);
+        string what = string.Join(", ", new[] { installed > 0 ? L.T("{0} installed", installed) : null, updated > 0 ? L.T("{0} updated (saves kept)", updated) : null }.Where(x => x != null));
+        if (failed == 0) Toast(L.T("On your PS3: {0}.", what), true);
+        else Toast((what.Length > 0 ? what + "; " : "") + L.T("{0} couldn't be sent. Activity says why.", failed), false);
     }
 
     // ================================================================ messages

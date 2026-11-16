@@ -1,0 +1,47 @@
+# The GBA Forge for PS3 launcher in Russian: "English<TAB>translation" a line.
+# Keep %s, %d... in the same order. Corrections welcome.
+Resume	Продолжить
+Save state	Сохранить состояние
+Load state	Загрузить состояние
+Picture	Изображение
+Filter	Фильтр
+Frame blending	Смешивание кадров
+Reset game	Сбросить игру
+Quit to XMB	Выйти в XMB
+Integer	Кратно
+Fit	Вписать
+Stretch	Растянуть
+Sharp	Чёткий
+Smooth	Сглаженный
+LCD grid	Сетка LCD
+Paused	Пауза
+Press again to reset	Нажмите ещё раз для сброса
+On	Вкл.
+Off	Выкл.
+Empty	Пусто
+Slot %d	Слот %d
+Nothing saved	Ничего не сохранено
+L1 R1: slot	L1 R1: слот
+choose	выбрать
+back	назад
+This game can't start:	Эта игра не может запуститься:
+Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	Подробности — в gbaforge_log.txt и gbaforge_crash.txt в папке USRDIR игры.
+Press %s or Start to return to the XMB.	Нажмите %s или Start, чтобы вернуться в XMB.
+A backup from %s is there.	Есть резервная копия от %s.
+This game's save is missing.	Сохранение этой игры отсутствует.
+This game's save is empty.	Сохранение этой игры пустое.
+This game's save looks damaged.	Сохранение этой игры, похоже, повреждено.
+Restore your save?	Восстановить сохранение?
+Restore the backup	Восстановить из резервной копии
+Keep it as it is	Оставить как есть
+Left on %s.	Остановились: %s.
+Continue where you left off?	Продолжить с того же места?
+Continue	Продолжить
+Start from the beginning	Начать сначала
+Couldn't continue: starting from the beginning	Не удалось продолжить: начинаем сначала
+Couldn't save the state	Не удалось сохранить состояние
+Saved to slot %d	Сохранено в слот %d
+Couldn't write slot %d	Не удалось записать слот %d
+Slot %d is empty	Слот %d пуст
+Slot %d can't be loaded: %s	Слот %d не загружается: %s
+Loaded slot %d	Загружен слот %d

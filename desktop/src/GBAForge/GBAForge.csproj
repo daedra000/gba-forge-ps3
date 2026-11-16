@@ -22,6 +22,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="app-256.png" LogicalName="app-256.png" />
+    <!-- the translations: lang/<code>.txt ("English<TAB>translation"; en.txt lists the strings) -->
+    <EmbeddedResource Include="lang/*.txt" LogicalName="lang.%(Filename).txt" />
   </ItemGroup>
 
 </Project>

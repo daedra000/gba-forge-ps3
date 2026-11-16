@@ -1,0 +1,47 @@
+# The launcher's English: the strings to translate (tools/make_lang.py --keys).
+# Each language's file: "English<TAB>translation" a line; keep %s, %d... in the same order.
+Resume	Resume
+Save state	Save state
+Load state	Load state
+Picture	Picture
+Filter	Filter
+Frame blending	Frame blending
+Reset game	Reset game
+Quit to XMB	Quit to XMB
+Integer	Integer
+Fit	Fit
+Stretch	Stretch
+Sharp	Sharp
+Smooth	Smooth
+LCD grid	LCD grid
+Paused	Paused
+Press again to reset	Press again to reset
+On	On
+Off	Off
+Empty	Empty
+Slot %d	Slot %d
+Nothing saved	Nothing saved
+L1 R1: slot	L1 R1: slot
+choose	choose
+back	back
+This game can't start:	This game can't start:
+Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.
+Press %s or Start to return to the XMB.	Press %s or Start to return to the XMB.
+A backup from %s is there.	A backup from %s is there.
+This game's save is missing.	This game's save is missing.
+This game's save is empty.	This game's save is empty.
+This game's save looks damaged.	This game's save looks damaged.
+Restore your save?	Restore your save?
+Restore the backup	Restore the backup
+Keep it as it is	Keep it as it is
+Left on %s.	Left on %s.
+Continue where you left off?	Continue where you left off?
+Continue	Continue
+Start from the beginning	Start from the beginning
+Couldn't continue: starting from the beginning	Couldn't continue: starting from the beginning
+Couldn't save the state	Couldn't save the state
+Saved to slot %d	Saved to slot %d
+Couldn't write slot %d	Couldn't write slot %d
+Slot %d is empty	Slot %d is empty
+Slot %d can't be loaded: %s	Slot %d can't be loaded: %s
+Loaded slot %d	Loaded slot %d

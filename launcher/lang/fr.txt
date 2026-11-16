@@ -1,0 +1,47 @@
+# GBA Forge for PS3's launcher in French: "English<TAB>translation" a line.
+# Keep every %s, %d... in the same order. Corrections welcome.
+Resume	Reprendre
+Save state	Sauvegarder l'état
+Load state	Charger l'état
+Picture	Image
+Filter	Filtre
+Frame blending	Fusion d'images
+Reset game	Redémarrer le jeu
+Quit to XMB	Quitter vers le XMB
+Integer	Entier
+Fit	Ajusté
+Stretch	Étiré
+Sharp	Net
+Smooth	Lissé
+LCD grid	Grille LCD
+Paused	Pause
+Press again to reset	Réappuyez pour redémarrer
+On	Activé
+Off	Désactivé
+Empty	Vide
+Slot %d	Emplacement %d
+Nothing saved	Aucun état
+L1 R1: slot	L1 R1 : choix
+choose	choisir
+back	retour
+This game can't start:	Ce jeu ne peut pas démarrer :
+Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	Les détails sont dans gbaforge_log.txt et gbaforge_crash.txt, dans le dossier USRDIR du jeu.
+Press %s or Start to return to the XMB.	Appuyez sur %s ou Start pour revenir au XMB.
+A backup from %s is there.	Une copie de secours du %s est disponible.
+This game's save is missing.	La sauvegarde de ce jeu est absente.
+This game's save is empty.	La sauvegarde de ce jeu est vide.
+This game's save looks damaged.	La sauvegarde de ce jeu semble endommagée.
+Restore your save?	Restaurer votre sauvegarde ?
+Restore the backup	Restaurer la copie
+Keep it as it is	Laisser tel quel
+Left on %s.	Partie quittée le %s.
+Continue where you left off?	Reprendre où vous en étiez ?
+Continue	Continuer
+Start from the beginning	Démarrer du début
+Couldn't continue: starting from the beginning	Impossible de reprendre : démarrage du début
+Couldn't save the state	Impossible de sauvegarder l'état
+Saved to slot %d	Sauvegardé dans l'emplacement %d
+Couldn't write slot %d	Impossible d'écrire l'emplacement %d
+Slot %d is empty	L'emplacement %d est vide
+Slot %d can't be loaded: %s	Impossible de charger l'emplacement %d : %s
+Loaded slot %d	Emplacement %d chargé

@@ -1,15 +1,19 @@
 /*
-overlay.h: a small ARGB canvas drawn by the CPU (text, panels) and shown over the game,
-scaled up to the screen with sharp pixels. 320x180 = 16:9; the 5x7 font in 6x9 cells
-gives 53 columns and 20 rows.
+overlay.h: an ARGB canvas drawn by the CPU (menus, prompts, notes) and shown over the game.
+1280x720 pixels, so text in any language is sharp on the TV; the drawing calls take
+coordinates in 320x180 units (OV_UNIT pixels each), the layout the menus were drawn for.
+Text is TrueType (text.h) when the fonts are there, else the 5x7 pixel font (English).
 */
 #ifndef OVERLAY_H
 #define OVERLAY_H
 
 #include <stdint.h>
 
-#define OV_W 320
-#define OV_H 180
+#define OV_UNIT 4
+#define OV_UW 320		// units
+#define OV_UH 180
+#define OV_W (OV_UW * OV_UNIT)	// pixels
+#define OV_H (OV_UH * OV_UNIT)
 
 typedef struct {
 	uint32_t px[OV_W * OV_H];		// 0xAARRGGBB; alpha 0 shows the game
@@ -19,10 +23,14 @@ typedef struct {
 
 void ov_clear(overlay_t *o);
 void ov_rect(overlay_t *o, int x, int y, int w, int h, uint32_t argb);
-// draws ASCII (others as '?'), scale 1 or 2; returns the x after it
+// UTF-8 text with its top at y; scale 1 (body) or 2 (headings); bold for titles. Returns the x after it
 int ov_text(overlay_t *o, int x, int y, const char *s, uint32_t argb, int scale);
+int ov_text_bold(overlay_t *o, int x, int y, const char *s, uint32_t argb, int scale);
 int ov_text_width(const char *s, int scale);
-// word-wrapped into width w; returns the y below the last line
+// word-wrapped into width w (a long word or CJK breaks between characters); returns the y below it
 int ov_text_wrap(overlay_t *o, int x, int y, int w, const char *s, uint32_t argb);
+#define OV_LINE 10		// units from one wrapped line to the next
+// an image (0xAARRGGBB, sw x sh) scaled into w x h units
+void ov_image(overlay_t *o, int x, int y, int w, int h, const uint32_t *src, int sw, int sh);
 
 #endif

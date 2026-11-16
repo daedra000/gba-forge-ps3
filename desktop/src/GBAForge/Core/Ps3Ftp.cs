@@ -23,7 +23,7 @@ public sealed class Ps3Ftp : IDisposable
         try { await control.ConnectAsync(host, 21, cts.Token); }
         catch (Exception e) when (e is SocketException or OperationCanceledException)
         {
-            throw new Ps3Exception($"No FTP server at {host}:21. Is the PS3 on, on this network, with webMAN MOD running?");
+            throw new Ps3Exception(L.T("No FTP server at {0}:21. Is the PS3 on, on this network, with webMAN MOD running?", host));
         }
         control.ReceiveTimeout = control.SendTimeout = TimeoutMs;
         stream = control.GetStream();
@@ -40,14 +40,14 @@ public sealed class Ps3Ftp : IDisposable
         try { return await ReplyCore(); }
         catch (Exception e) when (e is IOException or SocketException or ObjectDisposedException)
         {
-            throw new Ps3Exception($"The PS3 closed the FTP connection ({e.Message.TrimEnd('.')}). Try again; if it keeps happening, restart webMAN MOD or the PS3.");
+            throw new Ps3Exception(L.T("The PS3 closed the FTP connection ({0}). Try again; if it keeps happening, restart webMAN MOD or the PS3.", e.Message.TrimEnd('.')));
         }
     }
 
     async Task<(int code, string text)> ReplyCore()
     {
         string? line = await reader!.ReadLineAsync();
-        if (line == null || line.Length < 3 || !int.TryParse(line[..3], out int code)) throw new Ps3Exception("The PS3's FTP server closed the connection.");
+        if (line == null || line.Length < 3 || !int.TryParse(line[..3], out int code)) throw new Ps3Exception(L.T("The PS3's FTP server closed the connection."));
         var all = new StringBuilder(line);
         if (line.Length > 3 && line[3] == '-')		// a multi-line reply ends with "123 "
             while ((line = await reader.ReadLineAsync()) != null)
@@ -64,14 +64,14 @@ public sealed class Ps3Ftp : IDisposable
         try { await stream!.WriteAsync(b); }
         catch (Exception e) when (e is IOException or SocketException or ObjectDisposedException)
         {
-            throw new Ps3Exception($"The PS3 closed the FTP connection ({e.Message.TrimEnd('.')}).");
+            throw new Ps3Exception(L.T("The PS3 closed the FTP connection ({0}).", e.Message.TrimEnd('.')));
         }
         return await Reply();
     }
 
     static void Expect((int code, string text) r, int want, string what)
     {
-        if (r.code != want) throw new Ps3Exception($"The PS3's FTP server refused the {what}: {r.text}");
+        if (r.code != want) throw new Ps3Exception(L.T("The PS3's FTP server refused the {0}: {1}", what, r.text));
     }
 
     public async Task<bool> DirectoryExists(string path) => (await Command($"CWD {path}")).code == 250;
@@ -80,7 +80,7 @@ public sealed class Ps3Ftp : IDisposable
     {
         if (await DirectoryExists(path)) return;
         var r = await Command($"MKD {path}");
-        if (r.code != 257 && !await DirectoryExists(path)) throw new Ps3Exception($"Couldn't make {path} on the PS3: {r.text}");
+        if (r.code != 257 && !await DirectoryExists(path)) throw new Ps3Exception(L.T("Couldn't make {0} on the PS3: {1}", path, r.text));
     }
 
     public async Task<long> Size(string path)
@@ -100,7 +100,7 @@ public sealed class Ps3Ftp : IDisposable
         var data = new TcpClient();
         // (the address the PS3 names is its own: use the one we reached it on, in case of NAT)
         try { await data.ConnectAsync(host, n[4] * 256 + n[5]); }
-        catch (SocketException e) { data.Dispose(); throw new Ps3Exception($"The PS3 didn't accept the data connection ({e.Message})."); }
+        catch (SocketException e) { data.Dispose(); throw new Ps3Exception(L.T("The PS3 didn't accept the data connection ({0}).", e.Message)); }
         return data;
     }
 
@@ -109,11 +109,11 @@ public sealed class Ps3Ftp : IDisposable
     {
         using var conn = await Passive();
         var r = await Command($"STOR {path}");
-        if (r.code != 150 && r.code != 125) throw new Ps3Exception($"The PS3 refused to receive {path}: {r.text}");
+        if (r.code != 150 && r.code != 125) throw new Ps3Exception(L.T("The PS3 refused to receive {0}: {1}", path, r.text));
         try { await SendData(conn, data, progress, ct); }
         catch (Exception e) when (e is IOException or SocketException)
         {
-            throw new Ps3Exception($"Sending {path} to the PS3 was cut off ({e.Message.TrimEnd('.')}).");
+            throw new Ps3Exception(L.T("Sending {0} to the PS3 was cut off ({1}).", path, e.Message.TrimEnd('.')));
         }
         Expect(await Reply(), 226, $"upload of {path}");
     }

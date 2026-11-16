@@ -1,0 +1,46 @@
+# The launcher in German: "English<TAB>translation" a line; keep %s, %d... in the same order.
+Resume	Fortsetzen
+Save state	Zustand speichern
+Load state	Zustand laden
+Picture	Bild
+Filter	Filter
+Frame blending	Bildüberblendung
+Reset game	Spiel neu starten
+Quit to XMB	Zurück zum XMB
+Integer	Ganzzahlig
+Fit	Einpassen
+Stretch	Strecken
+Sharp	Scharf
+Smooth	Weich
+LCD grid	LCD-Raster
+Paused	Pausiert
+Press again to reset	Erneut drücken für Neustart
+On	An
+Off	Aus
+Empty	Leer
+Slot %d	Slot %d
+Nothing saved	Nichts gespeichert
+L1 R1: slot	L1 R1: Slot
+choose	wählen
+back	zurück
+This game can't start:	Dieses Spiel kann nicht starten:
+Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	Details stehen in gbaforge_log.txt und gbaforge_crash.txt im USRDIR des Spiels.
+Press %s or Start to return to the XMB.	Drücke %s oder Start, um zum XMB zurückzukehren.
+A backup from %s is there.	Es gibt eine Sicherung vom %s.
+This game's save is missing.	Der Spielstand dieses Spiels fehlt.
+This game's save is empty.	Der Spielstand dieses Spiels ist leer.
+This game's save looks damaged.	Der Spielstand dieses Spiels scheint beschädigt zu sein.
+Restore your save?	Spielstand wiederherstellen?
+Restore the backup	Sicherung wiederherstellen
+Keep it as it is	So lassen
+Left on %s.	Zuletzt gespielt: %s.
+Continue where you left off?	Dort weitermachen, wo du aufgehört hast?
+Continue	Fortsetzen
+Start from the beginning	Von vorn beginnen
+Couldn't continue: starting from the beginning	Fortsetzen nicht möglich: Start von vorn
+Couldn't save the state	Zustand konnte nicht gespeichert werden
+Saved to slot %d	In Slot %d gespeichert
+Couldn't write slot %d	Slot %d konnte nicht geschrieben werden
+Slot %d is empty	Slot %d ist leer
+Slot %d can't be loaded: %s	Slot %d kann nicht geladen werden: %s
+Loaded slot %d	Slot %d geladen

@@ -1,0 +1,47 @@
+# GBA Forge for PS3's launcher in Portuguese: "English<TAB>translation" a line.
+# Keep every %s, %d... in the same order. Corrections welcome.
+Resume	Continuar
+Save state	Salvar estado
+Load state	Carregar estado
+Picture	Imagem
+Filter	Filtro
+Frame blending	Mesclagem de quadros
+Reset game	Reiniciar jogo
+Quit to XMB	Sair para o XMB
+Integer	Inteiro
+Fit	Ajustar
+Stretch	Esticar
+Sharp	Nítido
+Smooth	Suave
+LCD grid	Grade LCD
+Paused	Pausado
+Press again to reset	Aperte de novo: reiniciar
+On	Sim
+Off	Não
+Empty	Vazio
+Slot %d	Slot %d
+Nothing saved	Nada salvo
+L1 R1: slot	L1 R1: slot
+choose	escolher
+back	voltar
+This game can't start:	Este jogo não pode iniciar:
+Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	Os detalhes estão em gbaforge_log.txt e gbaforge_crash.txt, na USRDIR do jogo.
+Press %s or Start to return to the XMB.	Pressione %s ou Start para voltar ao XMB.
+A backup from %s is there.	Há um backup de %s.
+This game's save is missing.	Os dados salvos deste jogo estão faltando.
+This game's save is empty.	Os dados salvos deste jogo estão vazios.
+This game's save looks damaged.	Os dados salvos deste jogo parecem danificados.
+Restore your save?	Restaurar seus dados salvos?
+Restore the backup	Restaurar o backup
+Keep it as it is	Deixar como está
+Left on %s.	Você parou em %s.
+Continue where you left off?	Continuar de onde parou?
+Continue	Continuar
+Start from the beginning	Começar do início
+Couldn't continue: starting from the beginning	Não foi possível continuar: começando do início
+Couldn't save the state	Não foi possível salvar o estado
+Saved to slot %d	Salvo no slot %d
+Couldn't write slot %d	Não foi possível gravar o slot %d
+Slot %d is empty	O slot %d está vazio
+Slot %d can't be loaded: %s	O slot %d não pode ser carregado: %s
+Loaded slot %d	Slot %d carregado

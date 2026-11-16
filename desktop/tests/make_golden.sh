@@ -42,6 +42,8 @@ rm -rf "$OUT/launcher"
 mkdir -p "$OUT/launcher/LICENSES"
 cp "$HERE/launcher/release/EBOOT.BIN" "$OUT/launcher/"
 cp "$HERE/launcher/LICENSES/"* "$OUT/launcher/LICENSES/"
+mkdir -p "$OUT/launcher/fonts"
+cp "$HERE/launcher/fonts/"* "$OUT/launcher/fonts/"
 LVER=$(sed -n 's/.*LAUNCHER_VERSION "\([^"]*\)".*/\1/p' "$HERE/launcher/src/version.h")
 printf '{ "launcher_version": "%s", "interface_format": 1, "eboot_sha1": "%s" }\n' "$LVER" "$(sha1sum "$OUT/launcher/EBOOT.BIN" | cut -d' ' -f1)" > "$OUT/launcher/launcher.json"
 ls -la "$OUT"

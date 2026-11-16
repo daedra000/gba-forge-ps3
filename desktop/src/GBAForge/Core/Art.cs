@@ -23,7 +23,7 @@ public static class Art
     {
         using var src = LoadImage(path);
         if (src.Width < w / 2 || src.Height < h / 2)
-            warnings.Add($"{Path.GetFileName(path)} is {src.Width}x{src.Height}, under half of {w}x{h}: it will look blurry.");
+            warnings.Add(L.T("{0} is {1}x{2}, under half of {3}x{4}: it will look blurry.", Path.GetFileName(path), src.Width, src.Height, w, h));
         using var bmp = new Bitmap(w, h, PixelFormat.Format32bppArgb);
         using (var g = Graphics.FromImage(bmp))
         {
@@ -63,7 +63,7 @@ public static class Art
         }
         catch (Exception e) when (e is ArgumentException or OutOfMemoryException or ExternalException)
         {
-            throw new ArtException($"{Path.GetFileName(path)} isn't an image Windows can read (PNG, JPG, BMP or GIF).");
+            throw new ArtException(L.T("{0} isn't an image Windows can read (PNG, JPG, BMP or GIF).", Path.GetFileName(path)));
         }
     }
 
