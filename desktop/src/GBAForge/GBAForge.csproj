@@ -12,7 +12,7 @@
     <Version>0.4.0</Version>
     <Product>GBA Forge for PS3</Product>
     <Copyright>GPL-3.0-or-later</Copyright>
-    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <InvariantGlobalization>true</InvariantGlobalization>
     <!-- one exe: desktop/build.sh publishes it single-file for win-x64 (self-contained or not) -->
     <DebugType>embedded</DebugType>

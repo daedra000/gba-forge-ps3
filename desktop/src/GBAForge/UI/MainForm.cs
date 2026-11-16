@@ -48,7 +48,7 @@ public sealed partial class MainForm : Form
 
     // right: the picked game
     readonly Panel right = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Page, Padding = new Padding(0, 0, Theme.S(18), Theme.S(24)) };
-    readonly FlowLayoutPanel sections = new() { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, BackColor = Theme.Page };
+    readonly FlowLayoutPanel sections = new() { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, BackColor = Theme.Page };
     readonly Label pickHint = Theme.Text(L.T("Add a game, then pick it to check its name, art and options."), Theme.Body, Theme.Slate);
     readonly Label romFile = Theme.Text("", Theme.RowTitle, Theme.Ink);
     readonly Dictionary<string, Label> facts = new();
@@ -206,6 +206,45 @@ public sealed partial class MainForm : Form
         }
     }
 
+    // ---- another monitor, another scale: the window is made again for it (as for a language), the games
+    // carried over. WinForms resizes the fonts itself; the layout (Theme.S) is the app's, so it's rebuilt.
+    // While it's being dragged, that waits for the drag to end; while building or sending, for that to end
+    float pendingScale;
+    bool dragging;
+
+    protected override void OnDpiChanged(DpiChangedEventArgs e)
+    {
+        e.Cancel = true;		// (not WinForms' stretching of the window: the rebuild)
+        base.OnDpiChanged(e);
+        pendingScale = e.DeviceDpiNew / 96f;
+        if (!dragging) BeginInvoke(RescaleIfMoved);
+    }
+
+    protected override void OnResizeBegin(EventArgs e) { dragging = true; base.OnResizeBegin(e); }
+    protected override void OnResizeEnd(EventArgs e) { dragging = false; base.OnResizeEnd(e); if (pendingScale > 0) BeginInvoke(RescaleIfMoved); }
+
+    void RescaleIfMoved()
+    {
+        float s = pendingScale;
+        if (s <= 0 || busy || Relaunch != null || dragging || IsDisposed) return;
+        pendingScale = 0;
+        if (Math.Abs(s - Theme.Scale) < 0.01f) return;
+        bool max = WindowState == FormWindowState.Maximized;
+        var b = max ? RestoreBounds : Bounds;
+        float k = s / Theme.Scale;
+        var r = new Rectangle(b.X, b.Y, (int)(b.Width * k), (int)(b.Height * k));
+        var keep = items.ToList();
+        var st = settings;
+        Relaunch = () =>
+        {
+            // (the scale where its middle lands: so the new window isn't on the fence and made again)
+            Theme.SetScale(Theme.ScaleAt(new Point(r.X + r.Width / 2, r.Y + r.Height / 2)));
+            (st.WindowX, st.WindowY, st.WindowW, st.WindowH, st.Maximized) = (r.X, r.Y, r.Width, r.Height, max);
+            return new MainForm(keep, st);
+        };
+        Close();
+    }
+
     void RebuildInLanguage(string code)
     {
         if (busy) { Toast(L.T("Wait for the build or send to finish, then change the language."), false); return; }
@@ -234,7 +273,7 @@ public sealed partial class MainForm : Form
         bar.Controls.Add(mark);
         bar.Controls.Add(name);
         bar.Controls.Add(verLabel);
-        var tabs = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Theme.Paper, Height = Theme.S(58), Margin = new Padding(0) };
+        var tabs = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, BackColor = Theme.Paper, Height = Theme.S(58), Margin = new Padding(0) };
         foreach (var (label, page) in new (string, Func<Control>)[] { (L.T("Games"), () => gamesPage), (L.T("Install guide"), () => guidePage!), (L.T("Settings"), () => settingsPage!), (L.T("Credits"), () => creditsPage!) })
         {
             var t = new Tab(label);
@@ -248,7 +287,7 @@ public sealed partial class MainForm : Form
         {
             // the name, the version and the tabs' words on one baseline: the tabs' (each tab centres its
             // word above its underline), the others put on it by their fonts' ascents
-            int baseline = Theme.CentredBaseline(Theme.Bold, Theme.S(58) - Theme.S(3));
+            int baseline = Theme.CentredBaseline(tabs.Controls.Count > 0 ? tabs.Controls[0].Font : Theme.Bold, Theme.S(58) - Theme.S(3));
             Theme.Put(mark, Theme.S(22), (bar.Height - mark.Height) / 2);
             Theme.Put(name, Theme.S(62), baseline - Theme.Ascent(name.Font));
             int vx = Theme.S(62) + name.PreferredWidth + Theme.S(8);
@@ -296,7 +335,7 @@ public sealed partial class MainForm : Form
         lead.MaximumSize = new Size(Theme.S(760), 0);
         hero.Controls.Add(headline);
         hero.Controls.Add(lead);
-        var acts = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.Transparent };
+        var acts = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, BackColor = Color.Transparent };
         buildAll.Margin = new Padding(0);
         acts.Controls.Add(cancel);
         acts.Controls.Add(addButton);
@@ -354,7 +393,7 @@ public sealed partial class MainForm : Form
         col.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(50)));
         col.RowStyles.Add(new RowStyle(SizeType.Absolute, Theme.S(150)));
 
-        var acts = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Theme.Page };
+        var acts = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, BackColor = Theme.Page };
         var open = new Btn(L.T("Open PKG folder"), Btn.Kind.Ghost, small: true);
         open.Click += (_, _) => OpenFolder(output.Box.Text);
         var clear = new Btn(L.T("Clear"), Btn.Kind.Ghost, small: true);
@@ -414,7 +453,7 @@ public sealed partial class MainForm : Form
         var game = Section(sections, L.T("Game"), W);
         var g = Stack();
         g.Controls.Add(romFile);
-        var grid = new TableLayoutPanel { AutoSize = true, ColumnCount = 4, Margin = new Padding(0, Theme.S(10), 0, 0) };
+        var grid = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 4, Margin = new Padding(0, Theme.S(10), 0, 0) };
         foreach (var (k, shown) in new[] { ("Internal title", L.T("Internal title")), ("Game code", L.T("Game code")), ("Size", L.T("Size")),
             ("CRC32", "CRC32"), ("Maker", L.T("Maker")), ("Header checksum", L.T("Header checksum")) })
         {
@@ -427,11 +466,11 @@ public sealed partial class MainForm : Form
         romWarn.MaximumSize = new Size(Theme.S(W - 40), 0);
         romWarn.Margin = new Padding(0, Theme.S(6), 0, 0);
         g.Controls.Add(romWarn);
-        var names = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Margin = new Padding(0, Theme.S(16), 0, 0) };
+        var names = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Margin = new Padding(0, Theme.S(16), 0, 0) };
         names.Controls.Add(FieldLabel(L.T("Title on the XMB")), 0, 0);
         names.Controls.Add(FieldLabel(L.T("Title ID")), 1, 0);
         names.Controls.Add(titleField, 0, 1);
-        var idRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(Theme.S(16), 0, 0, 0) };
+        var idRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(Theme.S(16), 0, 0, 0) };
         var reset = new Btn(L.T("Reset"), Btn.Kind.Ghost, small: true);
         reset.Margin = new Padding(Theme.S(6), Theme.S(4), 0, 0);
         reset.Click += (_, _) => { if (current != null) idField.Box.Text = SuggestId(current.Rom, current); };
@@ -458,7 +497,7 @@ public sealed partial class MainForm : Form
         // ---- Art
         var art = Section(sections, L.T("Art"), W, L.T("Drop an image on a picture, or keep GBA Forge for PS3's own. The background is cropped to fill the screen."));
         var a = Stack();
-        var artRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        var artRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
         artRow.Controls.Add(ArtColumn(L.T("Icon  ·  ICON0  320 × 176"), icon0, icon0Note, isIcon: true));
         artRow.Controls.Add(ArtColumn(L.T("Background  ·  PIC1  1920 × 1080"), pic1, pic1Note, isIcon: false));
         a.Controls.Add(artRow);
@@ -467,7 +506,7 @@ public sealed partial class MainForm : Form
         music.Margin = new Padding(0, Theme.S(18), 0, 0);
         music.AllowDrop = true;
         music.Controls.Add(FieldLabel("XMB music  ·  SND0.AT3  (plays while the icon is highlighted)"));
-        var mrow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        var mrow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
         var mchoose = new Btn("Choose .at3…", small: true);
         mchoose.Click += (_, _) =>
         {
@@ -492,7 +531,7 @@ public sealed partial class MainForm : Form
         // ---- On the PS3
         var opts = Section(sections, L.T("On the PS3"), W);
         var o = Stack();
-        var og = new TableLayoutPanel { AutoSize = true, ColumnCount = 2 };
+        var og = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2 };
         og.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Theme.S(104)));
         Option(og, L.T("Picture"), scale, L.T("Fit fills the height in the GBA's shape. Integer is sharpest. Stretch fills the screen."));
         Option(og, L.T("Filter"), filter, "");
@@ -501,14 +540,14 @@ public sealed partial class MainForm : Form
         blend.Margin = new Padding(0, Theme.S(10), 0, Theme.S(4));
         og.Controls.Add(blend);
         o.Controls.Add(og);
-        var acts = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, Theme.S(16), 0, 0) };
+        var acts = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(0, Theme.S(16), 0, 0) };
         var applyAll = new Btn(L.T("Use these for every game"), small: true);
         applyAll.Click += (_, _) => ApplyOptionsToAll();
         acts.Controls.Add(applyAll);
         o.Controls.Add(acts);
         opts.Controls.Add(o);
 
-        var buildRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, Theme.S(2), 0, 0), BackColor = Theme.Page };
+        var buildRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(0, Theme.S(2), 0, 0), BackColor = Theme.Page };
         buildRow.Controls.Add(buildOne);
         buildRow.Controls.Add(sendOne);
         sections.Controls.Add(buildRow);
@@ -520,8 +559,8 @@ public sealed partial class MainForm : Form
 
     Surface Section(FlowLayoutPanel host, string title, int width, string? note = null)
     {
-        var block = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, BackColor = Theme.Page, Margin = new Padding(0, 0, 0, Theme.S(26)) };
-        var head = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Theme.Page, Margin = new Padding(0, 0, 0, Theme.S(10)) };
+        var block = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, BackColor = Theme.Page, Margin = new Padding(0, 0, 0, Theme.S(26)) };
+        var head = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, BackColor = Theme.Page, Margin = new Padding(0, 0, 0, Theme.S(10)) };
         var heading = Theme.Text(title, Theme.H2, Theme.Ink);
         head.Controls.Add(heading);
         if (note != null)
@@ -539,7 +578,7 @@ public sealed partial class MainForm : Form
         return s;
     }
 
-    static FlowLayoutPanel Stack() => new() { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Margin = new Padding(0) };
+    static FlowLayoutPanel Stack() => new() { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = new Padding(0) };
     static Label FieldLabel(string t) => new() { Text = t, AutoSize = true, Font = Theme.Bold, ForeColor = Theme.Ink, Margin = new Padding(0, 0, 0, Theme.S(6)) };
 
     static void Option(TableLayoutPanel grid, string label, Control control, string note)
@@ -562,7 +601,7 @@ public sealed partial class MainForm : Form
         note.Margin = new Padding(0, Theme.S(6), 0, Theme.S(8));
         note.MaximumSize = new Size(Theme.S(320), 0);
         col.Controls.Add(note);
-        var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        var row = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
         var choose = new Btn(L.T("Choose image…"), small: true);
         choose.Click += (_, _) => ChooseArt(isIcon);
         var auto = new Btn(L.T("Use the built-in one"), Btn.Kind.Ghost, small: true);
@@ -621,15 +660,17 @@ public sealed partial class MainForm : Form
             ItemStatus.OnPs3 => (L.T("On PS3"), Theme.Live),
             _ => (L.T("Failed"), Theme.Bad),
         };
-        int wordW = TextRenderer.MeasureText(word, Theme.Bold).Width;
+        // (the list's monitor's sizes: WinForms sizes control fonts per monitor, these are drawn directly)
+        Font rowTitle = Theme.ForDpi(Theme.RowTitle, list), bold = Theme.ForDpi(Theme.Bold, list), small = Theme.ForDpi(Theme.Small, list);
+        int wordW = TextRenderer.MeasureText(word, bold).Width;
         string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : L.T("(no title)");
-        TextRenderer.DrawText(g, title, Theme.RowTitle, M(new Rectangle(x, r.Y + S(10), w - wordW - S(12), S(28))), Theme.Ink, F(title, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | Theme.Reading(title)));
-        TextRenderer.DrawText(g, word, Theme.Bold, M(new Rectangle(r.Right - S(14) - wordW, r.Y + S(12), wordW, S(26))), colour, F(word, TextFormatFlags.NoPrefix | Theme.Reading(word)));
+        TextRenderer.DrawText(g, title, rowTitle, M(new Rectangle(x, r.Y + S(10), w - wordW - S(12), S(28))), Theme.Ink, F(title, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | Theme.Reading(title)));
+        TextRenderer.DrawText(g, word, bold, M(new Rectangle(r.Right - S(14) - wordW, r.Y + S(12), wordW, S(26))), colour, F(word, TextFormatFlags.NoPrefix | Theme.Reading(word)));
         string sub = it.Status is ItemStatus.Error or ItemStatus.Failed or ItemStatus.Warning && it.Message.Length > 0
             ? it.Message
             : $"{it.Job.TitleId}  ·  {(it.Rom.GameCode.Length > 0 ? it.Rom.GameCode : L.T("no code"))}  ·  {SizeText(it.Rom.Size)}";
         var subColour = it.Status is ItemStatus.Error or ItemStatus.Failed ? Theme.Bad : it.Status == ItemStatus.Warning ? Theme.Wait : Theme.Slate;
-        TextRenderer.DrawText(g, sub, Theme.Small, M(new Rectangle(x, r.Y + S(39), w, S(24))), subColour, F(sub, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | Theme.Reading(sub)));
+        TextRenderer.DrawText(g, sub, small, M(new Rectangle(x, r.Y + S(39), w, S(24))), subColour, F(sub, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | Theme.Reading(sub)));
         if (it.Status is ItemStatus.Building or ItemStatus.Sending)
         {
             using (var b = new SolidBrush(Theme.Rule)) g.FillRectangle(b, r.X, r.Bottom - S(3), r.Width, S(3));
@@ -1016,6 +1057,7 @@ public sealed partial class MainForm : Form
             busy = false;
             if (own) EndJob();
             Refresh_();
+            if (pendingScale > 0) BeginInvoke(RescaleIfMoved);		// (moved to another monitor meanwhile)
         }
         if (ct.IsCancellationRequested) { Activity(L.T("Stopped: {0} built.", done)); if (own) Toast(L.T("Stopped."), false); return; }
         if (failed == 0) Toast(L.N(done, "{0} PKG built in {1:0} s.", "{0} PKGs built in {1:0} s.", sw.Elapsed.TotalSeconds), true);
@@ -1104,6 +1146,7 @@ public sealed partial class MainForm : Form
             busy = false;
             EndJob();
             Refresh_();
+            if (pendingScale > 0) BeginInvoke(RescaleIfMoved);		// (moved to another monitor meanwhile)
         }
         if (ct.IsCancellationRequested) { Activity(L.T("Stopped: {0} sent.", installed + updated)); Toast(L.T("Stopped."), false); return; }
         string what = string.Join(", ", new[] { installed > 0 ? L.T("{0} installed", installed) : null, updated > 0 ? L.T("{0} updated (saves kept)", updated) : null }.Where(x => x != null));

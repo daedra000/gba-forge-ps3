@@ -25,7 +25,7 @@ public sealed partial class MainForm
     {
         var page = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Page, Padding = new Padding(Theme.S(40), Theme.S(28), Theme.S(24), Theme.S(40)), Visible = false };
         Theme.DarkScrollbars(page);
-        var stack = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, BackColor = Theme.Page, Location = new Point(Theme.S(40), Theme.S(28)) };
+        var stack = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, BackColor = Theme.Page, Location = new Point(Theme.S(40), Theme.S(28)) };
         var h = Theme.Text(title, Theme.H1, Theme.Ink);
         h.Margin = new Padding(0, 0, 0, Theme.S(6));
         stack.Controls.Add(h);
@@ -49,7 +49,7 @@ public sealed partial class MainForm
 
     static Control Steps(params string[] steps)
     {
-        var t = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Margin = new Padding(0, 0, 0, Theme.S(8)) };
+        var t = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Margin = new Padding(0, 0, 0, Theme.S(8)) };
         for (int i = 0; i < steps.Length; i++)
         {
             t.Controls.Add(new Label { Text = $"{i + 1}", Font = Theme.Bold, ForeColor = Theme.Blue, AutoSize = true, Margin = new Padding(0, Theme.S(2), Theme.S(12), Theme.S(8)) });
@@ -60,7 +60,7 @@ public sealed partial class MainForm
 
     static Control Rows(params (string key, string value)[] rows)
     {
-        var t = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Margin = new Padding(0, 0, 0, Theme.S(6)) };
+        var t = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Margin = new Padding(0, 0, 0, Theme.S(6)) };
         foreach (var (k, v) in rows)
         {
             t.Controls.Add(new Label { Text = k, Font = Theme.Bold, ForeColor = Theme.Ink, AutoSize = true, Margin = new Padding(0, Theme.S(4), Theme.S(24), Theme.S(4)) });
@@ -69,7 +69,7 @@ public sealed partial class MainForm
         return t;
     }
 
-    static FlowLayoutPanel Col() => new() { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Margin = new Padding(0) };
+    static FlowLayoutPanel Col() => new() { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = new Padding(0) };
 
     // ================================================================ install guide
     Control GuidePage()
@@ -155,7 +155,7 @@ public sealed partial class MainForm
 
         // the language
         var lg = Col();
-        var lrow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        var lrow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
         string Native(string code) => L.All.FirstOrDefault(l => l.Code == code)?.Native ?? L.All[0].Native;		// (an unknown code in settings.json: English, as L.Use does)
         string label = settings.Language == "auto" || string.IsNullOrEmpty(settings.Language)
             ? L.T("Automatic ({0})", Native(L.SystemLanguage())) : Native(settings.Language);
@@ -183,7 +183,7 @@ public sealed partial class MainForm
 
         // where the PKGs go
         var o = Col();
-        var orow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        var orow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
         output.Width = Theme.S(520);
         orow.Controls.Add(output);
         var browse = new Btn(L.T("Browse…"));
@@ -208,7 +208,7 @@ public sealed partial class MainForm
 
         // the PS3
         var p = Col();
-        var prow = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        var prow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
         ps3.Width = Theme.S(260);
         ps3.Box.PlaceholderText = L.T("IP address, e.g. 192.168.1.20");
         prow.Controls.Add(ps3);
@@ -227,7 +227,7 @@ public sealed partial class MainForm
 
         // new games start with
         var n = Col();
-        var grid = new TableLayoutPanel { AutoSize = true, ColumnCount = 2 };
+        var grid = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2 };
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Theme.S(104)));
         Option(grid, L.T("Picture"), defScale, "");
         Option(grid, L.T("Filter"), defFilter, "");
@@ -324,7 +324,7 @@ public sealed partial class MainForm
 
         var l = Col();
         l.Controls.Add(Para(L.T("Every PKG carries the launcher's licences and a written offer of its source code (USRDIR/LICENSES). The same files are in the LICENSES folder next to this app.")));
-        var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, Theme.S(6), 0, 0) };
+        var row = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(0, Theme.S(6), 0, 0) };
         var lic = new Btn(L.T("Open the licences"));
         lic.Click += (_, _) => OpenFolder(Path.Combine(AppContext.BaseDirectory, "LICENSES"));
         var src = new Btn(L.T("Source code offer"), Btn.Kind.Ghost);

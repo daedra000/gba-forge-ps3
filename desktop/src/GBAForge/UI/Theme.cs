@@ -23,7 +23,10 @@ static class Theme
     public static readonly Color Month = Hex(Months[DateTime.Now.Month - 1]);
 
     static readonly string Family = PickFamily();
-    // (in pixels for Scale: the same sizes as everything else)
+    // Fonts are made for the main display (WinForms' rule: a control's font is taken as made for it);
+    // on a monitor with another scale WinForms resizes each control's font itself, when the window
+    // opens there and when it's moved. So code that draws or measures text itself uses the control's
+    // Font (or ForDpi), never these as they are, and re-measures in OnFontChanged.
     public static Font Body { get; private set; } = null!;
     public static Font Small { get; private set; } = null!;
     public static Font Bold { get; private set; } = null!;
@@ -33,17 +36,32 @@ static class Theme
     public static Font Brand { get; private set; } = null!;
     public static Font Mono { get; private set; } = null!;
 
-    static Font Pt(float points, FontStyle style = FontStyle.Regular, string? family = null) => new(family ?? Family, points * 96f / 72f * Scale, style, GraphicsUnit.Pixel);
+    static readonly int MainDpi = (int)Math.Round(96 * SystemScale());
+    static Font Pt(float points, FontStyle style = FontStyle.Regular, string? family = null) => new(family ?? Family, points * MainDpi / 72f, style, GraphicsUnit.Pixel);
 
-    /// <summary>Sizes everything for a display scale (1.0 at 100%): before the window is made (the previews use it).</summary>
-    public static void SetScale(float scale)
+    /// <summary>Sizes the layout for a display scale (1.0 at 100%): before the window is made.</summary>
+    public static void SetScale(float scale) => Scale = Math.Clamp(scale, 1f, 4f);
+
+    /// <summary>One of the fonts above as WinForms would size it for control c's monitor (for drawing text directly).</summary>
+    public static Font ForDpi(Font f, Control c)
     {
-        Scale = Math.Clamp(scale, 1f, 4f);
+        int dpi = c.DeviceDpi;
+        if (dpi == MainDpi || dpi <= 0) return f;
+        lock (scaled)
+        {
+            if (!scaled.TryGetValue((f, dpi), out var g)) scaled[(f, dpi)] = g = new Font(f.FontFamily, f.Size * dpi / MainDpi, f.Style, f.Unit);
+            return g;
+        }
+    }
+    static readonly Dictionary<(Font, int), Font> scaled = new();
+
+    static Theme()
+    {
+        Scale = SystemScale();
         Body = Pt(10.5f); Small = Pt(9.75f); Bold = Pt(10.5f, FontStyle.Bold); RowTitle = Pt(11.5f, FontStyle.Bold);
         H2 = Pt(14.5f, FontStyle.Bold); H1 = Pt(19f, FontStyle.Bold); Brand = Pt(12f, FontStyle.Bold); Mono = Pt(9.5f, family: "Cascadia Mono");
     }
 
-    static Theme() => SetScale(SystemScale());
 
     static string PickFamily()
     {
@@ -54,16 +72,29 @@ static class Theme
         return "Segoe UI";
     }
 
-    /// <summary>The display's scale (1.0 at 100%, 1.5 at 150%...): the layout is designed at 96 DPI.
-    /// The main display's: the app is system-DPI aware, so on a monitor with another scale Windows
-    /// resizes the whole window (exactly the right size there; text a little softer than native).
-    /// (Per-monitor awareness was tried: WinForms then rescales fonts itself on monitors other than
-    /// the main one, on top of these sizes, and text came out two thirds the size.)</summary>
+    /// <summary>The scale the layout is drawn at (1.0 at 100%, 1.5 at 150%...): the monitor the window is on
+    /// (each has its own; MainForm is made again when moved to another). The layout is designed at 96 DPI.</summary>
     public static float Scale { get; private set; } = 1f;
     static float SystemScale()
     {
         try { using var g = Graphics.FromHwnd(IntPtr.Zero); return Math.Max(1f, g.DpiX / 96f); }
         catch (Exception) { return 1f; }
+    }
+
+    [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(POINT pt, uint flags);
+    [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr monitor, int type, out uint dpiX, out uint dpiY);
+
+    /// <summary>The scale of the monitor at (or nearest) a point on the desktop.</summary>
+    public static float ScaleAt(Point p)
+    {
+        try
+        {
+            var m = MonitorFromPoint(new POINT { X = p.X, Y = p.Y }, 2);		// MONITOR_DEFAULTTONEAREST
+            if (GetDpiForMonitor(m, 0, out uint x, out _) == 0 && x > 0) return Math.Max(1f, x / 96f);		// MDT_EFFECTIVE_DPI
+        }
+        catch (Exception) { }		// (before Windows 8.1: no per-monitor scale)
+        return SystemScale();
     }
 
     /// <summary>The top of a line of text to its baseline, in pixels, as Windows draws it (GDI's own
@@ -212,6 +243,7 @@ sealed class Btn : Control
     public void PerformClick() { if (Enabled && Visible) OnClick(EventArgs.Empty); }
     public void FitWidth() => Width = TextRenderer.MeasureText(Text, Font).Width + Theme.S(Height > Theme.S(34) ? 32 : 26);
     protected override void OnTextChanged(EventArgs e) { base.OnTextChanged(e); FitWidth(); Invalidate(); }
+    protected override void OnFontChanged(EventArgs e) { base.OnFontChanged(e); FitWidth(); Invalidate(); }		// (WinForms sized it for this monitor)
     protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
     protected override void OnMouseLeave(EventArgs e) { hover = down = false; Invalidate(); base.OnMouseLeave(e); }
     protected override void OnMouseDown(MouseEventArgs e) { down = true; Invalidate(); base.OnMouseDown(e); }
@@ -343,9 +375,12 @@ sealed class Toggle : Control
         Cursor = Cursors.Hand;
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true);
         BackColor = Color.Transparent;
-        Width = Theme.S(54) + TextRenderer.MeasureText(text, Font).Width;
+        Fit();
         TabStop = true;
     }
+
+    void Fit() => Width = Theme.S(54) + TextRenderer.MeasureText(Text, Font).Width;
+    protected override void OnFontChanged(EventArgs e) { base.OnFontChanged(e); Fit(); Invalidate(); }
 
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool On { get => on; set { if (on != value) { on = value; Invalidate(); Changed?.Invoke(this, EventArgs.Empty); } } }
@@ -370,7 +405,9 @@ sealed class Toggle : Control
 sealed class Choice : Control
 {
     readonly string[] options;
-    readonly int[] widths;
+    int[] widths = Array.Empty<int>();
+    Font? bold;
+    Font BoldFont => bold ??= new Font(Font, FontStyle.Bold);
     int selected, hover = -1;
     public event EventHandler? Changed;
 
@@ -382,10 +419,13 @@ sealed class Choice : Control
         Cursor = Cursors.Hand;
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true);
         BackColor = Color.Transparent;
-        widths = options.Select(o => TextRenderer.MeasureText(o, Theme.Bold).Width + Theme.S(30)).ToArray();
-        Width = widths.Sum() + 1;
+        Measure();
         TabStop = true;
     }
+
+    // (measured with its own font, bold as the picked one is drawn: again when WinForms resizes it for a monitor)
+    void Measure() { widths = options.Select(o => TextRenderer.MeasureText(o, BoldFont).Width + Theme.S(30)).ToArray(); Width = widths.Sum() + 1; }
+    protected override void OnFontChanged(EventArgs e) { base.OnFontChanged(e); bold = null; Measure(); Invalidate(); }
 
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int Selected { get => selected; set { if (value >= 0 && value < options.Length && value != selected) { selected = value; Invalidate(); Changed?.Invoke(this, EventArgs.Empty); } } }
@@ -424,7 +464,7 @@ sealed class Choice : Control
                 using (var path = Theme.Rounded(cell, Theme.F(6))) using (var b = new SolidBrush(Theme.Blue)) g.FillPath(b, path);
             else if (i == hover)
                 using (var path = Theme.Rounded(cell, Theme.F(6))) using (var b = new SolidBrush(Theme.Hover)) g.FillPath(b, path);
-            TextRenderer.DrawText(g, options[i], i == selected ? Theme.Bold : Theme.Body, Rectangle.Round(cell), i == selected ? Theme.OnBlue : Theme.Ink2,
+            TextRenderer.DrawText(g, options[i], i == selected ? BoldFont : Font, Rectangle.Round(cell), i == selected ? Theme.OnBlue : Theme.Ink2,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | Theme.Reading(options[i]));
             x += widths[i];
         }
@@ -516,9 +556,15 @@ sealed class Toast : Control
         mark = ok ? Theme.Live : Theme.Bad;
         Font = Theme.Body;
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
-        var size = TextRenderer.MeasureText(text, Font, new Size(Theme.S(380), 0), TextFormatFlags.WordBreak | Theme.Reading(text));
-        Size = new Size(Theme.S(420), Math.Max(Theme.S(48), size.Height + Theme.S(26)));
+        Fit();
+        FontChanged += (_, _) => Fit();		// (sized for this monitor once it's on the window)
         BackColor = Theme.Page;
+    }
+
+    void Fit()
+    {
+        var size = TextRenderer.MeasureText(Text, Font, new Size(Theme.S(380), 0), TextFormatFlags.WordBreak | Theme.Reading(Text));
+        Size = new Size(Theme.S(420), Math.Max(Theme.S(48), size.Height + Theme.S(26)));
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -550,6 +596,7 @@ sealed class Tab : Control
         Height = Theme.S(58);
         Width = TextRenderer.MeasureText(text, Font).Width + Theme.S(28);
         Margin = new Padding(0);
+        FontChanged += (_, _) => Width = TextRenderer.MeasureText(Text, Font).Width + Theme.S(28);		// (sized for this monitor)
         TabStop = true;
     }
 
