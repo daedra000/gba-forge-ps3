@@ -44,7 +44,6 @@ webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check th
 {0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).	{0}: {1:0.#} MB is groter dan een GBA-cartridge (32 MB).
 {0}: too small for a GBA ROM (bad header).	{0}: te klein voor een GBA-ROM (slechte header).
 {0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?	{0}: slechte ROM-header (geen ARM-startsprong, byte 0xB2 is niet 0x96). Geen GBA-ROM?
-Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).	Byte 0xB2 is niet 0x96 (een ongebruikelijke header; mGBA kan hem misschien toch draaien).
 Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	Header-controlesom is {0:X2}, verwacht {1:X2} (een slechte dump of een homebrew-ROM).
 The size isn't a usual cartridge size (trimmed or padded dump?).	De grootte is geen gebruikelijke cartridgegrootte (ingekorte of opgevulde dump?).
 Idle	Inactief
@@ -52,7 +51,6 @@ Games	Games
 Add games…	Games toevoegen…
 Build all	Alles maken
 Send all to PS3	Alles naar PS3 sturen
-Drop .gba files anywhere on this window\nor click Add games	Sleep .gba-bestanden ergens in dit venster\nof klik op Games toevoegen
 Add a game, then pick it to check its name, art and options.	Voeg een game toe en kies hem om naam, afbeeldingen en opties te controleren.
 Fit	Passend
 Integer	Geheel
@@ -110,11 +108,9 @@ GBA game	GBA-game
 Build all {0}	Alle {0} maken
 Build PKG	PKG maken
 Send all {0} to PS3	Alle {0} naar PS3 sturen
-Add your GBA games	Voeg je GBA-games toe
 All built	Alles gemaakt
 Ready to build	Gereed om te maken
 The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.	De PS3-launcher ontbreekt, dus er kan niets gemaakt worden. Pak de zip opnieuw uit en laat de launcher-map naast de exe staan.
-Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	Sleep .gba-bestanden ergens in dit venster. Elk bestand wordt een eigen PKG, met een eigen icoon in het XMB.
 The games marked Can't build say what's wrong underneath. The others can be built now.	Bij games met Kan niet maken staat eronder wat er mis is. De andere kunnen nu gemaakt worden.
 Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.	Je PKG's staan in de map {0}. Kopieer ze naar een USB-stick of /dev_hdd0/packages/ en installeer ze met Pakketbeheer.
 Launcher missing	Launcher ontbreekt
@@ -298,8 +294,6 @@ The update stopped half way ({0}). Send the game again to finish it: its new fil
 webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN wilde de PKG niet installeren (HTTP {0}). Hij staat op de PS3 in {1}: installeer hem via Package Manager > Install Package Files > Standard.
 Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	Titel-ID {0} is van het soort dat echte PS3-games gebruiken (disc of PlayStation Store): kies een andere, bijvoorbeeld een die met GBAF begint.
 Cancel	Annuleren
-GBA ROMs	GBA-ROM's
-Add GBA games	GBA-games toevoegen
 (no title)	(geen titel)
 Images	Afbeeldingen
 Icon (ICON0)	Pictogram (ICON0)
@@ -319,7 +313,6 @@ On your PS3	Op je PS3
 Read the PS3	PS3 uitlezen
 Read the PS3 to see the games on it.	Lees de PS3 uit om de games erop te zien.
 Reading the PS3…	PS3 uitlezen…
-Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	'{0}' ({1}) van de PS3 verwijderen? De saves daar worden ook verwijderd, en dat kan niet ongedaan worden gemaakt.
 Remove…	Verwijderen…
 Removing {0}…	{0} verwijderen…
 The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	De games gemaakt met GBA Forge for PS3 die op je PS3 staan, via het netwerk uitgelezen met webMAN MOD (het IP-adres staat bij Instellingen).
@@ -376,7 +369,7 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	Maa
 To send to a PS3, type its IP address in Settings.	Om naar een PS3 te sturen, typ je het IP-adres bij Instellingen.
 Show the PKG in its folder	PKG in de map tonen
 Remove from the list	Uit de lijst verwijderen
-Find art for all games	Art zoeken voor alle games
+Find art for all games	Afbeeldingen zoeken voor alle games
 Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	Elke game in de lijst zonder eigen pictogram of achtergrond krijgt online gevonden afbeeldingen voor zijn ROM (van libretro en, met een sleutel in Instellingen, van SteamGridDB).
 Add your games first.	Voeg eerst je games toe.
 Every game already has its own icon and background.	Elke game heeft al een eigen pictogram en achtergrond.
@@ -399,3 +392,31 @@ Restoring saves…	Saves terugzetten…
 Left out (not on the PS3, or another ROM there now): {0}.	Overgeslagen (niet op de PS3, of daar nu een andere ROM): {0}.
 {0} game's saves are back on the PS3.	De saves van {0} game staan weer op de PS3.
 {0} games' saves are back on the PS3.	De saves van {0} games staan weer op de PS3.
+{0} is over {1} MB: too big to use. Save it smaller first.	{0} is groter dan {1} MB: te groot. Sla het eerst kleiner op.
+{0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.	{0} is {1}x{2}: meer dan 64 megapixels, te groot. Sla het eerst kleiner op.
+{0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0} is een GBA-BIOS, geen game. Je eigen BIOS gebruiken: zie Je eigen BIOS in de installatiehandleiding.
+It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	Het heet als een multibootprogramma, maar is groter dan de 256 KB RAM van de GBA: het draait als cartridge-ROM.
+its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)	de header heeft geen Nintendo-logo (mGBA draait het, een echte GBA niet)
+it's a multiboot program	het is een multibootprogramma
+it has no game code	het heeft geen gamecode
+it has no maker code	het heeft geen makercode
+it has Sachen's logo, not Nintendo's (unlicensed)	het heeft het logo van Sachen, niet van Nintendo (zonder licentie)
+a tab	een tab
+a line break	een regeleinde
+an invisible character	een onzichtbaar teken
+The title has a broken character in it (U+{0:X4}): type that part again.	De titel bevat een kapot teken (U+{0:X4}): typ dat deel opnieuw.
+The title has {0} in it (U+{1:X4}), which a PS3 title can't have: take it out.	De titel bevat {0} (U+{1:X4}), dat een PS3-titel niet mag hebben: haal het weg.
+System	Systeem
+Kind	Soort
+The list holds {0} games at most. Build or send these, then Clear the list to add more.	De lijst bevat maximaal {0} games. Bouw of verstuur deze, en wis de lijst dan om meer toe te voegen.
+Reading {0} of {1}…	{0} van {1} lezen…
+Homebrew (multiboot)	Homebrew (multiboot)
+Homebrew	Homebrew
+Licensed game	Gelicentieerde game
+Homebrew or unlicensed: {0}.	Homebrew of zonder licentie: {0}.
+Its header is a licensed cartridge's (a ROM hack keeps its game's).	De header is die van een gelicentieerde cartridge (een ROM-hack houdt die van zijn game).
+The PS3 has no letter for {0}: the XMB shows nothing there.	De PS3 heeft geen teken voor {0}: het XMB toont daar niets.
+{0} file couldn't be added: Activity says why.	{0} bestand kon niet worden toegevoegd: Activiteit zegt waarom.
+{0} files couldn't be added: Activity says why.	{0} bestanden konden niet worden toegevoegd: Activiteit zegt waarom.
+{0} more wasn't added: the list holds {1} games at most.	Nog {0} niet toegevoegd: de lijst bevat maximaal {1} games.
+{0} more weren't added: the list holds {1} games at most.	Nog {0} niet toegevoegd: de lijst bevat maximaal {1} games.

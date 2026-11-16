@@ -44,7 +44,6 @@ webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check th
 {0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).	{0}: {1:0.#} MB는 GBA 카트리지(32 MB)보다 큽니다.
 {0}: too small for a GBA ROM (bad header).	{0}: GBA ROM으로는 너무 작습니다(잘못된 헤더).
 {0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?	{0}: 잘못된 ROM 헤더입니다(ARM 진입 분기 없음, 0xB2 바이트가 0x96이 아님). GBA ROM이 아닌가요?
-Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).	0xB2 바이트가 0x96이 아닙니다(드문 헤더입니다. mGBA에서는 실행될 수도 있습니다).
 Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	헤더 체크섬이 {0:X2}이지만 {1:X2}이어야 합니다(잘못된 덤프 또는 홈브루 ROM).
 The size isn't a usual cartridge size (trimmed or padded dump?).	일반적인 카트리지 크기가 아닙니다(잘라내거나 채운 덤프?).
 Idle	대기 중
@@ -52,7 +51,6 @@ Games	게임
 Add games…	게임 추가…
 Build all	모두 빌드
 Send all to PS3	모두 PS3로 보내기
-Drop .gba files anywhere on this window\nor click Add games	.gba 파일을 이 창 아무 곳에나 끌어다 놓거나\n[게임 추가]를 클릭하세요
 Add a game, then pick it to check its name, art and options.	게임을 추가한 뒤 선택하면 이름, 이미지, 옵션을 확인할 수 있습니다.
 Fit	맞춤
 Integer	정수배
@@ -110,11 +108,9 @@ GBA game	GBA 게임
 Build all {0}	모두 빌드({0})
 Build PKG	PKG 빌드
 Send all {0} to PS3	{0}개 모두 PS3로 보내기
-Add your GBA games	GBA 게임을 추가하세요
 All built	모두 빌드됨
 Ready to build	빌드 준비됨
 The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.	PS3 런처가 없어서 아무것도 빌드할 수 없습니다. zip의 압축을 다시 풀고 launcher 폴더를 exe와 같은 위치에 두세요.
-Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	.gba 파일을 이 창 아무 곳에나 끌어다 놓으세요. 파일마다 별도의 PKG가 되고, XMB에 각자의 아이콘이 생깁니다.
 The games marked Can't build say what's wrong underneath. The others can be built now.	[빌드 불가]로 표시된 게임은 아래에 문제가 적혀 있습니다. 나머지는 지금 빌드할 수 있습니다.
 Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.	PKG는 {0} 폴더에 있습니다. USB 메모리나 /dev_hdd0/packages/에 복사한 뒤 패키지 관리자로 설치하세요.
 Launcher missing	런처 없음
@@ -298,8 +294,6 @@ The update stopped half way ({0}). Send the game again to finish it: its new fil
 webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN이 PKG를 설치하지 않았습니다(HTTP {0}). PKG는 PS3의 {1}에 있습니다. Package Manager > Install Package Files > Standard에서 설치하세요.
 Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	타이틀 ID {0}은(는) 실제 PS3 게임(디스크 또는 PlayStation Store)이 쓰는 형식입니다. GBAF로 시작하는 ID 등 다른 것을 고르세요.
 Cancel	취소
-GBA ROMs	GBA ROM
-Add GBA games	GBA 게임 추가
 (no title)	(제목 없음)
 Images	이미지
 Icon (ICON0)	아이콘 (ICON0)
@@ -319,7 +313,6 @@ On your PS3	내 PS3
 Read the PS3	PS3 읽기
 Read the PS3 to see the games on it.	PS3를 읽으면 설치된 게임이 표시됩니다.
 Reading the PS3…	PS3 읽는 중…
-Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	"{0}"({1})을(를) PS3에서 제거할까요? PS3에 있는 세이브 데이터도 삭제되며 되돌릴 수 없습니다.
 Remove…	제거…
 Removing {0}…	{0} 제거 중…
 The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	PS3에 설치된, GBA Forge for PS3로 만든 게임입니다. webMAN MOD를 통해 네트워크로 읽습니다(IP 주소는 설정에 있습니다).
@@ -399,3 +392,31 @@ Restoring saves…	세이브 복원 중…
 Left out (not on the PS3, or another ROM there now): {0}.	제외됨 (PS3에 없거나 지금은 다른 ROM이 있음): {0}.
 {0} game's saves are back on the PS3.	게임 {0}개의 세이브가 PS3로 돌아갔습니다.
 {0} games' saves are back on the PS3.	게임 {0}개의 세이브가 PS3로 돌아갔습니다.
+{0} is over {1} MB: too big to use. Save it smaller first.	{0}이(가) {1}MB를 넘습니다. 너무 커서 쓸 수 없습니다. 먼저 작게 저장하세요.
+{0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.	{0}은(는) {1}x{2}로 64메가픽셀을 넘습니다. 너무 커서 쓸 수 없습니다. 먼저 작게 저장하세요.
+{0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0}은(는) 게임이 아니라 GBA BIOS입니다. 자신의 BIOS를 쓰려면 설치 가이드의 '자신의 BIOS'를 보세요.
+It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	멀티부트 프로그램 이름이지만 GBA의 RAM 256KB보다 커서 카트리지 ROM으로 실행됩니다.
+its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)	헤더에 닌텐도 로고가 없습니다(mGBA에서는 실행되지만 실제 GBA에서는 안 됩니다)
+it's a multiboot program	멀티부트 프로그램입니다
+it has no game code	게임 코드가 없습니다
+it has no maker code	제조사 코드가 없습니다
+it has Sachen's logo, not Nintendo's (unlicensed)	닌텐도가 아닌 Sachen 로고가 있습니다(비라이선스)
+a tab	탭
+a line break	줄바꿈
+an invisible character	보이지 않는 문자
+The title has a broken character in it (U+{0:X4}): type that part again.	제목에 깨진 문자(U+{0:X4})가 있습니다. 그 부분을 다시 입력하세요.
+The title has {0} in it (U+{1:X4}), which a PS3 title can't have: take it out.	제목에 PS3 제목에 쓸 수 없는 {0}(U+{1:X4})이(가) 있습니다. 지우세요.
+System	기종
+Kind	종류
+The list holds {0} games at most. Build or send these, then Clear the list to add more.	목록에는 게임을 최대 {0}개까지 넣을 수 있습니다. 이 게임들을 만들거나 보낸 뒤 목록을 비우고 더 추가하세요.
+Reading {0} of {1}…	{1}개 중 {0}번째 읽는 중…
+Homebrew (multiboot)	홈브루(멀티부트)
+Homebrew	홈브루
+Licensed game	정식 라이선스 게임
+Homebrew or unlicensed: {0}.	홈브루 또는 비라이선스: {0}.
+Its header is a licensed cartridge's (a ROM hack keeps its game's).	헤더가 정식 라이선스 카트리지의 것입니다(ROM 핵은 원래 게임의 헤더를 유지합니다).
+The PS3 has no letter for {0}: the XMB shows nothing there.	PS3에는 {0}에 해당하는 글자가 없습니다. XMB에서는 그 자리에 아무것도 표시되지 않습니다.
+{0} file couldn't be added: Activity says why.	파일 {0}개를 추가하지 못했습니다. 이유는 활동에 있습니다.
+{0} files couldn't be added: Activity says why.	파일 {0}개를 추가하지 못했습니다. 이유는 활동에 있습니다.
+{0} more wasn't added: the list holds {1} games at most.	{0}개를 더 추가하지 않았습니다. 목록에는 게임을 최대 {1}개까지 넣을 수 있습니다.
+{0} more weren't added: the list holds {1} games at most.	{0}개를 더 추가하지 않았습니다. 목록에는 게임을 최대 {1}개까지 넣을 수 있습니다.

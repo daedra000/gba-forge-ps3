@@ -76,6 +76,7 @@ public static class PackJob
         var e = new List<Problem>();
         string title = job.Title.Trim();
         if (title.Length == 0) e.Add(new(Field.Title, L.T("The title is empty.")));
+        else if (TitleText.Problem(title) is string bad) e.Add(new(Field.Title, bad));
         else if (Encoding.UTF8.GetByteCount(title) > Sfo.TitleMaxBytes) e.Add(new(Field.Title, L.T("The title is longer than {0} bytes.", Sfo.TitleMaxBytes)));
         if (!TitleIds.IsValid(job.TitleId)) e.Add(new(Field.TitleId, L.T("Title ID \"{0}\" must be 4 capital letters and 5 digits (e.g. GBAF01234).", job.TitleId)));
         else if (TitleIds.IsReserved(job.TitleId)) e.Add(new(Field.TitleId, TitleIds.ReservedMessage(job.TitleId)));

@@ -18,6 +18,23 @@ public sealed partial class MainForm
             if (c != null) c.Visible = c == page;
         page.BringToFront();
         foreach (var (tab, p) in navTabs) tab.Active = p() == page;
+        Relayout(page);
+    }
+
+    // laid out again from the innermost panels out: one built while hidden (and a paragraph that wrapped to
+    // another line count since, Arabic's for one) kept the height it had then, cutting its last line off
+    static void Relayout(Control c)
+    {
+        foreach (Control k in c.Controls) Relayout(k);
+        if (c.Controls.Count == 0) return;
+        c.PerformLayout();
+        // a column shorter than what's in it grows to fit: at 100% Windows measures a paragraph of Arabic with
+        // Latin words in it (BIOS, mGBA, USRDIR) a line shorter for its panel than it then draws it
+        if (c is FlowLayoutPanel { AutoSize: true, FlowDirection: FlowDirection.TopDown } f)
+        {
+            int need = f.Controls.Cast<Control>().Where(k => k.Visible).Select(k => k.Bottom + k.Margin.Bottom).DefaultIfEmpty(0).Max() + f.Padding.Bottom;
+            if (need > f.Height) f.MinimumSize = new Size(f.MinimumSize.Width, need);
+        }
     }
 
     // ---- building blocks
@@ -502,20 +519,26 @@ public sealed partial class MainForm
     {
         ps3Rows!.SuspendLayout();
         foreach (Control c in ps3Rows.Controls.Cast<Control>().ToList()) { ps3Rows.Controls.Remove(c); c.Dispose(); }
+        // the buttons' strip as wide as Update, Back up and Remove are in this language (a fixed 290 cut
+        // Update off in German, French...), the same for every row so each row's Remove lines up
+        int Wide(string t, Btn.Kind k) { using var b = new Btn(t, k, small: true); return b.Width; }
+        int actsW = Math.Max(Theme.S(290), Wide(L.T("Update"), Btn.Kind.Normal) + Wide(L.T("Back up"), Btn.Kind.Ghost) + Wide(L.T("Remove…"), Btn.Kind.Danger) + Theme.S(16));
+        int wordsW = Theme.S(PageW - 48) - actsW - Theme.S(10);
         foreach (var g in games)
         {
             var row = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Margin = new Padding(0, 0, 0, Theme.S(12)) };
-            row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Theme.S(PageW - 340)));
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, wordsW));
             var words = Col();
             var name = Theme.Text(g.Title, Theme.Bold, Theme.Ink);
-            name.MaximumSize = new Size(Theme.S(PageW - 350), 0);
+            name.MaximumSize = new Size(wordsW - Theme.S(10), 0);
             words.Controls.Add(name);
             var sub = Theme.Text($"{g.TitleId}  ·  CRC32 {g.Crc32}  ·  {(g.HasSave ? L.T("has a save") : L.T("no save yet"))}", Theme.Small, Theme.Slate);
             sub.Margin = new Padding(0, Theme.S(3), 0, 0);
+            sub.MaximumSize = new Size(wordsW - Theme.S(10), 0);
             words.Controls.Add(sub);
             row.Controls.Add(words, 0, 0);
             // the buttons at the row's end, Remove last: so every row's Remove lines up, Update beside it when there is one
-            var acts = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Width = Theme.S(290), Height = Theme.S(40), Margin = new Padding(0) };
+            var acts = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Width = actsW, Height = Theme.S(40), Margin = new Padding(0) };
             var remove = new Btn(L.T("Remove…"), Btn.Kind.Danger, small: true);
             remove.Margin = new Padding(0, Theme.S(4), 0, 0);
             remove.Click += async (_, _) => await RemoveFromPs3(g);

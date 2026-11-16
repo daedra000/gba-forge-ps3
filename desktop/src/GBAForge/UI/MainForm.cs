@@ -59,6 +59,8 @@ public sealed partial class MainForm : Form
     readonly Label pickHint = Theme.Text(L.T("Add a game, then pick it to check its name, art and options."), Theme.Body, Theme.Slate);
     readonly Label romFile = Theme.Text("", Theme.RowTitle, Theme.Ink);
     readonly Dictionary<string, Label> facts = new();
+    readonly ToolTip kindTip = new();
+    readonly SemaphoreSlim thumbGate = new(2);
     readonly Label romWarn = Theme.Text("", Theme.Small, Theme.Wait);
     readonly Field titleField = new(310);
     readonly Label titleNote = Theme.Text("", Theme.Small, Theme.Slate);
@@ -191,7 +193,7 @@ public sealed partial class MainForm : Form
         artTimer.Tick += (_, _) => { artTimer.Stop(); _ = RefreshArt(); };
         addButton.Click += async (_, _) =>
         {
-            using var d = new OpenFileDialog { Filter = L.T("GBA, Game Boy and Game Boy Color ROMs") + " (*.gba; *.gb; *.gbc)|*.gba;*.gb;*.gbc", Multiselect = true, Title = L.T("Add games") };
+            using var d = new OpenFileDialog { Filter = L.T("GBA, Game Boy and Game Boy Color ROMs") + " (*.gba; *.gb; *.gbc; *.mb)|*.gba;*.gb;*.gbc;*.mb", Multiselect = true, Title = L.T("Add games") };
             if (d.ShowDialog(this) == DialogResult.OK) await AddRoms(d.FileNames);
         };
         buildAll.Click += async (_, _) => await Build(items.ToList());
@@ -473,7 +475,7 @@ public sealed partial class MainForm : Form
         g.Controls.Add(romFile);
         var grid = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 4, Margin = new Padding(0, Theme.S(10), 0, 0) };
         foreach (var (k, shown) in new[] { ("Internal title", L.T("Internal title")), ("Game code", L.T("Game code")), ("Size", L.T("Size")),
-            ("CRC32", "CRC32"), ("Maker", L.T("Maker")), ("Header checksum", L.T("Header checksum")) })
+            ("CRC32", "CRC32"), ("Maker", L.T("Maker")), ("Header checksum", L.T("Header checksum")), ("System", L.T("System")), ("Kind", L.T("Kind")) })
         {
             grid.Controls.Add(new Label { Text = shown, AutoSize = true, ForeColor = Theme.Slate, Font = Theme.Small, Margin = new Padding(0, Theme.S(4), Theme.S(12), Theme.S(4)), MaximumSize = new Size(Theme.S(130), 0) });		// (a long one wraps)
             var v = new Label { AutoSize = true, ForeColor = Theme.Ink, Font = Theme.Bold, Margin = new Padding(0, Theme.S(3), Theme.S(24), Theme.S(3)), MinimumSize = new Size(Theme.S(140), 0) };
@@ -504,7 +506,11 @@ public sealed partial class MainForm : Form
         idRow.Controls.Add(reset);
         idRow.Controls.Add(random);
         // the title box takes what the title ID and its buttons leave of the section (their words' length varies)
-        void TitleWidth() => titleField.Width = Math.Max(Theme.S(220), Theme.S(W - 44) - idRow.Width - idRow.Margin.Horizontal - Theme.S(8));
+        void TitleWidth()
+        {
+            titleField.Width = Math.Max(Theme.S(220), Theme.S(W - 44) - idRow.Width - idRow.Margin.Horizontal - Theme.S(8));
+            titleNote.MaximumSize = new Size(titleField.Width, 0);		// (a long note wraps under the box, not widening its column)
+        }
         idRow.SizeChanged += (_, _) => TitleWidth();
         TitleWidth();
         names.Controls.Add(idRow, 1, 1);
@@ -686,7 +692,7 @@ public sealed partial class MainForm : Form
     static string SizeText(long b) => b >= 1048576 ? L.T("{0:0.#} MB", b / 1048576.0) : L.T("{0} KB", Math.Max(1, b / 1024));
 
     static string[] Files(DragEventArgs e) => e.Data?.GetData(DataFormats.FileDrop) as string[] ?? Array.Empty<string>();
-    static bool IsRom(string f) => Path.GetExtension(f).ToLowerInvariant() is ".gba" or ".gb" or ".gbc";
+    static bool IsRom(string f) => Path.GetExtension(f).ToLowerInvariant() is ".gba" or ".gb" or ".gbc" or ".mb";
     static bool IsImage(string f) => new[] { ".png", ".jpg", ".jpeg", ".bmp", ".gif" }.Contains(Path.GetExtension(f).ToLowerInvariant());
 
     // ================================================================ the list
@@ -748,14 +754,36 @@ public sealed partial class MainForm : Form
             using (var p = new Pen(Theme.Rule)) g.DrawLine(p, r.X + S(16), r.Bottom - 1, r.Right - S(16), r.Bottom - 1);
     }
 
+    /// <summary>The most games the list takes. Each is a PKG of up to 32 MB built, then sent; past this the
+    /// list, a build or a send gets unwieldy (and the XMB's Game column long). More: build these, Clear, add more.</summary>
+    public const int MaxGames = 100;
+
     async Task AddRoms(string[] paths)
     {
         if (busy || paths.Length == 0) return;
+        paths = paths.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        if (items.Count + adding.Count >= MaxGames) { Toast(L.T("The list holds {0} games at most. Build or send these, then Clear the list to add more.", MaxGames), false); return; }
         Activity(L.N(paths.Length, "Reading {0} file…", "Reading {0} files…"));
         GameItem? last = null;
+        int failed = 0, left = 0, done = 0;
+        string? oneFailure = null;
+        var shown = DateTime.UtcNow;
+        var busyFor = System.Diagnostics.Stopwatch.StartNew();
         bool InList(string p) => items.Any(i => string.Equals(i.Rom.Path, p, StringComparison.OrdinalIgnoreCase));
         foreach (var p in paths)
         {
+            done++;
+            if (items.Count + adding.Count >= MaxGames) { left++; continue; }		// (the cap: the rest are said once, below)
+            // (small ROMs read so quickly that each next one was queued before the window could paint: a
+            // hundred froze it for a second. A moment every 50 ms lets it paint and take clicks)
+            if (busyFor.ElapsedMilliseconds > 50) { await Task.Delay(1); busyFor.Restart(); }
+            // (a big drop: the list fills in as it's read, and says how far it is)
+            if (DateTime.UtcNow - shown > TimeSpan.FromMilliseconds(400))
+            {
+                shown = DateTime.UtcNow;
+                Refresh_();
+                SetPill(L.T("Reading {0} of {1}…", done, paths.Length), Theme.Wait, (double)done / paths.Length);
+            }
             // (one being read for an earlier drop counts too: two quick drops don't add it twice)
             if (InList(p) || !adding.Add(p)) { Activity(L.T("{0} is already in the list.", Path.GetFileName(p))); continue; }
             RomInfo rom;
@@ -771,7 +799,8 @@ public sealed partial class MainForm : Form
             {
                 string m = ErrorLog.Describe("adding " + Path.GetFileName(p), e);
                 Activity("✕ " + m);
-                Toast(m, false);
+                failed++;
+                oneFailure ??= m;
                 continue;
             }
             finally { adding.Remove(p); }
@@ -780,8 +809,16 @@ public sealed partial class MainForm : Form
             last = it;
             Activity(L.T("Added {0}: \"{1}\" {2}, {3}", Path.GetFileName(p), rom.InternalTitle, rom.GameCode, it.Job.TitleId));
         }
-        Refresh_();
+        Refresh_();		// (the pill back to what it says when idle)
         if (last != null) Pick(last);
+        // what didn't go in, said once (not a pop-up for each of a hundred files)
+        if (failed > 0) Toast(failed == 1 ? oneFailure! : L.N(failed, "{0} file couldn't be added: Activity says why.", "{0} files couldn't be added: Activity says why."), false);
+        if (left > 0)
+        {
+            string m = L.N(left, "{0} more wasn't added: the list holds {1} games at most.", "{0} more weren't added: the list holds {1} games at most.", MaxGames);
+            Activity("▲ " + m);
+            Toast(m, false);
+        }
     }
 
     // a game's own actions, on a right-click (Remove was only the Delete key before)
@@ -836,16 +873,32 @@ public sealed partial class MainForm : Form
         int version = ++it.ThumbVersion;
         string? path = it.Job.Icon0Path;
         string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : L.T("GBA game");
-        var thumb = await Task.Run(() =>
+        Size size = new(Theme.S(91), Theme.S(50));
+        // (two at a time: adding a hundred games doesn't start a hundred renders at once)
+        await thumbGate.WaitAsync();
+        Image? thumb;
+        try
         {
-            try
+            if (version != it.ThumbVersion || IsDisposed) return;
+            thumb = await Task.Run(() =>
             {
-                byte[] png = path != null ? Art.FitImage(path, Art.Icon0W, Art.Icon0H, new List<string>()) : Art.DefaultIcon0(title);
-                return Image.FromStream(new MemoryStream(png));
-            }
-            catch (ArtException) { return null; }		// (the art section says what's wrong with the picture)
-            catch (Exception e) { ErrorLog.Write("the list's thumbnail", e); return null; }
-        });
+                try
+                {
+                    byte[] png = path != null ? Art.FitImage(path, Art.Icon0W, Art.Icon0H, new List<string>()) : Art.DefaultIcon0(title);
+                    using var full = Image.FromStream(new MemoryStream(png));
+                    // (scaled once to the list's size: not again on every repaint of every row)
+                    var small = new Bitmap(size.Width, size.Height);
+                    using var g = Graphics.FromImage(small);
+                    g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                    g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+                    g.DrawImage(full, new Rectangle(Point.Empty, size));
+                    return (Image)small;
+                }
+                catch (ArtException) { return null; }		// (the art section says what's wrong with the picture)
+                catch (Exception e) { ErrorLog.Write("the list's thumbnail", e); return null; }
+            });
+        }
+        finally { thumbGate.Release(); }
         if (thumb == null) return;
         if (version != it.ThumbVersion || IsDisposed) { thumb.Dispose(); return; }		// (a newer one is on its way)
         var old = it.Thumb;
@@ -937,6 +990,11 @@ public sealed partial class MainForm : Form
         facts["Maker"].Text = L.T("{0}  ·  version {1}", it.Rom.MakerCode, it.Rom.Version);
         facts["Header checksum"].Text = it.Rom.ChecksumOk ? L.T("OK") : L.T("Wrong");
         facts["Header checksum"].ForeColor = it.Rom.ChecksumOk ? Theme.Live : Theme.Wait;
+        facts["System"].Text = it.Rom.Platform switch { "GB" => "Game Boy", "GBC" => "Game Boy Color", _ => "Game Boy Advance" };
+        // homebrew or a licensed cartridge, by its header (RomInfo); why, on hovering
+        facts["Kind"].Text = it.Rom.Multiboot ? L.T("Homebrew (multiboot)") : it.Rom.Homebrew ? L.T("Homebrew") : L.T("Licensed game");
+        kindTip.SetToolTip(facts["Kind"], it.Rom.Homebrew ? L.T("Homebrew or unlicensed: {0}.", it.Rom.HomebrewWhy)
+            : L.T("Its header is a licensed cartridge's (a ROM hack keeps its game's)."));
         romWarn.Text = string.Join("\n", it.Rom.Warnings);
         romWarn.Visible = it.Rom.Warnings.Count > 0;
         titleField.Box.Text = it.Job.Title;
@@ -958,8 +1016,11 @@ public sealed partial class MainForm : Form
         string? tp = problems.FirstOrDefault(p => p.Field == PackJob.Field.Title)?.Message;
         string? ip = problems.FirstOrDefault(p => p.Field == PackJob.Field.TitleId)?.Message;
         int bytes = System.Text.Encoding.UTF8.GetByteCount(current.Job.Title.Trim());
-        titleNote.Text = tp ?? L.T("{0} of {1} bytes", bytes, Sfo.TitleMaxBytes);
-        titleNote.ForeColor = tp != null ? Theme.Bad : Theme.Faint;
+        // (one the PS3 has no letter for isn't wrong, just not shown: said, not refused)
+        var unseen = tp == null ? TitleText.NotOnXmb(current.Job.Title.Trim()) : new List<string>();
+        titleNote.Text = tp ?? (unseen.Count > 0 ? L.T("The PS3 has no letter for {0}: the XMB shows nothing there.", string.Join(" ", unseen.Take(5)))
+            : L.T("{0} of {1} bytes", bytes, Sfo.TitleMaxBytes));
+        titleNote.ForeColor = tp != null ? Theme.Bad : unseen.Count > 0 ? Theme.Wait : Theme.Faint;
         titleField.Problem = tp != null;
         titleField.Invalidate();
         bool update = ip == null && registry.Has(current.Job.TitleId);
@@ -1082,12 +1143,13 @@ public sealed partial class MainForm : Form
         string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : L.T("GBA game");
         string? iconPath = it.Job.Icon0Path, picPath = it.Job.Pic1Path;
         var warnings = new List<string>();
+        Size iconBox = icon0.ClientSize, picBox = pic1.ClientSize;
         Preview icon, pic;
         try
         {
             (icon, pic) = await Task.Run(() => (
-                Render(iconPath, p => Art.FitImage(p, Art.Icon0W, Art.Icon0H, warnings), () => Art.DefaultIcon0(title)),
-                Render(picPath, p => Art.FitImage(p, Art.Pic1W, Art.Pic1H, warnings), () => Art.DefaultPic1(title))));
+                Render(iconPath, p => Art.FitImage(p, Art.Icon0W, Art.Icon0H, warnings), () => Art.DefaultIcon0(title), iconBox),
+                Render(picPath, p => Art.FitImage(p, Art.Pic1W, Art.Pic1H, warnings), () => Art.DefaultPic1(title), picBox)));
         }
         catch (Exception e) { ErrorLog.Write("the art preview", e); return; }
         if (version != artVersion || current != it || IsDisposed)
@@ -1101,9 +1163,22 @@ public sealed partial class MainForm : Form
         if (cleared) { Edited(art: false); _ = MakeThumb(it); }
     }
 
-    static Preview Render(string? path, Func<string, byte[]> fit, Func<byte[]> make)
+    // box: the preview's size. The picture's made at it here, once (a 1920x1080 one scaled down by the box
+    // on every repaint made scrolling the page stutter)
+    static Preview Render(string? path, Func<string, byte[]> fit, Func<byte[]> make, Size box)
     {
-        static Image Load(byte[] png) => Image.FromStream(new MemoryStream(png));
+        Image Load(byte[] png)
+        {
+            using var full = Image.FromStream(new MemoryStream(png));
+            double k = Math.Min(1, Math.Min((double)box.Width / full.Width, (double)box.Height / full.Height));
+            int w = Math.Max(1, (int)Math.Round(full.Width * k)), h = Math.Max(1, (int)Math.Round(full.Height * k));
+            var small = new Bitmap(w, h);
+            using var g = Graphics.FromImage(small);
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            g.DrawImage(full, new Rectangle(0, 0, w, h));
+            return small;
+        }
         if (path == null) return new(Load(make()), null, null);
         try { return new(Load(fit(path)), null, null); }
         catch (Exception e)

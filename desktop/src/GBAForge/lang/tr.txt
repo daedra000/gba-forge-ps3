@@ -44,7 +44,6 @@ webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check th
 {0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).	{0}: {1:0.#} MB bir GBA kartuşundan (32 MB) büyük.
 {0}: too small for a GBA ROM (bad header).	{0}: bir GBA ROM'u için çok küçük (hatalı başlık).
 {0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?	{0}: hatalı ROM başlığı (ARM giriş dalı yok, 0xB2 baytı 0x96 değil). GBA ROM'u değil mi?
-Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).	0xB2 baytı 0x96 değil (alışılmadık bir başlık; mGBA yine de çalıştırabilir).
 Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	Başlık sağlama toplamı {0:X2}, beklenen {1:X2} (hatalı döküm veya homebrew ROM).
 The size isn't a usual cartridge size (trimmed or padded dump?).	Boyut olağan bir kartuş boyutu değil (kırpılmış veya doldurulmuş döküm?).
 Idle	Boşta
@@ -52,7 +51,6 @@ Games	Oyunlar
 Add games…	Oyun ekle…
 Build all	Tümünü oluştur
 Send all to PS3	Tümünü PS3'e gönder
-Drop .gba files anywhere on this window\nor click Add games	.gba dosyalarını bu pencerede herhangi bir yere bırakın\nveya Oyun ekle'ye tıklayın
 Add a game, then pick it to check its name, art and options.	Bir oyun ekleyin, sonra adını, görsellerini ve seçeneklerini kontrol etmek için onu seçin.
 Fit	Sığdır
 Integer	Tam sayı
@@ -110,11 +108,9 @@ GBA game	GBA oyunu
 Build all {0}	Tümünü oluştur ({0})
 Build PKG	PKG oluştur
 Send all {0} to PS3	Tümünü PS3'e gönder ({0})
-Add your GBA games	GBA oyunlarınızı ekleyin
 All built	Tümü oluşturuldu
 Ready to build	Oluşturmaya hazır
 The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.	PS3 başlatıcısı eksik, bu yüzden hiçbir şey oluşturulamaz. Zip dosyasını yeniden açın ve launcher klasörünü exe dosyasının yanında tutun.
-Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	.gba dosyalarını bu pencerede herhangi bir yere bırakın. Her biri XMB'de kendi simgesiyle ayrı bir PKG olur.
 The games marked Can't build say what's wrong underneath. The others can be built now.	Oluşturulamaz olarak işaretlenen oyunların altında sorun yazar. Diğerleri şimdi oluşturulabilir.
 Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.	PKG'leriniz {0} klasöründe. Onları bir USB belleğe veya /dev_hdd0/packages/ içine kopyalayın ve Paket Yöneticisi ile yükleyin.
 Launcher missing	Başlatıcı eksik
@@ -298,8 +294,6 @@ The update stopped half way ({0}). Send the game again to finish it: its new fil
 webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN PKG'yi yüklemedi (HTTP {0}). PKG, PS3'te {1} konumunda: Package Manager > Install Package Files > Standard üzerinden yükleyin.
 Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	{0} başlık kimliği, gerçek PS3 oyunlarının kullandığı türden (disk veya PlayStation Store): başka bir tane seçin, örneğin GBAF ile başlayan.
 Cancel	İptal
-GBA ROMs	GBA ROM'ları
-Add GBA games	GBA oyunları ekle
 (no title)	(başlık yok)
 Images	Görüntüler
 Icon (ICON0)	Simge (ICON0)
@@ -319,7 +313,6 @@ On your PS3	PS3'ünüzde
 Read the PS3	PS3'ü oku
 Read the PS3 to see the games on it.	Üzerindeki oyunları görmek için PS3'ü okuyun.
 Reading the PS3…	PS3 okunuyor…
-Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	"{0}" ({1}) PS3'ten kaldırılsın mı? Oradaki kayıtları da silinir ve bu geri alınamaz.
 Remove…	Kaldır…
 Removing {0}…	{0} kaldırılıyor…
 The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	PS3'ünüzde yüklü olan, GBA Forge for PS3 ile yapılmış oyunlar; ağ üzerinden webMAN MOD ile okunur (IP adresi Ayarlar'dadır).
@@ -399,3 +392,31 @@ Restoring saves…	Kayıtlar geri yükleniyor…
 Left out (not on the PS3, or another ROM there now): {0}.	Dışarıda bırakıldı (PS3'te yok ya da orada artık başka bir ROM var): {0}.
 {0} game's saves are back on the PS3.	{0} oyunun kayıtları PS3'e geri döndü.
 {0} games' saves are back on the PS3.	{0} oyunun kayıtları PS3'e geri döndü.
+{0} is over {1} MB: too big to use. Save it smaller first.	{0}, {1} MB'tan büyük: kullanmak için çok büyük. Önce daha küçük kaydet.
+{0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.	{0} {1}x{2}: 64 megapikselden büyük, kullanmak için çok büyük. Önce daha küçük kaydet.
+{0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0} bir GBA BIOS'u, oyun değil. Kendi BIOS'unu kullanmak için kurulum kılavuzundaki Kendi BIOS'un bölümüne bak.
+It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	Multiboot programı gibi adlandırılmış ama GBA'nın 256 KB RAM'inden büyük: kartuş ROM'u olarak çalışır.
+its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)	başlığında Nintendo logosu yok (mGBA çalıştırır, gerçek bir GBA çalıştırmaz)
+it's a multiboot program	bir multiboot programı
+it has no game code	oyun kodu yok
+it has no maker code	yapımcı kodu yok
+it has Sachen's logo, not Nintendo's (unlicensed)	Nintendo'nun değil Sachen'in logosu var (lisanssız)
+a tab	bir sekme
+a line break	bir satır sonu
+an invisible character	görünmez bir karakter
+The title has a broken character in it (U+{0:X4}): type that part again.	Başlıkta bozuk bir karakter var (U+{0:X4}): o kısmı yeniden yaz.
+The title has {0} in it (U+{1:X4}), which a PS3 title can't have: take it out.	Başlıkta {0} var (U+{1:X4}); bir PS3 başlığında bu olamaz: çıkar.
+System	Sistem
+Kind	Tür
+The list holds {0} games at most. Build or send these, then Clear the list to add more.	Liste en fazla {0} oyun alır. Bunları oluştur ya da gönder, sonra daha fazlası için listeyi temizle.
+Reading {0} of {1}…	{1} dosyadan {0}. okunuyor…
+Homebrew (multiboot)	Homebrew (multiboot)
+Homebrew	Homebrew
+Licensed game	Lisanslı oyun
+Homebrew or unlicensed: {0}.	Homebrew ya da lisanssız: {0}.
+Its header is a licensed cartridge's (a ROM hack keeps its game's).	Başlığı lisanslı bir kartuşun başlığı (bir ROM hack'i kendi oyunununkini korur).
+The PS3 has no letter for {0}: the XMB shows nothing there.	PS3'te {0} için harf yok: XMB orada hiçbir şey göstermez.
+{0} file couldn't be added: Activity says why.	{0} dosya eklenemedi: nedeni Etkinlik'te.
+{0} files couldn't be added: Activity says why.	{0} dosya eklenemedi: nedeni Etkinlik'te.
+{0} more wasn't added: the list holds {1} games at most.	{0} tane daha eklenmedi: liste en fazla {1} oyun alır.
+{0} more weren't added: the list holds {1} games at most.	{0} tane daha eklenmedi: liste en fazla {1} oyun alır.

@@ -44,7 +44,6 @@ webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check th
 {0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).	{0}：{1:0.#} MB は GBA カートリッジ（32 MB）より大きいです。
 {0}: too small for a GBA ROM (bad header).	{0}：GBA ROM としては小さすぎます（ヘッダー不正）。
 {0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?	{0}：ROM ヘッダーが不正です（ARM のエントリー分岐がなく、0xB2 バイトが 0x96 ではありません）。GBA ROM ではないのでは？
-Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).	0xB2 バイトが 0x96 ではありません（珍しいヘッダーです。mGBA で動く場合もあります）。
 Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	ヘッダーチェックサムは {0:X2} ですが、{1:X2} のはずです（不良ダンプまたは自作 ROM）。
 The size isn't a usual cartridge size (trimmed or padded dump?).	一般的なカートリッジのサイズではありません（トリミングまたはパディングされたダンプ？）。
 Idle	待機中
@@ -52,7 +51,6 @@ Games	ゲーム
 Add games…	ゲームを追加…
 Build all	すべて作成
 Send all to PS3	すべて PS3 に送信
-Drop .gba files anywhere on this window\nor click Add games	.gba ファイルをこのウィンドウのどこかにドロップ\nまたは「ゲームを追加」をクリック
 Add a game, then pick it to check its name, art and options.	ゲームを追加してから選ぶと、名前・画像・オプションを確認できます。
 Fit	フィット
 Integer	整数倍
@@ -110,11 +108,9 @@ GBA game	GBA ゲーム
 Build all {0}	すべて作成（{0}）
 Build PKG	PKG を作成
 Send all {0} to PS3	{0} 本すべて PS3 に送信
-Add your GBA games	GBA ゲームを追加してください
 All built	すべて作成済み
 Ready to build	作成できます
 The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.	PS3 ランチャーがないため、何も作成できません。zip をもう一度展開し、launcher フォルダーを exe と同じ場所に置いてください。
-Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	.gba ファイルをこのウィンドウのどこかにドロップしてください。1 本ずつ別の PKG になり、XMB にそれぞれのアイコンが表示されます。
 The games marked Can't build say what's wrong underneath. The others can be built now.	「作成できません」と表示されたゲームには、その下に問題が書かれています。ほかのゲームはすぐに作成できます。
 Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.	PKG は {0} フォルダーにあります。USB メモリーか /dev_hdd0/packages/ にコピーし、パッケージ管理からインストールしてください。
 Launcher missing	ランチャーなし
@@ -298,8 +294,6 @@ The update stopped half way ({0}). Send the game again to finish it: its new fil
 webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN が PKG をインストールしませんでした（HTTP {0}）。PKG は PS3 の {1} にあります。Package Manager > Install Package Files > Standard からインストールしてください。
 Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	タイトル ID {0} は本物の PS3 ゲーム（ディスクまたは PlayStation Store）が使う形式です。GBAF で始まるものなど、別の ID を選んでください。
 Cancel	キャンセル
-GBA ROMs	GBA ROM
-Add GBA games	GBA ゲームを追加
 (no title)	（タイトルなし）
 Images	画像
 Icon (ICON0)	アイコン (ICON0)
@@ -319,7 +313,6 @@ On your PS3	PS3 上
 Read the PS3	PS3 を読み取る
 Read the PS3 to see the games on it.	PS3 を読み取ると、入っているゲームが表示されます。
 Reading the PS3…	PS3 を読み取り中…
-Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	「{0}」({1}) を PS3 から削除しますか？PS3 上のセーブデータも削除され、元に戻せません。
 Remove…	削除…
 Removing {0}…	{0} を削除中…
 The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	PS3 にインストールされている、GBA Forge for PS3 で作成したゲームです。webMAN MOD 経由でネットワーク越しに読み取ります（IP アドレスは設定にあります）。
@@ -399,3 +392,31 @@ Restoring saves…	セーブを復元中…
 Left out (not on the PS3, or another ROM there now): {0}.	対象外（PS3 にない、または別の ROM になっている）：{0}。
 {0} game's saves are back on the PS3.	{0} 本のゲームのセーブを PS3 に戻しました。
 {0} games' saves are back on the PS3.	{0} 本のゲームのセーブを PS3 に戻しました。
+{0} is over {1} MB: too big to use. Save it smaller first.	{0} は {1} MB を超えています。大きすぎて使えません。先に小さく保存してください。
+{0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.	{0} は {1}x{2} で、64 メガピクセルを超えています。大きすぎて使えません。先に小さく保存してください。
+{0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0} は GBA の BIOS で、ゲームではありません。自分の BIOS を使うには、インストールガイドの「自分の BIOS」をご覧ください。
+It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	マルチブートプログラムの名前ですが、GBA の 256 KB の RAM より大きいため、カートリッジの ROM として動きます。
+its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)	ヘッダーに任天堂のロゴがありません（mGBA では動きますが、実機の GBA では動きません）
+it's a multiboot program	マルチブートプログラムです
+it has no game code	ゲームコードがありません
+it has no maker code	メーカーコードがありません
+it has Sachen's logo, not Nintendo's (unlicensed)	任天堂ではなく Sachen のロゴがあります（非ライセンス）
+a tab	タブ
+a line break	改行
+an invisible character	見えない文字
+The title has a broken character in it (U+{0:X4}): type that part again.	タイトルに壊れた文字（U+{0:X4}）があります。その部分を入力し直してください。
+The title has {0} in it (U+{1:X4}), which a PS3 title can't have: take it out.	タイトルに{0}（U+{1:X4}）が含まれています。PS3 のタイトルには使えないので消してください。
+System	機種
+Kind	種類
+The list holds {0} games at most. Build or send these, then Clear the list to add more.	リストに入るのは {0} 本までです。これらを作成するか送信してから、リストを空にして追加してください。
+Reading {0} of {1}…	{1} 件中 {0} 件目を読み込み中…
+Homebrew (multiboot)	自作ソフト（マルチブート）
+Homebrew	自作ソフト
+Licensed game	ライセンス品
+Homebrew or unlicensed: {0}.	自作ソフトまたは非ライセンス：{0}。
+Its header is a licensed cartridge's (a ROM hack keeps its game's).	ヘッダーはライセンス品のカートリッジのものです（ROM ハックは元のゲームのものを引き継ぎます）。
+The PS3 has no letter for {0}: the XMB shows nothing there.	PS3 には {0} の文字がありません。XMB ではその部分に何も表示されません。
+{0} file couldn't be added: Activity says why.	{0} 件のファイルを追加できませんでした。理由はアクティビティにあります。
+{0} files couldn't be added: Activity says why.	{0} 件のファイルを追加できませんでした。理由はアクティビティにあります。
+{0} more wasn't added: the list holds {1} games at most.	あと {0} 件は追加していません。リストに入るのは {1} 本までです。
+{0} more weren't added: the list holds {1} games at most.	あと {0} 件は追加していません。リストに入るのは {1} 本までです。

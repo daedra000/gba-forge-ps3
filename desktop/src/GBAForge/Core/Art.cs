@@ -53,13 +53,24 @@ public static class Art
         return Png(bmp, opaque: w == Pic1W);
     }
 
+    /// <summary>The biggest picture taken: 64 megapixels (8000 x 8000), and 100 MB of file. Bigger ones are
+    /// refused before they're decoded (one of 20000 x 20000 would need 1.6 GB of memory, twice).</summary>
+    public const long MaxPixels = 64_000_000, MaxFileBytes = 100L << 20;
+
     static Image LoadImage(string path)
     {
         try
         {
+            if (new FileInfo(path).Length > MaxFileBytes)
+                throw new ArtException(L.T("{0} is over {1} MB: too big to use. Save it smaller first.", Path.GetFileName(path), MaxFileBytes >> 20), notAnImage: true);
             using var fs = File.OpenRead(path);
-            using var img = Image.FromStream(fs);
-            return new Bitmap(img);   // (a copy, so the file isn't held open)
+            // (its size from the header first: validateImageData off, the pixels aren't decoded yet)
+            using var img = Image.FromStream(fs, useEmbeddedColorManagement: false, validateImageData: false);
+            if ((long)img.Width * img.Height > MaxPixels)
+                throw new ArtException(L.T("{0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.", Path.GetFileName(path), img.Width, img.Height), notAnImage: true);
+            var copy = new Bitmap(img);   // (a copy, so the file isn't held open)
+            Orient(img, copy);
+            return copy;
         }
         catch (Exception e) when (e is ArgumentException or OutOfMemoryException or ExternalException)
         {
@@ -70,6 +81,27 @@ public static class Art
             // (moved, deleted, still being downloaded, no permission)
             throw new ArtException(L.T("{0} can't be read ({1}).", Path.GetFileName(path), e.Message));
         }
+    }
+
+    // a photo from a phone or camera is stored as the sensor saw it, with a note (EXIF orientation, tag 0x0112)
+    // of how to turn it: turned here, as Windows shows it, so it isn't on its side on the XMB
+    static void Orient(Image src, Bitmap copy)
+    {
+        if (!src.PropertyIdList.Contains(0x0112)) return;
+        var item = src.GetPropertyItem(0x0112);
+        if (item?.Value == null || item.Value.Length < 2) return;
+        var turn = BitConverter.ToUInt16(item.Value, 0) switch
+        {
+            2 => RotateFlipType.RotateNoneFlipX,
+            3 => RotateFlipType.Rotate180FlipNone,
+            4 => RotateFlipType.Rotate180FlipX,
+            5 => RotateFlipType.Rotate90FlipX,
+            6 => RotateFlipType.Rotate90FlipNone,
+            7 => RotateFlipType.Rotate270FlipX,
+            8 => RotateFlipType.Rotate270FlipNone,
+            _ => RotateFlipType.RotateNoneFlipNone,
+        };
+        if (turn != RotateFlipType.RotateNoneFlipNone) copy.RotateFlip(turn);
     }
 
     static Color EdgeColour(Image img)

@@ -45,7 +45,6 @@ webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check th
 {0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).	{0}: {1:0.#} MB lebih besar dari kartrid GBA (32 MB).
 {0}: too small for a GBA ROM (bad header).	{0}: terlalu kecil untuk ROM GBA (header rusak).
 {0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?	{0}: header ROM rusak (tidak ada lompatan entri ARM, byte 0xB2 bukan 0x96). Bukan ROM GBA?
-Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).	Byte 0xB2 bukan 0x96 (header tidak biasa; mGBA mungkin tetap bisa menjalankannya).
 Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	Checksum header {0:X2}, seharusnya {1:X2} (dump yang buruk atau ROM homebrew).
 The size isn't a usual cartridge size (trimmed or padded dump?).	Ukurannya bukan ukuran kartrid yang umum (dump dipangkas atau diberi padding?).
 Idle	Siaga
@@ -53,7 +52,6 @@ Games	Game
 Add games…	Tambah game…
 Build all	Buat semua
 Send all to PS3	Kirim semua ke PS3
-Drop .gba files anywhere on this window\nor click Add games	Seret file .gba ke mana saja di jendela ini\natau klik Tambah game
 Add a game, then pick it to check its name, art and options.	Tambahkan game, lalu pilih untuk memeriksa nama, gambar, dan opsinya.
 Fit	Pas
 Integer	Kelipatan
@@ -111,11 +109,9 @@ GBA game	Game GBA
 Build all {0}	Buat semua {0}
 Build PKG	Buat PKG
 Send all {0} to PS3	Kirim semua {0} ke PS3
-Add your GBA games	Tambahkan game GBA Anda
 All built	Semua sudah dibuat
 Ready to build	Siap dibuat
 The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.	Launcher PS3 tidak ada, jadi tidak ada yang bisa dibuat. Ekstrak lagi zip-nya, dengan folder launcher tetap di samping exe.
-Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	Seret file .gba ke mana saja di jendela ini. Setiap file menjadi PKG sendiri, dengan ikonnya sendiri di XMB.
 The games marked Can't build say what's wrong underneath. The others can be built now.	Game yang bertanda Tidak bisa dibuat menjelaskan masalahnya di bawahnya. Yang lain bisa dibuat sekarang.
 Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.	PKG Anda ada di folder {0}. Salin ke flashdisk USB atau /dev_hdd0/packages/ lalu pasang dengan Package Manager.
 Launcher missing	Launcher tidak ada
@@ -299,8 +295,6 @@ The update stopped half way ({0}). Send the game again to finish it: its new fil
 webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN tidak mau memasang PKG (HTTP {0}). PKG ada di PS3 di {1}: pasang dari Package Manager > Install Package Files > Standard.
 Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	ID judul {0} adalah jenis yang dipakai game PS3 asli (disk atau PlayStation Store): pilih yang lain, misalnya yang diawali GBAF.
 Cancel	Batal
-GBA ROMs	ROM GBA
-Add GBA games	Tambah game GBA
 (no title)	(tanpa judul)
 Images	Gambar
 Icon (ICON0)	Ikon (ICON0)
@@ -320,7 +314,6 @@ On your PS3	Di PS3 Anda
 Read the PS3	Baca PS3
 Read the PS3 to see the games on it.	Baca PS3 untuk melihat game di dalamnya.
 Reading the PS3…	Membaca PS3…
-Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	Hapus "{0}" ({1}) dari PS3? Simpanannya di sana juga ikut terhapus, dan itu tidak bisa dibatalkan.
 Remove…	Hapus…
 Removing {0}…	Menghapus {0}…
 The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	Game buatan GBA Forge for PS3 yang terpasang di PS3 Anda, dibaca lewat jaringan oleh webMAN MOD (alamat IP-nya ada di Pengaturan).
@@ -400,3 +393,31 @@ Restoring saves…	Memulihkan simpanan…
 Left out (not on the PS3, or another ROM there now): {0}.	Dilewati (tidak ada di PS3, atau sekarang ada ROM lain di sana): {0}.
 {0} game's saves are back on the PS3.	Simpanan {0} game kembali ke PS3.
 {0} games' saves are back on the PS3.	Simpanan {0} game kembali ke PS3.
+{0} is over {1} MB: too big to use. Save it smaller first.	{0} lebih dari {1} MB: terlalu besar. Simpan lebih kecil dulu.
+{0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.	{0} berukuran {1}x{2}: lebih dari 64 megapiksel, terlalu besar. Simpan lebih kecil dulu.
+{0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0} adalah BIOS GBA, bukan game. Untuk memakai BIOS sendiri, lihat BIOS Anda sendiri di panduan instalasi.
+It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	Namanya seperti program multiboot, tetapi lebih besar dari RAM GBA 256 KB: berjalan sebagai ROM kartrid.
+its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)	header-nya tidak punya logo Nintendo (mGBA menjalankannya, GBA asli tidak)
+it's a multiboot program	ini program multiboot
+it has no game code	tidak punya kode game
+it has no maker code	tidak punya kode pembuat
+it has Sachen's logo, not Nintendo's (unlicensed)	punya logo Sachen, bukan Nintendo (tanpa lisensi)
+a tab	tab
+a line break	baris baru
+an invisible character	karakter tak terlihat
+The title has a broken character in it (U+{0:X4}): type that part again.	Judul berisi karakter rusak (U+{0:X4}): ketik ulang bagian itu.
+The title has {0} in it (U+{1:X4}), which a PS3 title can't have: take it out.	Judul berisi {0} (U+{1:X4}), yang tidak boleh ada di judul PS3: hapus.
+System	Sistem
+Kind	Jenis
+The list holds {0} games at most. Build or send these, then Clear the list to add more.	Daftar memuat paling banyak {0} game. Buat atau kirim yang ini, lalu kosongkan daftar untuk menambah lagi.
+Reading {0} of {1}…	Membaca {0} dari {1}…
+Homebrew (multiboot)	Homebrew (multiboot)
+Homebrew	Homebrew
+Licensed game	Game berlisensi
+Homebrew or unlicensed: {0}.	Homebrew atau tanpa lisensi: {0}.
+Its header is a licensed cartridge's (a ROM hack keeps its game's).	Header-nya milik kartrid berlisensi (hack ROM tetap memakai milik game-nya).
+The PS3 has no letter for {0}: the XMB shows nothing there.	PS3 tidak punya huruf untuk {0}: XMB tidak menampilkan apa pun di situ.
+{0} file couldn't be added: Activity says why.	{0} file tidak bisa ditambahkan: alasannya ada di Aktivitas.
+{0} files couldn't be added: Activity says why.	{0} file tidak bisa ditambahkan: alasannya ada di Aktivitas.
+{0} more wasn't added: the list holds {1} games at most.	{0} lagi tidak ditambahkan: daftar memuat paling banyak {1} game.
+{0} more weren't added: the list holds {1} games at most.	{0} lagi tidak ditambahkan: daftar memuat paling banyak {1} game.

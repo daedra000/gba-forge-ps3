@@ -44,7 +44,6 @@ webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check th
 {0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).	{0}: {1:0.#} MB er større end en GBA-kassette (32 MB).
 {0}: too small for a GBA ROM (bad header).	{0}: for lille til en GBA-ROM (forkert header).
 {0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?	{0}: forkert ROM-header (intet ARM-indgangshop, byte 0xB2 er ikke 0x96). Ikke en GBA-ROM?
-Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).	Byte 0xB2 er ikke 0x96 (en usædvanlig header; mGBA kan måske stadig køre den).
 Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	Headerens kontrolsum er {0:X2}, forventet {1:X2} (et dårligt dump eller en homebrew-ROM).
 The size isn't a usual cartridge size (trimmed or padded dump?).	Størrelsen er ikke en almindelig kassettestørrelse (beskåret eller udfyldt dump?).
 Idle	Ledig
@@ -52,7 +51,6 @@ Games	Spil
 Add games…	Tilføj spil…
 Build all	Byg alle
 Send all to PS3	Send alle til PS3
-Drop .gba files anywhere on this window\nor click Add games	Slip .gba-filer hvor som helst i dette vindue\neller klik på Tilføj spil
 Add a game, then pick it to check its name, art and options.	Tilføj et spil, og vælg det derefter for at tjekke navn, grafik og indstillinger.
 Fit	Tilpas
 Integer	Heltal
@@ -110,11 +108,9 @@ GBA game	GBA-spil
 Build all {0}	Byg alle {0}
 Build PKG	Byg PKG
 Send all {0} to PS3	Send alle {0} til PS3
-Add your GBA games	Tilføj dine GBA-spil
 All built	Alle bygget
 Ready to build	Klar til at bygge
 The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.	PS3-launcheren mangler, så intet kan bygges. Pak zip-filen ud igen, og behold launcher-mappen ved siden af exe-filen.
-Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	Slip .gba-filer hvor som helst i dette vindue. Hver fil bliver sin egen PKG med sit eget ikon i XMB.
 The games marked Can't build say what's wrong underneath. The others can be built now.	Spil markeret med Kan ikke bygges viser, hvad der er galt, nedenunder. De andre kan bygges nu.
 Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.	Dine PKG'er ligger i mappen {0}. Kopier dem til et USB-stik eller /dev_hdd0/packages/, og installer dem med Pakkehåndtering.
 Launcher missing	Launcher mangler
@@ -298,8 +294,6 @@ The update stopped half way ({0}). Send the game again to finish it: its new fil
 webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN ville ikke installere PKG'en (HTTP {0}). Den ligger på PS3'en i {1}: installer den fra Package Manager > Install Package Files > Standard.
 Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	Titel-ID {0} er af den slags, rigtige PS3-spil bruger (disk eller PlayStation Store): vælg et andet, f.eks. et der starter med GBAF.
 Cancel	Annuller
-GBA ROMs	GBA-ROM'er
-Add GBA games	Tilføj GBA-spil
 (no title)	(ingen titel)
 Images	Billeder
 Icon (ICON0)	Ikon (ICON0)
@@ -319,7 +313,6 @@ On your PS3	På din PS3
 Read the PS3	Læs PS3'en
 Read the PS3 to see the games on it.	Læs PS3'en for at se spillene på den.
 Reading the PS3…	Læser PS3'en…
-Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	Fjern "{0}" ({1}) fra PS3'en? Dets gemte data der slettes også, og det kan ikke fortrydes.
 Remove…	Fjern…
 Removing {0}…	Fjerner {0}…
 The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	Spillene lavet med GBA Forge for PS3, som er installeret på din PS3, læst over netværket med webMAN MOD (IP-adressen står under Indstillinger).
@@ -399,3 +392,31 @@ Restoring saves…	Gendanner gemte data…
 Left out (not on the PS3, or another ROM there now): {0}.	Udeladt (ikke på PS3'en, eller der er nu en anden ROM): {0}.
 {0} game's saves are back on the PS3.	Gemte data for {0} spil er tilbage på PS3'en.
 {0} games' saves are back on the PS3.	Gemte data for {0} spil er tilbage på PS3'en.
+{0} is over {1} MB: too big to use. Save it smaller first.	{0} er over {1} MB: for stor. Gem den mindre først.
+{0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.	{0} er {1}x{2}: over 64 megapixel, for stor. Gem den mindre først.
+{0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0} er en GBA-BIOS, ikke et spil. Se Din egen BIOS i installationsvejledningen for at bruge din egen BIOS.
+It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	Den er navngivet som et multiboot-program, men er større end GBA'ens 256 KB RAM: den kører som cartridge-ROM.
+its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)	dens header har intet Nintendo-logo (mGBA kører den, en rigtig GBA ville ikke)
+it's a multiboot program	det er et multiboot-program
+it has no game code	den har ingen spilkode
+it has no maker code	den har ingen producentkode
+it has Sachen's logo, not Nintendo's (unlicensed)	den har Sachens logo, ikke Nintendos (uden licens)
+a tab	en tabulator
+a line break	et linjeskift
+an invisible character	et usynligt tegn
+The title has a broken character in it (U+{0:X4}): type that part again.	Titlen har et ødelagt tegn (U+{0:X4}): skriv den del igen.
+The title has {0} in it (U+{1:X4}), which a PS3 title can't have: take it out.	Titlen har {0} (U+{1:X4}), som en PS3-titel ikke må have: fjern det.
+System	System
+Kind	Slags
+The list holds {0} games at most. Build or send these, then Clear the list to add more.	Listen rummer højst {0} spil. Byg eller send disse, og ryd så listen for at tilføje flere.
+Reading {0} of {1}…	Læser {0} af {1}…
+Homebrew (multiboot)	Homebrew (multiboot)
+Homebrew	Homebrew
+Licensed game	Licenseret spil
+Homebrew or unlicensed: {0}.	Homebrew eller uden licens: {0}.
+Its header is a licensed cartridge's (a ROM hack keeps its game's).	Dens header er en licenseret cartridges (et ROM-hack beholder sit spils).
+The PS3 has no letter for {0}: the XMB shows nothing there.	PS3'en har intet tegn for {0}: XMB viser intet der.
+{0} file couldn't be added: Activity says why.	{0} fil kunne ikke tilføjes: Aktivitet fortæller hvorfor.
+{0} files couldn't be added: Activity says why.	{0} filer kunne ikke tilføjes: Aktivitet fortæller hvorfor.
+{0} more wasn't added: the list holds {1} games at most.	{0} mere blev ikke tilføjet: listen rummer højst {1} spil.
+{0} more weren't added: the list holds {1} games at most.	{0} mere blev ikke tilføjet: listen rummer højst {1} spil.

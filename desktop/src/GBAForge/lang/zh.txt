@@ -44,7 +44,6 @@ webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check th
 {0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).	{0}：{1:0.#} MB，超过了 GBA 卡带的容量（32 MB）。
 {0}: too small for a GBA ROM (bad header).	{0}：对 GBA ROM 来说太小（文件头错误）。
 {0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?	{0}：ROM 文件头错误（没有 ARM 入口跳转，字节 0xB2 不是 0x96）。不是 GBA ROM？
-Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).	字节 0xB2 不是 0x96（不常见的文件头；mGBA 可能仍能运行）。
 Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	文件头校验和为 {0:X2}，应为 {1:X2}（不良转储或自制 ROM）。
 The size isn't a usual cartridge size (trimmed or padded dump?).	大小不是常见的卡带容量（裁剪或填充过的转储？）。
 Idle	空闲
@@ -52,7 +51,6 @@ Games	游戏
 Add games…	添加游戏…
 Build all	全部生成
 Send all to PS3	全部发送到 PS3
-Drop .gba files anywhere on this window\nor click Add games	将 .gba 文件拖放到此窗口任意位置\n或点击“添加游戏”
 Add a game, then pick it to check its name, art and options.	添加一个游戏，然后选中它来检查名称、图片和选项。
 Fit	适应
 Integer	整数倍
@@ -110,11 +108,9 @@ GBA game	GBA 游戏
 Build all {0}	全部生成（{0}）
 Build PKG	生成 PKG
 Send all {0} to PS3	全部 {0} 个发送到 PS3
-Add your GBA games	添加你的 GBA 游戏
 All built	全部已生成
 Ready to build	可以生成
 The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.	缺少 PS3 启动器，因此无法生成任何内容。请重新解压压缩包，并把 launcher 文件夹放在 exe 旁边。
-Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	将 .gba 文件拖放到此窗口任意位置。每个文件都会生成独立的 PKG，并在 XMB 上有自己的图标。
 The games marked Can't build say what's wrong underneath. The others can be built now.	标有“无法生成”的游戏会在下方说明问题所在。其他游戏现在就可以生成。
 Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.	你的 PKG 位于 {0} 文件夹。将它们复制到 USB 闪存盘或 /dev_hdd0/packages/，然后用软件包管理器安装。
 Launcher missing	缺少启动器
@@ -298,8 +294,6 @@ The update stopped half way ({0}). Send the game again to finish it: its new fil
 webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN 未能安装 PKG（HTTP {0}）。它在 PS3 的 {1}：请从 Package Manager > Install Package Files > Standard 安装。
 Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	标题 ID {0} 属于正式 PS3 游戏使用的类型（光盘或 PlayStation Store）：请换一个，例如以 GBAF 开头的 ID。
 Cancel	取消
-GBA ROMs	GBA ROM
-Add GBA games	添加 GBA 游戏
 (no title)	（无标题）
 Images	图片
 Icon (ICON0)	图标 (ICON0)
@@ -319,7 +313,6 @@ On your PS3	你的 PS3 上
 Read the PS3	读取 PS3
 Read the PS3 to see the games on it.	读取 PS3 即可查看其中的游戏。
 Reading the PS3…	正在读取 PS3…
-Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	要从 PS3 移除“{0}”（{1}）吗？它在 PS3 上的存档也会被删除，且无法撤销。
 Remove…	移除…
 Removing {0}…	正在移除 {0}…
 The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	安装在你的 PS3 上、用 GBA Forge for PS3 制作的游戏，通过 webMAN MOD 经网络读取（其 IP 地址在“设置”中）。
@@ -399,3 +392,31 @@ Restoring saves…	正在恢复存档…
 Left out (not on the PS3, or another ROM there now): {0}.	已跳过（不在 PS3 上，或那里现在是另一个 ROM）：{0}。
 {0} game's saves are back on the PS3.	{0} 个游戏的存档已回到 PS3。
 {0} games' saves are back on the PS3.	{0} 个游戏的存档已回到 PS3。
+{0} is over {1} MB: too big to use. Save it smaller first.	{0} 超过 {1} MB：太大，无法使用。请先另存为较小的文件。
+{0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.	{0} 为 {1}x{2}：超过 6400 万像素，太大，无法使用。请先另存为较小的图片。
+{0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0} 是 GBA 的 BIOS，不是游戏。要使用你自己的 BIOS，请参阅安装指南中的“你自己的 BIOS”。
+It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	它的名字是多重启动程序，但比 GBA 的 256 KB 内存还大：将作为卡带 ROM 运行。
+its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)	它的文件头没有任天堂标志（mGBA 能运行，真正的 GBA 不能）
+it's a multiboot program	它是多重启动程序
+it has no game code	它没有游戏代码
+it has no maker code	它没有厂商代码
+it has Sachen's logo, not Nintendo's (unlicensed)	它带有 Sachen 的标志，而不是任天堂的（未授权）
+a tab	制表符
+a line break	换行符
+an invisible character	不可见字符
+The title has a broken character in it (U+{0:X4}): type that part again.	标题中有损坏的字符（U+{0:X4}）：请重新输入那部分。
+The title has {0} in it (U+{1:X4}), which a PS3 title can't have: take it out.	标题中有{0}（U+{1:X4}），PS3 标题不能包含它：请删除。
+System	系统
+Kind	类型
+The list holds {0} games at most. Build or send these, then Clear the list to add more.	列表最多容纳 {0} 个游戏。请生成或发送这些游戏，然后清空列表再添加。
+Reading {0} of {1}…	正在读取第 {0} 个，共 {1} 个…
+Homebrew (multiboot)	自制游戏（多重启动）
+Homebrew	自制游戏
+Licensed game	正版授权游戏
+Homebrew or unlicensed: {0}.	自制或未授权：{0}。
+Its header is a licensed cartridge's (a ROM hack keeps its game's).	它的文件头是正版授权卡带的（ROM 修改版会保留原游戏的文件头）。
+The PS3 has no letter for {0}: the XMB shows nothing there.	PS3 没有 {0} 的字形：XMB 上那里将显示为空白。
+{0} file couldn't be added: Activity says why.	{0} 个文件无法添加：原因请见“动态”。
+{0} files couldn't be added: Activity says why.	{0} 个文件无法添加：原因请见“动态”。
+{0} more wasn't added: the list holds {1} games at most.	另有 {0} 个未添加：列表最多容纳 {1} 个游戏。
+{0} more weren't added: the list holds {1} games at most.	另有 {0} 个未添加：列表最多容纳 {1} 个游戏。

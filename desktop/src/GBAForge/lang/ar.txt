@@ -45,7 +45,6 @@ webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check th
 {0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).	{0}: حجم {1:0.#} MB أكبر من خرطوشة GBA (32 MB).
 {0}: too small for a GBA ROM (bad header).	{0}: صغير جدًا على ROM لـ GBA (ترويسة تالفة).
 {0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?	{0}: ترويسة ROM تالفة (لا يوجد تفرّع دخول ARM، والبايت 0xB2 ليس 0x96). أليس هذا ROM لـ GBA؟
-Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).	البايت 0xB2 ليس 0x96 (ترويسة غير معتادة؛ قد يشغّله mGBA مع ذلك).
 Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	المجموع الاختباري للترويسة {0:X2}، والمتوقع {1:X2} (نسخة تالفة أو ROM من نوع homebrew).
 The size isn't a usual cartridge size (trimmed or padded dump?).	الحجم ليس حجم خرطوشة معتادًا (نسخة مقتطعة أو مُكمّلة بحشو؟).
 Idle	خامل
@@ -53,7 +52,6 @@ Games	الألعاب
 Add games…	إضافة ألعاب…
 Build all	بناء الكل
 Send all to PS3	إرسال الكل إلى PS3
-Drop .gba files anywhere on this window\nor click Add games	أفلت ملفات .gba في أي مكان من هذه النافذة\nأو انقر إضافة ألعاب
 Add a game, then pick it to check its name, art and options.	أضف لعبة، ثم اخترها لمراجعة اسمها وصورها وخياراتها.
 Fit	ملاءمة
 Integer	مضاعف صحيح
@@ -111,11 +109,9 @@ GBA game	لعبة GBA
 Build all {0}	بناء الكل ({0})
 Build PKG	بناء PKG
 Send all {0} to PS3	إرسال الكل ({0}) إلى PS3
-Add your GBA games	أضف ألعاب GBA الخاصة بك
 All built	تم بناء الكل
 Ready to build	جاهز للبناء
 The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.	مشغّل PS3 مفقود، لذا لا يمكن بناء أي شيء. فك ضغط ملف zip مرة أخرى مع إبقاء مجلد launcher بجانب ملف exe.
-Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	أفلت ملفات .gba في أي مكان من هذه النافذة. يصبح كل ملف حزمة PKG مستقلة بأيقونتها الخاصة على XMB.
 The games marked Can't build say what's wrong underneath. The others can be built now.	يظهر أسفل الألعاب الموسومة بـ "لا يمكن البناء" سبب المشكلة. يمكن بناء البقية الآن.
 Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.	حزم PKG موجودة في المجلد {0}. انسخها إلى ذاكرة USB أو إلى /dev_hdd0/packages/‎ وثبّتها باستخدام مدير الحزم.
 Launcher missing	المشغّل مفقود
@@ -299,8 +295,6 @@ The update stopped half way ({0}). Send the game again to finish it: its new fil
 webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	رفض webMAN تثبيت ملف PKG (HTTP {0}). إنه على PS3 في {1}: ثبّته من Package Manager > Install Package Files > Standard.
 Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	معرّف العنوان {0} من النوع الذي تستخدمه ألعاب PS3 الحقيقية (قرص أو PlayStation Store): اختر معرّفًا آخر، مثل معرّف يبدأ بـ GBAF.
 Cancel	إلغاء
-GBA ROMs	ملفات GBA ROM
-Add GBA games	إضافة ألعاب GBA
 (no title)	(بلا عنوان)
 Images	الصور
 Icon (ICON0)	الأيقونة (ICON0)
@@ -320,7 +314,6 @@ On your PS3	على جهاز PS3
 Read the PS3	قراءة جهاز PS3
 Read the PS3 to see the games on it.	اقرأ جهاز PS3 لرؤية الألعاب الموجودة عليه.
 Reading the PS3…	جارٍ قراءة جهاز PS3…
-Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	إزالة «{0}» ({1}) من جهاز PS3؟ ستُحذف ملفات حفظها هناك أيضًا، ولا يمكن التراجع عن ذلك.
 Remove…	إزالة…
 Removing {0}…	جارٍ إزالة {0}…
 The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	الألعاب المصنوعة بـ GBA Forge for PS3 والمثبّتة على جهاز PS3، تُقرأ منه عبر الشبكة بواسطة webMAN MOD (عنوان IP الخاص به في الإعدادات).
@@ -400,3 +393,31 @@ Restoring saves…	جارٍ استعادة ملفات الحفظ…
 Left out (not on the PS3, or another ROM there now): {0}.	تم تخطيها (غير موجودة على PS3، أو عليه الآن ملف ROM آخر): {0}.
 {0} game's saves are back on the PS3.	عادت ملفات حفظ {0} لعبة إلى PS3.
 {0} games' saves are back on the PS3.	عادت ملفات حفظ {0} ألعاب إلى PS3.
+{0} is over {1} MB: too big to use. Save it smaller first.	حجم {0} أكبر من {1} ميغابايت: أكبر من أن يُستخدم. احفظه بحجم أصغر أولًا.
+{0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.	أبعاد {0} هي {1}x{2}: أكثر من 64 ميغابكسل، أكبر من أن تُستخدم. احفظها بحجم أصغر أولًا.
+{0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0} هو BIOS لجهاز GBA وليس لعبة. لاستخدام BIOS خاص بك، راجع BIOS الخاص بك في دليل التثبيت.
+It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	اسمه كاسم برنامج multiboot، لكنه أكبر من ذاكرة GBA البالغة 256 كيلوبايت: سيعمل كملف ROM لخرطوشة.
+its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)	ترويسته بلا شعار Nintendo (يشغّله mGBA، لكن جهاز GBA الحقيقي لا يشغّله)
+it's a multiboot program	إنه برنامج multiboot
+it has no game code	لا يحمل رمز لعبة
+it has no maker code	لا يحمل رمز الشركة المصنّعة
+it has Sachen's logo, not Nintendo's (unlicensed)	يحمل شعار Sachen وليس شعار Nintendo (بلا ترخيص)
+a tab	مسافة جدولة
+a line break	سطر جديد
+an invisible character	حرف غير مرئي
+The title has a broken character in it (U+{0:X4}): type that part again.	في العنوان حرف تالف (U+{0:X4}): اكتب ذلك الجزء من جديد.
+The title has {0} in it (U+{1:X4}), which a PS3 title can't have: take it out.	في العنوان {0} (U+{1:X4})، ولا يمكن أن يحتوي عنوان PS3 على ذلك: احذفه.
+System	النظام
+Kind	النوع
+The list holds {0} games at most. Build or send these, then Clear the list to add more.	تتسع القائمة لـ {0} لعبة على الأكثر. أنشئ هذه الألعاب أو أرسلها، ثم امسح القائمة لإضافة المزيد.
+Reading {0} of {1}…	جارٍ قراءة {0} من {1}…
+Homebrew (multiboot)	Homebrew (multiboot)
+Homebrew	Homebrew
+Licensed game	لعبة مرخّصة
+Homebrew or unlicensed: {0}.	Homebrew أو بلا ترخيص: {0}.
+Its header is a licensed cartridge's (a ROM hack keeps its game's).	ترويسته ترويسة خرطوشة مرخّصة (تحتفظ تعديلات ROM بترويسة لعبتها).
+The PS3 has no letter for {0}: the XMB shows nothing there.	لا يملك PS3 حرفًا لـ {0}: لن يظهر شيء هناك في XMB.
+{0} file couldn't be added: Activity says why.	تعذّرت إضافة {0} ملف: السبب في النشاط.
+{0} files couldn't be added: Activity says why.	تعذّرت إضافة {0} ملفات: السبب في النشاط.
+{0} more wasn't added: the list holds {1} games at most.	لم تُضف {0} أخرى: تتسع القائمة لـ {1} لعبة على الأكثر.
+{0} more weren't added: the list holds {1} games at most.	لم تُضف {0} أخرى: تتسع القائمة لـ {1} لعبة على الأكثر.

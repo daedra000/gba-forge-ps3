@@ -4,6 +4,8 @@ GBA Forge for PS3 hit a problem it can't recover from and has to close.\n\n{0}: 
 Something unexpected went wrong ({0}: {1}). The details are in {2}.	Something unexpected went wrong ({0}: {1}). The details are in {2}.
 GBA Forge for PS3 carries on; if something looks wrong, restart it.	GBA Forge for PS3 carries on; if something looks wrong, restart it.
 {0} is {1}x{2}, under half of {3}x{4}: it will look blurry.	{0} is {1}x{2}, under half of {3}x{4}: it will look blurry.
+{0} is over {1} MB: too big to use. Save it smaller first.	{0} is over {1} MB: too big to use. Save it smaller first.
+{0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.	{0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.
 {0} isn't an image Windows can read (PNG, JPG, BMP or GIF).	{0} isn't an image Windows can read (PNG, JPG, BMP or GIF).
 {0} can't be read ({1}).	{0} can't be read ({1}).
 SteamGridDB didn't accept the API key in Settings.	SteamGridDB didn't accept the API key in Settings.
@@ -78,11 +80,22 @@ webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check th
 {0}: not a Game Boy ROM the emulator recognises (its header isn't one).	{0}: not a Game Boy ROM the emulator recognises (its header isn't one).
 {0}: too small for a GBA ROM (bad header).	{0}: too small for a GBA ROM (bad header).
 {0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?	{0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?
-Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).	Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).
+{0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.
+It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.
 Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).
 The size isn't a usual cartridge size (trimmed or padded dump?).	The size isn't a usual cartridge size (trimmed or padded dump?).
 {0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).
+its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)	its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)
+it's a multiboot program	it's a multiboot program
+it has no game code	it has no game code
+it has no maker code	it has no maker code
+it has Sachen's logo, not Nintendo's (unlicensed)	it has Sachen's logo, not Nintendo's (unlicensed)
 Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.
+a tab	a tab
+a line break	a line break
+an invisible character	an invisible character
+The title has a broken character in it (U+{0:X4}): type that part again.	The title has a broken character in it (U+{0:X4}): type that part again.
+The title has {0} in it (U+{1:X4}), which a PS3 title can't have: take it out.	The title has {0} in it (U+{1:X4}), which a PS3 title can't have: take it out.
 Search	Search
 Icon (ICON0)	Icon (ICON0)
 Background (PIC1)	Background (PIC1)
@@ -139,6 +152,8 @@ Game code	Game code
 Size	Size
 Maker	Maker
 Header checksum	Header checksum
+System	System
+Kind	Kind
 Title on the XMB	Title on the XMB
 Title ID	Title ID
 Reset	Reset
@@ -172,6 +187,8 @@ On PS3	On PS3
 Failed	Failed
 (no title)	(no title)
 no code	no code
+The list holds {0} games at most. Build or send these, then Clear the list to add more.	The list holds {0} games at most. Build or send these, then Clear the list to add more.
+Reading {0} of {1}…	Reading {0} of {1}…
 {0} is already in the list.	{0} is already in the list.
 Added {0}: "{1}" {2}, {3}	Added {0}: "{1}" {2}, {3}
 Show the PKG in its folder	Show the PKG in its folder
@@ -193,6 +210,12 @@ Launcher {0}	Launcher {0}
 {0}  ·  version {1}	{0}  ·  version {1}
 OK	OK
 Wrong	Wrong
+Homebrew (multiboot)	Homebrew (multiboot)
+Homebrew	Homebrew
+Licensed game	Licensed game
+Homebrew or unlicensed: {0}.	Homebrew or unlicensed: {0}.
+Its header is a licensed cartridge's (a ROM hack keeps its game's).	Its header is a licensed cartridge's (a ROM hack keeps its game's).
+The PS3 has no letter for {0}: the XMB shows nothing there.	The PS3 has no letter for {0}: the XMB shows nothing there.
 {0} of {1} bytes	{0} of {1} bytes
 Same as your last build of this game: it installs as an update	Same as your last build of this game: it installs as an update
 Not used by any other game	Not used by any other game
@@ -232,6 +255,10 @@ On your PS3: {0}.	On your PS3: {0}.
 Stopping…	Stopping…
 Reading {0} file…	Reading {0} file…
 Reading {0} files…	Reading {0} files…
+{0} file couldn't be added: Activity says why.	{0} file couldn't be added: Activity says why.
+{0} files couldn't be added: Activity says why.	{0} files couldn't be added: Activity says why.
+{0} more wasn't added: the list holds {1} games at most.	{0} more wasn't added: the list holds {1} games at most.
+{0} more weren't added: the list holds {1} games at most.	{0} more weren't added: the list holds {1} games at most.
 {0} game	{0} game
 {0} games	{0} games
 {0} game needs a look	{0} game needs a look
@@ -350,11 +377,11 @@ Put the saves from this backup back on the PS3?\n\n{0}\n\nTheir saves on the PS3
 Restoring saves…	Restoring saves…
 Left out (not on the PS3, or another ROM there now): {0}.	Left out (not on the PS3, or another ROM there now): {0}.
 No games made by GBA Forge for PS3 on this PS3.	No games made by GBA Forge for PS3 on this PS3.
+Update	Update
+Back up	Back up
+Remove…	Remove…
 has a save	has a save
 no save yet	no save yet
-Remove…	Remove…
-Back up	Back up
-Update	Update
 Remove "{0}" ({1}) from the PS3? Its saves are backed up to this PC first, then deleted from the PS3 with the game.	Remove "{0}" ({1}) from the PS3? Its saves are backed up to this PC first, then deleted from the PS3 with the game.
 Removing {0}…	Removing {0}…
 {0} removed from the PS3 ({1}).	{0} removed from the PS3 ({1}).

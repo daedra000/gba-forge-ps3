@@ -45,7 +45,6 @@ webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check th
 {0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).	{0}: {1:0.#} MB es más que un cartucho de GBA (32 MB).
 {0}: too small for a GBA ROM (bad header).	{0}: demasiado pequeño para una ROM de GBA (cabecera incorrecta).
 {0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?	{0}: cabecera de ROM incorrecta (sin salto de entrada ARM, el byte 0xB2 no es 0x96). ¿No es una ROM de GBA?
-Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).	El byte 0xB2 no es 0x96 (una cabecera poco habitual; puede que mGBA la ejecute igualmente).
 Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	El checksum de la cabecera es {0:X2}, se esperaba {1:X2} (un volcado defectuoso o una ROM homebrew).
 The size isn't a usual cartridge size (trimmed or padded dump?).	El tamaño no es el habitual de un cartucho (¿volcado recortado o rellenado?).
 Idle	Inactivo
@@ -53,7 +52,6 @@ Games	Juegos
 Add games…	Añadir juegos…
 Build all	Crear todos
 Send all to PS3	Enviar todos a PS3
-Drop .gba files anywhere on this window\nor click Add games	Suelta archivos .gba en cualquier parte de esta ventana\no haz clic en Añadir juegos
 Add a game, then pick it to check its name, art and options.	Añade un juego y selecciónalo para revisar su nombre, arte y opciones.
 Fit	Ajustar
 Integer	Entero
@@ -111,11 +109,9 @@ GBA game	Juego de GBA
 Build all {0}	Crear los {0}
 Build PKG	Crear PKG
 Send all {0} to PS3	Enviar los {0} a PS3
-Add your GBA games	Añade tus juegos de GBA
 All built	Todos creados
 Ready to build	Listo para crear
 The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.	Falta el lanzador de PS3, así que no se puede crear nada. Vuelve a descomprimir el zip y deja la carpeta launcher junto al exe.
-Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	Suelta archivos .gba en cualquier parte de esta ventana. Cada uno se convierte en su propio PKG, con su propio icono en el XMB.
 The games marked Can't build say what's wrong underneath. The others can be built now.	Los juegos marcados con No se puede crear indican debajo qué falla. Los demás ya se pueden crear.
 Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.	Tus PKG están en la carpeta {0}. Cópialos a una memoria USB o a /dev_hdd0/packages/ e instálalos con el Gestor de paquetes.
 Launcher missing	Falta el lanzador
@@ -299,8 +295,6 @@ The update stopped half way ({0}). Send the game again to finish it: its new fil
 webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN no quiso instalar el PKG (HTTP {0}). Está en la PS3 en {1}: instálalo desde Package Manager > Install Package Files > Standard.
 Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	El ID de título {0} es del tipo que usan los juegos reales de PS3 (disco o PlayStation Store): elige otro, por ejemplo uno que empiece por GBAF.
 Cancel	Cancelar
-GBA ROMs	ROM de GBA
-Add GBA games	Añadir juegos de GBA
 (no title)	(sin título)
 Images	Imágenes
 Icon (ICON0)	Icono (ICON0)
@@ -320,7 +314,6 @@ On your PS3	En tu PS3
 Read the PS3	Leer la PS3
 Read the PS3 to see the games on it.	Lee la PS3 para ver los juegos que tiene.
 Reading the PS3…	Leyendo la PS3…
-Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	¿Quitar «{0}» ({1}) de la PS3? También se borran sus partidas guardadas allí, y no se puede deshacer.
 Remove…	Quitar…
 Removing {0}…	Quitando {0}…
 The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	Los juegos creados con GBA Forge for PS3 que están instalados en tu PS3, leídos por la red con webMAN MOD (su dirección IP está en Ajustes).
@@ -400,3 +393,31 @@ Restoring saves…	Restaurando partidas…
 Left out (not on the PS3, or another ROM there now): {0}.	Omitidos (no están en la PS3, o ahora hay otra ROM): {0}.
 {0} game's saves are back on the PS3.	Las partidas de {0} juego vuelven a estar en la PS3.
 {0} games' saves are back on the PS3.	Las partidas de {0} juegos vuelven a estar en la PS3.
+{0} is over {1} MB: too big to use. Save it smaller first.	{0} supera {1} MB: es demasiado grande. Guárdalo más pequeño primero.
+{0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.	{0} mide {1}x{2}: más de 64 megapíxeles, demasiado grande. Guárdalo más pequeño primero.
+{0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0} es una BIOS de GBA, no un juego. Para usar tu propia BIOS, mira «Tu propia BIOS» en la guía de instalación.
+It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	Tiene nombre de programa multiboot, pero supera los 256 KB de RAM de la GBA: se ejecuta como ROM de cartucho.
+its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)	su cabecera no tiene el logo de Nintendo (mGBA lo ejecuta, una GBA real no)
+it's a multiboot program	es un programa multiboot
+it has no game code	no tiene código de juego
+it has no maker code	no tiene código de fabricante
+it has Sachen's logo, not Nintendo's (unlicensed)	tiene el logo de Sachen, no el de Nintendo (sin licencia)
+a tab	un tabulador
+a line break	un salto de línea
+an invisible character	un carácter invisible
+The title has a broken character in it (U+{0:X4}): type that part again.	El título tiene un carácter roto (U+{0:X4}): vuelve a escribir esa parte.
+The title has {0} in it (U+{1:X4}), which a PS3 title can't have: take it out.	El título tiene {0} (U+{1:X4}), algo que un título de PS3 no puede tener: quítalo.
+System	Sistema
+Kind	Tipo
+The list holds {0} games at most. Build or send these, then Clear the list to add more.	La lista admite {0} juegos como máximo. Crea o envía estos y luego vacía la lista para añadir más.
+Reading {0} of {1}…	Leyendo {0} de {1}…
+Homebrew (multiboot)	Homebrew (multiboot)
+Homebrew	Homebrew
+Licensed game	Juego con licencia
+Homebrew or unlicensed: {0}.	Homebrew o sin licencia: {0}.
+Its header is a licensed cartridge's (a ROM hack keeps its game's).	Su cabecera es la de un cartucho con licencia (un hack de ROM conserva la de su juego).
+The PS3 has no letter for {0}: the XMB shows nothing there.	La PS3 no tiene letra para {0}: el XMB no muestra nada ahí.
+{0} file couldn't be added: Activity says why.	No se pudo añadir {0} archivo: Actividad explica por qué.
+{0} files couldn't be added: Activity says why.	No se pudieron añadir {0} archivos: Actividad explica por qué.
+{0} more wasn't added: the list holds {1} games at most.	{0} más no se añadió: la lista admite {1} juegos como máximo.
+{0} more weren't added: the list holds {1} games at most.	{0} más no se añadieron: la lista admite {1} juegos como máximo.

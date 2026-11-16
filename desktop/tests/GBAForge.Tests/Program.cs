@@ -65,6 +65,75 @@ var bad = new byte[0x200];
 try { RomInfo.Parse(bad, "zeros.gba"); Check(false, "a non-ROM is refused"); }
 catch (RomException e) { Check(e.Message.Contains("bad ROM header"), "a non-ROM is refused: " + e.Message); }
 
+// ---- homebrew or licensed, by the header; ROMs as mGBA takes them (what it won't run is refused here)
+{
+    byte[] Gba(string code, string maker, bool logo = true)
+    {
+        var d = new byte[0x8000];
+        d[3] = 0xEA; d[0xB2] = 0x96;
+        if (logo) for (int i = 4; i < 0xA0; i++) d[i] = (byte)(i * 7 + 1);		// (stand-in bytes where the logo goes)
+        System.Text.Encoding.ASCII.GetBytes(code).CopyTo(d, 0xAC);
+        System.Text.Encoding.ASCII.GetBytes(maker).CopyTo(d, 0xB0);
+        return d;
+    }
+    var lic = RomInfo.Parse(Gba("BPEE", "01"), "a.gba");
+    Check(!lic.Homebrew && !lic.Multiboot, "homebrew: a game code and a maker code: a licensed game's header");
+    Check(RomInfo.Parse(Gba("0000", "01"), "b.gba").Homebrew && RomInfo.Parse(Gba("BPEE", "00"), "c.gba").Homebrew && RomInfo.Parse(Gba("", ""), "d.gba").Homebrew,
+        "homebrew: no game code (blank or 0000), or maker 00: homebrew");
+    Check(rom.Homebrew && rom.HomebrewWhy.Length > 0, $"homebrew: the test ROM (ours: maker 00) is homebrew ({rom.HomebrewWhy})");
+    var blankHdr = RomInfo.Parse(Gba("", "", logo: false), "e.gba");
+    Check(blankHdr.Homebrew && blankHdr.HomebrewWhy.Contains("logo"), "homebrew: a blank header (never through gbafix) is taken, as mGBA takes it: homebrew, for want of a logo");
+    var noMagic = Gba("BPEE", "01"); noMagic[0xB2] = 0;
+    var noBranch = Gba("BPEE", "01"); noBranch[3] = 0;
+    int refused = 0;
+    foreach (var d in new[] { noMagic, noBranch }) { try { RomInfo.Parse(d, "x.gba"); } catch (RomException) { refused++; } }
+    Check(refused == 2, "ROMs: no entry branch, or a logo but no 0x96 at 0xB2, are refused (mGBA won't run them)");
+    var bios = new byte[16384];
+    for (int v = 0; v < 7; v++) { bios[4 * v] = 0x10; bios[4 * v + 3] = 0xEA; }
+    bios[0xB2] = 0x96;
+    try { RomInfo.Parse(bios, "gba_bios.bin.gba"); Check(false, "ROMs: a GBA BIOS isn't taken for a game"); }
+    catch (RomException e) { Check(e.Message.Contains("BIOS"), "ROMs: a GBA BIOS isn't taken for a game: " + e.Message); }
+    Check(RomInfo.Parse(Gba("BPEE", "01"), "demo.mb").Multiboot && RomInfo.Parse(Gba("BPEE", "01"), "demo.mb").Homebrew, "homebrew: a .mb is a multiboot program");
+    var mb = Gba("", "", logo: true); BitConverter.GetBytes(0xEA000000u | 0x40u).CopyTo(mb, 0xC0);
+    Check(RomInfo.Parse(mb, "demo.gba").Multiboot, "homebrew: a small image with a forward branch at 0xC0 is a multiboot program, as mGBA sees it");
+    byte[] Gb(byte old, string newLic = "")
+    {
+        var d = new byte[0x8000];
+        new byte[] { 0xCE, 0xED, 0x66, 0x66 }.CopyTo(d, 0x104);
+        d[0x14B] = old;
+        System.Text.Encoding.ASCII.GetBytes(newLic).CopyTo(d, 0x144);
+        return d;
+    }
+    Check(!RomInfo.Parse(Gb(0x01), "a.gb").Homebrew && !RomInfo.Parse(Gb(0x33, "08"), "b.gb").Homebrew, "homebrew: a Game Boy game naming its publisher is licensed");
+    Check(RomInfo.Parse(Gb(0x00), "c.gb").Homebrew && RomInfo.Parse(Gb(0x33, "00"), "d.gb").Homebrew, "homebrew: a Game Boy ROM with no publisher is homebrew");
+}
+
+// ---- a phone photo: stored on its side with an EXIF note to turn it; used upright
+{
+    string photo = Path.Combine(golden, "photo.jpg");
+    using (var b = new System.Drawing.Bitmap(200, 100))
+    {
+        using (var g = System.Drawing.Graphics.FromImage(b)) { g.Clear(System.Drawing.Color.Red); g.FillRectangle(System.Drawing.Brushes.Blue, 100, 0, 100, 100); }
+        var pi = (System.Drawing.Imaging.PropertyItem)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(System.Drawing.Imaging.PropertyItem));
+        pi.Id = 0x0112; pi.Type = 3; pi.Len = 2; pi.Value = BitConverter.GetBytes((ushort)6);		// (6: turn it a quarter clockwise)
+        b.SetPropertyItem(pi);
+        b.Save(photo, System.Drawing.Imaging.ImageFormat.Jpeg);
+    }
+    using var turned = new System.Drawing.Bitmap(new MemoryStream(Art.FitImage(photo, Art.Icon0W, Art.Icon0H, new List<string>())));
+    var top = turned.GetPixel(Art.Icon0W / 2, 20); var bottom = turned.GetPixel(Art.Icon0W / 2, Art.Icon0H - 20); var side = turned.GetPixel(20, Art.Icon0H / 2);
+    Check(top.R > 200 && top.B < 80 && bottom.B > 200 && bottom.R < 80 && side.A == 0,
+        $"art: a photo is turned as its EXIF note says (upright: red above blue, {top.Name}/{bottom.Name}), fitted with see-through sides");
+}
+
+// ---- titles: what can't be in one; what the PS3 has no letter for
+Check(TitleText.Problem("Tab\there") != null && TitleText.Problem("Line\nbreak") != null && TitleText.Problem("zero\u200Bwidth") != null
+    && TitleText.Problem("flip\u202Eit") != null && TitleText.Problem("half \uD83C") != null, "titles: tabs, line breaks, invisible and broken characters are refused");
+Check(TitleText.Problem("Pokémon ★ Ruby: Ünïcödé #1; ok = fine") == null && TitleText.Problem("ポケモン 한국어 中文 繁體 Ελληνικά Русский العربية") == null,
+    "titles: accents, symbols and every PS3 script are fine");
+Check(TitleText.NotOnXmb("Hero 🎮 Quest ★") is [ "🎮" ] && TitleText.NotOnXmb("ポケモン 한국어 中文 Ελληνικά Русский العربية Ñandú ™ ♥").Count == 0
+    && TitleText.NotOnXmb("ภาษาไทย").Count > 0, "titles: emoji and Thai aren't on the PS3 (no letter for them); Latin, Greek, Cyrillic, Arabic, CJK are");
+Check(PackJob.Check(new GameJob { Title = "Tabbed\ttitle", TitleId = "GBAF00001" }, null, 0).Any(p => p.Field == PackJob.Field.Title), "titles: a tab stops the build");
+
 // ---- the default art: right sizes, PNG
 byte[] icon = Art.DefaultIcon0("Pocket Hero Adventure");
 byte[] pic = Art.DefaultPic1("Pocket Hero Adventure");
@@ -594,6 +663,32 @@ if (Environment.GetEnvironmentVariable("GBAFORGE_STRESS") == "1")
             catch (Exception e) { artBad++; Console.WriteLine($"     art {Path.GetFileName(f)}: {e.GetType().Name}: {e.Message}"); }
         }
     Check(artBad == 0, "stress: art 8000x8000, 1x1, 4000x20, 20x4000 fitted; a broken PNG and a text file refused with ArtException");
+    {
+        // over 64 megapixels: refused before it's decoded (said plainly), not run out of memory on
+        string huge = Path.Combine(sdir, "too-big.png");
+        using (var b = new System.Drawing.Bitmap(8001, 8001)) b.Save(huge, System.Drawing.Imaging.ImageFormat.Png);
+        var mem = GC.GetTotalMemory(true);
+        try { Art.FitImage(huge, Art.Pic1W, Art.Pic1H, new List<string>()); Check(false, "stress: a picture over 64 megapixels is refused"); }
+        catch (ArtException e) { Check(e.NotAnImage && e.Message.Contains("8001x8001"), "stress: a picture over 64 megapixels is refused: " + e.Message); }
+        // how long the art takes (each runs off the window's thread; the list's thumbnails two at a time)
+        string photo = Path.Combine(sdir, "photo-1080.jpg");
+        using (var b = new System.Drawing.Bitmap(1920, 1080))
+        {
+            using (var g = System.Drawing.Graphics.FromImage(b)) for (int y = 0; y < 1080; y += 8) g.FillRectangle(new System.Drawing.SolidBrush(System.Drawing.Color.FromArgb(y % 256, (y * 3) % 256, 200)), 0, y, 1920, 8);
+            b.Save(photo, System.Drawing.Imaging.ImageFormat.Jpeg);
+        }
+        double Ms(Action a, int n = 5) { a(); var sw = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < n; i++) a(); return sw.Elapsed.TotalMilliseconds / n; }
+        double iconMs = Ms(() => Art.FitImage(photo, Art.Icon0W, Art.Icon0H, new List<string>()));
+        double picMs = Ms(() => Art.FitImage(photo, Art.Pic1W, Art.Pic1H, new List<string>()));
+        double bigPic = Ms(() => Art.FitImage(Path.Combine(sdir, "huge.png"), Art.Pic1W, Art.Pic1H, new List<string>()), 2);
+        double defIcon = Ms(() => Art.DefaultIcon0("Pocket Hero Adventure"));
+        double defPic = Ms(() => Art.DefaultPic1("Pocket Hero Adventure"));
+        var sw100 = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < 100; i++) Art.DefaultIcon0("Game " + i);
+        double hundred = sw100.Elapsed.TotalMilliseconds;
+        Console.WriteLine($"     art timings: icon {iconMs:0} ms, background {picMs:0} ms (from 1920x1080), background from 8000x8000 {bigPic:0} ms, built-in icon {defIcon:0} ms, built-in background {defPic:0} ms, 100 built-in icons {hundred:0} ms");
+        Check(picMs < 1500 && defPic < 1500 && bigPic < 5000, $"stress: art renders in time (a background {picMs:0} ms, built-in {defPic:0} ms, from 8000x8000 {bigPic:0} ms)");
+    }
     foreach (var t in new[] { "", "a", "ポケット", "مغامرة", new string('W', 300), "🎮🎮🎮", "The Urbz", "A B C D E F G H I J K L M N O P" })
     {
         try { Art.DefaultIcon0(t); Art.DefaultPic1(t); }

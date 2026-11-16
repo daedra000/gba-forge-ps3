@@ -20,6 +20,11 @@ public sealed class RomInfo
     public string MakerCode { get; private init; } = "";       // 0xB0, 2 bytes
     public int Version { get; private init; }                  // 0xBC
     public bool ChecksumOk { get; private init; }
+    /// <summary>Its header isn't a licensed cartridge's: made by a hobbyist (or an unlicensed publisher). Why, in HomebrewWhy.</summary>
+    public bool Homebrew { get; private init; }
+    public string HomebrewWhy { get; private init; } = "";
+    /// <summary>A GBA multiboot program (.mb): run from the GBA's 256 KB of RAM, as a link cable sent them. mGBA runs it as such.</summary>
+    public bool Multiboot { get; private init; }
     public string Platform { get; private init; } = "GBA";     // "GBA", "GB" or "GBC"
     /// <summary>Its name in the PKG's USRDIR (gbaforge.ini's [game] rom): rom.gba, rom.gb or rom.gbc.</summary>
     public string RomFileName => Platform switch { "GB" => "rom.gb", "GBC" => "rom.gbc", _ => "rom.gba" };
@@ -52,9 +57,14 @@ public sealed class RomInfo
         if (ext is ".gb" or ".gbc")
             throw new RomException(L.T("{0}: not a Game Boy ROM the emulator recognises (its header isn't one).", name));
         if (data.Length < MinSize) throw new RomException(L.T("{0}: too small for a GBA ROM (bad header).", name));
-        // the entry point is an ARM branch (0xEA in its top byte); 0xB2 is always 0x96
-        if (data[3] != 0xEA && data[0xB2] != 0x96)
+        // mGBA's test, exactly (GBAIsROM): what it won't run is refused here, not on the PS3. The entry point is
+        // an ARM branch (0xEA in its top byte); 0xB2 is 0x96, or the header is blank (a homebrew ROM never fixed)
+        bool blank = Enumerable.Range(4, 0x9C).All(i => data[i] == 0);
+        if (data[3] != 0xEA || (data[0xB2] != 0x96 && !blank))
             throw new RomException(L.T("{0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?", name));
+        // (a GBA BIOS starts with seven short branches, its exception vectors: mGBA won't take it as a game)
+        if (Enumerable.Range(0, 7).All(v => data[4 * v + 3] == 0xEA && data[4 * v + 2] == 0))
+            throw new RomException(L.T("{0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.", name));
         int chk = 0;
         for (int i = 0xA0; i <= 0xBC; i++) chk -= data[i];
         chk = (chk - 0x19) & 0xFF;
@@ -68,8 +78,11 @@ public sealed class RomInfo
             MakerCode = Ascii(data, 0xB0, 2),
             Version = data[0xBC],
             ChecksumOk = chk == data[0xBD],
+            Multiboot = IsMultiboot(data, ext),
+            Homebrew = GbaHomebrew(data, blank, ext, out string why),
+            HomebrewWhy = why,
         };
-        if (data[0xB2] != 0x96) info.Warnings.Add(L.T("Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it)."));
+        if (info.Multiboot && data.Length > 0x40000) info.Warnings.Add(L.T("It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM."));
         if (!info.ChecksumOk) info.Warnings.Add(L.T("Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).", data[0xBD], chk));
         if (data.Length % 0x10000 != 0 && data.Length > 0x100000) info.Warnings.Add(L.T("The size isn't a usual cartridge size (trimmed or padded dump?)."));
         return info;
@@ -95,10 +108,50 @@ public sealed class RomInfo
             MakerCode = data[0x14B] == 0x33 ? Ascii(data, 0x144, 2) : data[0x14B].ToString("X2"),
             Version = data[0x14C],
             ChecksumOk = chk == data[0x14D],
+            Homebrew = GbHomebrew(data, out string why),
+            HomebrewWhy = why,
         };
         if (!info.ChecksumOk) info.Warnings.Add(L.T("Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).", data[0x14D], chk));
         if (data.Length < 0x8000 || (data.Length & (data.Length - 1)) != 0) info.Warnings.Add(L.T("The size isn't a usual cartridge size (trimmed or padded dump?)."));
         return info;
+    }
+
+    static bool Code(byte[] d, int off, int len, bool firstLetter = false) =>
+        Enumerable.Range(off, len).All(i => d[i] is (>= (byte)'A' and <= (byte)'Z') or (>= (byte)'0' and <= (byte)'9'))
+        && (!firstLetter || d[off] is >= (byte)'A' and <= (byte)'Z');
+
+    // a multiboot image: named .mb, or (as mGBA's GBAIsMB first looks) no bigger than the GBA's RAM with a
+    // forward branch at 0xC0, the multiboot entry, that isn't one of the two a cartridge's start-up code has there
+    static bool IsMultiboot(byte[] d, string ext)
+    {
+        if (ext == ".mb") return true;
+        if (d.Length > 0x40000 || d.Length < 0xC4 || d[0xC3] != 0xEA) return false;
+        int imm = (BitConverter.ToInt32(d, 0xC0) << 8) >> 6;
+        return imm > 0 && imm != 24 && imm != 28;
+    }
+
+    // a licensed GBA cartridge's header has a 4-character game code (a letter first, then letters or digits,
+    // e.g. BPEE) and a 2-character maker code (01 Nintendo, 08 Capcom...), never 00. Hobbyists' tools leave
+    // them blank or zeros ("0000", "00"), or the header's empty; a multiboot program is homebrew too
+    static bool GbaHomebrew(byte[] d, bool blank, string ext, out string why)
+    {
+        why = "";
+        if (blank) why = L.T("its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)");
+        else if (IsMultiboot(d, ext)) why = L.T("it's a multiboot program");
+        else if (!Code(d, 0xAC, 4, firstLetter: true)) why = L.T("it has no game code");
+        else if (!Code(d, 0xB0, 2) || (d[0xB0] == '0' && d[0xB1] == '0')) why = L.T("it has no maker code");
+        return why.Length > 0;
+    }
+
+    // a licensed Game Boy cartridge names its publisher: the old licensee byte (0x01 Nintendo...), or 0x33 and
+    // two characters at 0x144 (01, 08...). Homebrew leaves it 0x00 (or 0x33 and "00"); Sachen's logo is unlicensed
+    static bool GbHomebrew(byte[] d, out string why)
+    {
+        why = "";
+        if (d[0x104] == 0x7C) why = L.T("it has Sachen's logo, not Nintendo's (unlicensed)");
+        else if (d[0x14B] == 0x00) why = L.T("it has no maker code");
+        else if (d[0x14B] == 0x33 && (!Code(d, 0x144, 2) || (d[0x144] == '0' && d[0x145] == '0'))) why = L.T("it has no maker code");
+        return why.Length > 0;
     }
 
     static string Ascii(byte[] d, int off, int len)

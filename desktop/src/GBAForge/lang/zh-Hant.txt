@@ -44,7 +44,6 @@ webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check th
 {0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).	{0}：{1:0.#} MB，超過了 GBA 卡匣的容量（32 MB）。
 {0}: too small for a GBA ROM (bad header).	{0}：對 GBA ROM 來說太小（檔頭錯誤）。
 {0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?	{0}：ROM 檔頭錯誤（沒有 ARM 入口跳轉，位元組 0xB2 不是 0x96）。不是 GBA ROM？
-Byte 0xB2 isn't 0x96 (an unusual header; mGBA may still run it).	位元組 0xB2 不是 0x96（不常見的檔頭；mGBA 可能仍能執行）。
 Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	檔頭檢查碼為 {0:X2}，應為 {1:X2}（不良傾印或自製 ROM）。
 The size isn't a usual cartridge size (trimmed or padded dump?).	大小不是常見的卡匣容量（裁切或填充過的傾印？）。
 Idle	閒置
@@ -52,7 +51,6 @@ Games	遊戲
 Add games…	新增遊戲…
 Build all	全部建置
 Send all to PS3	全部傳送到 PS3
-Drop .gba files anywhere on this window\nor click Add games	將 .gba 檔案拖放到此視窗任意位置\n或按一下「新增遊戲」
 Add a game, then pick it to check its name, art and options.	新增一個遊戲，然後選取它來檢查名稱、圖片和選項。
 Fit	適應
 Integer	整數倍
@@ -110,11 +108,9 @@ GBA game	GBA 遊戲
 Build all {0}	全部建置（{0}）
 Build PKG	建置 PKG
 Send all {0} to PS3	全部 {0} 個傳送到 PS3
-Add your GBA games	新增你的 GBA 遊戲
 All built	全部已建置
 Ready to build	可以建置
 The PS3 launcher is missing, so nothing can be built. Unpack the zip again, keeping the launcher folder next to the exe.	缺少 PS3 啟動器，因此無法建置任何內容。請重新解壓縮壓縮檔，並把 launcher 資料夾放在 exe 旁邊。
-Drop .gba files anywhere on this window. Each one becomes its own PKG, with its own icon on the XMB.	將 .gba 檔案拖放到此視窗任意位置。每個檔案都會建置獨立的 PKG，並在 XMB 上有自己的圖示。
 The games marked Can't build say what's wrong underneath. The others can be built now.	標有「無法建置」的遊戲會在下方說明問題所在。其他遊戲現在就可以建置。
 Your PKGs are in the {0} folder. Copy them to a USB stick or /dev_hdd0/packages/ and install them with Package Manager.	你的 PKG 位於 {0} 資料夾。將它們複製到 USB 隨身碟或 /dev_hdd0/packages/，然後用套件管理器安裝。
 Launcher missing	缺少啟動器
@@ -298,8 +294,6 @@ The update stopped half way ({0}). Send the game again to finish it: its new fil
 webMAN wouldn't install the PKG (HTTP {0}). It's on the PS3 at {1}: install it from Package Manager > Install Package Files > Standard.	webMAN 未能安裝 PKG（HTTP {0}）。它在 PS3 的 {1}：請從 Package Manager > Install Package Files > Standard 安裝。
 Title ID {0} is the kind real PS3 games use (disc or PlayStation Store): pick another, such as one starting with GBAF.	標題 ID {0} 屬於正式 PS3 遊戲使用的類型（光碟或 PlayStation Store）：請換一個，例如以 GBAF 開頭的 ID。
 Cancel	取消
-GBA ROMs	GBA ROM
-Add GBA games	新增 GBA 遊戲
 (no title)	（無標題）
 Images	圖片
 Icon (ICON0)	圖示 (ICON0)
@@ -319,7 +313,6 @@ On your PS3	你的 PS3 上
 Read the PS3	讀取 PS3
 Read the PS3 to see the games on it.	讀取 PS3 即可查看其中的遊戲。
 Reading the PS3…	正在讀取 PS3…
-Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	要從 PS3 移除「{0}」（{1}）嗎？它在 PS3 上的存檔也會被刪除，且無法復原。
 Remove…	移除…
 Removing {0}…	正在移除 {0}…
 The games made by GBA Forge for PS3 that are installed on your PS3, read from it over the network by webMAN MOD (its IP address is in Settings).	安裝在你的 PS3 上、用 GBA Forge for PS3 製作的遊戲，透過 webMAN MOD 經網路讀取（其 IP 位址在「設定」中）。
@@ -399,3 +392,31 @@ Restoring saves…	正在恢復存檔…
 Left out (not on the PS3, or another ROM there now): {0}.	已跳過（不在 PS3 上，或那裡現在是另一個 ROM）：{0}。
 {0} game's saves are back on the PS3.	{0} 個遊戲的存檔已回到 PS3。
 {0} games' saves are back on the PS3.	{0} 個遊戲的存檔已回到 PS3。
+{0} is over {1} MB: too big to use. Save it smaller first.	{0} 超過 {1} MB：太大，無法使用。請先另存為較小的檔案。
+{0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.	{0} 為 {1}x{2}：超過 6400 万像素，太大，無法使用。請先另存為較小的圖片。
+{0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0} 是 GBA 的 BIOS，不是遊戲。要使用你自己的 BIOS，請参閱安裝指南中的「你自己的 BIOS」。
+It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	它的名字是多重新啟動動程式，但比 GBA 的 256 KB 記憶體還大：將作為卡匣 ROM 執行。
+its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)	它的檔頭沒有任天堂標誌（mGBA 能執行，真正的 GBA 不能）
+it's a multiboot program	它是多重新啟動動程式
+it has no game code	它沒有遊戲程式碼
+it has no maker code	它沒有廠商程式碼
+it has Sachen's logo, not Nintendo's (unlicensed)	它帶有 Sachen 的標誌，而不是任天堂的（未授權）
+a tab	制表符
+a line break	換行符
+an invisible character	不可見字符
+The title has a broken character in it (U+{0:X4}): type that part again.	標題中有損壞的字符（U+{0:X4}）：請重新輸入那部分。
+The title has {0} in it (U+{1:X4}), which a PS3 title can't have: take it out.	標題中有{0}（U+{1:X4}），PS3 標題不能包含它：請刪除。
+System	系統
+Kind	類型
+The list holds {0} games at most. Build or send these, then Clear the list to add more.	清單最多容纳 {0} 個遊戲。請建置或傳送這些遊戲，然後清空清單再新增。
+Reading {0} of {1}…	正在讀取第 {0} 個，共 {1} 個…
+Homebrew (multiboot)	自製遊戲（多重新啟動動）
+Homebrew	自製遊戲
+Licensed game	正版授權遊戲
+Homebrew or unlicensed: {0}.	自製或未授權：{0}。
+Its header is a licensed cartridge's (a ROM hack keeps its game's).	它的檔頭是正版授權卡匣的（ROM 修改版會保留原遊戲的檔頭）。
+The PS3 has no letter for {0}: the XMB shows nothing there.	PS3 沒有 {0} 的字形：XMB 上那裡將顯示為空白。
+{0} file couldn't be added: Activity says why.	{0} 個檔案無法新增：原因請見「動態」。
+{0} files couldn't be added: Activity says why.	{0} 個檔案無法新增：原因請見「動態」。
+{0} more wasn't added: the list holds {1} games at most.	另有 {0} 個未新增：清單最多容纳 {1} 個遊戲。
+{0} more weren't added: the list holds {1} games at most.	另有 {0} 個未新增：清單最多容纳 {1} 個遊戲。
