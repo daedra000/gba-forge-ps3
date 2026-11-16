@@ -25,7 +25,8 @@ public sealed partial class MainForm
     {
         var page = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Page, Padding = new Padding(Theme.S(40), Theme.S(28), Theme.S(24), Theme.S(40)), Visible = false };
         Theme.DarkScrollbars(page);
-        var stack = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, BackColor = Theme.Page, Location = new Point(Theme.S(40), Theme.S(28)) };
+        var stack = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, BackColor = Theme.Page, Location = new Point(Theme.S(40), Theme.S(28)),
+            Padding = new Padding(0, 0, 0, Theme.S(40)) };		// (the space below the page's end: the scrolling panel's own padding is lost once scrolled)
         var h = Theme.Text(title, Theme.H1, Theme.Ink);
         h.Margin = new Padding(0, 0, 0, Theme.S(6));
         stack.Controls.Add(h);

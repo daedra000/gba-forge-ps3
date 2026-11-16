@@ -48,7 +48,8 @@ public sealed partial class MainForm : Form
 
     // right: the picked game
     readonly Panel right = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Page, Padding = new Padding(0, 0, Theme.S(18), Theme.S(24)) };
-    readonly FlowLayoutPanel sections = new() { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, BackColor = Theme.Page };
+    // (the space below the last section is the content's own: a scrolling panel's bottom padding is lost once scrolled)
+    readonly FlowLayoutPanel sections = new() { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, BackColor = Theme.Page, Padding = new Padding(0, 0, 0, Theme.S(36)) };
     readonly Label pickHint = Theme.Text(L.T("Add a game, then pick it to check its name, art and options."), Theme.Body, Theme.Slate);
     readonly Label romFile = Theme.Text("", Theme.RowTitle, Theme.Ink);
     readonly Dictionary<string, Label> facts = new();
@@ -419,7 +420,7 @@ public sealed partial class MainForm : Form
         var actHead = SecHead(L.T("Activity"));
         actHead.Dock = DockStyle.Fill;
         col.Controls.Add(Pad(actHead, 12), 0, 2);
-        var logCard = new Surface { Dock = DockStyle.Fill, Fill = Theme.LogBg, Padding = new Padding(Theme.S(12), Theme.S(10), Theme.S(4), Theme.S(10)), Margin = new Padding(0, 0, 0, Theme.S(22)) };
+        var logCard = new Surface { Dock = DockStyle.Fill, Fill = Theme.LogBg, Padding = new Padding(Theme.S(12), Theme.S(10), Theme.S(4), Theme.S(10)), Margin = new Padding(0, 0, 0, Theme.S(34)) };
         logCard.Controls.Add(log);
         col.Controls.Add(logCard, 0, 3);
         return col;
