@@ -141,7 +141,7 @@ The EBOOT is NPDRM-signed once, with content ID `UP0001-GBAF00001_00-GBAFORGELAU
 `argv[0]`, so the same EBOOT runs from any title ID. (Phase 2 tests whether HEN/CFW accept a PKG whose content ID
 differs from the EBOOT's: that's `GBAF00002`.)
 
-## Controls (launcher 0.5.0)
+## Controls (launcher 1.0.0)
 
 | DualShock 3 | GBA |
 |---|---|

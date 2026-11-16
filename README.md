@@ -9,7 +9,7 @@ is optional and copied onto the PS3 by you. Art is either made by the app from t
 from your own files, or found online at your request. For the online search, only the picture you pick is
 downloaded, and only the title and the ROM's CRC32 / game code are sent.
 
-Version 0.5.0 (the Windows app and the PS3 launcher).
+Version 1.0.0 (the Windows app and the PS3 launcher).
 
 ## The two parts
 
