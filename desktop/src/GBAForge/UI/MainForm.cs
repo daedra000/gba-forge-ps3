@@ -34,8 +34,6 @@ public sealed partial class MainForm : Form
     readonly Btn addButton = new(L.T("Add games…"));
     readonly Btn buildAll = new(L.T("Build all"), Btn.Kind.Primary);
     readonly Btn sendAll = new(L.T("Send all to PS3"));
-    readonly Btn artAll = new(L.T("Find art for all games"), small: true);
-    CancellationTokenSource? artCts;		// Find art for all, while it runs
     readonly Btn cancel = new(L.T("Cancel"), Btn.Kind.Danger) { Visible = false };		// (while a build or send runs)
 
     // left: games, output, activity
@@ -83,6 +81,17 @@ public sealed partial class MainForm : Form
         SaveType.Sram => "SRAM (32 KB)", SaveType.Eeprom => "EEPROM (8 KB)", SaveType.Eeprom512 => "EEPROM (512 B)",
         SaveType.Flash512 => "Flash (64 KB)", SaveType.Flash1M => "Flash (128 KB)", _ => L.T("Automatic"),
     };
+    // what each is: under the drop-down for the one chosen, and on each in it
+    static string SaveTypeInfo(SaveType t) => t switch
+    {
+        SaveType.Sram => L.T("SRAM: 32 KB of memory kept by the cartridge's battery, written a byte at a time. Used by many smaller and earlier games."),
+        SaveType.Eeprom => L.T("EEPROM (8 KB): a small save chip that keeps its data without a battery. Used by many games with a few save files."),
+        SaveType.Eeprom512 => L.T("EEPROM (512 B): the smallest save chip, enough for settings and a high score table."),
+        SaveType.Flash512 => L.T("Flash (64 KB): a bigger save chip that keeps its data without a battery, for games with more to save."),
+        SaveType.Flash1M => L.T("Flash (128 KB): two 64 KB banks. Pokémon Ruby, Sapphire, Emerald, FireRed and LeafGreen use it, and so do hacks of them."),
+        _ => L.T("Automatic: the emulator works out the save chip from the game itself. Right for almost every game. The wrong type and a game can't save, or says its save is damaged."),
+    };
+    readonly Label saveTypeNote = Theme.Text("", Theme.Small, Theme.Faint);
     readonly Toggle blend = new(L.T("Frame blending  ·  stops the flicker some games use for water and shadows"));
     readonly Btn buildOne = new(L.T("Build this game"));
     readonly Btn sendOne = new(L.T("Send to PS3"), Btn.Kind.Primary);
@@ -99,7 +108,7 @@ public sealed partial class MainForm : Form
     int modal;		// a dialog or menu about the picked game is open: adding games doesn't pick another meanwhile
     readonly ToolTip markTip = new();
     /// <summary>Anything running that a new window (another language, another monitor's scale) would lose or cut off.</summary>
-    bool Working => busy || addingNow > 0 || artCts != null || ps3Working;
+    bool Working => busy || addingNow > 0 || ps3Working;
 
     /// <summary>A drop-down menu in the app's look. Disposed once it closes (each holds a window); while it's
     /// open, adding games doesn't pick another game under it.</summary>
@@ -234,11 +243,13 @@ public sealed partial class MainForm : Form
             if (current == null) return;
             var self = current;
             var menu = NewMenu(checks: true);
+            menu.ShowItemToolTips = true;
             foreach (var t in Enum.GetValues<SaveType>())
             {
                 var item = new ToolStripMenuItem(SaveTypeName(t)) { ForeColor = Theme.Ink, Checked = self.Job.Options.Save == t, Padding = new Padding(0, Theme.S(3), 0, Theme.S(3)) };
                 // (the game it was opened for: if that isn't the picked one any more, nothing's changed)
-                item.Click += (_, _) => { if (current != self) return; SetCart(o => o.Save = t); saveType.Text = SaveTypeName(t) + "   ▾"; };
+                item.ToolTipText = SaveTypeInfo(t);
+                item.Click += (_, _) => { if (current != self) return; SetCart(o => o.Save = t); saveType.Text = SaveTypeName(t) + "   ▾"; saveTypeNote.Text = SaveTypeInfo(t); };
                 menu.Items.Add(item);
             }
             menu.Show(saveType, new Point(0, saveType.Height + Theme.S(2)));
@@ -312,7 +323,7 @@ public sealed partial class MainForm : Form
     void RebuildInLanguage(string code)
     {
         if (busy) { Toast(L.T("Wait for the build or send to finish, then change the language."), false); return; }
-        if (Working) { Toast(L.T("Wait for what's running to finish (adding games, finding art, the PS3), then change the language."), false); return; }
+        if (Working) { Toast(L.T("Wait for what's running to finish (adding games, the PS3), then change the language."), false); return; }
         settings.Language = code;
         var keep = items.ToList();
         var s = settings;
@@ -593,15 +604,6 @@ public sealed partial class MainForm : Form
         artRow.Controls.Add(ArtColumn(L.T("Icon  ·  ICON0  320 × 176"), icon0, icon0Note, isIcon: true));
         artRow.Controls.Add(ArtColumn(L.T("Background  ·  PIC1  1920 × 1080"), pic1, pic1Note, isIcon: false));
         a.Controls.Add(artRow);
-        // every game's at once (not in the list's heading: there's no room there in most languages)
-        var allRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(0, Theme.S(16), 0, 0) };
-        artAll.Click += async (_, _) => await ArtForAll();
-        allRow.Controls.Add(artAll);
-        var allNote = Theme.Text(L.T("Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings)."), Theme.Small, Theme.Faint);
-        allNote.Margin = new Padding(Theme.S(4), Theme.S(1), 0, 0);
-        allNote.MaximumSize = new Size(Theme.S(W - 44) - artAll.Width - Theme.S(12), 0);
-        allRow.Controls.Add(allNote);
-        a.Controls.Add(allRow);
         // XMB music
         var music = Stack();
         music.Margin = new Padding(0, Theme.S(18), 0, 0);
@@ -645,6 +647,9 @@ public sealed partial class MainForm : Form
         Option(og, L.T("Where you left off"), resume, L.T("When you quit, where you were is kept. Ask: the next start offers to continue. Always: it continues straight away. Off: it starts from the beginning. The game's own save is kept either way."));
         // a GBA cartridge's save chip and clock, for a game whose own detection gets them wrong
         var (sl, sb) = Option(og, L.T("Save type"), saveType, "");
+        saveTypeNote.Margin = new Padding(Theme.S(2), Theme.S(6), 0, 0);
+        saveTypeNote.MaximumSize = new Size(Theme.S(500), 0);
+        sb.Controls.Add(saveTypeNote);
         var (cl, cb) = Option(og, L.T("Clock (RTC)"), rtc, L.T("Leave these on Automatic unless the game says its save or its clock isn't working (\"The internal battery has run dry\"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on."));
         cartRows = new[] { sl, sb, cl, cb };
         o.Controls.Add(og);
@@ -1110,6 +1115,7 @@ public sealed partial class MainForm : Form
         resume.Selected = (int)it.Job.Options.Resume;
         rtc.Selected = (int)it.Job.Options.Rtc;
         saveType.Text = SaveTypeName(it.Job.Options.Save) + "   ▾";
+        saveTypeNote.Text = SaveTypeInfo(it.Job.Options.Save);
         foreach (var c in cartRows) c.Visible = it.Rom.Platform == "GBA";		// (a Game Boy cartridge's type says both)
         loading = false;
         _ = RefreshArt();
@@ -1177,66 +1183,6 @@ public sealed partial class MainForm : Form
 
     /// <summary>A dialog about the picked game, shown: adding games meanwhile doesn't pick another under it.</summary>
     T InDialog<T>(Func<T> show) { modal++; try { return show(); } finally { modal--; } }
-
-    // every game without its own icon or background: art found online for it, where it's surely that game's
-    // (ArtSearch.Auto); what was chosen stays. Pressed again while it runs, it stops
-    async Task ArtForAll()
-    {
-        if (artCts != null) { artCts.Cancel(); return; }
-        if (busy) { Toast(L.T("Wait for the build or send to finish first."), false); return; }
-        if (addingNow > 0) { Toast(L.T("Wait for the games to be added first."), false); return; }
-        var todo = items.Where(i => i.Status != ItemStatus.Error && (i.Job.Icon0Path == null || i.Job.Pic1Path == null)).ToList();
-        if (todo.Count == 0) { Toast(items.Count == 0 ? L.T("Add your games first.") : L.T("Every game already has its own icon and background."), true); return; }
-        artCts = new CancellationTokenSource();
-        var ct = artCts.Token;
-        artAll.Text = L.T("Stop finding art");
-        string key = settings.SteamGridDbKey ?? "";
-        int found = 0, none = 0;
-        Activity(L.N(todo.Count, "Finding art for {0} game…", "Finding art for {0} games…"));
-        try
-        {
-            foreach (var it in todo)
-            {
-                ct.ThrowIfCancellationRequested();
-                string title = it.Job.Title.Trim().Length > 0 ? it.Job.Title.Trim() : it.Rom.InternalTitle;
-                bool got = false;
-                if (it.Job.Icon0Path == null && await ArtSearch.Auto(it.Rom, title, key, true, ct) is string icon && it.Job.Icon0Path == null)
-                { it.Job.Icon0Path = icon; got = true; }
-                if (it.Job.Pic1Path == null && await ArtSearch.Auto(it.Rom, title, key, false, ct) is string pic && it.Job.Pic1Path == null)
-                { it.Job.Pic1Path = pic; got = true; }
-                if (!items.Contains(it)) continue;		// (taken off the list meanwhile)
-                if (got)
-                {
-                    found++;
-                    if (it.Status is ItemStatus.Built or ItemStatus.Failed or ItemStatus.OnPs3) it.Status = ItemStatus.Ready;
-                    _ = MakeThumb(it);
-                    if (it == current) _ = RefreshArt();
-                    Refresh_();
-                    Activity("✓ " + L.T("Art found for {0}.", title));
-                }
-                else { none++; Activity(L.T("No art found for {0}: pick it with Search online.", title)); }
-            }
-            string m = L.N(found, "Art found for {0} game.", "Art found for {0} games.");
-            if (none > 0) m += "  " + L.N(none, "{0} had none that's surely theirs.", "{0} had none that's surely theirs.");
-            Toast(m, found > 0);
-        }
-        // (stopped: however the download it was in ended - cancelled, or its connection cut - it's just stopped)
-        catch (Exception) when (ct.IsCancellationRequested) { Activity(L.T("Finding art stopped.")); }
-        catch (Exception e) when (!ct.IsCancellationRequested)
-        {
-            string m = e is ArtSearchException ? e.Message : e is HttpRequestException or TaskCanceledException or IOException
-                ? L.T("{0} couldn't be reached ({1}).", "libretro", e.Message.TrimEnd('.')) : ErrorLog.Describe("finding art for every game", e);
-            Toast(m, false);
-            Activity("✕ " + m);
-        }
-        finally
-        {
-            artCts.Dispose();
-            artCts = null;
-            artAll.Text = L.T("Find art for all games");
-            WorkDone();
-        }
-    }
 
     void SetArt(bool icon, string? path)
     {

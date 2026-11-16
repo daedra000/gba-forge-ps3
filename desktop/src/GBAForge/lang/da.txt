@@ -369,19 +369,6 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	Byg
 To send to a PS3, type its IP address in Settings.	For at sende til en PS3 skal du skrive dens IP-adresse under Indstillinger.
 Show the PKG in its folder	Vis PKG'en i dens mappe
 Remove from the list	Fjern fra listen
-Find art for all games	Find billeder til alle spil
-Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	Hvert spil på listen uden sit eget ikon eller sin egen baggrund får billeder fundet online til sin ROM (fra libretro og, med en nøgle i Indstillinger, fra SteamGridDB).
-Add your games first.	Tilføj dine spil først.
-Every game already has its own icon and background.	Alle spil har allerede deres eget ikon og baggrund.
-Stop finding art	Stop søgningen
-Art found for {0}.	Billeder fundet til {0}.
-No art found for {0}: pick it with Search online.	Ingen billeder fundet til {0}: vælg dem med Søg online.
-Finding art stopped.	Billedsøgning stoppet.
-Finding art for {0} game…	Finder billeder til {0} spil…
-Finding art for {0} games…	Finder billeder til {0} spil…
-Art found for {0} game.	Billeder fundet til {0} spil.
-Art found for {0} games.	Billeder fundet til {0} spil.
-{0} had none that's surely theirs.	{0} havde ingen, der med sikkerhed var deres.
 Restore saves…	Gendan gemte data…
 Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first.	Gendan gemte data lægger en sikkerhedskopi tilbage på PS3'en: vælg en dateret mappe (alle spil i den) eller ét spils mappe. De gemte data på PS3'en sikkerhedskopieres først.
 Pick a backup: a dated folder (every game in it) or one game's folder.	Vælg en sikkerhedskopi: en dateret mappe (alle spil i den) eller ét spils mappe.
@@ -436,11 +423,16 @@ Putting the saves back stopped half way, at {0} ({1}). Restore the backup again 
 {0} on the PS3 is a GBA Forge game whose gbaforge.ini doesn't say which ROM it holds, so it isn't updated (its saves could be another game's). Give this game a different title ID, or remove that one on the PS3 page first.	{0} på PS3'en er et GBA Forge-spil, hvis gbaforge.ini ikke siger, hvilken ROM det indeholder, så det bliver ikke opdateret (dets gemte data kunne høre til et andet spil). Giv dette spil et andet titel-ID, eller fjern det andet på PS3-siden først.
 It's named as a multiboot program, but the emulator will run it as a cartridge ROM.	Det er navngivet som et multiboot-program, men emulatoren kører det som en kassette-ROM.
 Wait for the PS3 to finish first: closing now would stop it half way.	Vent til PS3'en er færdig: lukker du nu, stopper det halvvejs.
-Wait for what's running to finish (adding games, finding art, the PS3), then change the language.	Vent til det, der kører, er færdigt (tilføjelse af spil, billedsøgning, PS3'en), og skift så sprog.
-Wait for the games to be added first.	Vent til spillene er tilføjet.
 Wait for the PS3 to finish what it's doing on the PS3 page first.	Vent til PS3'en er færdig med det, den laver på PS3-siden.
 Clear the list? Its {0} game goes, with everything set for it here (title, ID, art, options). The ROM files and the PKGs already built stay.	Ryd listen? Dens {0} spil forsvinder sammen med alt, der er indstillet for det her (titel, ID, billeder, valg). ROM-filerne og de PKG'er, der allerede er bygget, bliver.
 Clear the list? Its {0} games go, with everything set for them here (titles, IDs, art, options). The ROM files and the PKGs already built stay.	Ryd listen? Dens {0} spil forsvinder sammen med alt, der er indstillet for dem her (titler, ID'er, billeder, valg). ROM-filerne og de PKG'er, der allerede er bygget, bliver.
 Put the settings back to how they started? The PKG folder, the PS3's IP and the starting options go back to their first-run values.	Sæt indstillingerne tilbage, som de var fra start? PKG-mappen, PS3'ens IP og startvalgene får deres værdier fra første start igen.
 {0} isn't in your games list with that title ID any more: add it again to update it.	{0} er ikke længere på din spilliste med det titel-ID: tilføj det igen for at opdatere det.
 The PS3's IP address changed since the PS3 was read. Read the PS3 again first.	PS3'ens IP-adresse er ændret, siden PS3'en blev læst. Læs PS3'en igen først.
+SRAM: 32 KB of memory kept by the cartridge's battery, written a byte at a time. Used by many smaller and earlier games.	SRAM: 32 KB hukommelse, som kassettens batteri holder i live, skrevet en byte ad gangen. Bruges af mange mindre og ældre spil.
+EEPROM (8 KB): a small save chip that keeps its data without a battery. Used by many games with a few save files.	EEPROM (8 KB): en lille gemmechip, der beholder sine data uden batteri. Bruges af mange spil med få gemte filer.
+EEPROM (512 B): the smallest save chip, enough for settings and a high score table.	EEPROM (512 B): den mindste gemmechip, nok til indstillinger og en highscoreliste.
+Flash (64 KB): a bigger save chip that keeps its data without a battery, for games with more to save.	Flash (64 KB): en større gemmechip, der beholder sine data uden batteri, til spil med mere at gemme.
+Flash (128 KB): two 64 KB banks. Pokémon Ruby, Sapphire, Emerald, FireRed and LeafGreen use it, and so do hacks of them.	Flash (128 KB): to banker på 64 KB. Pokémon Ruby, Sapphire, Emerald, FireRed og LeafGreen bruger den, og det gør hacks af dem også.
+Automatic: the emulator works out the save chip from the game itself. Right for almost every game. The wrong type and a game can't save, or says its save is damaged.	Automatisk: emulatoren finder gemmechippen ud fra selve spillet. Rigtigt for næsten alle spil. Med den forkerte type kan et spil ikke gemme eller siger, at dets gemte data er beskadiget.
+Wait for what's running to finish (adding games, the PS3), then change the language.	Vent til det, der kører, er færdigt (tilføjelse af spil, PS3'en), og skift så sprog.

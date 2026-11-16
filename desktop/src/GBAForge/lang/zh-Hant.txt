@@ -369,19 +369,6 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	製
 To send to a PS3, type its IP address in Settings.	要傳送到 PS3，請在「設定」中填寫它的 IP 位址。
 Show the PKG in its folder	在資料夾中顯示 PKG
 Remove from the list	從清單中移除
-Find art for all games	為所有遊戲尋找圖片
-Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	清單中沒有自己圖示或背景的遊戲，會獲得線上為其 ROM 找到的圖片（來自 libretro，在設定中填寫金鑰後也來自 SteamGridDB）。
-Add your games first.	請先新增遊戲。
-Every game already has its own icon and background.	每個遊戲都已有自己的圖示和背景。
-Stop finding art	停止尋找
-Art found for {0}.	已為 {0} 找到圖片。
-No art found for {0}: pick it with Search online.	未找到 {0} 的圖片：請用「線上搜尋」選擇。
-Finding art stopped.	已停止尋找圖片。
-Finding art for {0} game…	正在為 {0} 個遊戲尋找圖片…
-Finding art for {0} games…	正在為 {0} 個遊戲尋找圖片…
-Art found for {0} game.	已為 {0} 個遊戲找到圖片。
-Art found for {0} games.	已為 {0} 個遊戲找到圖片。
-{0} had none that's surely theirs.	{0} 個遊戲沒有確定屬於它們的圖片。
 Restore saves…	恢復存檔…
 Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first.	「恢復存檔」會把備份放回 PS3：選擇一個帶日期的資料夾（其中所有遊戲）或一個遊戲的資料夾。PS3 上現有的存檔會先備份。
 Pick a backup: a dated folder (every game in it) or one game's folder.	選擇一個備份：帶日期的資料夾（其中所有遊戲）或一個遊戲的資料夾。
@@ -436,11 +423,16 @@ Putting the saves back stopped half way, at {0} ({1}). Restore the backup again 
 {0} on the PS3 is a GBA Forge game whose gbaforge.ini doesn't say which ROM it holds, so it isn't updated (its saves could be another game's). Give this game a different title ID, or remove that one on the PS3 page first.	PS3 上的 {0} 是 GBA Forge 遊戲，但它的 gbaforge.ini 沒有說明其中是哪個 ROM，因此不會更新（它的存檔可能屬於另一個遊戲）。請給這個遊戲換一個 Title ID，或先在 PS3 頁面上移除那個遊戲。
 It's named as a multiboot program, but the emulator will run it as a cartridge ROM.	它的名稱是多重開機（multiboot）程式，但模擬器會把它當作卡帶 ROM 執行。
 Wait for the PS3 to finish first: closing now would stop it half way.	請先等待 PS3 完成：現在關閉會讓它中途停止。
-Wait for what's running to finish (adding games, finding art, the PS3), then change the language.	請等待正在進行的操作（新增遊戲、尋找圖片、PS3）完成後再變更語言。
-Wait for the games to be added first.	請先等待遊戲新增完成。
 Wait for the PS3 to finish what it's doing on the PS3 page first.	請先等待 PS3 完成它在 PS3 頁面上正在做的事。
 Clear the list? Its {0} game goes, with everything set for it here (title, ID, art, options). The ROM files and the PKGs already built stay.	清空清單？其中的 {0} 個遊戲以及在這裡為它們設定的一切（標題、ID、圖片、選項）都會移除。ROM 檔案和已建置的 PKG 會保留。
 Clear the list? Its {0} games go, with everything set for them here (titles, IDs, art, options). The ROM files and the PKGs already built stay.	清空清單？其中的 {0} 個遊戲以及在這裡為它們設定的一切（標題、ID、圖片、選項）都會移除。ROM 檔案和已建置的 PKG 會保留。
 Put the settings back to how they started? The PKG folder, the PS3's IP and the starting options go back to their first-run values.	將設定恢復到初始狀態？PKG 資料夾、PS3 的 IP 和初始選項會恢復為首次執行時的值。
 {0} isn't in your games list with that title ID any more: add it again to update it.	{0} 已不再以該 Title ID 出現在你的遊戲清單中：請重新新增它以進行更新。
 The PS3's IP address changed since the PS3 was read. Read the PS3 again first.	自讀取 PS3 以來，PS3 的 IP 位址已變更。請先重新讀取 PS3。
+SRAM: 32 KB of memory kept by the cartridge's battery, written a byte at a time. Used by many smaller and earlier games.	SRAM：由卡帶電池保持的 32 KB 記憶體，逐位元組寫入。許多較小或較早的遊戲使用它。
+EEPROM (8 KB): a small save chip that keeps its data without a battery. Used by many games with a few save files.	EEPROM（8 KB）：不需電池即可保存資料的小型存檔晶片。許多存檔不多的遊戲使用它。
+EEPROM (512 B): the smallest save chip, enough for settings and a high score table.	EEPROM（512 B）：最小的存檔晶片，夠存設定和一張高分榜。
+Flash (64 KB): a bigger save chip that keeps its data without a battery, for games with more to save.	Flash（64 KB）：不需電池即可保存資料的較大存檔晶片，適合要保存更多內容的遊戲。
+Flash (128 KB): two 64 KB banks. Pokémon Ruby, Sapphire, Emerald, FireRed and LeafGreen use it, and so do hacks of them.	Flash（128 KB）：兩個 64 KB 的記憶庫。寶可夢 紅寶石、藍寶石、綠寶石、火紅、葉綠及其改版使用它。
+Automatic: the emulator works out the save chip from the game itself. Right for almost every game. The wrong type and a game can't save, or says its save is damaged.	自動：模擬器根據遊戲本身判斷存檔晶片。幾乎所有遊戲都適用。類型選錯時，遊戲無法存檔，或提示存檔已損壞。
+Wait for what's running to finish (adding games, the PS3), then change the language.	請等待正在進行的操作（新增遊戲、PS3）完成後再變更語言。

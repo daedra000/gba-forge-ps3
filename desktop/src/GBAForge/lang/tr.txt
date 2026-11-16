@@ -369,19 +369,6 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	PKG
 To send to a PS3, type its IP address in Settings.	Bir PS3'e göndermek için IP adresini Ayarlar'a yazın.
 Show the PKG in its folder	PKG'yi klasöründe göster
 Remove from the list	Listeden kaldır
-Find art for all games	Tüm oyunlar için görsel bul
-Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	Listede kendi simgesi ya da arka planı olmayan her oyun, ROM'u için internette bulunan görselleri alır (libretro'dan ve Ayarlar'da bir anahtarla SteamGridDB'den).
-Add your games first.	Önce oyunlarını ekle.
-Every game already has its own icon and background.	Her oyunun zaten kendi simgesi ve arka planı var.
-Stop finding art	Aramayı durdur
-Art found for {0}.	{0} için görseller bulundu.
-No art found for {0}: pick it with Search online.	{0} için görsel bulunamadı: İnternette ara ile seç.
-Finding art stopped.	Görsel arama durduruldu.
-Finding art for {0} game…	{0} oyun için görsel aranıyor…
-Finding art for {0} games…	{0} oyun için görsel aranıyor…
-Art found for {0} game.	{0} oyun için görsel bulundu.
-Art found for {0} games.	{0} oyun için görsel bulundu.
-{0} had none that's surely theirs.	{0} oyunun kesinlikle kendine ait görseli yoktu.
 Restore saves…	Kayıtları geri yükle…
 Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first.	Kayıtları geri yükle, bir yedeği PS3'e geri koyar: tarihli bir klasör (içindeki tüm oyunlar) ya da tek bir oyunun klasörünü seç. PS3'teki kayıtlar önce yedeklenir.
 Pick a backup: a dated folder (every game in it) or one game's folder.	Bir yedek seç: tarihli bir klasör (içindeki tüm oyunlar) ya da tek bir oyunun klasörü.
@@ -436,11 +423,16 @@ Putting the saves back stopped half way, at {0} ({1}). Restore the backup again 
 {0} on the PS3 is a GBA Forge game whose gbaforge.ini doesn't say which ROM it holds, so it isn't updated (its saves could be another game's). Give this game a different title ID, or remove that one on the PS3 page first.	PS3'teki {0}, gbaforge.ini dosyası hangi ROM'u içerdiğini söylemeyen bir GBA Forge oyunu, bu yüzden güncellenmiyor (kayıtları başka bir oyuna ait olabilir). Bu oyuna farklı bir Title ID verin ya da önce o oyunu PS3 sayfasından kaldırın.
 It's named as a multiboot program, but the emulator will run it as a cartridge ROM.	Adı bir multiboot programı gibi, ancak emülatör onu kartuş ROM'u olarak çalıştıracak.
 Wait for the PS3 to finish first: closing now would stop it half way.	Önce PS3'ün bitirmesini bekleyin: şimdi kapatmak işi yarıda bırakır.
-Wait for what's running to finish (adding games, finding art, the PS3), then change the language.	Çalışan işin bitmesini bekleyin (oyun ekleme, görsel arama, PS3), sonra dili değiştirin.
-Wait for the games to be added first.	Önce oyunların eklenmesini bekleyin.
 Wait for the PS3 to finish what it's doing on the PS3 page first.	Önce PS3'ün PS3 sayfasında yaptığı işi bitirmesini bekleyin.
 Clear the list? Its {0} game goes, with everything set for it here (title, ID, art, options). The ROM files and the PKGs already built stay.	Liste temizlensin mi? İçindeki {0} oyun, burada onun için ayarlanan her şeyle (başlık, ID, görseller, seçenekler) birlikte kaldırılır. ROM dosyaları ve önceden oluşturulan PKG'ler kalır.
 Clear the list? Its {0} games go, with everything set for them here (titles, IDs, art, options). The ROM files and the PKGs already built stay.	Liste temizlensin mi? İçindeki {0} oyun, burada onlar için ayarlanan her şeyle (başlıklar, ID'ler, görseller, seçenekler) birlikte kaldırılır. ROM dosyaları ve önceden oluşturulan PKG'ler kalır.
 Put the settings back to how they started? The PKG folder, the PS3's IP and the starting options go back to their first-run values.	Ayarlar başlangıçtaki haline döndürülsün mü? PKG klasörü, PS3'ün IP'si ve başlangıç seçenekleri ilk çalıştırmadaki değerlerine döner.
 {0} isn't in your games list with that title ID any more: add it again to update it.	{0} artık oyun listenizde bu Title ID ile yok: güncellemek için yeniden ekleyin.
 The PS3's IP address changed since the PS3 was read. Read the PS3 again first.	PS3 okunduğundan beri PS3'ün IP adresi değişti. Önce PS3'ü yeniden okuyun.
+SRAM: 32 KB of memory kept by the cartridge's battery, written a byte at a time. Used by many smaller and earlier games.	SRAM: Kartuşun pilinin koruduğu 32 KB bellek, bayt bayt yazılır. Birçok küçük ve eski oyun kullanır.
+EEPROM (8 KB): a small save chip that keeps its data without a battery. Used by many games with a few save files.	EEPROM (8 KB): Verisini pilsiz tutan küçük bir kayıt yongası. Az sayıda kaydı olan birçok oyun kullanır.
+EEPROM (512 B): the smallest save chip, enough for settings and a high score table.	EEPROM (512 B): En küçük kayıt yongası; ayarlara ve bir skor tablosuna yeter.
+Flash (64 KB): a bigger save chip that keeps its data without a battery, for games with more to save.	Flash (64 KB): Verisini pilsiz tutan daha büyük bir kayıt yongası; kaydedecek daha çok şeyi olan oyunlar için.
+Flash (128 KB): two 64 KB banks. Pokémon Ruby, Sapphire, Emerald, FireRed and LeafGreen use it, and so do hacks of them.	Flash (128 KB): 64 KB'lik iki bank. Pokémon Ruby, Sapphire, Emerald, FireRed ve LeafGreen ile bunların hack'leri kullanır.
+Automatic: the emulator works out the save chip from the game itself. Right for almost every game. The wrong type and a game can't save, or says its save is damaged.	Otomatik: Emülatör kayıt yongasını oyunun kendisinden anlar. Neredeyse her oyun için doğrudur. Yanlış türde oyun kayıt yapamaz ya da kaydının bozuk olduğunu söyler.
+Wait for what's running to finish (adding games, the PS3), then change the language.	Çalışan işin bitmesini bekleyin (oyun ekleme, PS3), sonra dili değiştirin.

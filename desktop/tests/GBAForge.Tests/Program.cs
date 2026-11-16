@@ -340,9 +340,6 @@ Check(File.Exists(mres.OutputPath) && mres.Size > nres.Size, $"SND0.AT3 goes in 
     Check(words.Count == 1 && words[0].StartsWith("Mario & Luigi"), "art: and any game by the words searched for");
     var noWords = ArtSearch.Match(games, 0x12345678, "", "");
     Check(noWords.Count == 0, "art: with no words (finding art for every game) only the ROM's own CRC32 or game code count, never a guess");
-    Check(ArtSearch.SameGame("Pokémon Emerald", "Pokemon Emerald Version") && ArtSearch.SameGame("Mario & Luigi: Superstar Saga", "Mario and Luigi Superstar Saga")
-        && !ArtSearch.SameGame("Mario", "Mario Kart Super Circuit") && !ArtSearch.SameGame("Pokemon Emerald", "Pokemon Ruby") && !ArtSearch.SameGame("", "Pokemon"),
-        $"art: a SteamGridDB game is taken for this one only by the same name, give or take a word ({ArtSearch.SameGame("Pokémon Emerald", "Pokemon Emerald Version")} {ArtSearch.SameGame("Mario & Luigi: Superstar Saga", "Mario and Luigi Superstar Saga")} {ArtSearch.SameGame("Mario", "Mario Kart Super Circuit")} {ArtSearch.SameGame("Pokemon Emerald", "Pokemon Ruby")})");
     Check(ArtSearch.ThumbFileName("Mario & Luigi: A/B?") == "Mario _ Luigi_ A_B_", "art: libretro's file names (&*/:`<>?\\| as _)");
     var lr = ArtSearch.Libretro("GBA", new[] { "Pokemon - FireRed Version (USA, Europe) (Rev 1)" }, forIcon: true);
     Check(lr.Count == 3 && lr[0].Kind == "Title screen" && lr[0].Url.Contains("Nintendo%20-%20Game%20Boy%20Advance/Named_Titles/") && lr[0].AltUrl != null && !lr[0].AltUrl!.Contains("Rev"),
@@ -399,6 +396,14 @@ Check(File.Exists(mres.OutputPath) && mres.Size > nres.Size, $"SND0.AT3 goes in 
         Check(real.Count > 1000 && names.Any(n => n.Contains("FireRed")), $"art online: libretro's GBA catalogue ({real.Count} games), FireRed found: {string.Join(" | ", names.Take(3))}");
         var pics = ArtSearch.Libretro("GBA", names.Take(2), forIcon: false);
         string? got = null;
+        // each kind's thumbnail as the search window fetches it: an image, or null for one libretro hasn't (never an error)
+        var thumbs = new List<string>();
+        foreach (var r in pics)
+        {
+            try { var d = await ArtSearch.Fetch(r.ThumbUrl); thumbs.Add(d == null ? "none" : d.Length.ToString()); }
+            catch (Exception e) { thumbs.Add(e.GetType().Name + ": " + e.Message); }
+        }
+        Check(thumbs.Any(t => int.TryParse(t, out _)) && thumbs.All(t => t == "none" || int.TryParse(t, out _)), $"art online: libretro's thumbnails fetched ({string.Join(", ", thumbs)})");
         foreach (var r in pics) { try { got = await ArtSearch.Download(r); break; } catch (ArtSearchException) { } }
         Check(got != null && File.Exists(got) && new FileInfo(got).Length > 1000, $"art online: a picture downloaded into the art cache ({got})");
     }

@@ -196,51 +196,6 @@ public static partial class ArtSearch
         return JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct)).RootElement.Clone();
     }
 
-    /// <summary>Two names for the same game: the same words, give or take one ("Pokémon Emerald" and
-    /// "Pokemon Emerald Version"), case, accents and punctuation aside.</summary>
-    public static bool SameGame(string a, string b)
-    {
-        var x = Fold(a).Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
-        var y = Fold(b).Split(' ', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
-        if (x.Count == 0 || y.Count == 0) return false;
-        return (x.IsSubsetOf(y) && y.Count - x.Count <= 1) || (y.IsSubsetOf(x) && x.Count - y.Count <= 1);
-    }
-
-    /// <summary>Art for a game with nobody to pick: only what's surely this game's. SteamGridDB's (with a key)
-    /// when one of its games has this title's name (SameGame): logos for an icon, heroes for a background; then
-    /// libretro's for this ROM (by its CRC32 or game code: never a guess by words). Downloaded into the art
-    /// cache; null when nothing was found. A key SteamGridDB refuses is said (ArtSearchException).</summary>
-    public static async Task<string?> Auto(RomInfo rom, string title, string key, bool forIcon, CancellationToken ct = default)
-    {
-        var tries = new List<ArtResult>();
-        if (!string.IsNullOrWhiteSpace(key) && title.Trim().Length > 0)
-        {
-            try
-            {
-                var found = await GridGet(key, "search/autocomplete/" + Uri.EscapeDataString(title.Trim()), ct);
-                foreach (var game in Items(found).Take(5))
-                {
-                    string name = game.TryGetProperty("name", out var nm) ? nm.GetString() ?? "" : "";
-                    if (!SameGame(title, name) || !game.TryGetProperty("id", out var idp)) continue;
-                    int id = idp.GetInt32();
-                    tries.AddRange(ParseGridItems(await GridGet(key, forIcon ? $"logos/game/{id}" : $"heroes/game/{id}", ct), name, forIcon ? "Logo" : "Hero").Take(3));
-                    break;
-                }
-            }
-            // (SteamGridDB unreachable, slow past the timeout, or answering something that isn't its JSON:
-            // libretro's may still be there)
-            catch (Exception e) when (!ct.IsCancellationRequested && e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException or FormatException) { }
-        }
-        var dat = await Dat(rom.Platform, ct);
-        tries.AddRange(Libretro(rom.Platform, Match(dat, rom.Crc32, rom.GameCode, "", 3), forIcon));
-        foreach (var r in tries.Take(10))
-        {
-            try { return await Download(r, ct); }
-            catch (Exception e) when (!ct.IsCancellationRequested && e is ArtSearchException or HttpRequestException or TaskCanceledException or IOException) { }		// (not there, or too slow: the next)
-        }
-        return null;
-    }
-
     static IEnumerable<JsonElement> Items(JsonElement root) =>
         root.TryGetProperty("data", out var d) && d.ValueKind == JsonValueKind.Array ? d.EnumerateArray() : Enumerable.Empty<JsonElement>();
 

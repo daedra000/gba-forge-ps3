@@ -370,19 +370,6 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	Cri
 To send to a PS3, type its IP address in Settings.	Para enviar a um PS3, digite o endereço IP dele em Configurações.
 Show the PKG in its folder	Mostrar o PKG na pasta
 Remove from the list	Remover da lista
-Find art for all games	Buscar arte para todos os jogos
-Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	Cada jogo da lista sem ícone ou fundo próprio recebe imagens encontradas na internet para a sua ROM (da libretro e, com uma chave nas Configurações, do SteamGridDB).
-Add your games first.	Adicione seus jogos primeiro.
-Every game already has its own icon and background.	Todos os jogos já têm seu próprio ícone e fundo.
-Stop finding art	Parar a busca
-Art found for {0}.	Imagens encontradas para {0}.
-No art found for {0}: pick it with Search online.	Nenhuma imagem encontrada para {0}: escolha com Buscar na internet.
-Finding art stopped.	Busca de imagens interrompida.
-Finding art for {0} game…	Buscando imagens para {0} jogo…
-Finding art for {0} games…	Buscando imagens para {0} jogos…
-Art found for {0} game.	Imagens encontradas para {0} jogo.
-Art found for {0} games.	Imagens encontradas para {0} jogos.
-{0} had none that's surely theirs.	{0} não tinham nenhuma que fosse com certeza deles.
 Restore saves…	Restaurar saves…
 Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first.	Restaurar saves devolve um backup ao PS3: escolha uma pasta com data (todos os jogos nela) ou a pasta de um jogo. Os saves que estão no PS3 são copiados antes.
 Pick a backup: a dated folder (every game in it) or one game's folder.	Escolha um backup: uma pasta com data (todos os jogos nela) ou a pasta de um jogo.
@@ -437,11 +424,16 @@ Putting the saves back stopped half way, at {0} ({1}). Restore the backup again 
 {0} on the PS3 is a GBA Forge game whose gbaforge.ini doesn't say which ROM it holds, so it isn't updated (its saves could be another game's). Give this game a different title ID, or remove that one on the PS3 page first.	{0} no PS3 é um jogo do GBA Forge cujo gbaforge.ini não diz qual ROM ele tem, então ele não é atualizado (os saves dele podem ser de outro jogo). Dê outro Title ID a este jogo, ou remova aquele primeiro na página do PS3.
 It's named as a multiboot program, but the emulator will run it as a cartridge ROM.	Tem nome de programa multiboot, mas o emulador vai rodá-lo como ROM de cartucho.
 Wait for the PS3 to finish first: closing now would stop it half way.	Espere o PS3 terminar: fechar agora pararia tudo no meio.
-Wait for what's running to finish (adding games, finding art, the PS3), then change the language.	Espere terminar o que está em andamento (adicionar jogos, buscar arte, o PS3) e depois mude o idioma.
-Wait for the games to be added first.	Espere os jogos terminarem de ser adicionados.
 Wait for the PS3 to finish what it's doing on the PS3 page first.	Espere o PS3 terminar o que está fazendo na página do PS3.
 Clear the list? Its {0} game goes, with everything set for it here (title, ID, art, options). The ROM files and the PKGs already built stay.	Limpar a lista? O {0} jogo dela sai, com tudo o que foi ajustado para ele aqui (título, ID, arte, opções). Os arquivos ROM e os PKGs já criados ficam.
 Clear the list? Its {0} games go, with everything set for them here (titles, IDs, art, options). The ROM files and the PKGs already built stay.	Limpar a lista? Os {0} jogos dela saem, com tudo o que foi ajustado para eles aqui (títulos, IDs, arte, opções). Os arquivos ROM e os PKGs já criados ficam.
 Put the settings back to how they started? The PKG folder, the PS3's IP and the starting options go back to their first-run values.	Voltar as configurações ao início? A pasta dos PKGs, o IP do PS3 e as opções iniciais voltam aos valores do primeiro uso.
 {0} isn't in your games list with that title ID any more: add it again to update it.	{0} não está mais na sua lista de jogos com esse Title ID: adicione-o de novo para atualizá-lo.
 The PS3's IP address changed since the PS3 was read. Read the PS3 again first.	O endereço IP do PS3 mudou desde que o PS3 foi lido. Leia o PS3 de novo primeiro.
+SRAM: 32 KB of memory kept by the cartridge's battery, written a byte at a time. Used by many smaller and earlier games.	SRAM: 32 KB de memória mantida pela bateria do cartucho, gravada um byte por vez. Usada por muitos jogos menores e mais antigos.
+EEPROM (8 KB): a small save chip that keeps its data without a battery. Used by many games with a few save files.	EEPROM (8 KB): um chip de save pequeno que guarda os dados sem bateria. Usado por muitos jogos com poucos saves.
+EEPROM (512 B): the smallest save chip, enough for settings and a high score table.	EEPROM (512 B): o menor chip de save, suficiente para configurações e uma tabela de recordes.
+Flash (64 KB): a bigger save chip that keeps its data without a battery, for games with more to save.	Flash (64 KB): um chip de save maior que guarda os dados sem bateria, para jogos com mais a salvar.
+Flash (128 KB): two 64 KB banks. Pokémon Ruby, Sapphire, Emerald, FireRed and LeafGreen use it, and so do hacks of them.	Flash (128 KB): dois bancos de 64 KB. Pokémon Ruby, Sapphire, Emerald, FireRed e LeafGreen o usam, e os hacks deles também.
+Automatic: the emulator works out the save chip from the game itself. Right for almost every game. The wrong type and a game can't save, or says its save is damaged.	Automático: o emulador descobre o chip de save pelo próprio jogo. Certo para quase todos os jogos. Com o tipo errado, um jogo não consegue salvar ou diz que o save está danificado.
+Wait for what's running to finish (adding games, the PS3), then change the language.	Espere terminar o que está em andamento (adicionar jogos, o PS3) e depois mude o idioma.

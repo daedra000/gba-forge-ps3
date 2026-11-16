@@ -121,7 +121,6 @@ Games	Games
 Add games…	Add games…
 Build all	Build all
 Send all to PS3	Send all to PS3
-Find art for all games	Find art for all games
 Cancel	Cancel
 Drop .gba, .gb or .gbc files anywhere on this window\nor click Add games	Drop .gba, .gb or .gbc files anywhere on this window\nor click Add games
 To send to a PS3, type its IP address in Settings.	To send to a PS3, type its IP address in Settings.
@@ -137,6 +136,12 @@ Always	Always
 Off	Off
 Automatic	Automatic
 On	On
+SRAM: 32 KB of memory kept by the cartridge's battery, written a byte at a time. Used by many smaller and earlier games.	SRAM: 32 KB of memory kept by the cartridge's battery, written a byte at a time. Used by many smaller and earlier games.
+EEPROM (8 KB): a small save chip that keeps its data without a battery. Used by many games with a few save files.	EEPROM (8 KB): a small save chip that keeps its data without a battery. Used by many games with a few save files.
+EEPROM (512 B): the smallest save chip, enough for settings and a high score table.	EEPROM (512 B): the smallest save chip, enough for settings and a high score table.
+Flash (64 KB): a bigger save chip that keeps its data without a battery, for games with more to save.	Flash (64 KB): a bigger save chip that keeps its data without a battery, for games with more to save.
+Flash (128 KB): two 64 KB banks. Pokémon Ruby, Sapphire, Emerald, FireRed and LeafGreen use it, and so do hacks of them.	Flash (128 KB): two 64 KB banks. Pokémon Ruby, Sapphire, Emerald, FireRed and LeafGreen use it, and so do hacks of them.
+Automatic: the emulator works out the save chip from the game itself. Right for almost every game. The wrong type and a game can't save, or says its save is damaged.	Automatic: the emulator works out the save chip from the game itself. Right for almost every game. The wrong type and a game can't save, or says its save is damaged.
 Frame blending  ·  stops the flicker some games use for water and shadows	Frame blending  ·  stops the flicker some games use for water and shadows
 Build this game	Build this game
 Send to PS3	Send to PS3
@@ -147,7 +152,7 @@ GBA, Game Boy and Game Boy Color ROMs	GBA, Game Boy and Game Boy Color ROMs
 Add games	Add games
 GBA Forge for PS3. App icon: "Game boy advance" by Marcus Christensen, Flaticon (flaticon.com).	GBA Forge for PS3. App icon: "Game boy advance" by Marcus Christensen, Flaticon (flaticon.com).
 Wait for the build or send to finish, then change the language.	Wait for the build or send to finish, then change the language.
-Wait for what's running to finish (adding games, finding art, the PS3), then change the language.	Wait for what's running to finish (adding games, finding art, the PS3), then change the language.
+Wait for what's running to finish (adding games, the PS3), then change the language.	Wait for what's running to finish (adding games, the PS3), then change the language.
 App icon: Game boy advance icon by Marcus Christensen, Flaticon	App icon: Game boy advance icon by Marcus Christensen, Flaticon
 Install guide	Install guide
 On your PS3	On your PS3
@@ -173,7 +178,6 @@ Art	Art
 Drop an image on a picture, or keep GBA Forge for PS3's own. The background is cropped to fill the screen.	Drop an image on a picture, or keep GBA Forge for PS3's own. The background is cropped to fill the screen.
 Icon  ·  ICON0  320 × 176	Icon  ·  ICON0  320 × 176
 Background  ·  PIC1  1920 × 1080	Background  ·  PIC1  1920 × 1080
-Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).
 On the PS3	On the PS3
 Picture	Picture
 Fit fills the height in the GBA's shape. Integer is sharpest. Stretch fills the screen.	Fit fills the height in the GBA's shape. Integer is sharpest. Stretch fills the screen.
@@ -238,13 +242,6 @@ Same as your last build of this game: it installs as an update	Same as your last
 Not used by any other game	Not used by any other game
 None: the icon is silent	None: the icon is silent
 Images	Images
-Wait for the games to be added first.	Wait for the games to be added first.
-Add your games first.	Add your games first.
-Every game already has its own icon and background.	Every game already has its own icon and background.
-Stop finding art	Stop finding art
-Art found for {0}.	Art found for {0}.
-No art found for {0}: pick it with Search online.	No art found for {0}: pick it with Search online.
-Finding art stopped.	Finding art stopped.
 Built-in, made from the title	Built-in, made from the title
 These options are now set for all {0} games.	These options are now set for all {0} games.
 Nothing to build: fix the games marked Can't build first.	Nothing to build: fix the games marked Can't build first.
@@ -285,11 +282,6 @@ Reading {0} files…	Reading {0} files…
 {0} games need a look	{0} games need a look
 {0} game ready. Each becomes its own PKG in the {1} folder.	{0} game ready. Each becomes its own PKG in the {1} folder.
 {0} games ready. Each becomes its own PKG in the {1} folder.	{0} games ready. Each becomes its own PKG in the {1} folder.
-Finding art for {0} game…	Finding art for {0} game…
-Finding art for {0} games…	Finding art for {0} games…
-Art found for {0} game.	Art found for {0} game.
-Art found for {0} games.	Art found for {0} games.
-{0} had none that's surely theirs.	{0} had none that's surely theirs.
 {0} PKG built in {1:0} s.	{0} PKG built in {1:0} s.
 {0} PKGs built in {1:0} s.	{0} PKGs built in {1:0} s.
 How to get your PKGs onto the PS3, keep your saves, and play. GBA Forge for PS3's packages install on HEN and on custom firmware.	How to get your PKGs onto the PS3, keep your saves, and play. GBA Forge for PS3's packages install on HEN and on custom firmware.

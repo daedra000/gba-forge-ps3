@@ -21,7 +21,7 @@ Version 0.5.0 (the Windows app and the PS3 launcher).
 - Titles are checked for characters a PS3 title can't have. Characters the PS3's fonts have no letter
   for are pointed out.
 - Art: built in from the title, your own image, or Find art online (libretro's thumbnails, and SteamGridDB
-  with your own free API key). Find art for all games does the whole list.
+  with your own free API key), where you pick the picture.
 - Build PKGs, or Send to PS3 over the network (webMAN MOD's FTP): new games install, installed ones update
   in place, and their saves are kept.
 - On your PS3: the GBA Forge games installed there, each with Update, Back up and Remove. Save backups

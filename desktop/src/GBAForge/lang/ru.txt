@@ -370,19 +370,6 @@ Build its PKG, or send it straight to a PS3 running webMAN MOD (HEN or CFW).	С�
 To send to a PS3, type its IP address in Settings.	Чтобы отправлять на PS3, укажите её IP-адрес в настройках.
 Show the PKG in its folder	Показать PKG в папке
 Remove from the list	Убрать из списка
-Find art for all games	Найти обложки для всех игр
-Every game in the list without its own icon or background gets art found online for its ROM (libretro's, and SteamGridDB's with a key in Settings).	Каждая игра в списке без своего значка или фона получит изображения, найденные в сети для её ROM (из libretro и, с ключом в настройках, из SteamGridDB).
-Add your games first.	Сначала добавьте игры.
-Every game already has its own icon and background.	У каждой игры уже есть свой значок и фон.
-Stop finding art	Остановить поиск
-Art found for {0}.	Изображения для {0} найдены.
-No art found for {0}: pick it with Search online.	Для {0} изображений не найдено: выберите их через «Найти в сети».
-Finding art stopped.	Поиск изображений остановлен.
-Finding art for {0} game…	Поиск изображений для игр: {0}…
-Finding art for {0} games…	Поиск изображений для игр: {0}…
-Art found for {0} game.	Изображения найдены для игр: {0}.
-Art found for {0} games.	Изображения найдены для игр: {0}.
-{0} had none that's surely theirs.	Без точно подходящих изображений: {0}.
 Restore saves…	Восстановить сохранения…
 Restore saves puts a backup back on the PS3: pick a dated folder (every game in it) or one game's folder. The saves on the PS3 then are backed up first.	«Восстановить сохранения» возвращает копию на PS3: выберите папку с датой (все игры в ней) или папку одной игры. Сохранения, которые сейчас на PS3, сначала копируются.
 Pick a backup: a dated folder (every game in it) or one game's folder.	Выберите копию: папку с датой (все игры в ней) или папку одной игры.
@@ -437,11 +424,16 @@ Putting the saves back stopped half way, at {0} ({1}). Restore the backup again 
 {0} on the PS3 is a GBA Forge game whose gbaforge.ini doesn't say which ROM it holds, so it isn't updated (its saves could be another game's). Give this game a different title ID, or remove that one on the PS3 page first.	{0} на PS3 — игра GBA Forge, в gbaforge.ini которой не указано, какой в ней ROM, поэтому она не обновляется (её сохранения могут быть от другой игры). Дайте этой игре другой Title ID или сначала удалите ту на странице PS3.
 It's named as a multiboot program, but the emulator will run it as a cartridge ROM.	У файла имя multiboot-программы, но эмулятор запустит его как ROM картриджа.
 Wait for the PS3 to finish first: closing now would stop it half way.	Дождитесь, пока PS3 закончит: закрытие сейчас прервёт работу на полпути.
-Wait for what's running to finish (adding games, finding art, the PS3), then change the language.	Дождитесь окончания того, что выполняется (добавление игр, поиск обложек, PS3), затем смените язык.
-Wait for the games to be added first.	Дождитесь, пока игры будут добавлены.
 Wait for the PS3 to finish what it's doing on the PS3 page first.	Дождитесь, пока PS3 закончит то, что делает на странице PS3.
 Clear the list? Its {0} game goes, with everything set for it here (title, ID, art, options). The ROM files and the PKGs already built stay.	Очистить список? Игры в нём (всего: {0}) будут убраны вместе со всем, что для них здесь настроено (название, ID, обложки, параметры). Файлы ROM и уже собранные PKG останутся.
 Clear the list? Its {0} games go, with everything set for them here (titles, IDs, art, options). The ROM files and the PKGs already built stay.	Очистить список? Игры в нём (всего: {0}) будут убраны вместе со всем, что для них здесь настроено (названия, ID, обложки, параметры). Файлы ROM и уже собранные PKG останутся.
 Put the settings back to how they started? The PKG folder, the PS3's IP and the starting options go back to their first-run values.	Сбросить настройки к исходным? Папка PKG, IP-адрес PS3 и начальные параметры вернутся к значениям первого запуска.
 {0} isn't in your games list with that title ID any more: add it again to update it.	{0} больше нет в вашем списке игр с этим Title ID: добавьте игру снова, чтобы обновить её.
 The PS3's IP address changed since the PS3 was read. Read the PS3 again first.	IP-адрес PS3 изменился с тех пор, как PS3 была прочитана. Сначала прочитайте PS3 ещё раз.
+SRAM: 32 KB of memory kept by the cartridge's battery, written a byte at a time. Used by many smaller and earlier games.	SRAM: 32 КБ памяти, которую питает батарейка картриджа, запись по байту. Используется многими небольшими и ранними играми.
+EEPROM (8 KB): a small save chip that keeps its data without a battery. Used by many games with a few save files.	EEPROM (8 КБ): небольшая микросхема сохранений, хранящая данные без батарейки. Используется многими играми с несколькими сохранениями.
+EEPROM (512 B): the smallest save chip, enough for settings and a high score table.	EEPROM (512 Б): самая маленькая микросхема сохранений, хватает на настройки и таблицу рекордов.
+Flash (64 KB): a bigger save chip that keeps its data without a battery, for games with more to save.	Flash (64 КБ): микросхема побольше, хранящая данные без батарейки, для игр, которым нужно сохранять больше.
+Flash (128 KB): two 64 KB banks. Pokémon Ruby, Sapphire, Emerald, FireRed and LeafGreen use it, and so do hacks of them.	Flash (128 КБ): два банка по 64 КБ. Её используют Pokémon Ruby, Sapphire, Emerald, FireRed и LeafGreen, а также их хаки.
+Automatic: the emulator works out the save chip from the game itself. Right for almost every game. The wrong type and a game can't save, or says its save is damaged.	Автоматически: эмулятор определяет микросхему сохранений по самой игре. Подходит почти для любой игры. С неверным типом игра не может сохраниться или сообщает, что сохранение повреждено.
+Wait for what's running to finish (adding games, the PS3), then change the language.	Дождитесь окончания того, что выполняется (добавление игр, PS3), затем смените язык.
