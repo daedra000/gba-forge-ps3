@@ -355,6 +355,14 @@ else
     var onPs3 = await Ps3Games.List(fake);
     Check(onPs3.Any(g => g.TitleId == "GBAF00003" && g.HasSave && g.Crc32.Length == 8) && onPs3.All(g => g.TitleId is not ("HBRW00001" or "BLUS30443")),
         $"ps3 games: ours listed, with its save; other folders not ({string.Join(", ", onPs3.Select(g => g.TitleId))})");
+    // save backups: each game's saves copied off into a dated folder, one folder per game, exactly
+    string bkRoot = Path.Combine(golden, "backups");
+    var bk = await Ps3Games.BackUpSaves(fake, null, bkRoot);
+    var savs = Directory.Exists(bk.Folder) ? Directory.GetFiles(bk.Folder, "rom.sav", SearchOption.AllDirectories) : Array.Empty<string>();
+    Check(bk.Games >= 1 && savs.Any(p => Path.GetFileName(Path.GetDirectoryName(p)!).Contains("[GBAF00003]") && File.ReadAllBytes(p) is { Length: 32768 } d && d.All(x => x == 0x42)),
+        $"backup: a game's saves come off the PS3 whole, in its own folder ({bk.Games} games, {bk.Files} files in {bk.Folder})");
+    var none = await Ps3Games.BackUpSaves(fake, new[] { new InstalledGame("GBAF09999", "Nothing", "00000000", false) }, bkRoot);
+    Check(none.Games == 0 && !Directory.Exists(none.Folder), "backup: a game with no saves leaves no empty folder behind");
     try { await Ps3Games.Remove(fake, "HBRW00001"); Check(false, "ps3 games: another game's folder isn't removed"); }
     catch (Ps3Exception e) { Check((await State()).GetProperty("files").TryGetProperty("/dev_hdd0/game/HBRW00001/USRDIR/EBOOT.BIN", out _), "ps3 games: another game's folder isn't removed: " + e.Message); }
     await Ps3Games.Remove(fake, "GBAF00003");

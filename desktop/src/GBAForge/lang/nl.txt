@@ -332,3 +332,13 @@ no save yet	nog geen save
 {0} games on the PS3.	{0} games op de PS3.
 {0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	{0} op de PS3 is geen game gemaakt met GBA Forge for PS3 en blijft zoals het is.
 {0} removed from the PS3 ({1}).	{0} van de PS3 verwijderd ({1}).
+Back up	Back-up
+Back up all saves	Back-up van alle saves
+Backing up saves…	Saves worden gekopieerd…
+Each game's saves on the PS3 (its battery save, save states and pause-menu choices) are copied into a new dated folder here, one folder per game:	De saves van elke game op de PS3 (de save, states en pauzemenukeuzes) worden hier gekopieerd naar een nieuwe map met datum, één map per game:
+Open the backups folder	Back-upmap openen
+Remove "{0}" ({1}) from the PS3? Its saves are backed up to this PC first, then deleted from the PS3 with the game.	'{0}' ({1}) van de PS3 verwijderen? De saves worden eerst naar deze pc gekopieerd en daarna met de game van de PS3 verwijderd.
+Save backups	Back-ups van saves
+{0} game's saves backed up to {1}.	Saves van {0} game gekopieerd naar {1}.
+{0} games' saves backed up to {1}.	Saves van {0} games gekopieerd naar {1}.
+No game on the PS3 has saves yet.	Nog geen enkele game op de PS3 heeft saves.

@@ -332,3 +332,13 @@ no save yet	nessun salvataggio
 {0} games on the PS3.	{0} giochi sulla PS3.
 {0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	{0} sulla PS3 non è un gioco creato con GBA Forge for PS3, quindi viene lasciato com'è.
 {0} removed from the PS3 ({1}).	{0} rimosso dalla PS3 ({1}).
+Back up	Copia
+Back up all saves	Copia tutti i salvataggi
+Backing up saves…	Copia dei salvataggi…
+Each game's saves on the PS3 (its battery save, save states and pause-menu choices) are copied into a new dated folder here, one folder per game:	I salvataggi di ogni gioco sulla PS3 (salvataggio, stati e scelte del menu di pausa) vengono copiati in una nuova cartella con data qui, una cartella per gioco:
+Open the backups folder	Apri la cartella delle copie
+Remove "{0}" ({1}) from the PS3? Its saves are backed up to this PC first, then deleted from the PS3 with the game.	Rimuovere «{0}» ({1}) dalla PS3? I suoi salvataggi vengono prima copiati su questo PC, poi eliminati dalla PS3 insieme al gioco.
+Save backups	Copie dei salvataggi
+{0} game's saves backed up to {1}.	Salvataggi di {0} gioco copiati in {1}.
+{0} games' saves backed up to {1}.	Salvataggi di {0} giochi copiati in {1}.
+No game on the PS3 has saves yet.	Nessun gioco sulla PS3 ha ancora salvataggi.

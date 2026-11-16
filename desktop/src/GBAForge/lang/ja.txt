@@ -332,3 +332,13 @@ no save yet	セーブデータなし
 {0} games on the PS3.	PS3 上のゲーム：{0} 本。
 {0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	PS3 の {0} は GBA Forge for PS3 で作成したゲームではないため、そのままにします。
 {0} removed from the PS3 ({1}).	{0} を PS3 から削除しました（{1}）。
+Back up	バックアップ
+Back up all saves	すべてのセーブをバックアップ
+Backing up saves…	セーブをバックアップ中…
+Each game's saves on the PS3 (its battery save, save states and pause-menu choices) are copied into a new dated folder here, one folder per game:	PS3 上の各ゲームのセーブ（セーブデータ、ステート、ポーズメニューの選択）が、ここに日付付きの新しいフォルダーへゲームごとにコピーされます：
+Open the backups folder	バックアップフォルダーを開く
+Remove "{0}" ({1}) from the PS3? Its saves are backed up to this PC first, then deleted from the PS3 with the game.	「{0}」({1}) を PS3 から削除しますか？セーブデータはまずこの PC にバックアップされ、その後ゲームと一緒に PS3 から削除されます。
+Save backups	セーブのバックアップ
+{0} game's saves backed up to {1}.	{0} 本のゲームのセーブを {1} にバックアップしました。
+{0} games' saves backed up to {1}.	{0} 本のゲームのセーブを {1} にバックアップしました。
+No game on the PS3 has saves yet.	PS3 上にセーブのあるゲームはまだありません。

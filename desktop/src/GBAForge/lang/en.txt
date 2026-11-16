@@ -54,6 +54,7 @@ Couldn't delete {0} on the PS3.	Couldn't delete {0} on the PS3.
 {0} on the PS3 is bigger than expected.	{0} on the PS3 is bigger than expected.
 download of {0}	download of {0}
 Connected to {0}, but it has no /dev_hdd0/game: is it a PS3 with webMAN MOD?	Connected to {0}, but it has no /dev_hdd0/game: is it a PS3 with webMAN MOD?
+Reading the PS3…	Reading the PS3…
 "{0}" isn't a title ID.	"{0}" isn't a title ID.
 {0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	{0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.
 Connecting	Connecting
@@ -291,14 +292,20 @@ The games made by GBA Forge for PS3 that are installed on your PS3, read from it
 Read the PS3	Read the PS3
 Read the PS3 to see the games on it.	Read the PS3 to see the games on it.
 Installed games	Installed games
+Each game's saves on the PS3 (its battery save, save states and pause-menu choices) are copied into a new dated folder here, one folder per game:	Each game's saves on the PS3 (its battery save, save states and pause-menu choices) are copied into a new dated folder here, one folder per game:
+Back up all saves	Back up all saves
+Open the backups folder	Open the backups folder
+Save backups	Save backups
 Wait for the build or send to finish first.	Wait for the build or send to finish first.
-Reading the PS3…	Reading the PS3…
+Backing up saves…	Backing up saves…
+No game on the PS3 has saves yet.	No game on the PS3 has saves yet.
 No games made by GBA Forge for PS3 on this PS3.	No games made by GBA Forge for PS3 on this PS3.
 has a save	has a save
 no save yet	no save yet
-Update	Update
 Remove…	Remove…
-Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.	Remove "{0}" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.
+Back up	Back up
+Update	Update
+Remove "{0}" ({1}) from the PS3? Its saves are backed up to this PC first, then deleted from the PS3 with the game.	Remove "{0}" ({1}) from the PS3? Its saves are backed up to this PC first, then deleted from the PS3 with the game.
 Removing {0}…	Removing {0}…
 {0} removed from the PS3 ({1}).	{0} removed from the PS3 ({1}).
 GBA Forge for PS3 {0}, with the PS3 launcher {1}. Free software: no games, BIOS files or box art are included.	GBA Forge for PS3 {0}, with the PS3 launcher {1}. Free software: no games, BIOS files or box art are included.
@@ -331,5 +338,7 @@ SOURCE-OFFER.txt isn't next to the app: unpack the zip again.	SOURCE-OFFER.txt i
 Couldn't open {0}: {1}	Couldn't open {0}: {1}
 Licences and source	Licences and source
 (missing)	(missing)
+{0} game's saves backed up to {1}.	{0} game's saves backed up to {1}.
+{0} games' saves backed up to {1}.	{0} games' saves backed up to {1}.
 {0} game on the PS3.	{0} game on the PS3.
 {0} games on the PS3.	{0} games on the PS3.

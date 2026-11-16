@@ -333,3 +333,13 @@ no save yet	belum ada simpanan
 {0} games on the PS3.	{0} game di PS3.
 {0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	{0} di PS3 bukan game buatan GBA Forge for PS3, jadi dibiarkan apa adanya.
 {0} removed from the PS3 ({1}).	{0} dihapus dari PS3 ({1}).
+Back up	Cadangkan
+Back up all saves	Cadangkan semua simpanan
+Backing up saves…	Mencadangkan simpanan…
+Each game's saves on the PS3 (its battery save, save states and pause-menu choices) are copied into a new dated folder here, one folder per game:	Simpanan tiap game di PS3 (simpanan game, state, dan pilihan menu jeda) disalin ke folder baru bertanggal di sini, satu folder per game:
+Open the backups folder	Buka folder cadangan
+Remove "{0}" ({1}) from the PS3? Its saves are backed up to this PC first, then deleted from the PS3 with the game.	Hapus "{0}" ({1}) dari PS3? Simpanannya dicadangkan dulu ke PC ini, lalu dihapus dari PS3 bersama game-nya.
+Save backups	Cadangan simpanan
+{0} game's saves backed up to {1}.	Simpanan {0} game dicadangkan ke {1}.
+{0} games' saves backed up to {1}.	Simpanan {0} game dicadangkan ke {1}.
+No game on the PS3 has saves yet.	Belum ada game di PS3 yang punya simpanan.

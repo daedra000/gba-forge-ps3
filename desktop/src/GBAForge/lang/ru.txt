@@ -333,3 +333,13 @@ no save yet	пока нет сохранения
 {0} games on the PS3.	Игр на PS3: {0}.
 {0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	{0} на PS3 — не игра, созданная в GBA Forge for PS3, поэтому она остаётся без изменений.
 {0} removed from the PS3 ({1}).	Удалено с PS3: {0} ({1}).
+Back up	Копия
+Back up all saves	Скопировать все сохранения
+Backing up saves…	Копирование сохранений…
+Each game's saves on the PS3 (its battery save, save states and pause-menu choices) are copied into a new dated folder here, one folder per game:	Сохранения каждой игры на PS3 (сохранение игры, состояния и выбор в меню паузы) копируются сюда в новую папку с датой, по папке на игру:
+Open the backups folder	Открыть папку копий
+Remove "{0}" ({1}) from the PS3? Its saves are backed up to this PC first, then deleted from the PS3 with the game.	Удалить «{0}» ({1}) с PS3? Сначала её сохранения копируются на этот ПК, затем удаляются с PS3 вместе с игрой.
+Save backups	Копии сохранений
+{0} game's saves backed up to {1}.	Сохранения игр ({0}) скопированы в {1}.
+{0} games' saves backed up to {1}.	Сохранения игр ({0}) скопированы в {1}.
+No game on the PS3 has saves yet.	Ни у одной игры на PS3 пока нет сохранений.

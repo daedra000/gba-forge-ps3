@@ -38,9 +38,12 @@ public sealed class PackResult
 public static class PackJob
 {
     /// <summary>The PKG folder inside the app's own folder (or in Documents if that one is read-only).</summary>
-    public static string DefaultOutputFolder()
+    public static string DefaultOutputFolder() => FolderBesideApp("PKG");
+
+    /// <summary>A folder next to the app if it can be written there (a portable zip), else in Documents.</summary>
+    public static string FolderBesideApp(string name)
     {
-        string beside = Path.Combine(AppContext.BaseDirectory, "PKG");
+        string beside = Path.Combine(AppContext.BaseDirectory, name);
         try
         {
             Directory.CreateDirectory(beside);
@@ -51,7 +54,7 @@ public static class PackJob
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "GBA Forge for PS3", "PKG");
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "GBA Forge for PS3", name);
         }
     }
 

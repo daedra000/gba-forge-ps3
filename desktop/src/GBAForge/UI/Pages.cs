@@ -331,7 +331,56 @@ public sealed partial class MainForm
         ps3Rows.Margin = new Padding(0, Theme.S(14), 0, 0);
         box.Controls.Add(ps3Rows);
         Section(stack, L.T("Installed games"), PageW).Controls.Add(box);
+
+        // save backups: every game's saves copied off the PS3 into a dated folder on this PC
+        var bk = Col();
+        var bkNote = Para(L.T("Each game's saves on the PS3 (its battery save, save states and pause-menu choices) are copied into a new dated folder here, one folder per game:"), Theme.Ink2);
+        bk.Controls.Add(bkNote);
+        var bkPath = Theme.Text(Ps3Games.DefaultBackupFolder(), Theme.Small, Theme.Slate);
+        bkPath.MaximumSize = new Size(Theme.S(PageW - 48), 0);
+        bkPath.Margin = new Padding(0, 0, 0, Theme.S(12));
+        bk.Controls.Add(bkPath);
+        var bkRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true, MaximumSize = new Size(Theme.S(PageW - 48), 0) };
+        var all = new Btn(L.T("Back up all saves"), Btn.Kind.Primary);
+        all.Click += async (_, _) => await BackUpSaves(null);
+        var openBk = new Btn(L.T("Open the backups folder"), Btn.Kind.Ghost);
+        openBk.Click += (_, _) => OpenFolder(Ps3Games.DefaultBackupFolder());
+        bkRow.Controls.Add(all);
+        bkRow.Controls.Add(openBk);
+        bk.Controls.Add(bkRow);
+        Section(stack, L.T("Save backups"), PageW).Controls.Add(bk);
         return page;
+    }
+
+    // games: null for every GBA Forge game on the PS3. Returns the backup, or null if it failed (said)
+    async Task<Ps3Games.Backup?> BackUpSaves(IReadOnlyList<InstalledGame>? games, bool quiet = false)
+    {
+        string host = ps3.Box.Text.Trim();
+        if (ps3Working && !quiet) return null;
+        if (busy) { Toast(L.T("Wait for the build or send to finish first."), false); return null; }
+        if (host.Length == 0) { Toast(L.T("Type your PS3's IP address in Settings first."), false); return null; }
+        bool mine = !ps3Working;
+        ps3Working = true;
+        if (ps3Read != null) ps3Read.Enabled = false;
+        if (ps3Status != null) ps3Status.Text = L.T("Backing up saves…");
+        try
+        {
+            var b = await Task.Run(() => Ps3Games.BackUpSaves(host, games, Ps3Games.DefaultBackupFolder()));
+            string m = b.Games == 0 ? L.T("No game on the PS3 has saves yet.") : L.N(b.Games, "{0} game's saves backed up to {1}.", "{0} games' saves backed up to {1}.", b.Folder);
+            if (ps3Status != null) ps3Status.Text = m;
+            Activity((b.Games > 0 ? "✓ " : "") + m);
+            if (!quiet) Toast(m, b.Games > 0);
+            return b;
+        }
+        catch (Exception e)
+        {
+            string m = ErrorLog.Describe("backing up saves from the PS3", e);
+            if (ps3Status != null) ps3Status.Text = m;
+            Toast(m, false);
+            Activity("✕ " + m);
+            return null;
+        }
+        finally { if (mine) { ps3Working = false; if (ps3Read != null) ps3Read.Enabled = true; } }
     }
 
     async Task ReadPs3()
@@ -365,21 +414,25 @@ public sealed partial class MainForm
         foreach (var g in games)
         {
             var row = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Margin = new Padding(0, 0, 0, Theme.S(12)) };
-            row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Theme.S(PageW - 300)));
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Theme.S(PageW - 340)));
             var words = Col();
             var name = Theme.Text(g.Title, Theme.Bold, Theme.Ink);
-            name.MaximumSize = new Size(Theme.S(PageW - 310), 0);
+            name.MaximumSize = new Size(Theme.S(PageW - 350), 0);
             words.Controls.Add(name);
             var sub = Theme.Text($"{g.TitleId}  ·  CRC32 {g.Crc32}  ·  {(g.HasSave ? L.T("has a save") : L.T("no save yet"))}", Theme.Small, Theme.Slate);
             sub.Margin = new Padding(0, Theme.S(3), 0, 0);
             words.Controls.Add(sub);
             row.Controls.Add(words, 0, 0);
             // the buttons at the row's end, Remove last: so every row's Remove lines up, Update beside it when there is one
-            var acts = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Width = Theme.S(250), Height = Theme.S(40), Margin = new Padding(0) };
+            var acts = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Width = Theme.S(290), Height = Theme.S(40), Margin = new Padding(0) };
             var remove = new Btn(L.T("Remove…"), Btn.Kind.Danger, small: true);
             remove.Margin = new Padding(0, Theme.S(4), 0, 0);
             remove.Click += async (_, _) => await RemoveFromPs3(g);
             acts.Controls.Add(remove);
+            var backup = new Btn(L.T("Back up"), Btn.Kind.Ghost, small: true);
+            backup.Margin = new Padding(0, Theme.S(4), Theme.S(4), 0);
+            backup.Click += async (_, _) => await BackUpSaves(new[] { g });
+            acts.Controls.Add(backup);
             // Update: the same game (same ROM, same title ID) is in the list here
             var mine = items.FirstOrDefault(i => i.Job.TitleId == g.TitleId && i.Rom.Crc32.ToString("X8") == g.Crc32);
             if (mine != null)
@@ -405,10 +458,12 @@ public sealed partial class MainForm
     {
         string host = ps3.Box.Text.Trim();
         if (ps3Working || busy || host.Length == 0) return;
-        if (Theme.Ask(this, L.T("Remove \"{0}\" ({1}) from the PS3? Its saves there are deleted too, and that can't be undone.", g.Title, g.TitleId), "GBA Forge for PS3",
+        if (Theme.Ask(this, L.T("Remove \"{0}\" ({1}) from the PS3? Its saves are backed up to this PC first, then deleted from the PS3 with the game.", g.Title, g.TitleId), "GBA Forge for PS3",
             MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
         ps3Working = true;
         ps3Read!.Enabled = false;
+        // (its saves first: if they can't be copied off, nothing is deleted)
+        if (await BackUpSaves(new[] { g }, quiet: true) == null) { ps3Working = false; ps3Read.Enabled = true; return; }
         ps3Status!.Text = L.T("Removing {0}…", g.Title);
         try
         {

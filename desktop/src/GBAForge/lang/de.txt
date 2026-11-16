@@ -332,3 +332,13 @@ no save yet	noch kein Spielstand
 {0} games on the PS3.	{0} Spiele auf der PS3.
 {0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	{0} auf der PS3 ist kein mit GBA Forge for PS3 erstelltes Spiel und bleibt, wie es ist.
 {0} removed from the PS3 ({1}).	{0} wurde von der PS3 entfernt ({1}).
+Back up	Sichern
+Back up all saves	Alle Spielstände sichern
+Backing up saves…	Spielstände werden gesichert…
+Each game's saves on the PS3 (its battery save, save states and pause-menu choices) are copied into a new dated folder here, one folder per game:	Die Spielstände jedes Spiels auf der PS3 (Spielstand, Zustände und Pausenmenü-Einstellungen) werden in einen neuen Ordner mit Datum hier kopiert, ein Ordner pro Spiel:
+Open the backups folder	Sicherungsordner öffnen
+Remove "{0}" ({1}) from the PS3? Its saves are backed up to this PC first, then deleted from the PS3 with the game.	„{0}“ ({1}) von der PS3 entfernen? Seine Spielstände werden zuerst auf diesem PC gesichert und dann mit dem Spiel von der PS3 gelöscht.
+Save backups	Spielstand-Sicherungen
+{0} game's saves backed up to {1}.	Spielstände von {0} Spiel gesichert in {1}.
+{0} games' saves backed up to {1}.	Spielstände von {0} Spielen gesichert in {1}.
+No game on the PS3 has saves yet.	Kein Spiel auf der PS3 hat bisher Spielstände.

@@ -39,6 +39,56 @@ public static partial class Ps3Games
         return found.OrderBy(g => g.Title, StringComparer.CurrentCultureIgnoreCase).ThenBy(g => g.TitleId, StringComparer.Ordinal).ToList();
     }
 
+    public sealed record Backup(int Games, int Files, string Folder);
+
+    /// <summary>Where save backups go by default: "Save backups" next to the app (or in Documents).</summary>
+    public static string DefaultBackupFolder() => PackJob.FolderBesideApp("Save backups");
+
+    /// <summary>Copies each game's USRDIR/saves (battery save, save states, the menu's choices) from the PS3 into
+    /// a new dated folder in root, one folder per game ("Title [ID]"). games: those to back up, or null for every
+    /// GBA Forge game on the PS3. A game with no saves yet is skipped; nothing found, no folder is left behind.</summary>
+    public static async Task<Backup> BackUpSaves(string host, IReadOnlyList<InstalledGame>? games, string root,
+        Action<string, double>? progress = null, CancellationToken ct = default)
+    {
+        games ??= await List(host, f => progress?.Invoke(L.T("Reading the PS3…"), 0.3 * f), ct);
+        string folder = Path.Combine(root, DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture));
+        using var ftp = new Ps3Ftp(host);
+        await ftp.Connect(ct);
+        int done = 0, files = 0;
+        var bad = Path.GetInvalidFileNameChars();
+        try
+        {
+            for (int i = 0; i < games.Count; i++)
+            {
+                var g = games[i];
+                progress?.Invoke(g.Title, 0.3 + 0.7 * i / Math.Max(1, games.Count));
+                string saves = $"{Root}/{g.TitleId}/USRDIR/saves";
+                var names = await ftp.ListNames(saves, ct);
+                if (names == null || names.Count == 0) continue;
+                string dir = Path.Combine(folder, Path.GetFileNameWithoutExtension(PackJob.OutputName(g.Title, g.TitleId)));
+                int here = 0;
+                foreach (var name in names)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    if (name.IndexOfAny(bad) >= 0 || await ftp.DirectoryExists($"{saves}/{name}")) continue;		// (files only, safe names)
+                    byte[]? data = await ftp.Download($"{saves}/{name}", 64 << 20, ct);
+                    if (data == null) continue;
+                    Directory.CreateDirectory(dir);
+                    await File.WriteAllBytesAsync(Path.Combine(dir, name), data, ct);
+                    here++;
+                }
+                if (here > 0) { done++; files += here; }
+            }
+        }
+        finally
+        {
+            // (nothing written: no empty dated folder left)
+            if (files == 0) try { if (Directory.Exists(folder)) Directory.Delete(folder, true); } catch (Exception) { }
+        }
+        progress?.Invoke("", 1);
+        return new Backup(done, files, folder);
+    }
+
     /// <summary>Deletes a GBA Forge game from the PS3, its saves too. Refuses a folder that isn't one of ours.</summary>
     public static async Task Remove(string host, string titleId, CancellationToken ct = default)
     {

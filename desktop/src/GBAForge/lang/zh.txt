@@ -332,3 +332,13 @@ no save yet	尚无存档
 {0} games on the PS3.	PS3 上有 {0} 个游戏。
 {0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	PS3 上的 {0} 不是用 GBA Forge for PS3 制作的游戏，因此保持不变。
 {0} removed from the PS3 ({1}).	已从 PS3 移除 {0}（{1}）。
+Back up	备份
+Back up all saves	备份所有存档
+Backing up saves…	正在备份存档…
+Each game's saves on the PS3 (its battery save, save states and pause-menu choices) are copied into a new dated folder here, one folder per game:	PS3 上每个游戏的存档（游戏存档、即时存档和暂停菜单中的选择）会复制到这里一个带日期的新文件夹中，每个游戏一个文件夹：
+Open the backups folder	打开备份文件夹
+Remove "{0}" ({1}) from the PS3? Its saves are backed up to this PC first, then deleted from the PS3 with the game.	要从 PS3 移除“{0}”（{1}）吗？它的存档会先备份到这台电脑，然后随游戏一起从 PS3 删除。
+Save backups	存档备份
+{0} game's saves backed up to {1}.	已将 {0} 个游戏的存档备份到 {1}。
+{0} games' saves backed up to {1}.	已将 {0} 个游戏的存档备份到 {1}。
+No game on the PS3 has saves yet.	PS3 上还没有游戏有存档。

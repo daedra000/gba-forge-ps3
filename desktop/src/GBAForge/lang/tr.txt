@@ -332,3 +332,13 @@ no save yet	henüz kayıt yok
 {0} games on the PS3.	PS3'te {0} oyun.
 {0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	PS3'teki {0}, GBA Forge for PS3 ile yapılmış bir oyun değil; olduğu gibi bırakıldı.
 {0} removed from the PS3 ({1}).	{0} PS3'ten kaldırıldı ({1}).
+Back up	Yedekle
+Back up all saves	Tüm kayıtları yedekle
+Backing up saves…	Kayıtlar yedekleniyor…
+Each game's saves on the PS3 (its battery save, save states and pause-menu choices) are copied into a new dated folder here, one folder per game:	PS3'teki her oyunun kayıtları (oyun kaydı, durumlar ve duraklatma menüsü seçimleri) buraya tarihli yeni bir klasöre, her oyun için bir klasör olarak kopyalanır:
+Open the backups folder	Yedek klasörünü aç
+Remove "{0}" ({1}) from the PS3? Its saves are backed up to this PC first, then deleted from the PS3 with the game.	"{0}" ({1}) PS3'ten kaldırılsın mı? Kayıtları önce bu PC'ye yedeklenir, sonra oyunla birlikte PS3'ten silinir.
+Save backups	Kayıt yedekleri
+{0} game's saves backed up to {1}.	{0} oyunun kayıtları {1} konumuna yedeklendi.
+{0} games' saves backed up to {1}.	{0} oyunun kayıtları {1} konumuna yedeklendi.
+No game on the PS3 has saves yet.	PS3'teki hiçbir oyunun henüz kaydı yok.
