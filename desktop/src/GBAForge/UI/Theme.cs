@@ -23,8 +23,7 @@ static class Theme
     public static readonly Color Month = Hex(Months[DateTime.Now.Month - 1]);
 
     static readonly string Family = PickFamily();
-    // (sized in pixels for the monitor the window is on: in points, Windows would size them for the
-    // main display's scale, wherever the window is)
+    // (in pixels for Scale: the same sizes as everything else)
     public static Font Body { get; private set; } = null!;
     public static Font Small { get; private set; } = null!;
     public static Font Bold { get; private set; } = null!;
@@ -36,7 +35,7 @@ static class Theme
 
     static Font Pt(float points, FontStyle style = FontStyle.Regular, string? family = null) => new(family ?? Family, points * 96f / 72f * Scale, style, GraphicsUnit.Pixel);
 
-    /// <summary>Sizes everything for a display scale (1.0 at 100%): before the window is made.</summary>
+    /// <summary>Sizes everything for a display scale (1.0 at 100%): before the window is made (the previews use it).</summary>
     public static void SetScale(float scale)
     {
         Scale = Math.Clamp(scale, 1f, 4f);
@@ -56,7 +55,10 @@ static class Theme
     }
 
     /// <summary>The display's scale (1.0 at 100%, 1.5 at 150%...): the layout is designed at 96 DPI.
-    /// Each monitor has its own: the window is made for the one it's on (MainForm rebuilds itself when moved).</summary>
+    /// The main display's: the app is system-DPI aware, so on a monitor with another scale Windows
+    /// resizes the whole window (exactly the right size there; text a little softer than native).
+    /// (Per-monitor awareness was tried: WinForms then rescales fonts itself on monitors other than
+    /// the main one, on top of these sizes, and text came out two thirds the size.)</summary>
     public static float Scale { get; private set; } = 1f;
     static float SystemScale()
     {
@@ -64,21 +66,6 @@ static class Theme
         catch (Exception) { return 1f; }
     }
 
-    [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
-    [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(POINT pt, uint flags);
-    [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr monitor, int type, out uint dpiX, out uint dpiY);
-
-    /// <summary>The scale of the monitor at (or nearest) a point on the desktop.</summary>
-    public static float ScaleAt(Point p)
-    {
-        try
-        {
-            var m = MonitorFromPoint(new POINT { X = p.X, Y = p.Y }, 2);		// MONITOR_DEFAULTTONEAREST
-            if (GetDpiForMonitor(m, 0, out uint x, out _) == 0 && x > 0) return Math.Max(1f, x / 96f);		// MDT_EFFECTIVE_DPI
-        }
-        catch (Exception) { }		// (before Windows 8.1: no per-monitor scale)
-        return SystemScale();
-    }
     public static int S(float px) => (int)Math.Round(px * Scale);
     public static float F(float px) => px * Scale;
 
