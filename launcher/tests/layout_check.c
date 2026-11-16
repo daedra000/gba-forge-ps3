@@ -96,10 +96,10 @@ int main(int argc, char **argv)
 {
 	rep = stdout;
 	if (!text_init(argc > 1 ? argv[1] : "fonts")) { printf("FAIL layout: no fonts in %s\n", argc > 1 ? argv[1] : "fonts"); return 1; }
-	static const char *langs[] = {"en","de","fr","es","it","nl","pt","pl","ru","tr","da","id","ar","ja","ko","zh"};
+	static const char *langs[] = {"en","de","fr","es","it","nl","pt","pl","ru","tr","da","id","ar","ja","ko","zh","zh-Hant"};
 	static slot_info_t sl[STATE_SLOTS];
 	sl[0].used = 1; sl[0].saved = 1763300000;
-	for (int li = 0; li < 16; li++) {
+	for (int li = 0; li < (int)(sizeof(langs) / sizeof(langs[0])); li++) {
 		L = langs[li]; lang_set(L);
 		if (text_bundled()) Glyphs();
 		for (int circle = 0; circle < 2; circle++) {
@@ -118,7 +118,7 @@ int main(int argc, char **argv)
 				End();
 				if (!t && !sc && !fi && !bl && !slot && !msg && !circle) Save(arm ? "menu_arm" : "menu");
 			}
-			// the Language item with each choice as its value (the console's, then the sixteen names)
+			// the Language item with each choice as its value (the console's, then every language's name)
 			for (int lg = 0; lg <= lang_choice_count; lg++) {
 				menu_t lm = {0}; lm.circle_confirms = circle; lm.languages_ok = 1; lm.language = lg; lm.cursor = 8;
 				Begin("menu-language", 22, 6, 298, 172);
@@ -216,7 +216,7 @@ int main(int argc, char **argv)
 			End(); if (e == 19) Save("error");
 		}
 	}
-	printf(issues ? "\n%d FAILED (layout)\n" : "layout: 16 languages, every screen: all passed\n", issues);
+	printf(issues ? "\n%d FAILED (layout)\n" : "layout: every language, every screen: all passed\n", issues);
 	return issues != 0;
 }
 void plat_log(const char *fmt, ...) { (void)fmt; }

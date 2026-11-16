@@ -268,7 +268,7 @@ static void Stress_Text(void)
 		menu_draw_note(&ov, tr("Couldn't continue: starting from the beginning"), 0);
 	}
 	lang_set("en");
-	CHECK(langs == 16, "overlay: the menu, prompt and notes drawn in all %d languages", langs);
+	CHECK(langs == lang_choice_count, "overlay: the menu, prompt and notes drawn in all %d languages", langs);
 }
 
 static void Stress_Core(const char *rom_path)

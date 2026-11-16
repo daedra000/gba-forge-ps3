@@ -15,14 +15,15 @@ public static partial class L
 {
     public sealed record Language(string Code, string Native, string English);
 
-    // PS3 World's sixteen
+    // PS3 World's sixteen, and Traditional Chinese
     public static readonly Language[] All =
     {
         new("en", "English", "English"), new("es", "Español", "Spanish"), new("pt", "Português", "Portuguese"),
         new("fr", "Français", "French"), new("de", "Deutsch", "German"), new("it", "Italiano", "Italian"),
         new("nl", "Nederlands", "Dutch"), new("pl", "Polski", "Polish"), new("tr", "Türkçe", "Turkish"),
         new("da", "Dansk", "Danish"), new("id", "Bahasa Indonesia", "Indonesian"), new("ar", "العربية", "Arabic"),
-        new("ru", "Русский", "Russian"), new("zh", "中文 (简体)", "Chinese (Simplified)"), new("ja", "日本語", "Japanese"),
+        new("ru", "Русский", "Russian"), new("zh", "中文 (简体)", "Chinese (Simplified)"),
+        new("zh-Hant", "中文 (繁體)", "Chinese (Traditional)"), new("ja", "日本語", "Japanese"),
         new("ko", "한국어", "Korean"),
     };
 
@@ -52,9 +53,11 @@ public static partial class L
 
     public static string SystemLanguage()
     {
-        int primary;
-        try { primary = GetUserDefaultUILanguage() & 0x3FF; }
+        int id, primary;
+        try { id = GetUserDefaultUILanguage(); primary = id & 0x3FF; }
         catch (Exception) { return "en"; }		// (not Windows, or the call missing: English)
+        // Chinese: Taiwan, Hong Kong, Macao (and plain Traditional) write it Traditional; the rest Simplified
+        if (primary == 0x04 && id is 0x0404 or 0x0C04 or 0x1404 or 0x7C04) return "zh-Hant";
         string two = primary switch
         {
             0x0A => "es", 0x16 => "pt", 0x0C => "fr", 0x07 => "de", 0x10 => "it", 0x13 => "nl", 0x15 => "pl", 0x1F => "tr",

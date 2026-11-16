@@ -153,7 +153,7 @@ Pause menu (the game waits): Resume · Save state ◀ slot ▶ · Load state ◀
 Frame blending (these three kept for the game: saves/picture.txt) · Colours (an original Game Boy game: grey, green
 or Pocket shades; a GBA or Game Boy Color game: Vivid, as the game has them, or Original, as the handheld's own screen
 showed them; a Super Game Boy game keeps its Super Game Boy colours) · Fast-forward (×2, ×3, Max; held or on/off;
-these two kept for the game: saves/options.txt) · Language (the console's, or any of the 16, each in its
+these two kept for the game: saves/options.txt) · Language (the console's, or any of the 17 (Simplified and Traditional Chinese among them), each in its
 own words; remembered for this game; needs USRDIR/fonts, else English) · Reset game (press twice) · Quit to XMB. L1/R1 change
 the slot anywhere in it; the slot's thumbnail and the time it was saved (the console's time zone) show
 beside. ✕ chooses and ○ goes back (swapped on consoles set to confirm with ○).
