@@ -138,9 +138,9 @@ static void Stress_Menu(void)
 		actions += a != MENU_NOTHING;
 		if (!m.open) menu_open(&m);
 		if (m.cursor < 0 || m.cursor >= 11 || m.slot < 0 || m.slot >= STATE_SLOTS || m.scale < 0 || m.scale > 2 || m.filter < 0 || m.filter > 2
-			|| m.language < 0 || m.language > lang_choice_count || m.shades < 0 || m.shades > 2 || m.look < 0 || m.look > 1
+			|| m.language < 0 || m.language > lang_choice_count || m.shades < 0 || m.shades > 3 || m.look < 0 || m.look > 1
 			|| (m.ff_speed != 0 && m.ff_speed != 2 && m.ff_speed != 3) || (m.ff_toggle & ~1)) bad++;
-		if (f % 20000 == 0) m.colours = (f / 20000) % 3;
+		if (f % 20000 == 0) { m.colours = (f / 20000) % 3; m.gbc_ok = (f / 40000) & 1; if (!m.gbc_ok && m.shades == 3) m.shades = 0; }
 	}
 	CHECK(bad == 0, "menu: 200000 random frames, cursor/slot/options always in range (%d actions)", actions);
 	{
@@ -159,7 +159,7 @@ static void Stress_Menu(void)
 			options_t o;
 			options_defaults(&o);
 			options_read(txt, &o);
-			if (o.shades < 0 || o.shades > 2 || o.look < 0 || o.look > 1 || (o.ff_speed != 0 && o.ff_speed != 2 && o.ff_speed != 3) || (o.ff_toggle & ~1)) wrong++;
+			if (o.shades < 0 || o.shades > 3 || o.look < 0 || o.look > 1 || (o.ff_speed != 0 && o.ff_speed != 2 && o.ff_speed != 3) || (o.ff_toggle & ~1)) wrong++;
 		}
 		CHECK(wrong == 0, "options: 20000 random files, every value in range");
 	}

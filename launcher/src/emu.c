@@ -20,7 +20,9 @@ caller copies the save out and writes it (atomically, off the emulation thread).
 #include <mgba/gb/core.h>
 #include <mgba/internal/gb/gb.h>
 #include <mgba/internal/gb/io.h>
+#include <mgba/internal/gb/overrides.h>
 #include <mgba/internal/gb/video.h>
+#include <mgba-util/crc32.h>
 #include <mgba-util/vfs.h>
 
 #include "emu.h"
@@ -122,7 +124,10 @@ static int vid_w = EMU_W, vid_h = EMU_H;
 static const char *system_name = "GBA";
 static int is_gb;					// the core is mGBA's Game Boy one
 static int dmg_set;					// emu_set_palette was called: kept after a state loads too
-static uint32_t dmg_colours[4];
+static uint32_t dmg_colours[12];		// background, first sprite palette, second (0xRRGGBB)
+static int gbc_known;					// the Game Boy Color has its own colours for this game
+static uint32_t gbc_colours[12];
+static void Find_Gbc_Colours(void);
 
 int emu_rom_kind(const uint8_t *rom, size_t size)
 {
@@ -152,7 +157,7 @@ int emu_init(const uint8_t *rom, size_t rom_size, const uint8_t *bios, size_t bi
 	if (kind == EMU_GB && bios) { plat_log("emu: a Game Boy game: gba_bios.bin isn't for it (ignored)"); bios = NULL; }
 	system_name = kind == EMU_GBA ? "GBA" : rom_size > 0x143 && (rom_copy[0x143] & 0x80) ? "GBC" : "GB";
 	is_gb = kind == EMU_GB;
-	dmg_set = 0;
+	dmg_set = gbc_known = 0;
 	core = mCoreCreate(kind == EMU_GBA ? mPLATFORM_GBA : mPLATFORM_GB);
 	if (!core || !core->init(core)) { lang_error(err, errlen, N_("the emulator core didn't start")); return Init_Failed(0); }
 	mCoreInitConfig(core, NULL);
@@ -200,6 +205,7 @@ int emu_init(const uint8_t *rom, size_t rom_size, const uint8_t *bios, size_t bi
 	if (w == 0 || h == 0 || w > EMU_W || h > EMU_H) { lang_error(err, errlen, N_("the game's picture is %ux%u, more than %dx%d"), w, h, EMU_W, EMU_H); return Init_Failed(1); }
 	vid_w = (int)w;
 	vid_h = (int)h;
+	Find_Gbc_Colours();
 	emu_audio_rate(48000.0 * GBA_FPS / 60.0);		// (a Game Boy's frame rate is the GBA's: 4194304 / 70224 Hz)
 	return 1;
 }
@@ -258,7 +264,7 @@ static void Dmg_Refresh(void)
 {
 	struct GB *gb = Gb();
 	if (!dmg_set || !emu_palettes()) return;
-	for (unsigned i = 0; i < 12; i++) GBVideoSetPalette(&gb->video, i, dmg_colours[i & 3]);
+	for (unsigned i = 0; i < 12; i++) GBVideoSetPalette(&gb->video, i, dmg_colours[i] & 0xffffff);
 	GBVideoWritePalette(&gb->video, GB_REG_BGP, gb->memory.io[GB_REG_BGP]);
 	GBVideoWritePalette(&gb->video, GB_REG_OBP0, gb->memory.io[GB_REG_OBP0]);
 	GBVideoWritePalette(&gb->video, GB_REG_OBP1, gb->memory.io[GB_REG_OBP1]);
@@ -266,7 +272,46 @@ static void Dmg_Refresh(void)
 
 void emu_set_palette(const uint32_t colours[4])
 {
-	memcpy(dmg_colours, colours, sizeof(dmg_colours));
+	for (int i = 0; i < 12; i++) dmg_colours[i] = colours[i & 3];
+	dmg_set = 1;
+	Dmg_Refresh();
+}
+
+/*
+==================
+The colours a Game Boy Color gives an original Game Boy game it knows (its start-up ROM's table, which
+mGBA carries: about 150 games, looked up by a CRC32 of the cartridge header). A palette the table leaves
+out is the one before it, as mGBA's GBOverrideApply has it (the sprites take the background's)
+==================
+*/
+static void Find_Gbc_Colours(void)
+{
+	struct GB *gb = Gb();
+	gbc_known = 0;
+	if (!gb || !emu_palettes() || !gb->memory.rom) return;
+	struct GBCartridgeOverride o;
+	memset(&o, 0, sizeof(o));
+	o.headerCrc32 = doCrc32(&gb->memory.rom[0x100], sizeof(struct GBCartridge));
+	// (GB_COLORS_CGB alone: mGBA 0.10.5's Super Game Boy lookup reads its table with the other's length)
+	if (!GBOverrideColorFind(&o, GB_COLORS_CGB)) return;
+	static const uint32_t grey[4] = {0xf8f8f8, 0xa8a8a8, 0x505050, 0x000000};		// (mGBA's own, under any it leaves out)
+	for (int i = 0; i < 12; i++) gbc_colours[i] = grey[i & 3];
+	for (int i = 0; i < 12; i++) {
+		if (!(o.gbColors[i] & 0xff000000)) continue;
+		uint32_t c = o.gbColors[i] & 0xffffff;
+		gbc_colours[i] = c;
+		if (i < 8) gbc_colours[i + 4] = c;
+		if (i < 4) gbc_colours[i + 8] = c;
+	}
+	gbc_known = 1;
+}
+
+int emu_gbc_colours(void) { return gbc_known; }
+
+void emu_use_gbc_colours(void)
+{
+	if (!gbc_known) return;
+	memcpy(dmg_colours, gbc_colours, sizeof(dmg_colours));
 	dmg_set = 1;
 	Dmg_Refresh();
 }

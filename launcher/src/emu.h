@@ -47,6 +47,9 @@ void emu_game_code(char out[16]);		// e.g. "AGB-AXVE"
 int emu_palettes(void);
 int emu_super_game_boy(void);			// a Game Boy game in the Super Game Boy's colours
 void emu_set_palette(const uint32_t colours[4]);
+// the colours a Game Boy Color gives this original Game Boy game (its built-in table): 1 if it has some
+int emu_gbc_colours(void);
+void emu_use_gbc_colours(void);		// (kept over state loads and resets, as emu_set_palette's are)
 
 void emu_run_frame(uint32_t keys);
 void emu_reset(void);

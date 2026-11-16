@@ -126,9 +126,9 @@ int main(int argc, char **argv)
 				End();
 			}
 			// Colours and Fast-forward with each of their values (each item picked in turn)
-			for (int k = 0; k < 3; k++) for (int v = 0; v < 3; v++) for (int sp = 0; sp < 3; sp++) for (int tg = 0; tg < 2; tg++) {
+			for (int k = 0; k < 3; k++) for (int v = 0; v < 4; v++) for (int sp = 0; sp < 3; sp++) for (int tg = 0; tg < 2; tg++) {
 				menu_t om = {0}; om.circle_confirms = circle; om.languages_ok = 1;
-				om.colours = k; om.shades = v; om.look = v % 2; om.ff_speed = sp == 2 ? 0 : sp + 2; om.ff_toggle = tg; om.cursor = 6 + (v & 1);
+				om.colours = k; om.shades = v; om.gbc_ok = 1; om.look = v % 2; om.ff_speed = sp == 2 ? 0 : sp + 2; om.ff_toggle = tg; om.cursor = 6 + (v & 1);
 				Begin("menu-options", 22, 6, 298, 172);
 				menu_draw(&om, &ov, titles[0], sl, 0, 59.9, 13.2);
 				End();

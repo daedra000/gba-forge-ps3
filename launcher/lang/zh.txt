@@ -91,3 +91,4 @@ gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).	USRD
 %s couldn't be read (%lld bytes; out of memory?).	无法读取 %s（%lld 字节；内存不足？）。
 %s isn't a GBA, Game Boy or Game Boy Color ROM.	%s 不是 GBA、Game Boy 或 Game Boy Color 的 ROM。
 The launcher couldn't tell which folder it was started from (no argv[0]).	启动器无法确定自己是从哪个文件夹启动的（没有 argv[0]）。
+Game Boy Color	Game Boy Color

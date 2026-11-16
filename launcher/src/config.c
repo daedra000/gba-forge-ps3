@@ -149,7 +149,7 @@ void options_read(const char *text, options_t *o)
 		char name[16];
 		int v, used = 0;
 		if (sscanf(text, "%15s %d%n", name, &v, &used) == 2 && used > 0) {
-			if (!strcmp(name, "shades") && v >= 0 && v <= 2) o->shades = v;
+			if (!strcmp(name, "shades") && v >= 0 && v <= 3) o->shades = v;
 			else if (!strcmp(name, "look") && v >= 0 && v <= 1) o->look = v;
 			else if (!strcmp(name, "ff_speed") && (v == 2 || v == 3 || v == 0)) o->ff_speed = v;
 			else if (!strcmp(name, "ff_toggle") && (v == 0 || v == 1)) o->ff_toggle = v;

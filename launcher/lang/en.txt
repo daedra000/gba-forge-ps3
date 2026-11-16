@@ -43,6 +43,7 @@ Paused	Paused
 Press again to reset	Press again to reset
 On	On
 Off	Off
+Game Boy Color	Game Boy Color
 Max, toggle	Max, toggle
 Max, hold	Max, hold
 ×%d, toggle	×%d, toggle

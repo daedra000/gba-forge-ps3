@@ -191,6 +191,42 @@ static void Test_Rewind(void)
 }
 
 // Game Boy and Game Boy Color games: told apart from GBA ones, their own picture size, saves and states
+// a game the Game Boy Color has colours for (its header made to match Alleyway's entry in mGBA's table:
+// background, both sprite palettes PAL9, its lightest 0x7E74): those colours on screen, kept over a reset
+static void Test_Gbc_Colours(const char *path)
+{
+	size_t n;
+	char err[256] = "";
+	uint8_t *rom = Read(path, &n);
+	if (!rom || !emu_init(rom, n, NULL, 0, NULL, 0, err, sizeof(err))) { CHECK(0, "gbc colours: %s starts (%s)", path, err); free(rom); return; }
+	CHECK(emu_palettes() && emu_gbc_colours(), "gbc colours: the Game Boy Color's table has this game");
+	#define IS_7E74(c) ((((c) >> 3) & 31) == 0x14 && (((c) >> 11) & 31) == 0x13 && (((c) >> 19) & 31) == 0x1F)
+	emu_use_gbc_colours();
+	emu_run_frame(0);
+	uint32_t c = emu_frame()[70 * EMU_STRIDE + 80];
+	CHECK(IS_7E74(c), "gbc colours: the game in them (%08x)", (unsigned)c);
+	emu_reset();
+	emu_run_frame(0);
+	c = emu_frame()[70 * EMU_STRIDE + 80];
+	CHECK(IS_7E74(c), "gbc colours: still after a reset (%08x)", (unsigned)c);
+	emu_set_palette(colour_shades[SHADES_GREEN]);
+	emu_run_frame(0);
+	c = emu_frame()[70 * EMU_STRIDE + 80];
+	CHECK(!IS_7E74(c), "gbc colours: and shades picked after them replace them");
+	#undef IS_7E74
+	emu_shutdown();
+	free(rom);
+	// the menu: a fourth choice for such a game, three for any other
+	menu_t m = {0};
+	menu_open(&m);
+	m.cursor = 6; m.colours = COLOURS_SHADES; m.shades = SHADES_POCKET; m.gbc_ok = 1;
+	menu_input(&m, 0);
+	CHECK(menu_input(&m, PAD_RIGHT) == MENU_OPTIONS && m.shades == SHADES_GBC, "gbc colours: offered after Pocket");
+	menu_input(&m, 0);
+	m.gbc_ok = 0; m.shades = SHADES_POCKET;
+	CHECK(menu_input(&m, PAD_RIGHT) == MENU_OPTIONS && m.shades == SHADES_GREY, "gbc colours: not offered for a game without them");
+}
+
 static void Test_GameBoy(const char *gb_path, const char *gbc_path, const uint8_t *gba, size_t gba_len)
 {
 	size_t n, n2;
@@ -224,7 +260,7 @@ static void Test_GameBoy(const char *gb_path, const char *gbc_path, const uint8_
 	// state loads (the state holds the shades it was saved with)
 	{
 		#define SHADE_IS(c, rgb) ((((c) >> 3) & 31) == (((rgb) >> 19) & 31) && (((c) >> 11) & 31) == (((rgb) >> 11) & 31) && (((c) >> 19) & 31) == (((rgb) >> 3) & 31))
-		CHECK(emu_palettes() && !emu_super_game_boy(), "gb: an original Game Boy game's shades can be picked");
+		CHECK(emu_palettes() && !emu_super_game_boy() && !emu_gbc_colours(), "gb: an original Game Boy game's shades can be picked (the Game Boy Color has none of its own for this one)");
 		emu_set_palette(colour_shades[SHADES_GREEN]);
 		emu_run_frame(0);
 		uint32_t c = emu_frame()[70 * EMU_STRIDE + 80];
@@ -519,6 +555,7 @@ int main(int argc, char **argv)
 		Test_GameBoy(argv[2], argv[3], gba, gba ? gn : 0);
 		free(gba);
 	}
+	if (argc > 4) Test_Gbc_Colours(argv[4]);
 	printf(fails ? "\n%d FAILED\n" : "\nall passed\n", fails);
 	return fails != 0;
 }

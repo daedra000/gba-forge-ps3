@@ -12,6 +12,7 @@ colour.h: the pause menu's Colours. Platform-free (the host tests use it too).
 
 enum { SHADES_GREY, SHADES_GREEN, SHADES_POCKET, SHADES_COUNT };
 extern const uint32_t colour_shades[SHADES_COUNT][4];		// 0xRRGGBB, lightest first
+#define SHADES_GBC SHADES_COUNT		// the Game Boy Color's own colours, for a game it has some for (emu_gbc_colours)
 
 enum { LOOK_VIVID, LOOK_ORIGINAL, LOOK_COUNT };
 

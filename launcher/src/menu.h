@@ -21,6 +21,7 @@ typedef struct {
 	int scale, filter, blend;	// the picture (config.h's values; kept for the game by main_ps3.c)
 	int colours;				// what Colours offers: COLOURS_SHADES, COLOURS_LOOK or COLOURS_SGB (fixed)
 	int shades, look;			// colour.h's SHADES_*, LOOK_*
+	int gbc_ok;					// the Game Boy Color has colours for this game: SHADES_GBC is offered
 	int ff_speed, ff_toggle;	// fast-forward: 2 or 3 frames a frame, 0 as many as there's time for; R2 toggles it (else while held)
 	int language;				// 0: the console's; n: lang_choices[n - 1] (remembered by main_ps3.c)
 	int languages_ok;			// the bundled fonts are there: any language can be drawn (else English only)

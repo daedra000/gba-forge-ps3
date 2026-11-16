@@ -7,6 +7,7 @@ menu.c: menu.h, in PS3 World Deployer's colours (night theme), on the 320x180 ov
 
 #include "menu.h"
 #include "config.h"
+#include "colour.h"
 #include "pad/pad.h"
 #include "lang.h"
 #include "text.h"
@@ -131,7 +132,11 @@ menu_action_t menu_input(menu_t *m, uint32_t held)
 	case IT_COLOURS:
 		if (step || (pressed & ok)) {
 			int d = step ? step : 1;
-			if (m->colours == COLOURS_SHADES) { m->shades = (m->shades + 3 + d) % 3; return MENU_OPTIONS; }
+			if (m->colours == COLOURS_SHADES) {
+				int n = m->gbc_ok ? 4 : 3;		// (grey, green, Pocket, and the Game Boy Color's where it has some)
+				m->shades = ((m->shades + d) % n + n) % n;
+				return MENU_OPTIONS;
+			}
 			if (m->colours == COLOURS_LOOK) { m->look = !m->look; return MENU_OPTIONS; }
 		}
 		break;
@@ -285,7 +290,7 @@ void menu_draw(const menu_t *m, overlay_t *ov, const char *title, const slot_inf
 		if (i == IT_PICTURE) v = tr(scales[m->scale % 3]);
 		if (i == IT_FILTER) v = tr(filters[m->filter % 3]);
 		if (i == IT_BLEND) v = m->blend ? tr("On") : tr("Off");
-		if (i == IT_COLOURS) v = m->colours == COLOURS_SGB ? "Super Game Boy" : m->colours == COLOURS_SHADES ? tr(shade_names[m->shades % 3]) : tr(look_names[m->look % 2]);
+		if (i == IT_COLOURS) v = m->colours == COLOURS_SGB ? "Super Game Boy" : m->colours == COLOURS_SHADES ? (m->shades == SHADES_GBC ? tr("Game Boy Color") : tr(shade_names[m->shades % 3])) : tr(look_names[m->look % 2]);
 		if (i == IT_FASTFWD) {
 			// (the multiplication sign with the fonts; an x in the built-in one)
 			if (!m->ff_speed) snprintf(s, sizeof(s), "%s", m->ff_toggle ? tr("Max, toggle") : tr("Max, hold"));

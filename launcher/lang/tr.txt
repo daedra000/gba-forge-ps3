@@ -91,3 +91,4 @@ gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).	gbaf
 %s couldn't be read (%lld bytes; out of memory?).	%s okunamadı (%lld bayt; bellek yetersiz mi?).
 %s isn't a GBA, Game Boy or Game Boy Color ROM.	%s bir GBA, Game Boy veya Game Boy Color ROM'u değil.
 The launcher couldn't tell which folder it was started from (no argv[0]).	Başlatıcı hangi klasörden başlatıldığını anlayamadı (argv[0] yok).
+Game Boy Color	Game Boy Color

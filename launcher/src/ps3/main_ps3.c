@@ -414,7 +414,12 @@ static void Options_Save(void)
 // the game's colours as picked: an original Game Boy's shades, or a GBA / Color game's screen
 static void Colours_Apply(void)
 {
-	if (emu_palettes()) { emu_set_palette(colour_shades[opts.shades % SHADES_COUNT]); lcd_on = 0; return; }
+	if (emu_palettes()) {
+		if (opts.shades == SHADES_GBC && emu_gbc_colours()) emu_use_gbc_colours();
+		else emu_set_palette(colour_shades[opts.shades < SHADES_COUNT ? opts.shades : SHADES_GREY]);
+		lcd_on = 0;
+		return;
+	}
 	lcd_on = 0;
 	if (emu_super_game_boy() || opts.look != LOOK_ORIGINAL) return;
 	if (!lcd_table) {
@@ -539,6 +544,7 @@ static int Start_Game(char *err, int errlen)
 	emu_game_code(code);
 	plat_mark("core: mGBA 0.10.5, %s game \"%s\" %s, %dx%d, BIOS %s", emu_system(), title, code, emu_width(), emu_height(), emu_bios_used());
 	emu_set_clock(Local_Now);		// cartridge clocks in the console's local time
+	if (emu_gbc_colours()) plat_log("colours: the Game Boy Color has colours for this game");
 	Colours_Apply();
 	return 1;
 }
@@ -700,7 +706,8 @@ static void Menu_Open(void)
 	menu.filter = cfg.filter;
 	menu.blend = cfg.frame_blend;
 	menu.colours = emu_palettes() ? COLOURS_SHADES : emu_super_game_boy() ? COLOURS_SGB : COLOURS_LOOK;
-	menu.shades = opts.shades;
+	menu.gbc_ok = emu_gbc_colours();
+	menu.shades = opts.shades == SHADES_GBC && !menu.gbc_ok ? SHADES_GREY : opts.shades;
 	menu.look = opts.look;
 	menu.ff_speed = opts.ff_speed;
 	menu.ff_toggle = opts.ff_toggle;

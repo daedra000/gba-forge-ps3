@@ -94,6 +94,7 @@ static const char *const tx_ar[] = {
 	"%s couldn't be read (%lld bytes; out of memory?).", "تعذّرت قراءة %s (%lld بايت؛ ذاكرة غير كافية؟).",
 	"%s isn't a GBA, Game Boy or Game Boy Color ROM.", "%s ليس ملف ROM لـ GBA أو Game Boy أو Game Boy Color.",
 	"The launcher couldn't tell which folder it was started from (no argv[0]).", "لم يتمكّن المشغّل من معرفة المجلد الذي بدأ منه (لا يوجد argv[0]).",
+	"Game Boy Color", "Game Boy Color",
 };
 static const char *const tx_da[] = {
 	"Resume", "Genoptag",
@@ -188,6 +189,7 @@ static const char *const tx_da[] = {
 	"%s couldn't be read (%lld bytes; out of memory?).", "%s kunne ikke læses (%lld byte; ikke nok hukommelse?).",
 	"%s isn't a GBA, Game Boy or Game Boy Color ROM.", "%s er ikke en GBA-, Game Boy- eller Game Boy Color-ROM.",
 	"The launcher couldn't tell which folder it was started from (no argv[0]).", "Launcheren kunne ikke se, hvilken mappe den blev startet fra (intet argv[0]).",
+	"Game Boy Color", "Game Boy Color",
 };
 static const char *const tx_de[] = {
 	"Resume", "Fortsetzen",
@@ -282,6 +284,7 @@ static const char *const tx_de[] = {
 	"%s couldn't be read (%lld bytes; out of memory?).", "%s konnte nicht gelesen werden (%lld Bytes; nicht genug Speicher?).",
 	"%s isn't a GBA, Game Boy or Game Boy Color ROM.", "%s ist kein GBA-, Game-Boy- oder Game-Boy-Color-ROM.",
 	"The launcher couldn't tell which folder it was started from (no argv[0]).", "Der Launcher konnte nicht feststellen, aus welchem Ordner er gestartet wurde (kein argv[0]).",
+	"Game Boy Color", "Game Boy Color",
 };
 static const char *const tx_es[] = {
 	"Resume", "Reanudar",
@@ -376,6 +379,7 @@ static const char *const tx_es[] = {
 	"%s couldn't be read (%lld bytes; out of memory?).", "no se pudo leer %s (%lld bytes; ¿falta memoria?).",
 	"%s isn't a GBA, Game Boy or Game Boy Color ROM.", "%s no es una ROM de GBA, Game Boy o Game Boy Color.",
 	"The launcher couldn't tell which folder it was started from (no argv[0]).", "El lanzador no pudo saber desde qué carpeta se inició (sin argv[0]).",
+	"Game Boy Color", "Game Boy Color",
 };
 static const char *const tx_fr[] = {
 	"Resume", "Reprendre",
@@ -470,6 +474,7 @@ static const char *const tx_fr[] = {
 	"%s couldn't be read (%lld bytes; out of memory?).", "%s n'a pas pu être lu (%lld octets ; mémoire insuffisante ?).",
 	"%s isn't a GBA, Game Boy or Game Boy Color ROM.", "%s n'est pas une ROM GBA, Game Boy ou Game Boy Color.",
 	"The launcher couldn't tell which folder it was started from (no argv[0]).", "Le lanceur n'a pas pu déterminer depuis quel dossier il a été lancé (pas d'argv[0]).",
+	"Game Boy Color", "Game Boy Color",
 };
 static const char *const tx_id[] = {
 	"Resume", "Lanjutkan",
@@ -564,6 +569,7 @@ static const char *const tx_id[] = {
 	"%s couldn't be read (%lld bytes; out of memory?).", "%s tidak bisa dibaca (%lld byte; memori tidak cukup?).",
 	"%s isn't a GBA, Game Boy or Game Boy Color ROM.", "%s bukan ROM GBA, Game Boy, atau Game Boy Color.",
 	"The launcher couldn't tell which folder it was started from (no argv[0]).", "Launcher tidak tahu dari folder mana ia dijalankan (tidak ada argv[0]).",
+	"Game Boy Color", "Game Boy Color",
 };
 static const char *const tx_it[] = {
 	"Resume", "Riprendi",
@@ -658,6 +664,7 @@ static const char *const tx_it[] = {
 	"%s couldn't be read (%lld bytes; out of memory?).", "impossibile leggere %s (%lld byte; memoria insufficiente?).",
 	"%s isn't a GBA, Game Boy or Game Boy Color ROM.", "%s non è una ROM GBA, Game Boy o Game Boy Color.",
 	"The launcher couldn't tell which folder it was started from (no argv[0]).", "Il launcher non è riuscito a capire da quale cartella è stato avviato (nessun argv[0]).",
+	"Game Boy Color", "Game Boy Color",
 };
 static const char *const tx_ja[] = {
 	"Resume", "ゲームに戻る",
@@ -752,6 +759,7 @@ static const char *const tx_ja[] = {
 	"%s couldn't be read (%lld bytes; out of memory?).", "%s を読み込めませんでした（%lld バイト、メモリ不足？）。",
 	"%s isn't a GBA, Game Boy or Game Boy Color ROM.", "%s は GBA、ゲームボーイ、ゲームボーイカラーの ROM ではありません。",
 	"The launcher couldn't tell which folder it was started from (no argv[0]).", "ランチャーがどのフォルダーから起動されたか判別できませんでした（argv[0] がありません）。",
+	"Game Boy Color", "ゲームボーイカラー",
 };
 static const char *const tx_ko[] = {
 	"Resume", "계속하기",
@@ -846,6 +854,7 @@ static const char *const tx_ko[] = {
 	"%s couldn't be read (%lld bytes; out of memory?).", "%s을(를) 읽을 수 없습니다 (%lld바이트, 메모리 부족?).",
 	"%s isn't a GBA, Game Boy or Game Boy Color ROM.", "%s은(는) GBA, 게임보이, 게임보이 컬러 ROM이 아닙니다.",
 	"The launcher couldn't tell which folder it was started from (no argv[0]).", "런처가 어느 폴더에서 시작되었는지 알 수 없습니다 (argv[0] 없음).",
+	"Game Boy Color", "게임보이 컬러",
 };
 static const char *const tx_nl[] = {
 	"Resume", "Hervatten",
@@ -940,6 +949,7 @@ static const char *const tx_nl[] = {
 	"%s couldn't be read (%lld bytes; out of memory?).", "%s kon niet worden gelezen (%lld bytes; onvoldoende geheugen?).",
 	"%s isn't a GBA, Game Boy or Game Boy Color ROM.", "%s is geen GBA-, Game Boy- of Game Boy Color-ROM.",
 	"The launcher couldn't tell which folder it was started from (no argv[0]).", "De launcher kon niet bepalen vanuit welke map hij is gestart (geen argv[0]).",
+	"Game Boy Color", "Game Boy Color",
 };
 static const char *const tx_pl[] = {
 	"Resume", "Wznów",
@@ -1034,6 +1044,7 @@ static const char *const tx_pl[] = {
 	"%s couldn't be read (%lld bytes; out of memory?).", "nie można odczytać %s (%lld bajtów; brak pamięci?).",
 	"%s isn't a GBA, Game Boy or Game Boy Color ROM.", "%s nie jest ROM-em GBA, Game Boy ani Game Boy Color.",
 	"The launcher couldn't tell which folder it was started from (no argv[0]).", "Launcher nie mógł ustalić, z którego folderu został uruchomiony (brak argv[0]).",
+	"Game Boy Color", "Game Boy Color",
 };
 static const char *const tx_pt[] = {
 	"Resume", "Continuar",
@@ -1128,6 +1139,7 @@ static const char *const tx_pt[] = {
 	"%s couldn't be read (%lld bytes; out of memory?).", "não foi possível ler %s (%lld bytes; falta de memória?).",
 	"%s isn't a GBA, Game Boy or Game Boy Color ROM.", "%s não é uma ROM de GBA, Game Boy ou Game Boy Color.",
 	"The launcher couldn't tell which folder it was started from (no argv[0]).", "O launcher não conseguiu saber de qual pasta foi iniciado (sem argv[0]).",
+	"Game Boy Color", "Game Boy Color",
 };
 static const char *const tx_ru[] = {
 	"Resume", "Продолжить",
@@ -1222,6 +1234,7 @@ static const char *const tx_ru[] = {
 	"%s couldn't be read (%lld bytes; out of memory?).", "не удалось прочитать %s (%lld байт; не хватает памяти?).",
 	"%s isn't a GBA, Game Boy or Game Boy Color ROM.", "%s — не ROM для GBA, Game Boy или Game Boy Color.",
 	"The launcher couldn't tell which folder it was started from (no argv[0]).", "Лаунчер не смог определить, из какой папки он запущен (нет argv[0]).",
+	"Game Boy Color", "Game Boy Color",
 };
 static const char *const tx_tr[] = {
 	"Resume", "Sürdür",
@@ -1316,6 +1329,7 @@ static const char *const tx_tr[] = {
 	"%s couldn't be read (%lld bytes; out of memory?).", "%s okunamadı (%lld bayt; bellek yetersiz mi?).",
 	"%s isn't a GBA, Game Boy or Game Boy Color ROM.", "%s bir GBA, Game Boy veya Game Boy Color ROM'u değil.",
 	"The launcher couldn't tell which folder it was started from (no argv[0]).", "Başlatıcı hangi klasörden başlatıldığını anlayamadı (argv[0] yok).",
+	"Game Boy Color", "Game Boy Color",
 };
 static const char *const tx_zh_Hant[] = {
 	"Resume", "繼續遊戲",
@@ -1410,6 +1424,7 @@ static const char *const tx_zh_Hant[] = {
 	"%s couldn't be read (%lld bytes; out of memory?).", "無法讀取 %s（%lld 位元組；記憶體不足？）。",
 	"%s isn't a GBA, Game Boy or Game Boy Color ROM.", "%s 不是 GBA、Game Boy 或 Game Boy Color 的 ROM。",
 	"The launcher couldn't tell which folder it was started from (no argv[0]).", "啟動器無法確定自己是從哪個資料夾啟動的（沒有 argv[0]）。",
+	"Game Boy Color", "Game Boy Color",
 };
 static const char *const tx_zh[] = {
 	"Resume", "继续游戏",
@@ -1504,23 +1519,24 @@ static const char *const tx_zh[] = {
 	"%s couldn't be read (%lld bytes; out of memory?).", "无法读取 %s（%lld 字节；内存不足？）。",
 	"%s isn't a GBA, Game Boy or Game Boy Color ROM.", "%s 不是 GBA、Game Boy 或 Game Boy Color 的 ROM。",
 	"The launcher couldn't tell which folder it was started from (no argv[0]).", "启动器无法确定自己是从哪个文件夹启动的（没有 argv[0]）。",
+	"Game Boy Color", "Game Boy Color",
 };
 const lang_data_t lang_data[] = {
-	{"ar", tx_ar, 92},
-	{"da", tx_da, 92},
-	{"de", tx_de, 92},
-	{"es", tx_es, 92},
-	{"fr", tx_fr, 92},
-	{"id", tx_id, 92},
-	{"it", tx_it, 92},
-	{"ja", tx_ja, 92},
-	{"ko", tx_ko, 92},
-	{"nl", tx_nl, 92},
-	{"pl", tx_pl, 92},
-	{"pt", tx_pt, 92},
-	{"ru", tx_ru, 92},
-	{"tr", tx_tr, 92},
-	{"zh-Hant", tx_zh_Hant, 92},
-	{"zh", tx_zh, 92},
+	{"ar", tx_ar, 93},
+	{"da", tx_da, 93},
+	{"de", tx_de, 93},
+	{"es", tx_es, 93},
+	{"fr", tx_fr, 93},
+	{"id", tx_id, 93},
+	{"it", tx_it, 93},
+	{"ja", tx_ja, 93},
+	{"ko", tx_ko, 93},
+	{"nl", tx_nl, 93},
+	{"pl", tx_pl, 93},
+	{"pt", tx_pt, 93},
+	{"ru", tx_ru, 93},
+	{"tr", tx_tr, 93},
+	{"zh-Hant", tx_zh_Hant, 93},
+	{"zh", tx_zh, 93},
 };
 const int lang_data_count = 16;

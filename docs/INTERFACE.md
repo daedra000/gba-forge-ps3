@@ -42,8 +42,8 @@ USRDIR/saves/rom.sav.bak        the battery save as it was when the last session
 USRDIR/saves/picture.txt        the pause menu's Picture, Filter and Frame blending: "scale filter blend" picked,
                                 then gbaforge.ini's three when they were (0-based, config.h's order). Only used
                                 while gbaforge.ini still has those: a PKG built again with other options wins
-USRDIR/saves/options.txt        the pause menu's Colours and Fast-forward: "name value" lines - shades 0..2 (an
-                                original Game Boy game's: grey, green, Pocket), look 0..1 (a GBA or Color game's:
+USRDIR/saves/options.txt        the pause menu's Colours and Fast-forward: "name value" lines - shades 0..3 (an
+                                original Game Boy game's: grey, green, Pocket, the Game Boy Color's), look 0..1 (a GBA or Color game's:
                                 vivid, original), ff_speed 2|3|0 (0: as fast as it goes), ff_toggle 0|1. A line
                                 not understood, or out of range, keeps its default (grey, vivid, 0, 0)
 USRDIR/saves/language.txt       the language picked in the pause menu: a code (en, ar, id, ja...) or auto (the
@@ -151,7 +151,7 @@ vsync (one, then now and again two).
 
 Pause menu (the game waits): Resume · Save state ◀ slot ▶ · Load state ◀ slot ▶ · Picture · Filter ·
 Frame blending (these three kept for the game: saves/picture.txt) · Colours (an original Game Boy game: grey, green
-or Pocket shades; a GBA or Game Boy Color game: Vivid, as the game has them, or Original, as the handheld's own screen
+or Pocket shades, or the colours a Game Boy Color gives it when it's one of the ~150 games in mGBA's table of those; a GBA or Game Boy Color game: Vivid, as the game has them, or Original, as the handheld's own screen
 showed them; a Super Game Boy game keeps its Super Game Boy colours) · Fast-forward (×2, ×3, Max; held or on/off;
 these two kept for the game: saves/options.txt) · Language (the console's, or any of the 17 (Simplified and Traditional Chinese among them), each in its
 own words; remembered for this game; needs USRDIR/fonts, else English) · Reset game (press twice) · Quit to XMB. L1/R1 change
