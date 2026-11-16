@@ -22,6 +22,7 @@ typedef struct {
 	uint32_t rom_crc32;
 	char game_code[8];
 	int scale, filter, layout, bios;
+	int frame_blend;		// each frame shown mixed 50/50 with the one before (the GBA screen's ghosting)
 } config_t;
 
 void config_defaults(config_t *c);

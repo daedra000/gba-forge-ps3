@@ -62,6 +62,7 @@ static int Handler(void *user, const char *section, const char *name, const char
 	static const char *const filters[] = {"nearest", "smooth", "lcd", NULL};
 	static const char *const layouts[] = {"ps", "nintendo", NULL};
 	static const char *const bioses[] = {"auto", "hle", NULL};
+	static const char *const offon[] = {"off", "on", NULL};
 	char key[96];
 	snprintf(key, sizeof(key), "[%s] %s", section, name);
 
@@ -91,6 +92,8 @@ static int Handler(void *user, const char *section, const char *name, const char
 		return Pick(p, key, value, scales, &c->scale);
 	} else if (Eq(section, "video") && Eq(name, "filter")) {
 		return Pick(p, key, value, filters, &c->filter);
+	} else if (Eq(section, "video") && Eq(name, "frame_blend")) {
+		return Pick(p, key, value, offon, &c->frame_blend);
 	} else if (Eq(section, "input") && Eq(name, "layout")) {
 		return Pick(p, key, value, layouts, &c->layout);
 	} else if (Eq(section, "emu") && Eq(name, "bios")) {
@@ -111,6 +114,7 @@ void config_defaults(config_t *c)
 	c->filter = FILTER_NEAREST;
 	c->layout = LAYOUT_PS;
 	c->bios = BIOS_AUTO;
+	c->frame_blend = 1;		// on: games that flicker sprites for transparency (water, shadows) look as on a GBA
 }
 
 int config_parse(config_t *c, const char *text, char *err, int errlen)

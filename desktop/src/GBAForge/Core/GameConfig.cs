@@ -12,6 +12,7 @@ public sealed class GameOptions
 {
     public ScaleMode Scale = ScaleMode.Fit;          // full height, 3:2 (the default players asked for)
     public FilterMode Filter = FilterMode.Nearest;
+    public bool FrameBlend = true;                   // stops the flicker of games' alternate-frame transparency
     public ButtonLayout Layout = ButtonLayout.PlayStation;
 }
 
@@ -35,6 +36,7 @@ public static class GameConfig
         sb.Append("\n[video]\n");
         sb.Append($"scale = {o.Scale switch { ScaleMode.Integer => "integer", ScaleMode.Stretch => "stretch", _ => "fit" }}\n");
         sb.Append($"filter = {o.Filter switch { FilterMode.Smooth => "smooth", FilterMode.Lcd => "lcd", _ => "nearest" }}\n");
+        sb.Append($"frame_blend = {(o.FrameBlend ? "on" : "off")}\n");
         sb.Append("\n[input]\n");
         sb.Append($"layout = {(o.Layout == ButtonLayout.Nintendo ? "nintendo" : "ps")}\n");
         sb.Append("\n[emu]\n");

@@ -49,7 +49,7 @@ make_pkg() {
 	cp "$TEST_ROM" "$D/USRDIR/rom.gba"
 	cp LICENSES/* "$D/USRDIR/LICENSES/"
 	CRC=$(python3 -c "import zlib,sys;print('%08X'%(zlib.crc32(open(sys.argv[1],'rb').read())&0xffffffff))" "$TEST_ROM")
-	printf '[gbaforge]\nformat = 1\n\n[game]\ntitle = %s\ntitle_id = %s\nrom = rom.gba\nrom_crc32 = %s\n\n[video]\nscale = fit\nfilter = nearest\n\n[input]\nlayout = ps\n\n[emu]\nbios = auto\n' "$3" "$1" "$CRC" > "$D/USRDIR/gbaforge.ini"
+	printf '[gbaforge]\nformat = 1\n\n[game]\ntitle = %s\ntitle_id = %s\nrom = rom.gba\nrom_crc32 = %s\n\n[video]\nscale = fit\nfilter = nearest\nframe_blend = on\n\n[input]\nlayout = ps\n\n[emu]\nbios = auto\n' "$3" "$1" "$CRC" > "$D/USRDIR/gbaforge.ini"
 	cp pkg/ICON0.PNG "$D/ICON0.PNG"
 	python3 "$PY/sfo.py" --title "$3" --appid "$1" -f pkg/sfo.xml "$D/PARAM.SFO"
 	python3 "$PY/pkg.py" --contentid "$2" "$D/" "build/$1.pkg" > /dev/null

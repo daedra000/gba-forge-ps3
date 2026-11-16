@@ -50,7 +50,7 @@ Check(TitleIds.Default(0x9A3F11C2) == $"GBAF{0x9A3F11C2u % 100000:D5}", "default
 Check(TitleIds.ContentId("GBAF04121", "axve") == "UP0001-GBAF04121_00-GBAFORGEAXVE0000" && TitleIds.ContentId("GBAF04121", "").Length == 36, "content IDs are 36 characters");
 Check(TitleIds.NextFree("GBAF99999", id => id == "GBAF00000") == "GBAF00001", "the next free ID wraps and skips taken ones");
 string ini = GameConfig.Write("Pocket #1; the best\nsecond line", "GBAF04121", 0x9A3F11C2, "AXVE", new GameOptions());
-Check(ini.Contains("title = Pocket #1; the best second line\n") && ini.Contains("scale = fit\n") && ini.Contains("rom_crc32 = 9A3F11C2\n"), "gbaforge.ini: one-line title, fit by default");
+Check(ini.Contains("title = Pocket #1; the best second line\n") && ini.Contains("scale = fit\n") && ini.Contains("frame_blend = on\n") && ini.Contains("rom_crc32 = 9A3F11C2\n"), "gbaforge.ini: one-line title, fit by default");
 Check(PackJob.OutputName("Pocket: Hero?", "GBAF00001") == "Pocket_ Hero_ [GBAF00001].pkg", "output names are valid Windows file names");
 var tooLong = new GameJob { Title = new string('é', 70), TitleId = "GBAF00001" };
 Check(PackJob.Check(tooLong, null, 0).Any(p => p.Contains("127 bytes")), "a title over 127 UTF-8 bytes is refused");

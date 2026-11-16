@@ -49,6 +49,9 @@ static void Test_Config(void)
 	CHECK(!strcmp(c.title_id, "GBAF04121") && c.have_crc && c.rom_crc32 == 0x9A3F11C2, "config: id and crc");
 	CHECK(c.scale == SCALE_FIT && c.filter == FILTER_LCD && c.layout == LAYOUT_NINTENDO && c.bios == BIOS_HLE, "config: options, any case");
 	CHECK(!strcmp(c.rom, "rom.gba"), "config: rom defaults to rom.gba");
+	CHECK(c.frame_blend == 1, "config: frame blending on by default");
+	config_defaults(&c);
+	CHECK(config_parse(&c, "[gbaforge]\nformat = 1\n[game]\ntitle = x\ntitle_id = GBAF00001\n[video]\nframe_blend = OFF\n", err, sizeof(err)) && c.frame_blend == 0, "config: frame_blend = off");
 
 	static const char *const bad[] = {
 		"[gbaforge]\nformat = 2\n[game]\ntitle = x\ntitle_id = GBAF00001\n",

@@ -239,8 +239,8 @@ static int Start_Game(char *err, int errlen)
 	} else {
 		plat_log("config: no gbaforge.ini: defaults (title GBA game, rom.gba, fit, sharp, A=X)");
 	}
-	plat_log("config: \"%s\" %s, rom %s, scale %d filter %d layout %d bios %d", cfg.title, cfg.title_id, cfg.rom,
-		cfg.scale, cfg.filter, cfg.layout, cfg.bios);
+	plat_log("config: \"%s\" %s, rom %s, scale %d filter %d frame blend %d layout %d bios %d", cfg.title, cfg.title_id, cfg.rom,
+		cfg.scale, cfg.filter, cfg.frame_blend, cfg.layout, cfg.bios);
 	video_set_mode(cfg.scale, cfg.filter);
 
 	Path(path, sizeof(path), cfg.rom);
@@ -297,7 +297,27 @@ static int Start_Game(char *err, int errlen)
 The game
 ==================
 */
-#define AUDIO_TARGET 2400		// frames in the ring we aim for (50 ms)
+#define AUDIO_TARGET 2400
+
+/*
+==================
+Frame blending: each frame mixed 50/50 with the one before, as the GBA's slow LCD did. Games
+that show a sprite every other frame for a see-through effect (water, shadows) flicker on a
+TV without it. 0x00BBGGRR: each channel halved, the lost low bits added back when both had them.
+==================
+*/
+static uint32_t prev_frame[EMU_STRIDE * EMU_H], blend_frame[EMU_STRIDE * EMU_H];
+
+static const uint32_t *Blend(const uint32_t *cur)
+{
+	for (int y = 0; y < EMU_H; y++) {
+		const uint32_t *a = cur + y * EMU_STRIDE, *b = prev_frame + y * EMU_STRIDE;
+		uint32_t *o = blend_frame + y * EMU_STRIDE;
+		for (int x = 0; x < EMU_W; x++)
+			o[x] = ((a[x] >> 1) & 0x7f7f7f7f) + ((b[x] >> 1) & 0x7f7f7f7f) + (a[x] & b[x] & 0x01010101);
+	}
+	return blend_frame;
+}		// frames in the ring we aim for (50 ms)
 
 static void Draw_Fps(double fps, double emu_ms)
 {
@@ -352,6 +372,7 @@ static void Run(void)
 		uint32_t keys = Keys(b, port < PAD_PORTS ? &p : NULL);
 		int runs = ff ? 4 : 1;
 		for (int i = 0; i < runs; i++) {
+			if (cfg.frame_blend && i == runs - 1) memcpy(prev_frame, emu_frame(), sizeof(prev_frame));	// (the frame before the one shown)
 			uint64_t t0 = plat_time_us();
 			emu_run_frame(keys);
 			uint64_t dt = plat_time_us() - t0;
@@ -386,7 +407,7 @@ static void Run(void)
 		if (emu_save_pending()) Save_Queue();
 
 		if (show_fps) Draw_Fps(shown_fps, shown_ms);
-		if (video_frame(emu_frame(), &ov)) {
+		if (video_frame(cfg.frame_blend ? Blend(emu_frame()) : emu_frame(), &ov)) {
 			win_drawn++;
 		} else {
 			// not drawn (the system holds the display): keep to ~60 Hz ourselves

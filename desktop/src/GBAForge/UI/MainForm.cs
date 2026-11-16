@@ -24,6 +24,7 @@ public sealed class MainForm : Form
     readonly RadioButton filterNearest = new() { Text = "Sharp", AutoSize = true, Checked = true };
     readonly RadioButton filterSmooth = new() { Text = "Smooth", AutoSize = true };
     readonly RadioButton filterLcd = new() { Text = "LCD grid", AutoSize = true };
+    readonly CheckBox frameBlend = new() { Text = "Frame blending (stops flicker in water, shadows…, as on a GBA screen)", AutoSize = true, Checked = true };
     readonly RadioButton layoutPs = new() { Text = "A = ✕  B = ○", AutoSize = true, Checked = true };
     readonly RadioButton layoutNintendo = new() { Text = "A = ○  B = ✕", AutoSize = true };
     readonly Button buildButton = new() { Text = "Build PKG", Width = 140, Height = 34, Enabled = false };
@@ -91,6 +92,10 @@ public sealed class MainForm : Form
         root.Controls.Add(Heading("On the PS3"));
         root.Controls.Add(OptionRow("Picture", scaleFit, scaleInteger, scaleStretch));
         root.Controls.Add(OptionRow("Filter", filterNearest, filterSmooth, filterLcd));
+        var blendRow = Row();
+        blendRow.Controls.Add(new Label { Text = "", Width = 70 });
+        blendRow.Controls.Add(frameBlend);
+        root.Controls.Add(blendRow);
         root.Controls.Add(OptionRow("Buttons", layoutPs, layoutNintendo));
 
         // build
@@ -260,6 +265,7 @@ public sealed class MainForm : Form
             Scale = scaleInteger.Checked ? ScaleMode.Integer : scaleStretch.Checked ? ScaleMode.Stretch : ScaleMode.Fit,
             Filter = filterSmooth.Checked ? FilterMode.Smooth : filterLcd.Checked ? FilterMode.Lcd : FilterMode.Nearest,
             Layout = layoutNintendo.Checked ? ButtonLayout.Nintendo : ButtonLayout.PlayStation,
+            FrameBlend = frameBlend.Checked,
         },
     };
 
