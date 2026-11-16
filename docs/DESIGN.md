@@ -1,7 +1,7 @@
-# GBA Forge: Phase 1 design
+# GBA Forge for PS3: design
 
-Status: **proposal, awaiting approval.** No code yet. "GBA Forge" is a working name, and the folder is this
-working directory (`/home/ps3 projects/GBA PKG Creator`). Both are easy to change before Phase 2.
+Status: the design the project started from, kept up to date with the code (version 1.0.0). The released
+name is GBA Forge for PS3.
 
 GBA Forge has two subprojects with one contract between them:
 
