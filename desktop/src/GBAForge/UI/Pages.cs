@@ -10,7 +10,7 @@ public sealed partial class MainForm
     readonly Panel gamesPage = new() { Dock = DockStyle.Fill, BackColor = Theme.Page };
     Control? guidePage, settingsPage, creditsPage;
     readonly List<(Tab tab, Func<Control> page)> navTabs = new();
-    const int PageW = 900;
+    const int PageW = 860;		// (a section's width: two side by side on a 1080p screen)
 
     void ShowPage(Control page)
     {
@@ -21,7 +21,8 @@ public sealed partial class MainForm
     }
 
     // ---- building blocks
-    (Panel page, FlowLayoutPanel stack) Page(string title, string lead)
+    // the page's sections go in the Columns returned: side by side when the window is wide enough
+    (Panel page, Columns sections) Page(string title, string lead)
     {
         var page = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Page, Padding = new Padding(Theme.S(40), Theme.S(28), Theme.S(24), Theme.S(40)), Visible = false };
         Theme.DarkScrollbars(page);
@@ -31,15 +32,19 @@ public sealed partial class MainForm
         h.Margin = new Padding(0, 0, 0, Theme.S(6));
         stack.Controls.Add(h);
         var l = Theme.Text(lead, Theme.Body, Theme.Slate);
-        l.MaximumSize = new Size(Theme.S(PageW), 0);
+        l.MaximumSize = new Size(Theme.S(PageW * 2), 0);		// (the lead runs across both columns)
         l.Margin = new Padding(0, 0, 0, Theme.S(26));
         stack.Controls.Add(l);
+        var cols = new Columns(Theme.S(26));
+        stack.Controls.Add(cols);
         page.Controls.Add(stack);
         // (in Arabic from the right; never past the left edge, where it couldn't be scrolled to)
         void Place() { if (L.Rtl) stack.Left = Math.Max(Theme.S(24), page.ClientSize.Width - Theme.S(40) - stack.Width); }
-        page.Resize += (_, _) => Place();
+        void Fit() => cols.Available = page.ClientSize.Width - Theme.S(40) - Theme.S(40);
+        page.Resize += (_, _) => { Fit(); Place(); };
         stack.SizeChanged += (_, _) => Place();
-        return (page, stack);
+        Fit();
+        return (page, cols);
     }
 
     static Label Para(string text, Color? colour = null, Font? font = null, int width = PageW - 48) => new()
@@ -185,7 +190,7 @@ public sealed partial class MainForm
         // where the PKGs go
         var o = Col();
         var orow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
-        output.Width = Theme.S(520);
+        output.Width = Theme.S(440);		// (with its three buttons, within a section: two sections fit side by side)
         orow.Controls.Add(output);
         var browse = new Btn(L.T("Browse…"));
         browse.Margin = new Padding(Theme.S(8), Theme.S(1), 0, 0);
@@ -222,6 +227,7 @@ public sealed partial class MainForm
         pn.Margin = new Padding(0, Theme.S(8), 0, Theme.S(12));
         p.Controls.Add(pn);
         autoSend.Margin = new Padding(0, 0, 0, Theme.S(10));
+        autoSend.MaxWidth = removePkg.MaxWidth = Theme.S(PageW - 48);		// (long translations wrap within the section)
         p.Controls.Add(autoSend);
         p.Controls.Add(removePkg);
         Section(stack, L.T("Your PS3"), PageW).Controls.Add(p);
@@ -229,7 +235,7 @@ public sealed partial class MainForm
         // new games start with
         var n = Col();
         var grid = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2 };
-        grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Theme.S(104)));
+        grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));		// (as wide as the longest label)
         Option(grid, L.T("Picture"), defScale, "");
         Option(grid, L.T("Filter"), defFilter, "");
         Option(grid, L.T("Buttons"), defButtons, "");

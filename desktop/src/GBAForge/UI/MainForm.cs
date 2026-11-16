@@ -50,16 +50,17 @@ public sealed partial class MainForm : Form
     readonly Panel right = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Page, Padding = new Padding(0, 0, Theme.S(18), Theme.S(24)) };
     // (the space below the last section is the content's own: a scrolling panel's bottom padding is lost once scrolled)
     readonly FlowLayoutPanel sections = new() { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, BackColor = Theme.Page, Padding = new Padding(0, 0, 0, Theme.S(36)) };
+    readonly Columns detail = new(Theme.S(26));		// the picked game's sections: side by side when there's room
     readonly Label pickHint = Theme.Text(L.T("Add a game, then pick it to check its name, art and options."), Theme.Body, Theme.Slate);
     readonly Label romFile = Theme.Text("", Theme.RowTitle, Theme.Ink);
     readonly Dictionary<string, Label> facts = new();
     readonly Label romWarn = Theme.Text("", Theme.Small, Theme.Wait);
-    readonly Field titleField = new(380);
+    readonly Field titleField = new(310);
     readonly Label titleNote = Theme.Text("", Theme.Small, Theme.Slate);
     readonly Field idField = new(140);
     readonly Label idNote = Theme.Text("", Theme.Small, Theme.Slate);
-    readonly PictureBox icon0 = new() { Width = Theme.S(320), Height = Theme.S(176), SizeMode = PictureBoxSizeMode.Zoom, AllowDrop = true, BackColor = Theme.Sunk, Cursor = Cursors.Hand };
-    readonly PictureBox pic1 = new() { Width = Theme.S(320), Height = Theme.S(180), SizeMode = PictureBoxSizeMode.Zoom, AllowDrop = true, BackColor = Theme.Sunk, Cursor = Cursors.Hand };
+    readonly PictureBox icon0 = new() { Width = Theme.S(288), Height = Theme.S(158), SizeMode = PictureBoxSizeMode.Zoom, AllowDrop = true, BackColor = Theme.Sunk, Cursor = Cursors.Hand };
+    readonly PictureBox pic1 = new() { Width = Theme.S(288), Height = Theme.S(162), SizeMode = PictureBoxSizeMode.Zoom, AllowDrop = true, BackColor = Theme.Sunk, Cursor = Cursors.Hand };
     readonly Label icon0Note = Theme.Text("", Theme.Small, Theme.Slate);
     readonly Label pic1Note = Theme.Text("", Theme.Small, Theme.Slate);
     readonly Label musicNote = Theme.Text("", Theme.Small, Theme.Slate);
@@ -359,7 +360,7 @@ public sealed partial class MainForm : Form
     Control Body()
     {
         var cols = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Theme.Page, Padding = new Padding(Theme.S(24), Theme.S(22), Theme.S(6), 0) };
-        cols.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Theme.S(470)));
+        cols.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Theme.S(440)));
         cols.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         cols.Controls.Add(LeftColumn(), 0, 0);
         cols.Controls.Add(RightColumn(), 1, 0);
@@ -377,7 +378,12 @@ public sealed partial class MainForm : Form
         void At()
         {
             Theme.Put(h, 0, Theme.S(2));
-            if (extra != null) Theme.Put(extra, h.PreferredWidth + Theme.S(10), Theme.S(10));
+            if (extra != null)
+            {
+                Theme.Put(extra, h.PreferredWidth + Theme.S(10), Theme.S(10));
+                // (where it would run into the actions it steps aside: the hero says the same)
+                extra.Visible = act == null || h.PreferredWidth + Theme.S(10) + extra.PreferredSize.Width + Theme.S(12) <= row.Width - act.Width;
+            }
             if (act != null) Theme.Put(act, row.Width - act.Width, Theme.S(2));
         }
         foreach (var c in new[] { h, extra, act }) if (c != null) c.SizeChanged += (_, _) => At();
@@ -446,20 +452,24 @@ public sealed partial class MainForm : Form
 
     Control RightColumn()
     {
-        int W = 720;
+        int W = 660;		// (two fit side by side beside the games on a 1080p screen)
         pickHint.Margin = new Padding(Theme.S(2), Theme.S(10), 0, 0);
         sections.Controls.Add(pickHint);
+        sections.Controls.Add(detail);
+        void Fit() => detail.Available = right.ClientSize.Width - right.Padding.Horizontal;
+        right.Resize += (_, _) => Fit();
+        Fit();
 
         // ---- Game
-        var game = Section(sections, L.T("Game"), W);
+        var game = Section(detail, L.T("Game"), W);
         var g = Stack();
         g.Controls.Add(romFile);
         var grid = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 4, Margin = new Padding(0, Theme.S(10), 0, 0) };
         foreach (var (k, shown) in new[] { ("Internal title", L.T("Internal title")), ("Game code", L.T("Game code")), ("Size", L.T("Size")),
             ("CRC32", "CRC32"), ("Maker", L.T("Maker")), ("Header checksum", L.T("Header checksum")) })
         {
-            grid.Controls.Add(new Label { Text = shown, AutoSize = true, ForeColor = Theme.Slate, Font = Theme.Small, Margin = new Padding(0, Theme.S(4), Theme.S(12), Theme.S(4)) });
-            var v = new Label { AutoSize = true, ForeColor = Theme.Ink, Font = Theme.Bold, Margin = new Padding(0, Theme.S(3), Theme.S(40), Theme.S(3)), MinimumSize = new Size(Theme.S(170), 0) };
+            grid.Controls.Add(new Label { Text = shown, AutoSize = true, ForeColor = Theme.Slate, Font = Theme.Small, Margin = new Padding(0, Theme.S(4), Theme.S(12), Theme.S(4)), MaximumSize = new Size(Theme.S(130), 0) });		// (a long one wraps)
+            var v = new Label { AutoSize = true, ForeColor = Theme.Ink, Font = Theme.Bold, Margin = new Padding(0, Theme.S(3), Theme.S(24), Theme.S(3)), MinimumSize = new Size(Theme.S(140), 0) };
             facts[k] = v;
             grid.Controls.Add(v);
         }
@@ -486,6 +496,10 @@ public sealed partial class MainForm : Form
         idRow.Controls.Add(idField);
         idRow.Controls.Add(reset);
         idRow.Controls.Add(random);
+        // the title box takes what the title ID and its buttons leave of the section (their words' length varies)
+        void TitleWidth() => titleField.Width = Math.Max(Theme.S(220), Theme.S(W - 44) - idRow.Width - idRow.Margin.Horizontal - Theme.S(8));
+        idRow.SizeChanged += (_, _) => TitleWidth();
+        TitleWidth();
         names.Controls.Add(idRow, 1, 1);
         titleNote.Margin = new Padding(Theme.S(2), Theme.S(6), 0, 0);
         idNote.Margin = new Padding(Theme.S(18), Theme.S(6), 0, 0);
@@ -496,7 +510,7 @@ public sealed partial class MainForm : Form
         game.Controls.Add(g);
 
         // ---- Art
-        var art = Section(sections, L.T("Art"), W, L.T("Drop an image on a picture, or keep GBA Forge for PS3's own. The background is cropped to fill the screen."));
+        var art = Section(detail, L.T("Art"), W, L.T("Drop an image on a picture, or keep GBA Forge for PS3's own. The background is cropped to fill the screen."));
         var a = Stack();
         var artRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
         artRow.Controls.Add(ArtColumn(L.T("Icon  ·  ICON0  320 × 176"), icon0, icon0Note, isIcon: true));
@@ -530,15 +544,16 @@ public sealed partial class MainForm : Form
         art.Controls.Add(a);
 
         // ---- On the PS3
-        var opts = Section(sections, L.T("On the PS3"), W);
+        var opts = Section(detail, L.T("On the PS3"), W);
         var o = Stack();
         var og = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2 };
-        og.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Theme.S(104)));
+        og.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));		// (as wide as the longest label: a fixed width broke long words)
         Option(og, L.T("Picture"), scale, L.T("Fit fills the height in the GBA's shape. Integer is sharpest. Stretch fills the screen."));
         Option(og, L.T("Filter"), filter, "");
         Option(og, L.T("Buttons"), buttons, "");
         og.Controls.Add(new Label { Width = Theme.S(1), BackColor = Theme.Paper });
         blend.Margin = new Padding(0, Theme.S(10), 0, Theme.S(4));
+        blend.MaxWidth = Theme.S(W - 44 - 104 - 12);		// (a long translation wraps rather than widening the section)
         og.Controls.Add(blend);
         o.Controls.Add(og);
         var acts = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(0, Theme.S(16), 0, 0) };
@@ -551,14 +566,15 @@ public sealed partial class MainForm : Form
         var buildRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, Margin = new Padding(0, Theme.S(2), 0, 0), BackColor = Theme.Page };
         buildRow.Controls.Add(buildOne);
         buildRow.Controls.Add(sendOne);
-        sections.Controls.Add(buildRow);
-        gameOnly.AddRange(new Control[] { game.Parent!, art.Parent!, opts.Parent!, buildRow });
+        buildRow.Margin = new Padding(0, Theme.S(16), 0, 0);
+        opts.Parent!.Controls.Add(buildRow);		// (under the options: the two stay together in the columns)
+        gameOnly.Add(detail);
 
         right.Controls.Add(sections);
         return right;
     }
 
-    Surface Section(FlowLayoutPanel host, string title, int width, string? note = null)
+    Surface Section(Control host, string title, int width, string? note = null)
     {
         var block = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, BackColor = Theme.Page, Margin = new Padding(0, 0, 0, Theme.S(26)) };
         var head = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, BackColor = Theme.Page, Margin = new Padding(0, 0, 0, Theme.S(10)) };
@@ -589,20 +605,21 @@ public sealed partial class MainForm : Form
         col.Margin = new Padding(0, Theme.S(2), 0, Theme.S(10));
         col.Controls.Add(control);
         // (wrapped within the section: 720 less the label column and the padding)
-        if (note.Length > 0) { var n = Theme.Text(note, Theme.Small, Theme.Faint); n.Margin = new Padding(Theme.S(2), Theme.S(6), 0, 0); n.MaximumSize = new Size(Theme.S(560), 0); col.Controls.Add(n); }
+        if (note.Length > 0) { var n = Theme.Text(note, Theme.Small, Theme.Faint); n.Margin = new Padding(Theme.S(2), Theme.S(6), 0, 0); n.MaximumSize = new Size(Theme.S(500), 0); col.Controls.Add(n); }
         grid.Controls.Add(col);
     }
 
     Control ArtColumn(string title, PictureBox box, Label note, bool isIcon)
     {
         var col = Stack();
-        col.Margin = new Padding(0, 0, Theme.S(28), 0);
+        col.Margin = new Padding(0, 0, isIcon ? Theme.S(20) : 0, 0);		// (the gap between the two; none after the last)
         col.Controls.Add(FieldLabel(title));
         col.Controls.Add(box);
         note.Margin = new Padding(0, Theme.S(6), 0, Theme.S(8));
-        note.MaximumSize = new Size(Theme.S(320), 0);
+        note.MaximumSize = new Size(Theme.S(288), 0);
         col.Controls.Add(note);
-        var row = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
+        // (its two buttons under each other when a translation makes them wider than the picture)
+        var row = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true, MaximumSize = new Size(box.Width + Theme.S(20), 0) };		// (+ the last button's own gap)
         var choose = new Btn(L.T("Choose image…"), small: true);
         choose.Click += (_, _) => ChooseArt(isIcon);
         var auto = new Btn(L.T("Use the built-in one"), Btn.Kind.Ghost, small: true);

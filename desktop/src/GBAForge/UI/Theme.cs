@@ -324,6 +324,59 @@ class Surface : Panel
     }
 }
 
+/// <summary>Sections side by side: as many columns as fit the width it's given (each as wide as the widest
+/// section), each section in turn going under the column that's shortest so far, so no column is left
+/// with a tall gap. Narrow, it's one column: a plain stack. Right to left in Arabic.</summary>
+sealed class Columns : Panel
+{
+    readonly int gap;
+    int available;
+    bool arranging;
+
+    public Columns(int gap) { this.gap = gap; BackColor = Theme.Page; Margin = new Padding(0); }
+
+    /// <summary>The width to fit the columns into (the host sets it when it's resized).</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public int Available { get => available; set { if (value != available) { available = value; Arrange(); } } }
+
+    protected override void OnControlAdded(ControlEventArgs e)
+    {
+        base.OnControlAdded(e);
+        e.Control!.SizeChanged += (_, _) => Arrange();
+        Arrange();
+    }
+
+    void Arrange()
+    {
+        if (arranging) return;
+        arranging = true;
+        try
+        {
+            var blocks = Controls.Cast<Control>().ToList();
+            if (blocks.Count == 0) { Size = Size.Empty; return; }
+            int colW = blocks.Max(b => b.Width + b.Margin.Horizontal);
+            int n = Math.Clamp((available + gap) / (colW + gap), 1, blocks.Count);
+            var heights = new int[n];
+            var at = new List<(Control b, int col, int y)>();
+            foreach (var b in blocks)
+            {
+                int k = Array.IndexOf(heights, heights.Min());
+                at.Add((b, k, heights[k]));
+                heights[k] += b.Height + b.Margin.Vertical;
+            }
+            int w = n * colW + (n - 1) * gap;
+            Size = new Size(w, heights.Max());
+            foreach (var (b, k, y) in at)
+            {
+                int x = k * (colW + gap) + b.Margin.Left;
+                if (L.Rtl) x = w - x - b.Width;
+                b.Location = new Point(x, y + b.Margin.Top);
+            }
+        }
+        finally { arranging = false; }
+    }
+}
+
 /// <summary>A text field: the deployer's input (paper, a 1px field border, a blue ring on focus).</summary>
 sealed class Field : Panel
 {
@@ -379,7 +432,29 @@ sealed class Toggle : Control
         TabStop = true;
     }
 
-    void Fit() => Width = Theme.S(54) + TextRenderer.MeasureText(Text, Font).Width;
+    int maxWidth, textH;
+
+    /// <summary>At most this wide (0: as wide as its words): a longer label wraps onto more lines.</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public int MaxWidth { get => maxWidth; set { maxWidth = value; Fit(); Invalidate(); } }
+
+    const TextFormatFlags Wrap = TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix;
+
+    void Fit()
+    {
+        var one = TextRenderer.MeasureText(Text, Font);
+        if (maxWidth > 0 && Theme.S(54) + one.Width > maxWidth)
+        {
+            var many = TextRenderer.MeasureText(Text, Font, new Size(maxWidth - Theme.S(54), 0), Wrap | Theme.Reading(Text));
+            textH = many.Height;
+            Size = new Size(maxWidth, Math.Max(Theme.S(28), many.Height + Theme.S(4)));
+        }
+        else
+        {
+            textH = one.Height;
+            Size = new Size(Theme.S(54) + one.Width, Theme.S(28));
+        }
+    }
     protected override void OnFontChanged(EventArgs e) { base.OnFontChanged(e); Fit(); Invalidate(); }
 
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -392,12 +467,13 @@ sealed class Toggle : Control
     {
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        var track = Theme.Mirror(this, new RectangleF(0, Theme.F(2), Theme.F(40), Theme.F(24)));
+        float dy = (Height - Theme.S(28)) / 2f;		// (the switch centred beside a label of one line or more)
+        var track = Theme.Mirror(this, new RectangleF(0, dy + Theme.F(2), Theme.F(40), Theme.F(24)));
         using (var path = Theme.Rounded(track, Theme.F(12)))
         using (var b = new SolidBrush(on ? Theme.Blue : Theme.Field)) g.FillPath(b, path);
         // (on: the knob at the end the switch points to, the right; in Arabic the left)
-        using (var b = new SolidBrush(on ? Theme.OnBlue : Color.White)) g.FillEllipse(b, Theme.Mirror(this, new RectangleF(Theme.F(on ? 19 : 3), Theme.F(5), Theme.F(18), Theme.F(18))));
-        TextRenderer.DrawText(g, Text, Font, Theme.Mirror(this, new Rectangle(Theme.S(54), 0, Width - Theme.S(54), Height)), ForeColor, Theme.TextFlags(this, Text, TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix));
+        using (var b = new SolidBrush(on ? Theme.OnBlue : Color.White)) g.FillEllipse(b, Theme.Mirror(this, new RectangleF(Theme.F(on ? 19 : 3), dy + Theme.F(5), Theme.F(18), Theme.F(18))));
+        TextRenderer.DrawText(g, Text, Font, Theme.Mirror(this, new Rectangle(Theme.S(54), (Height - textH) / 2, Width - Theme.S(54), textH)), ForeColor, Theme.TextFlags(this, Text, Wrap));
     }
 }
 
