@@ -71,6 +71,9 @@ Check(ini.Contains("title = Pocket #1; the best second line\n") && ini.Contains(
     Check(back.Resume == ResumeMode.Always && back.Save == SaveType.Auto && back.Rtc == RtcMode.Auto, "options: resume is a new game's starting point; one game's save type and clock aren't");
 }
 Check(PackJob.OutputName("Pocket: Hero?", "GBAF00001") == "Pocket_ Hero_ [GBAF00001].pkg", "output names are valid Windows file names");
+string longEmoji = new string('a', 79) + "\U0001F600" + "bbb";
+Check(!PackJob.OutputName(longEmoji, "GBAF00001").Any(char.IsSurrogate) && PackJob.OutputName(longEmoji, "GBAF00001").StartsWith(new string('a', 79) + " ["),
+    "output names: a long title cut short is never cut through an emoji");
 var tooLong = new GameJob { Title = new string('é', 70), TitleId = "GBAF00001" };
 Check(PackJob.Check(tooLong, null, 0).Any(p => p.Field == PackJob.Field.Title && p.Message.Contains("127 bytes")), "a title over 127 UTF-8 bytes is refused");
 
@@ -107,7 +110,19 @@ catch (RomException e) { Check(e.Message.Contains("bad ROM header"), "a non-ROM 
     bios[0xB2] = 0x96;
     try { RomInfo.Parse(bios, "gba_bios.bin.gba"); Check(false, "ROMs: a GBA BIOS isn't taken for a game"); }
     catch (RomException e) { Check(e.Message.Contains("BIOS"), "ROMs: a GBA BIOS isn't taken for a game: " + e.Message); }
-    Check(RomInfo.Parse(Gba("BPEE", "01"), "demo.mb").Multiboot && RomInfo.Parse(Gba("BPEE", "01"), "demo.mb").Homebrew, "homebrew: a .mb is a multiboot program");
+    var notMb = RomInfo.Parse(Gba("BPEE", "01"), "demo.mb");
+    Check(!notMb.Multiboot && notMb.Warnings.Any(w => w.Contains("multiboot")), "multiboot: a name ending .mb isn't enough (mGBA goes by what's in it): said so");
+    // a branch of 24 at 0xC0 (as a cartridge's start-up code has), then an LDR from the pc of a RAM address: mGBA's scan finds it
+    var mbScan = Gba("", "", logo: true);
+    BitConverter.GetBytes(0xEA000006u).CopyTo(mbScan, 0xC0);		// B +24 (the offset field counts words)
+    BitConverter.GetBytes(0xE59F0000u).CopyTo(mbScan, 0xC4);		// LDR r0, [pc, #0] -> the word at 0xCC
+    BitConverter.GetBytes(0x02000100u).CopyTo(mbScan, 0xCC);
+    var mbScanRom = RomInfo.Parse(mbScan, "demo.mb");
+    Check(mbScanRom.Multiboot && mbScanRom.Homebrew && !mbScanRom.Warnings.Any(w => w.Contains("multiboot")), "multiboot: after a branch of 24, code loading a RAM address is one, as mGBA's scan sees it");
+    var cartScan = (byte[])mbScan.Clone();
+    BitConverter.GetBytes(0x08000100u).CopyTo(cartScan, 0xCC);
+    BitConverter.GetBytes(0x08000200u).CopyTo(cartScan, 0xD0);
+    Check(!RomInfo.Parse(cartScan, "demo.gba").Multiboot, "multiboot: code referring to the cartridge instead is a cartridge's");
     var mb = Gba("", "", logo: true); BitConverter.GetBytes(0xEA000000u | 0x40u).CopyTo(mb, 0xC0);
     Check(RomInfo.Parse(mb, "demo.gba").Multiboot, "homebrew: a small image with a forward branch at 0xC0 is a multiboot program, as mGBA sees it");
     byte[] Gb(byte old, string newLic = "")
@@ -289,6 +304,13 @@ static byte[] Wav(ushort tag, int rate, byte[]? guid = null)
     return d;
 }
 Check(Music.Describe(Wav(0x0270, 48000), out int mr) == "ATRAC3" && mr == 48000, "an ATRAC3 .at3 is recognised");
+{
+    var huge = Wav(0x0270, 48000);
+    BitConverter.GetBytes(0x7FFFFFF8).CopyTo(huge, 16);		// (the fmt chunk's size: near 2 GB)
+    string said = "";
+    try { said = Music.Describe(huge, out _); } catch (Exception e) { said = e.GetType().Name; }
+    Check(said == L.T("a WAV without a format"), $"music: a chunk size near 2 GB is a damaged file, not a crash ({said})");
+}
 Check(Music.Describe(Wav(0xFFFE, 48000, new byte[] { 0xBF, 0xAA, 0x23, 0xE9, 0x58, 0xCB, 0x71, 0x44, 0xA1, 0x19, 0xFF, 0xFA, 0x01, 0xE4, 0xCE, 0x62 }), out _) == "ATRAC3plus", "an ATRAC3plus .at3 is recognised");
 string pcm = Path.Combine(golden, "pcm.wav"); File.WriteAllBytes(pcm, Wav(1, 44100));
 try { Music.Load(pcm, new List<string>()); Check(false, "a PCM WAV is refused"); }
@@ -471,6 +493,15 @@ else
     Check(missing.Count == 0, $"send: Installed only once the PKG's last file is all there (the fonts after rom.gba too){(missing.Count > 0 ? ": missing " + string.Join(", ", missing) : "")}");
     // the game is there now, with a save: sending again updates it in place
     (await http.GetAsync($"http://{fake}/fake-seed-save/dev_hdd0/game/GBAF00003")).Dispose();
+    // what an older version left that this one hasn't (music since taken off, a font a newer launcher dropped),
+    // and what the player put there (a BIOS dump): the first go, the second stays
+    using (var ftp = new Ps3Ftp(fake))
+    {
+        await ftp.Connect();
+        await ftp.Upload("/dev_hdd0/game/GBAF00003/SND0.AT3", new byte[100]);
+        await ftp.Upload("/dev_hdd0/game/GBAF00003/USRDIR/fonts/Dropped.ttf", new byte[100]);
+        await ftp.Upload("/dev_hdd0/game/GBAF00003/USRDIR/gba_bios.bin", new byte[16384]);
+    }
     var o2 = await Ps3Sender.Send(fake, job, launcher, res.OutputPath);
     var files2 = (await State()).GetProperty("files");
     string G(string f) => files2.TryGetProperty("/dev_hdd0/game/GBAF00003/" + f, out var v) ? v[1].GetString()! : "";
@@ -481,6 +512,9 @@ else
     Check(G("USRDIR/EBOOT.BIN") == Sha(wantEboot), $"send: the EBOOT is the one a PKG install leaves, whole ({files2.GetProperty("/dev_hdd0/game/GBAF00003/USRDIR/EBOOT.BIN")[0]} bytes)");
     Check(G("USRDIR/saves/rom.sav") == Sha(Enumerable.Repeat((byte)0x42, 32768).ToArray()), "send: the game's save is left alone");
     Check(!files2.EnumerateObject().Any(f => f.Name.EndsWith(".gbaforge-new")), "send: the update leaves no temporary files");
+    Check(G("SND0.AT3").Length == 0 && G("USRDIR/fonts/Dropped.ttf").Length == 0 && G("USRDIR/fonts/DejaVuSans.ttf").Length > 0,
+        "send: an update deletes what the old version had and this one hasn't (the music taken off, a dropped font)");
+    Check(G("USRDIR/gba_bios.bin").Length > 0, "send: and leaves what the player put there (a BIOS dump)");
     var renames = (await State()).GetProperty("renames").EnumerateArray().Select(r => r.GetString()!).ToList();
     Check(renames.Count > 1 && renames[^1] == "/dev_hdd0/game/GBAF00003/USRDIR/gbaforge.ini", $"send: gbaforge.ini is swapped in last ({renames.Count} renames, the last {renames.LastOrDefault()})");
     // a drop between deleting gbaforge.ini and renaming its new copy: still this game's folder, and sending again finishes it
@@ -568,8 +602,11 @@ else
     string gameBk = Directory.GetDirectories(bk.Folder).First(d => d.EndsWith("[GBAF00003]"));
     Check(File.Exists(Path.Combine(gameBk, Ps3Games.BackupInfo)) && File.ReadAllText(Path.Combine(gameBk, Ps3Games.BackupInfo)).Contains("crc32="),
         "backup: each game's folder says which ROM its saves are from");
+    const string autoPath = "/dev_hdd0/game/GBAF00003/USRDIR/saves/auto.ss";
+    using (var w = new Ps3Ftp(fake)) { await w.Connect(); await w.Upload(autoPath, new byte[64]); }
     var rs = await Ps3Games.RestoreSaves(fake, bk.Folder, onPs3);
     var fr = (await State()).GetProperty("files");
+    Check(!fr.TryGetProperty(autoPath, out _), "restore: where the game was left since (newer than the backup's saves) goes, so it can't take the game past them");
     Check(rs.Games == 1 && fr.GetProperty(savPath)[1].GetString() == Sha(Enumerable.Repeat((byte)0x42, 32768).ToArray())
         && !fr.EnumerateObject().Any(f => f.Name.EndsWith(".gbaforge-new") || f.Name.EndsWith(Ps3Games.BackupInfo)),
         $"restore: the backup's saves are back on the PS3, nothing else left there ({rs.Games} games, {rs.Files} files)");
@@ -589,7 +626,9 @@ else
         "restore: one game's folder picked on its own (an older backup, without a note) goes back by its title ID");
     try { await Ps3Games.Remove(fake, "HBRW00001"); Check(false, "ps3 games: another game's folder isn't removed"); }
     catch (Ps3Exception e) { Check((await State()).GetProperty("files").TryGetProperty("/dev_hdd0/game/HBRW00001/USRDIR/EBOOT.BIN", out _), "ps3 games: another game's folder isn't removed: " + e.Message); }
-    await Ps3Games.Remove(fake, "GBAF00003");
+    try { await Ps3Games.Remove(fake, "GBAF00003", "DEADBEEF"); Check(false, "ps3 games: a game that isn't the one listed isn't removed"); }
+    catch (Ps3Exception e) { Check((await State()).GetProperty("files").TryGetProperty("/dev_hdd0/game/GBAF00003/USRDIR/EBOOT.BIN", out _), "ps3 games: a game that isn't the one listed (another ROM there now) isn't removed: " + e.Message); }
+    await Ps3Games.Remove(fake, "GBAF00003", onPs3.First(g => g.TitleId == "GBAF00003").Crc32);
     var afterRemove = await State();
     bool gone = !afterRemove.GetProperty("dirs").EnumerateArray().Any(d => d.GetString()!.StartsWith("/dev_hdd0/game/GBAF00003"))
         && !afterRemove.GetProperty("files").EnumerateObject().Any(f => f.Name.StartsWith("/dev_hdd0/game/GBAF00003/"));

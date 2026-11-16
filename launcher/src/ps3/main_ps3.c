@@ -156,7 +156,8 @@ static void Read_Console_Settings(void)
 	snprintf(path, sizeof(path), "%s/saves/language.txt", usrdir);
 	unsigned char *d = fs_read_all(path, &len);
 	if (d) {
-		for (size_t i = 0; i < len && i < sizeof(code) - 1 && d[i] >= 'a' && d[i] <= 'z'; i++) { code[i] = (char)d[i]; code[i + 1] = 0; }
+		// (a code: letters and a dash, "zh-Hant"; it ends at anything else, a line end)
+		for (size_t i = 0; i < len && i < sizeof(code) - 1 && ((d[i] >= 'a' && d[i] <= 'z') || (d[i] >= 'A' && d[i] <= 'Z') || d[i] == '-'); i++) { code[i] = (char)d[i]; code[i + 1] = 0; }
 		free(d);
 		for (int i = 0; i < lang_choice_count; i++)
 			if (!strcmp(lang_choices[i].code, code)) picked_lang = i + 1;
@@ -660,12 +661,24 @@ static void Offer_Continue(void)
 	uint8_t *head = fs_read_part(path, STATE_HEAD_BYTES, &len);
 	if (!head) return;
 	int usable = statefile_info(head, len, rom_crc, &info, err, sizeof(err));
+	size_t core_size = statefile_core_size(head, len);
 	free(head);
 	if (!usable) { plat_log("auto state: %s", err); return; }
+	// (one from another launcher version can't load: not offered, rather than a yes that fails)
+	if (core_size != emu_state_size()) { plat_log("auto state: from another emulator version (%u bytes, want %u): not offered", (unsigned)core_size, (unsigned)emu_state_size()); return; }
 	When(when, sizeof(when), info.saved);
 	snprintf(line, sizeof(line), tr("Left on %s."), when);
-	// always: straight back in, said in a note; ask: the question, with where it was left
-	if (cfg.resume != RESUME_ALWAYS && !Prompt(tr("Continue where you left off?"), line, NULL, info.thumb, tr("Continue"), tr("Start from the beginning"))) return;
+	// always: straight back in, said in a note; ask: the question, with where it was left. But a
+	// battery save newer than where it was left (the game quit without one: a crash, the power; or
+	// saves put back from the PC) is asked about even then: going back in would lose that save's
+	// progress, the next time the game saves
+	int ask = cfg.resume != RESUME_ALWAYS;
+	long long save_time = fs_mtime(save_path);
+	if (!ask && save_time > (long long)info.saved + 2) {
+		plat_log("auto state: the save (%lld) is newer than where it was left (%llu): asked", save_time, (unsigned long long)info.saved);
+		ask = 1;
+	}
+	if (ask && !Prompt(tr("Continue where you left off?"), line, NULL, info.thumb, tr("Continue"), tr("Start from the beginning"))) return;
 	uint8_t *d = fs_read_all(path, &len);
 	const uint8_t *state;
 	if (d && statefile_state(d, len, rom_crc, emu_state_size(), &state, err, sizeof(err))

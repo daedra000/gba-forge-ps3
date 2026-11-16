@@ -395,7 +395,6 @@ Left out (not on the PS3, or another ROM there now): {0}.	Esclusi (non sulla PS3
 {0} is over {1} MB: too big to use. Save it smaller first.	{0} supera {1} MB: troppo grande. Salvalo più piccolo prima.
 {0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.	{0} è {1}x{2}: oltre 64 megapixel, troppo grande. Salvalo più piccolo prima.
 {0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0} è un BIOS del GBA, non un gioco. Per usare il tuo BIOS, vedi «Il tuo BIOS» nella guida all'installazione.
-It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	Ha il nome di un programma multiboot, ma supera i 256 KB di RAM del GBA: viene eseguito come ROM di cartuccia.
 its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)	la sua intestazione non ha il logo Nintendo (mGBA lo esegue, un vero GBA no)
 it's a multiboot program	è un programma multiboot
 it has no game code	non ha un codice gioco
@@ -431,3 +430,17 @@ Save type	Tipo di salvataggio
 Clock (RTC)	Orologio (RTC)
 Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	Lasciali su Automatico, a meno che il gioco non dica che il salvataggio o l'orologio non funziona («La batteria interna si è esaurita»). Pokémon Rubino, Zaffiro e Smeraldo, e i loro hack, vogliono Flash (128 KB) e l'orologio su Sì.
 When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	Quando esci da un gioco, il punto in cui era viene tenuto: proposto al prossimo avvio (Chiedi), ripreso subito (Sempre) o non tenuto (No).
+That picture is too big to use.	Quell'immagine è troppo grande per essere usata.
+Putting the saves back stopped half way, at {0} ({1}). Restore the backup again to finish it.	Il ripristino dei salvataggi si è fermato a metà, su {0} ({1}). Ripristina di nuovo il backup per completarlo.
+{0} on this PS3 isn't the game that was listed, so it's left as it is. Read the PS3 again.	{0} su questa PS3 non è il gioco che era in elenco, quindi viene lasciato com'è. Leggi di nuovo la PS3.
+{0} on the PS3 is a GBA Forge game whose gbaforge.ini doesn't say which ROM it holds, so it isn't updated (its saves could be another game's). Give this game a different title ID, or remove that one on the PS3 page first.	{0} sulla PS3 è un gioco di GBA Forge il cui gbaforge.ini non dice quale ROM contiene, quindi non viene aggiornato (i suoi salvataggi potrebbero essere di un altro gioco). Dai a questo gioco un altro Title ID, oppure rimuovi prima quello nella pagina PS3.
+It's named as a multiboot program, but the emulator will run it as a cartridge ROM.	Ha il nome di un programma multiboot, ma l'emulatore lo avvierà come ROM di cartuccia.
+Wait for the PS3 to finish first: closing now would stop it half way.	Attendi che la PS3 finisca: chiudere ora la fermerebbe a metà.
+Wait for what's running to finish (adding games, finding art, the PS3), then change the language.	Attendi che finisca ciò che è in corso (aggiunta di giochi, ricerca di immagini, la PS3), poi cambia lingua.
+Wait for the games to be added first.	Attendi che i giochi siano aggiunti.
+Wait for the PS3 to finish what it's doing on the PS3 page first.	Attendi che la PS3 finisca ciò che sta facendo nella pagina PS3.
+Clear the list? Its {0} game goes, with everything set for it here (title, ID, art, options). The ROM files and the PKGs already built stay.	Svuotare la lista? Il suo {0} gioco viene tolto, con tutto ciò che è impostato qui (titolo, ID, immagini, opzioni). I file ROM e i PKG già creati restano.
+Clear the list? Its {0} games go, with everything set for them here (titles, IDs, art, options). The ROM files and the PKGs already built stay.	Svuotare la lista? I suoi {0} giochi vengono tolti, con tutto ciò che è impostato qui (titoli, ID, immagini, opzioni). I file ROM e i PKG già creati restano.
+Put the settings back to how they started? The PKG folder, the PS3's IP and the starting options go back to their first-run values.	Riportare le impostazioni a com'erano all'inizio? La cartella dei PKG, l'IP della PS3 e le opzioni iniziali tornano ai valori del primo avvio.
+{0} isn't in your games list with that title ID any more: add it again to update it.	{0} non è più nella tua lista di giochi con quel Title ID: aggiungilo di nuovo per aggiornarlo.
+The PS3's IP address changed since the PS3 was read. Read the PS3 again first.	L'indirizzo IP della PS3 è cambiato da quando la PS3 è stata letta. Leggi di nuovo la PS3 prima.

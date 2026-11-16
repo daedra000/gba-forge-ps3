@@ -395,7 +395,6 @@ Left out (not on the PS3, or another ROM there now): {0}.	Udeladt (ikke på PS3'
 {0} is over {1} MB: too big to use. Save it smaller first.	{0} er over {1} MB: for stor. Gem den mindre først.
 {0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.	{0} er {1}x{2}: over 64 megapixel, for stor. Gem den mindre først.
 {0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0} er en GBA-BIOS, ikke et spil. Se Din egen BIOS i installationsvejledningen for at bruge din egen BIOS.
-It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	Den er navngivet som et multiboot-program, men er større end GBA'ens 256 KB RAM: den kører som cartridge-ROM.
 its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)	dens header har intet Nintendo-logo (mGBA kører den, en rigtig GBA ville ikke)
 it's a multiboot program	det er et multiboot-program
 it has no game code	den har ingen spilkode
@@ -431,3 +430,17 @@ Save type	Gemmetype
 Clock (RTC)	Ur (RTC)
 Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	Lad dem stå på Automatisk, medmindre spillet siger, at dets gemte data eller ur ikke virker ("Det interne batteri er løbet tørt"). Pokémon Ruby, Sapphire og Emerald og hacks af dem vil have Flash (128 KB) og uret til.
 When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	Når et spil afsluttes, gemmes hvor det var: tilbudt ved næste start (Spørg), fortsat med det samme (Altid) eller ikke gemt (Fra).
+That picture is too big to use.	Billedet er for stort til at bruge.
+Putting the saves back stopped half way, at {0} ({1}). Restore the backup again to finish it.	Gendannelsen af gemte data stoppede halvvejs, ved {0} ({1}). Gendan sikkerhedskopien igen for at gøre den færdig.
+{0} on this PS3 isn't the game that was listed, so it's left as it is. Read the PS3 again.	{0} på denne PS3 er ikke det spil, der blev vist, så det bliver ikke rørt. Læs PS3'en igen.
+{0} on the PS3 is a GBA Forge game whose gbaforge.ini doesn't say which ROM it holds, so it isn't updated (its saves could be another game's). Give this game a different title ID, or remove that one on the PS3 page first.	{0} på PS3'en er et GBA Forge-spil, hvis gbaforge.ini ikke siger, hvilken ROM det indeholder, så det bliver ikke opdateret (dets gemte data kunne høre til et andet spil). Giv dette spil et andet titel-ID, eller fjern det andet på PS3-siden først.
+It's named as a multiboot program, but the emulator will run it as a cartridge ROM.	Det er navngivet som et multiboot-program, men emulatoren kører det som en kassette-ROM.
+Wait for the PS3 to finish first: closing now would stop it half way.	Vent til PS3'en er færdig: lukker du nu, stopper det halvvejs.
+Wait for what's running to finish (adding games, finding art, the PS3), then change the language.	Vent til det, der kører, er færdigt (tilføjelse af spil, billedsøgning, PS3'en), og skift så sprog.
+Wait for the games to be added first.	Vent til spillene er tilføjet.
+Wait for the PS3 to finish what it's doing on the PS3 page first.	Vent til PS3'en er færdig med det, den laver på PS3-siden.
+Clear the list? Its {0} game goes, with everything set for it here (title, ID, art, options). The ROM files and the PKGs already built stay.	Ryd listen? Dens {0} spil forsvinder sammen med alt, der er indstillet for det her (titel, ID, billeder, valg). ROM-filerne og de PKG'er, der allerede er bygget, bliver.
+Clear the list? Its {0} games go, with everything set for them here (titles, IDs, art, options). The ROM files and the PKGs already built stay.	Ryd listen? Dens {0} spil forsvinder sammen med alt, der er indstillet for dem her (titler, ID'er, billeder, valg). ROM-filerne og de PKG'er, der allerede er bygget, bliver.
+Put the settings back to how they started? The PKG folder, the PS3's IP and the starting options go back to their first-run values.	Sæt indstillingerne tilbage, som de var fra start? PKG-mappen, PS3'ens IP og startvalgene får deres værdier fra første start igen.
+{0} isn't in your games list with that title ID any more: add it again to update it.	{0} er ikke længere på din spilliste med det titel-ID: tilføj det igen for at opdatere det.
+The PS3's IP address changed since the PS3 was read. Read the PS3 again first.	PS3'ens IP-adresse er ændret, siden PS3'en blev læst. Læs PS3'en igen først.

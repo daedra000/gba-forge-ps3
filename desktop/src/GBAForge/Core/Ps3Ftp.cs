@@ -33,6 +33,10 @@ public sealed class Ps3Ftp : IDisposable
         try { await control.ConnectAsync(host, 21, cts.Token); }
         catch (Exception e) when (e is SocketException or OperationCanceledException or ArgumentException)
         {
+            // (a connect that failed or was given up on leaves its socket unusable - a cancelled one
+            // disposed: a new one for the next try)
+            try { control.Dispose(); } catch (Exception) { }
+            control = new TcpClient();
             ct.ThrowIfCancellationRequested();
             throw new Ps3Exception(L.T("No FTP server at {0}:21. Is the PS3 on, on this network, with webMAN MOD running?", host));
         }

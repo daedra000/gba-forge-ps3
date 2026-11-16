@@ -34,13 +34,16 @@ public sealed class RomInfo
     public List<string> Warnings { get; } = new();
 
     /// <summary>Reads and checks a ROM. Throws RomException with a readable reason when it isn't usable.</summary>
-    public static RomInfo Load(string path)
+    public static RomInfo Load(string path) => Load(path, out _);
+
+    /// <summary>Load, and the bytes it checked: what's packed is what was checked, even if the file changes after.</summary>
+    public static RomInfo Load(string path, out byte[] data)
     {
         var fi = new FileInfo(path);
         if (!fi.Exists) throw new RomException(L.T("{0}: the file isn't there.", fi.Name));
         if (fi.Length < MinSize) throw new RomException(L.T("{0}: {1} bytes is too small for a GBA ROM (bad header).", fi.Name, fi.Length));
         if (fi.Length > MaxSize) throw new RomException(L.T("{0}: {1:0.#} MB is bigger than a GBA cartridge (32 MB).", fi.Name, fi.Length / 1048576.0));
-        byte[] data = File.ReadAllBytes(path);
+        data = File.ReadAllBytes(path);
         return Parse(data, path);
     }
 
@@ -78,11 +81,11 @@ public sealed class RomInfo
             MakerCode = Ascii(data, 0xB0, 2),
             Version = data[0xBC],
             ChecksumOk = chk == data[0xBD],
-            Multiboot = IsMultiboot(data, ext),
+            Multiboot = IsMultiboot(data),
             Homebrew = GbaHomebrew(data, blank, ext, out string why),
             HomebrewWhy = why,
         };
-        if (info.Multiboot && data.Length > 0x40000) info.Warnings.Add(L.T("It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM."));
+        if (ext == ".mb" && !info.Multiboot) info.Warnings.Add(L.T("It's named as a multiboot program, but the emulator will run it as a cartridge ROM."));
         if (!info.ChecksumOk) info.Warnings.Add(L.T("Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).", data[0xBD], chk));
         if (data.Length % 0x10000 != 0 && data.Length > 0x100000) info.Warnings.Add(L.T("The size isn't a usual cartridge size (trimmed or padded dump?)."));
         return info;
@@ -120,14 +123,66 @@ public sealed class RomInfo
         Enumerable.Range(off, len).All(i => d[i] is (>= (byte)'A' and <= (byte)'Z') or (>= (byte)'0' and <= (byte)'9'))
         && (!firstLetter || d[off] is >= (byte)'A' and <= (byte)'Z');
 
-    // a multiboot image: named .mb, or (as mGBA's GBAIsMB first looks) no bigger than the GBA's RAM with a
-    // forward branch at 0xC0, the multiboot entry, that isn't one of the two a cartridge's start-up code has there
-    static bool IsMultiboot(byte[] d, string ext)
+    // a multiboot image, by mGBA's own test (GBAIsMB), which is what the PS3 runs it by: the name doesn't
+    // count, only what's in it. No bigger than the GBA's 256 KB of RAM, and either a forward branch at
+    // 0xC0 (the multiboot entry) that isn't one of the two a cartridge's start-up code has there, or, after
+    // a branch of 24 or another instruction, the code that follows referring to RAM rather than the cartridge
+    internal static bool IsMultiboot(byte[] d)
     {
-        if (ext == ".mb") return true;
-        if (d.Length > 0x40000 || d.Length < 0xC4 || d[0xC3] != 0xEA) return false;
-        int imm = (BitConverter.ToInt32(d, 0xC0) << 8) >> 6;
-        return imm > 0 && imm != 24 && imm != 28;
+        const uint Wram = 0x02000000, Cart = 0x08000000;
+        if (d.Length > 0x40000 || d.Length < 0xC4) return false;
+        uint Word(long at) => BitConverter.ToUInt32(d, (int)at);
+        uint op = Word(0xC0);
+        if ((op & 0x0F000000) == 0x0A000000)		// B (any condition; BL is another kind of branch)
+        {
+            int imm = (int)(op << 8) >> 6;
+            if (imm <= 0 || imm == 28) return false;
+            if (imm != 24) return true;
+        }
+        // (as mGBA reads it: after an LDR it goes back to that LDR's own address, so from then on its pc is
+        // a word ahead of what it reads)
+        long pos = 0xC4, pc = 0xC0;
+        int wramAddrs = 0, wramLoads = 0, romAddrs = 0, romLoads = 0;
+        for (int i = 0; i < 128; i++)
+        {
+            if (pos + 4 > d.Length) break;
+            op = Word(pos);
+            pos += 4;
+            pc += 4;
+            if ((op & ~0x1FFFFu) == Wram) wramAddrs++;
+            if ((op & ~0x1FFFFu) == Cart) romAddrs++;
+            if (!LdrFromPc(op, out uint offset, out bool subtract)) continue;
+            long at = ((subtract ? (uint)(pc + 8) - offset : (uint)(pc + 8) + offset)) & 0xFFFFFFFFL;
+            if (at + 4 > d.Length) break;
+            uint value = Word(at);
+            pos = pc;
+            if ((value & ~0x1FFFFu) == Wram) wramLoads++;
+            if ((value & ~0x1FFFFu) == Cart) romLoads++;
+        }
+        if (romLoads + romAddrs >= 2) return false;
+        return wramLoads + wramAddrs > 0;
+    }
+
+    // an ARM load (LDR, LDRB, LDRT, LDRBT, LDRH, LDRSB, LDRSH) from the pc plus or minus a constant
+    static bool LdrFromPc(uint op, out uint offset, out bool subtract)
+    {
+        offset = 0;
+        subtract = (op & (1u << 23)) == 0;
+        bool load = (op & (1u << 20)) != 0, fromPc = ((op >> 16) & 0xF) == 15;
+        if (!load || !fromPc) return false;
+        if ((op & 0x0C000000) == 0x04000000)		// LDR / LDRB / LDRT / LDRBT
+        {
+            if ((op & (1u << 25)) != 0) return false;		// (a register offset)
+            offset = op & 0xFFF;
+            return true;
+        }
+        if ((op & 0x0E000090) == 0x00000090 && (op & 0x60) != 0)		// LDRH / LDRSB / LDRSH
+        {
+            if ((op & (1u << 22)) == 0) return false;		// (a register offset)
+            offset = (op & 0xF) | ((op & 0xF00) >> 4);
+            return true;
+        }
+        return false;
     }
 
     // a licensed GBA cartridge's header has a 4-character game code (a letter first, then letters or digits,
@@ -137,7 +192,7 @@ public sealed class RomInfo
     {
         why = "";
         if (blank) why = L.T("its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)");
-        else if (IsMultiboot(d, ext)) why = L.T("it's a multiboot program");
+        else if (IsMultiboot(d)) why = L.T("it's a multiboot program");
         else if (!Code(d, 0xAC, 4, firstLetter: true)) why = L.T("it has no game code");
         else if (!Code(d, 0xB0, 2) || (d[0xB0] == '0' && d[0xB1] == '0')) why = L.T("it has no maker code");
         return why.Length > 0;

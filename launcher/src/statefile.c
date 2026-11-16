@@ -87,6 +87,11 @@ int statefile_info(const uint8_t *d, size_t len, uint32_t rom_crc, slot_info_t *
 	return 1;
 }
 
+size_t statefile_core_size(const uint8_t *d, size_t len)
+{
+	return len >= STATE_HEADER && memcmp(d, "GBFS", 4) == 0 ? Get32(d + 0x20) : 0;
+}
+
 int statefile_state(const uint8_t *d, size_t len, uint32_t rom_crc, size_t expect_size, const uint8_t **state, char *err, int errlen)
 {
 	if (!Header(d, len, rom_crc, err, errlen)) return 0;

@@ -83,9 +83,13 @@ public static partial class ArtSearch
             {
                 string text = await Http.GetStringAsync(DatBase + Uri.EscapeDataString(system) + ".dat", ct);
                 Directory.CreateDirectory(CacheFolder());
-                await File.WriteAllTextAsync(file, text, ct);
+                // (written beside it, then moved over it: one cut off half way never passes for a whole catalogue)
+                string part = file + ".part";
+                await File.WriteAllTextAsync(part, text, ct);
+                File.Move(part, file, true);
             }
-            catch (HttpRequestException) when (File.Exists(file)) { }		// (offline: last month's will do)
+            // (offline, or too slow: last month's will do)
+            catch (Exception e) when (!ct.IsCancellationRequested && e is HttpRequestException or TaskCanceledException && File.Exists(file)) { }
         }
         return ParseDat(await File.ReadAllTextAsync(file, ct));
     }
@@ -223,14 +227,16 @@ public static partial class ArtSearch
                     break;
                 }
             }
-            catch (HttpRequestException) { }		// (SteamGridDB unreachable: libretro's may still be)
+            // (SteamGridDB unreachable, slow past the timeout, or answering something that isn't its JSON:
+            // libretro's may still be there)
+            catch (Exception e) when (!ct.IsCancellationRequested && e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException or FormatException) { }
         }
         var dat = await Dat(rom.Platform, ct);
         tries.AddRange(Libretro(rom.Platform, Match(dat, rom.Crc32, rom.GameCode, "", 3), forIcon));
         foreach (var r in tries.Take(10))
         {
             try { return await Download(r, ct); }
-            catch (Exception e) when (e is ArtSearchException or HttpRequestException && !ct.IsCancellationRequested) { }		// (not there: the next)
+            catch (Exception e) when (!ct.IsCancellationRequested && e is ArtSearchException or HttpRequestException or TaskCanceledException or IOException) { }		// (not there, or too slow: the next)
         }
         return null;
     }
@@ -257,12 +263,29 @@ public static partial class ArtSearch
     /// <summary>An image's bytes, checked to be one (null when the address has none: a 404).</summary>
     public static async Task<byte[]?> Fetch(string url, CancellationToken ct = default)
     {
-        using var resp = await Http.GetAsync(url, ct);
+        using var resp = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
         if (resp.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
         resp.EnsureSuccessStatusCode();
-        byte[] data = await resp.Content.ReadAsByteArrayAsync(ct);
-        try { using var ms = new MemoryStream(data); using var img = Image.FromStream(ms); }
-        catch (ArgumentException) { return null; }		// (not an image after all)
+        // (no bigger than a chosen file may be, read no further than that; its size from its header before
+        // its pixels are decoded, as Art takes a file)
+        if (resp.Content.Headers.ContentLength > Art.MaxFileBytes) throw new ArtSearchException(L.T("That picture is too big to use."));
+        using var body = await resp.Content.ReadAsStreamAsync(ct);
+        using var buf = new MemoryStream();
+        var chunk = new byte[81920];
+        for (int n; (n = await body.ReadAsync(chunk, ct)) > 0;)
+        {
+            if (buf.Length + n > Art.MaxFileBytes) throw new ArtSearchException(L.T("That picture is too big to use."));
+            buf.Write(chunk, 0, n);
+        }
+        byte[] data = buf.ToArray();
+        try
+        {
+            using var ms = new MemoryStream(data);
+            using var img = Image.FromStream(ms, useEmbeddedColorManagement: false, validateImageData: false);
+            if ((long)img.Width * img.Height > Art.MaxPixels) throw new ArtSearchException(L.T("That picture is too big to use."));
+        }
+        // (not an image after all: GDI+ says so in any of these)
+        catch (Exception e) when (e is ArgumentException or OutOfMemoryException or System.Runtime.InteropServices.ExternalException) { return null; }
         return data;
     }
 

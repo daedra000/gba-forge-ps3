@@ -395,7 +395,6 @@ Left out (not on the PS3, or another ROM there now): {0}.	已跳過（不在 PS3
 {0} is over {1} MB: too big to use. Save it smaller first.	{0} 超過 {1} MB：太大，無法使用。請先另存為較小的檔案。
 {0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.	{0} 為 {1}x{2}：超過 6400 万像素，太大，無法使用。請先另存為較小的圖片。
 {0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0} 是 GBA 的 BIOS，不是遊戲。要使用你自己的 BIOS，請参閱安裝指南中的「你自己的 BIOS」。
-It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	它的名字是多重新啟動動程式，但比 GBA 的 256 KB 記憶體還大：將作為卡匣 ROM 執行。
 its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)	它的檔頭沒有任天堂標誌（mGBA 能執行，真正的 GBA 不能）
 it's a multiboot program	它是多重新啟動動程式
 it has no game code	它沒有遊戲程式碼
@@ -431,3 +430,17 @@ Save type	存檔類型
 Clock (RTC)	時钟（RTC）
 Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	除非遊戲提示存檔或時钟無法使用（「內建電池已耗尽」），否则請保持「自動」。寶可夢 红寶石、蓝寶石、綠寶石及其改版需要 Flash (128 KB) 並開啟時钟。
 When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	退出遊戲時會儲存它所在的位置：下次啟動時询問（询問）、直接繼續（總是）或不儲存（關）。
+That picture is too big to use.	這張圖片太大，無法使用。
+Putting the saves back stopped half way, at {0} ({1}). Restore the backup again to finish it.	恢復存檔在中途停止，停在 {0}（{1}）。請再次恢復該備份以完成。
+{0} on this PS3 isn't the game that was listed, so it's left as it is. Read the PS3 again.	這台 PS3 上的 {0} 不是清單中顯示的那個遊戲，因此保持原樣。請重新讀取 PS3。
+{0} on the PS3 is a GBA Forge game whose gbaforge.ini doesn't say which ROM it holds, so it isn't updated (its saves could be another game's). Give this game a different title ID, or remove that one on the PS3 page first.	PS3 上的 {0} 是 GBA Forge 遊戲，但它的 gbaforge.ini 沒有說明其中是哪個 ROM，因此不會更新（它的存檔可能屬於另一個遊戲）。請給這個遊戲換一個 Title ID，或先在 PS3 頁面上移除那個遊戲。
+It's named as a multiboot program, but the emulator will run it as a cartridge ROM.	它的名稱是多重開機（multiboot）程式，但模擬器會把它當作卡帶 ROM 執行。
+Wait for the PS3 to finish first: closing now would stop it half way.	請先等待 PS3 完成：現在關閉會讓它中途停止。
+Wait for what's running to finish (adding games, finding art, the PS3), then change the language.	請等待正在進行的操作（新增遊戲、尋找圖片、PS3）完成後再變更語言。
+Wait for the games to be added first.	請先等待遊戲新增完成。
+Wait for the PS3 to finish what it's doing on the PS3 page first.	請先等待 PS3 完成它在 PS3 頁面上正在做的事。
+Clear the list? Its {0} game goes, with everything set for it here (title, ID, art, options). The ROM files and the PKGs already built stay.	清空清單？其中的 {0} 個遊戲以及在這裡為它們設定的一切（標題、ID、圖片、選項）都會移除。ROM 檔案和已建置的 PKG 會保留。
+Clear the list? Its {0} games go, with everything set for them here (titles, IDs, art, options). The ROM files and the PKGs already built stay.	清空清單？其中的 {0} 個遊戲以及在這裡為它們設定的一切（標題、ID、圖片、選項）都會移除。ROM 檔案和已建置的 PKG 會保留。
+Put the settings back to how they started? The PKG folder, the PS3's IP and the starting options go back to their first-run values.	將設定恢復到初始狀態？PKG 資料夾、PS3 的 IP 和初始選項會恢復為首次執行時的值。
+{0} isn't in your games list with that title ID any more: add it again to update it.	{0} 已不再以該 Title ID 出現在你的遊戲清單中：請重新新增它以進行更新。
+The PS3's IP address changed since the PS3 was read. Read the PS3 again first.	自讀取 PS3 以來，PS3 的 IP 位址已變更。請先重新讀取 PS3。

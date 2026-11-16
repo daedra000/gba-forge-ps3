@@ -395,7 +395,6 @@ Left out (not on the PS3, or another ROM there now): {0}.	対象外（PS3 にな
 {0} is over {1} MB: too big to use. Save it smaller first.	{0} は {1} MB を超えています。大きすぎて使えません。先に小さく保存してください。
 {0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.	{0} は {1}x{2} で、64 メガピクセルを超えています。大きすぎて使えません。先に小さく保存してください。
 {0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0} は GBA の BIOS で、ゲームではありません。自分の BIOS を使うには、インストールガイドの「自分の BIOS」をご覧ください。
-It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	マルチブートプログラムの名前ですが、GBA の 256 KB の RAM より大きいため、カートリッジの ROM として動きます。
 its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)	ヘッダーに任天堂のロゴがありません（mGBA では動きますが、実機の GBA では動きません）
 it's a multiboot program	マルチブートプログラムです
 it has no game code	ゲームコードがありません
@@ -431,3 +430,17 @@ Save type	セーブの種類
 Clock (RTC)	時計（RTC）
 Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	ゲームがセーブや時計が動かないと言う場合（「内蔵電池が切れました」）以外は自動のままにしてください。ポケモン ルビー・サファイア・エメラルドとその改造版には Flash (128 KB) と時計オンが必要です。
 When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	ゲームを終了すると、その場所が保存されます。次の起動時に尋ねる（確認する）、すぐに続きから始める（常に）、保存しない（オフ）。
+That picture is too big to use.	その画像は大きすぎて使えません。
+Putting the saves back stopped half way, at {0} ({1}). Restore the backup again to finish it.	セーブの復元が途中で止まりました（{0}、{1}）。完了するには、バックアップをもう一度復元してください。
+{0} on this PS3 isn't the game that was listed, so it's left as it is. Read the PS3 again.	この PS3 の {0} は一覧に表示されたゲームではないため、そのままにしました。PS3 をもう一度読み取ってください。
+{0} on the PS3 is a GBA Forge game whose gbaforge.ini doesn't say which ROM it holds, so it isn't updated (its saves could be another game's). Give this game a different title ID, or remove that one on the PS3 page first.	PS3 の {0} は GBA Forge のゲームですが、その gbaforge.ini にどの ROM が入っているかが書かれていないため、更新しません（セーブが別のゲームのものかもしれません）。このゲームに別のタイトルID を付けるか、先に PS3 のページでそのゲームを削除してください。
+It's named as a multiboot program, but the emulator will run it as a cartridge ROM.	マルチブート プログラムの名前ですが、エミュレーターはカートリッジ ROM として起動します。
+Wait for the PS3 to finish first: closing now would stop it half way.	先に PS3 の処理が終わるまでお待ちください。今閉じると途中で止まります。
+Wait for what's running to finish (adding games, finding art, the PS3), then change the language.	実行中の処理（ゲームの追加、アートの検索、PS3）が終わってから言語を変更してください。
+Wait for the games to be added first.	先にゲームの追加が終わるまでお待ちください。
+Wait for the PS3 to finish what it's doing on the PS3 page first.	先に PS3 のページでの PS3 の処理が終わるまでお待ちください。
+Clear the list? Its {0} game goes, with everything set for it here (title, ID, art, options). The ROM files and the PKGs already built stay.	リストをクリアしますか？ {0} 本のゲームと、ここで設定した内容（タイトル、ID、アート、オプション）がなくなります。ROM ファイルと作成済みの PKG はそのまま残ります。
+Clear the list? Its {0} games go, with everything set for them here (titles, IDs, art, options). The ROM files and the PKGs already built stay.	リストをクリアしますか？ {0} 本のゲームと、ここで設定した内容（タイトル、ID、アート、オプション）がなくなります。ROM ファイルと作成済みの PKG はそのまま残ります。
+Put the settings back to how they started? The PKG folder, the PS3's IP and the starting options go back to their first-run values.	設定を最初の状態に戻しますか？ PKG フォルダー、PS3 の IP、最初のオプションが初回起動時の値に戻ります。
+{0} isn't in your games list with that title ID any more: add it again to update it.	{0} はそのタイトルID ではゲームリストにもうありません。更新するにはもう一度追加してください。
+The PS3's IP address changed since the PS3 was read. Read the PS3 again first.	PS3 を読み取ってから PS3 の IP アドレスが変わりました。先に PS3 をもう一度読み取ってください。

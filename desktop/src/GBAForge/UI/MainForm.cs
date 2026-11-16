@@ -95,6 +95,24 @@ public sealed partial class MainForm : Form
     LauncherBundle? launcher;
     GameItem? current;
     bool loading, busy, relisting, sendingAfterBuild, closeWhenDone;
+    int addingNow;		// AddRoms calls running (a drop while one reads is another)
+    int modal;		// a dialog or menu about the picked game is open: adding games doesn't pick another meanwhile
+    readonly ToolTip markTip = new();
+    /// <summary>Anything running that a new window (another language, another monitor's scale) would lose or cut off.</summary>
+    bool Working => busy || addingNow > 0 || artCts != null || ps3Working;
+
+    /// <summary>A drop-down menu in the app's look. Disposed once it closes (each holds a window); while it's
+    /// open, adding games doesn't pick another game under it.</summary>
+    ContextMenuStrip NewMenu(bool checks = false)
+    {
+        var menu = new ContextMenuStrip { RightToLeft = L.Rtl ? RightToLeft.Yes : RightToLeft.No, Renderer = new ToolStripProfessionalRenderer(new DarkMenuColors()), ShowImageMargin = false, ShowCheckMargin = checks, Font = Theme.Body, BackColor = Theme.Paper, ForeColor = Theme.Ink };
+        modal++;
+        menu.Closed += (_, _) => { modal--; BeginInvoke(menu.Dispose); };		// (after the clicked item's handler)
+        return menu;
+    }
+
+    /// <summary>A pending window change (another monitor's scale) made once nothing's running.</summary>
+    void WorkDone() { if (pendingScale > 0 && !Working && !IsDisposed) BeginInvoke(RescaleIfMoved); }
     CancellationTokenSource? jobCts;		// the build or send going on (Cancel, or closing the window, stops it)
     readonly HashSet<string> adding = new(StringComparer.OrdinalIgnoreCase);		// ROMs being read, not in the list yet
     int artVersion;		// (the art previews: only the newest render is shown)
@@ -143,6 +161,13 @@ public sealed partial class MainForm : Form
                 CancelJob();
                 return;
             }
+            if (ps3Working && e.CloseReason == CloseReason.UserClosing && Relaunch == null)
+            {
+                // (restoring, removing or backing up on the PS3: stopped half way, a save could be left swapped out)
+                e.Cancel = true;
+                Toast(L.T("Wait for the PS3 to finish first: closing now would stop it half way."), false);
+                return;
+            }
             if (busy) jobCts?.Cancel();		// (Windows shutting down: no waiting)
             var b = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
             (settings.WindowX, settings.WindowY, settings.WindowW, settings.WindowH) = (b.X, b.Y, b.Width, b.Height);
@@ -153,6 +178,7 @@ public sealed partial class MainForm : Form
                 Theme.Ask(null, L.T("Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.", Settings.Path_(), ErrorLog.Path_()),
                     "GBA Forge for PS3", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         };
+        FormClosed += (_, _) => { kindTip.Dispose(); markTip.Dispose(); };		// (a ToolTip is a window of its own: not one more left behind each time the window's made again)
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
 
         LoadLauncher();
@@ -206,11 +232,13 @@ public sealed partial class MainForm : Form
         saveType.Click += (_, _) =>
         {
             if (current == null) return;
-            var menu = new ContextMenuStrip { RightToLeft = L.Rtl ? RightToLeft.Yes : RightToLeft.No, Renderer = new ToolStripProfessionalRenderer(new DarkMenuColors()), ShowImageMargin = false, ShowCheckMargin = true, Font = Theme.Body, BackColor = Theme.Paper, ForeColor = Theme.Ink };
+            var self = current;
+            var menu = NewMenu(checks: true);
             foreach (var t in Enum.GetValues<SaveType>())
             {
-                var item = new ToolStripMenuItem(SaveTypeName(t)) { ForeColor = Theme.Ink, Checked = current.Job.Options.Save == t, Padding = new Padding(0, Theme.S(3), 0, Theme.S(3)) };
-                item.Click += (_, _) => { SetCart(o => o.Save = t); saveType.Text = SaveTypeName(t) + "   ▾"; };
+                var item = new ToolStripMenuItem(SaveTypeName(t)) { ForeColor = Theme.Ink, Checked = self.Job.Options.Save == t, Padding = new Padding(0, Theme.S(3), 0, Theme.S(3)) };
+                // (the game it was opened for: if that isn't the picked one any more, nothing's changed)
+                item.Click += (_, _) => { if (current != self) return; SetCart(o => o.Save = t); saveType.Text = SaveTypeName(t) + "   ▾"; };
                 menu.Items.Add(item);
             }
             menu.Show(saveType, new Point(0, saveType.Height + Theme.S(2)));
@@ -262,7 +290,7 @@ public sealed partial class MainForm : Form
     void RescaleIfMoved()
     {
         float s = pendingScale;
-        if (s <= 0 || busy || Relaunch != null || dragging || IsDisposed) return;
+        if (s <= 0 || Working || Relaunch != null || dragging || IsDisposed) return;		// (WorkDone tries again)
         pendingScale = 0;
         if (Math.Abs(s - Theme.Scale) < 0.01f) return;
         bool max = WindowState == FormWindowState.Maximized;
@@ -284,6 +312,7 @@ public sealed partial class MainForm : Form
     void RebuildInLanguage(string code)
     {
         if (busy) { Toast(L.T("Wait for the build or send to finish, then change the language."), false); return; }
+        if (Working) { Toast(L.T("Wait for what's running to finish (adding games, finding art, the PS3), then change the language."), false); return; }
         settings.Language = code;
         var keep = items.ToList();
         var s = settings;
@@ -303,7 +332,7 @@ public sealed partial class MainForm : Form
             if (s != null) mark.Image = Image.FromStream(s);
         }
         catch (ArgumentException) { }
-        new ToolTip().SetToolTip(mark, L.T("App icon: Game boy advance icon by Marcus Christensen, Flaticon"));
+        markTip.SetToolTip(mark, L.T("App icon: Game boy advance icon by Marcus Christensen, Flaticon"));
         var name = Theme.Text("GBA Forge for PS3", Theme.Brand, Theme.Ink);
         var verLabel = Theme.Text(ver, Theme.Small, Theme.Faint);
         bar.Controls.Add(mark);
@@ -439,7 +468,17 @@ public sealed partial class MainForm : Form
         open.Click += (_, _) => OpenFolder(output.Box.Text);
         var clear = new Btn(L.T("Clear"), Btn.Kind.Ghost, small: true);
         clear.Margin = new Padding(0);
-        clear.Click += (_, _) => { if (!busy) { items.Clear(); Pick(null); Refresh_(); } };
+        clear.Click += (_, _) =>
+        {
+            if (busy || items.Count == 0) return;
+            if (Theme.Ask(this, L.N(items.Count, "Clear the list? Its {0} game goes, with everything set for it here (title, ID, art, options). The ROM files and the PKGs already built stay.",
+                "Clear the list? Its {0} games go, with everything set for them here (titles, IDs, art, options). The ROM files and the PKGs already built stay."), "GBA Forge for PS3",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes || busy) return;
+            foreach (var it in items) Forget(it);
+            items.Clear();
+            Pick(null);
+            Refresh_();
+        };
         acts.Controls.Add(open);
         acts.Controls.Add(clear);
         col.Controls.Add(SecHead(L.T("Your games"), countLabel, acts), 0, 0);
@@ -573,7 +612,8 @@ public sealed partial class MainForm : Form
         mchoose.Click += (_, _) =>
         {
             using var d = new OpenFileDialog { Filter = "ATRAC3 audio (*.at3)|*.at3|All files|*.*", Title = "XMB music (ATRAC3 .at3, 48 kHz)" };
-            if (d.ShowDialog(this) == DialogResult.OK) SetMusic(d.FileName);
+            var self = current;
+            if (InDialog(() => d.ShowDialog(this)) == DialogResult.OK && current == self) SetMusic(d.FileName);
         };
         var mnone = new Btn("No music", Btn.Kind.Ghost, small: true);
         mnone.Click += (_, _) => SetMusic(null);
@@ -793,10 +833,19 @@ public sealed partial class MainForm : Form
 
     async Task AddRoms(string[] paths)
     {
-        if (busy || paths.Length == 0) return;
+        if (paths.Length == 0) return;
+        if (busy) { Toast(L.T("Wait for the build or send to finish first."), false); return; }
         paths = paths.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         if (items.Count + adding.Count >= MaxGames) { Toast(L.T("The list holds {0} games at most. Build or send these, then Clear the list to add more.", MaxGames), false); return; }
         Activity(L.N(paths.Length, "Reading {0} file…", "Reading {0} files…"));
+        addingNow++;
+        try { await AddRomsNow(paths); }
+        finally { addingNow--; WorkDone(); }
+    }
+
+    async Task AddRomsNow(string[] paths)
+    {
+        var before = current;
         GameItem? last = null;
         int failed = 0, left = 0, done = 0;
         string? oneFailure = null;
@@ -809,7 +858,12 @@ public sealed partial class MainForm : Form
             if (items.Count + adding.Count >= MaxGames) { left++; continue; }		// (the cap: the rest are said once, below)
             // (small ROMs read so quickly that each next one was queued before the window could paint: a
             // hundred froze it for a second. A moment every 50 ms lets it paint and take clicks)
-            if (busyFor.ElapsedMilliseconds > 50) { await Task.Delay(1); busyFor.Restart(); }
+            if (busyFor.ElapsedMilliseconds > 50)
+            {
+                await Task.Delay(1);
+                busyFor.Restart();
+                if (items.Count + adding.Count >= MaxGames) { left++; continue; }		// (another drop filled it meanwhile)
+            }
             // (a big drop: the list fills in as it's read, and says how far it is)
             if (DateTime.UtcNow - shown > TimeSpan.FromMilliseconds(400))
             {
@@ -843,7 +897,9 @@ public sealed partial class MainForm : Form
             Activity(L.T("Added {0}: \"{1}\" {2}, {3}", Path.GetFileName(p), rom.InternalTitle, rom.GameCode, it.Job.TitleId));
         }
         Refresh_();		// (the pill back to what it says when idle)
-        if (last != null) Pick(last);
+        // (the last one added, picked: unless another was picked meanwhile, or a dialog or menu about the
+        // picked game is open, where what's chosen in it would go to the wrong game)
+        if (last != null && current == before && modal == 0) Pick(last);
         // what didn't go in, said once (not a pop-up for each of a hundred files)
         if (failed > 0) Toast(failed == 1 ? oneFailure! : L.N(failed, "{0} file couldn't be added: Activity says why.", "{0} files couldn't be added: Activity says why."), false);
         if (left > 0)
@@ -861,7 +917,7 @@ public sealed partial class MainForm : Form
         if (i < 0 || i >= list.Items.Count) return;
         var it = (GameItem)list.Items[i];
         if (list.SelectedItem != it) Pick(it);
-        var menu = new ContextMenuStrip { RightToLeft = L.Rtl ? RightToLeft.Yes : RightToLeft.No, Renderer = new ToolStripProfessionalRenderer(new DarkMenuColors()), ShowImageMargin = false, Font = Theme.Body, BackColor = Theme.Paper, ForeColor = Theme.Ink };
+        var menu = NewMenu();
         ToolStripMenuItem Item(string text, bool on, Func<Task> act)
         {
             var mi = new ToolStripMenuItem(text) { ForeColor = on ? Theme.Ink : Theme.Faint, Enabled = on, Padding = new Padding(0, Theme.S(3), 0, Theme.S(3)) };
@@ -879,18 +935,31 @@ public sealed partial class MainForm : Form
             return Task.CompletedTask;
         });
         menu.Items.Add(new ToolStripSeparator());
-        Item(L.T("Remove from the list"), !busy, () => { RemoveSelected(); return Task.CompletedTask; });
+        Item(L.T("Remove from the list"), !busy, () => { RemoveItem(it); return Task.CompletedTask; });
         menu.Show(list, at);
     }
 
-    void RemoveSelected()
+    void RemoveSelected() { if (current != null) RemoveItem(current); }
+
+    void RemoveItem(GameItem it)
     {
-        if (busy || current == null) return;
-        int i = list.SelectedIndex;
-        items.Remove(current);
-        current = null;
+        if (busy) return;
+        int i = items.IndexOf(it);
+        if (i < 0) return;
+        items.Remove(it);
+        Forget(it);
+        bool wasPicked = it == current;
+        if (wasPicked) current = null;
         Refresh_();
-        Pick(items.Count > 0 ? items[Math.Min(i, items.Count - 1)] : null);
+        if (wasPicked) Pick(items.Count > 0 ? items[Math.Min(i, items.Count - 1)] : null);
+    }
+
+    /// <summary>A game taken off the list: its thumbnail freed, and one still being made for it thrown away.</summary>
+    static void Forget(GameItem it)
+    {
+        it.ThumbVersion++;
+        it.Thumb?.Dispose();
+        it.Thumb = null;
     }
 
     string SuggestId(RomInfo rom, GameItem self)
@@ -933,7 +1002,7 @@ public sealed partial class MainForm : Form
         }
         finally { thumbGate.Release(); }
         if (thumb == null) return;
-        if (version != it.ThumbVersion || IsDisposed) { thumb.Dispose(); return; }		// (a newer one is on its way)
+        if (version != it.ThumbVersion || IsDisposed || !items.Contains(it)) { thumb.Dispose(); return; }		// (a newer one is on its way, or the game's gone)
         var old = it.Thumb;
         it.Thumb = thumb;
         old?.Dispose();
@@ -1008,6 +1077,8 @@ public sealed partial class MainForm : Form
     // ================================================================ the picked game
     void Pick(GameItem? it)
     {
+        // (the title typed for the game before, its art not redrawn yet: its list thumbnail made now, with it)
+        if (artTimer.Enabled && current != null && current != it) { artTimer.Stop(); _ = MakeThumb(current); }
         current = it;
         if (list.SelectedItem != it) { relisting = true; list.SelectedItem = it; relisting = false; }
         pickHint.Visible = it == null && items.Count > 0;
@@ -1091,16 +1162,21 @@ public sealed partial class MainForm : Form
 
     void ChooseArt(bool icon)
     {
+        var self = current;
         using var d = new OpenFileDialog { Filter = L.T("Images") + "|*.png;*.jpg;*.jpeg;*.bmp;*.gif", Title = icon ? L.T("Icon (ICON0)") : L.T("Background (PIC1)") };
-        if (d.ShowDialog(this) == DialogResult.OK) SetArt(icon, d.FileName);
+        if (InDialog(() => d.ShowDialog(this)) == DialogResult.OK && current == self) SetArt(icon, d.FileName);
     }
 
     void SearchArt(bool icon)
     {
         if (current == null) return;
-        using var f = new ArtSearchForm(current.Rom, current.Job.Title, icon, settings.SteamGridDbKey ?? "");
-        if (f.ShowDialog(this) == DialogResult.OK && f.PickedPath != null) SetArt(icon, f.PickedPath);
+        var self = current;
+        using var f = new ArtSearchForm(self.Rom, self.Job.Title, icon, settings.SteamGridDbKey ?? "");
+        if (InDialog(() => f.ShowDialog(this)) == DialogResult.OK && f.PickedPath != null && current == self) SetArt(icon, f.PickedPath);
     }
+
+    /// <summary>A dialog about the picked game, shown: adding games meanwhile doesn't pick another under it.</summary>
+    T InDialog<T>(Func<T> show) { modal++; try { return show(); } finally { modal--; } }
 
     // every game without its own icon or background: art found online for it, where it's surely that game's
     // (ArtSearch.Auto); what was chosen stays. Pressed again while it runs, it stops
@@ -1108,6 +1184,7 @@ public sealed partial class MainForm : Form
     {
         if (artCts != null) { artCts.Cancel(); return; }
         if (busy) { Toast(L.T("Wait for the build or send to finish first."), false); return; }
+        if (addingNow > 0) { Toast(L.T("Wait for the games to be added first."), false); return; }
         var todo = items.Where(i => i.Status != ItemStatus.Error && (i.Job.Icon0Path == null || i.Job.Pic1Path == null)).ToList();
         if (todo.Count == 0) { Toast(items.Count == 0 ? L.T("Add your games first.") : L.T("Every game already has its own icon and background."), true); return; }
         artCts = new CancellationTokenSource();
@@ -1143,7 +1220,8 @@ public sealed partial class MainForm : Form
             if (none > 0) m += "  " + L.N(none, "{0} had none that's surely theirs.", "{0} had none that's surely theirs.");
             Toast(m, found > 0);
         }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { Activity(L.T("Finding art stopped.")); }
+        // (stopped: however the download it was in ended - cancelled, or its connection cut - it's just stopped)
+        catch (Exception) when (ct.IsCancellationRequested) { Activity(L.T("Finding art stopped.")); }
         catch (Exception e) when (!ct.IsCancellationRequested)
         {
             string m = e is ArtSearchException ? e.Message : e is HttpRequestException or TaskCanceledException or IOException
@@ -1156,6 +1234,7 @@ public sealed partial class MainForm : Form
             artCts.Dispose();
             artCts = null;
             artAll.Text = L.T("Find art for all games");
+            WorkDone();
         }
     }
 
@@ -1373,6 +1452,7 @@ public sealed partial class MainForm : Form
         string host = ps3.Box.Text.Trim();
         if (launcher == null || busy) return;
         if (host.Length == 0) { Toast(L.T("Type your PS3's IP address in Settings first."), false); return; }
+        if (ps3Working) { Toast(L.T("Wait for the PS3 to finish what it's doing on the PS3 page first."), false); return; }
         // build what isn't built yet (or was changed since)
         var need = todo.Where(i => i.Status != ItemStatus.Error && (i.Status is not (ItemStatus.Built or ItemStatus.OnPs3) || i.Output == null || !File.Exists(i.Output)
             || i.Built == null || !i.Job.SameAs(i.Built))).ToList();

@@ -396,7 +396,6 @@ Left out (not on the PS3, or another ROM there now): {0}.	Пропущены (н
 {0} is over {1} MB: too big to use. Save it smaller first.	{0} больше {1} МБ: слишком большой. Сначала сохраните его меньше.
 {0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.	{0} — {1}x{2}: больше 64 мегапикселей, слишком большой. Сначала сохраните его меньше.
 {0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0} — это BIOS GBA, а не игра. Как использовать свой BIOS, см. «Ваш собственный BIOS» в руководстве по установке.
-It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	Имя как у мультибут-программы, но он больше 256 КБ ОЗУ GBA: запускается как ROM картриджа.
 its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)	в его заголовке нет логотипа Nintendo (mGBA его запускает, настоящая GBA — нет)
 it's a multiboot program	это мультибут-программа
 it has no game code	у него нет кода игры
@@ -432,3 +431,17 @@ Save type	Тип сохранения
 Clock (RTC)	Часы (RTC)
 Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	Оставьте «Автоматически», если только игра не сообщает, что её сохранение или часы не работают («Внутренняя батарейка разрядилась»). Pokémon Ruby, Sapphire и Emerald и их хаки требуют Flash (128 KB) и включённых часов.
 When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	При выходе из игры запоминается, где она была: предлагается при следующем запуске (Спрашивать), сразу продолжается (Всегда) или не запоминается (Выкл.).
+That picture is too big to use.	Это изображение слишком большое.
+Putting the saves back stopped half way, at {0} ({1}). Restore the backup again to finish it.	Восстановление сохранений остановилось на полпути, на {0} ({1}). Восстановите резервную копию ещё раз, чтобы завершить его.
+{0} on this PS3 isn't the game that was listed, so it's left as it is. Read the PS3 again.	{0} на этой PS3 — не та игра, что была в списке, поэтому она оставлена как есть. Прочитайте PS3 ещё раз.
+{0} on the PS3 is a GBA Forge game whose gbaforge.ini doesn't say which ROM it holds, so it isn't updated (its saves could be another game's). Give this game a different title ID, or remove that one on the PS3 page first.	{0} на PS3 — игра GBA Forge, в gbaforge.ini которой не указано, какой в ней ROM, поэтому она не обновляется (её сохранения могут быть от другой игры). Дайте этой игре другой Title ID или сначала удалите ту на странице PS3.
+It's named as a multiboot program, but the emulator will run it as a cartridge ROM.	У файла имя multiboot-программы, но эмулятор запустит его как ROM картриджа.
+Wait for the PS3 to finish first: closing now would stop it half way.	Дождитесь, пока PS3 закончит: закрытие сейчас прервёт работу на полпути.
+Wait for what's running to finish (adding games, finding art, the PS3), then change the language.	Дождитесь окончания того, что выполняется (добавление игр, поиск обложек, PS3), затем смените язык.
+Wait for the games to be added first.	Дождитесь, пока игры будут добавлены.
+Wait for the PS3 to finish what it's doing on the PS3 page first.	Дождитесь, пока PS3 закончит то, что делает на странице PS3.
+Clear the list? Its {0} game goes, with everything set for it here (title, ID, art, options). The ROM files and the PKGs already built stay.	Очистить список? Игры в нём (всего: {0}) будут убраны вместе со всем, что для них здесь настроено (название, ID, обложки, параметры). Файлы ROM и уже собранные PKG останутся.
+Clear the list? Its {0} games go, with everything set for them here (titles, IDs, art, options). The ROM files and the PKGs already built stay.	Очистить список? Игры в нём (всего: {0}) будут убраны вместе со всем, что для них здесь настроено (названия, ID, обложки, параметры). Файлы ROM и уже собранные PKG останутся.
+Put the settings back to how they started? The PKG folder, the PS3's IP and the starting options go back to their first-run values.	Сбросить настройки к исходным? Папка PKG, IP-адрес PS3 и начальные параметры вернутся к значениям первого запуска.
+{0} isn't in your games list with that title ID any more: add it again to update it.	{0} больше нет в вашем списке игр с этим Title ID: добавьте игру снова, чтобы обновить её.
+The PS3's IP address changed since the PS3 was read. Read the PS3 again first.	IP-адрес PS3 изменился с тех пор, как PS3 была прочитана. Сначала прочитайте PS3 ещё раз.

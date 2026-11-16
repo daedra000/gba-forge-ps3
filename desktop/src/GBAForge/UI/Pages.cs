@@ -23,6 +23,9 @@ public sealed partial class MainForm
 
     // laid out again from the innermost panels out: one built while hidden (and a paragraph that wrapped to
     // another line count since, Arabic's for one) kept the height it had then, cutting its last line off
+    sealed record Floor(int Height, int Old);
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Control, Floor> grown = new();
+
     static void Relayout(Control c)
     {
         foreach (Control k in c.Controls) Relayout(k);
@@ -32,8 +35,20 @@ public sealed partial class MainForm
         // Latin words in it (BIOS, mGBA, USRDIR) a line shorter for its panel than it then draws it
         if (c is FlowLayoutPanel { AutoSize: true, FlowDirection: FlowDirection.TopDown } f)
         {
+            // (and the floor this gave it before goes, first: a game with fewer rows after one with more doesn't
+            // keep the taller one's height, a gap under it. Only a floor set here: never one a panel was made with)
+            if (grown.TryGetValue(f, out var was) && f.MinimumSize.Height == was.Height)
+            {
+                grown.Remove(f);
+                f.MinimumSize = new Size(f.MinimumSize.Width, was.Old);
+                f.PerformLayout();
+            }
             int need = f.Controls.Cast<Control>().Where(k => k.Visible).Select(k => k.Bottom + k.Margin.Bottom).DefaultIfEmpty(0).Max() + f.Padding.Bottom;
-            if (need > f.Height) f.MinimumSize = new Size(f.MinimumSize.Width, need);
+            if (need > f.Height)
+            {
+                grown.AddOrUpdate(f, new Floor(need, f.MinimumSize.Height));
+                f.MinimumSize = new Size(f.MinimumSize.Width, need);
+            }
         }
     }
 
@@ -186,7 +201,7 @@ public sealed partial class MainForm
         var pick = new Btn(label + "   ▾");
         pick.Click += (_, _) =>
         {
-            var menu = new ContextMenuStrip { RightToLeft = L.Rtl ? RightToLeft.Yes : RightToLeft.No, Renderer = new ToolStripProfessionalRenderer(new DarkMenuColors()), ShowImageMargin = false, ShowCheckMargin = true, Font = Theme.Body, BackColor = Theme.Paper, ForeColor = Theme.Ink };
+            var menu = NewMenu(checks: true);
             void Add(string text, string code)
             {
                 var item = new ToolStripMenuItem(text) { ForeColor = Theme.Ink, Checked = (settings.Language ?? "auto") == code, Padding = new Padding(0, Theme.S(3), 0, Theme.S(3)) };
@@ -296,6 +311,8 @@ public sealed partial class MainForm
         var rb = new Btn(L.T("Reset settings"), Btn.Kind.Danger);
         rb.Click += (_, _) =>
         {
+            if (Theme.Ask(this, L.T("Put the settings back to how they started? The PKG folder, the PS3's IP and the starting options go back to their first-run values."), "GBA Forge for PS3",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             var fresh = new Settings();
             output.Box.Text = PackJob.DefaultOutputFolder();
             ps3.Box.Text = "";
@@ -359,6 +376,7 @@ public sealed partial class MainForm
     Label? ps3Status;
     Btn? ps3Read;
     bool ps3Working;
+    string listedHost = "";		// the PS3 the rows were read from: what they do, they do there
 
     Control Ps3Page()
     {
@@ -432,7 +450,7 @@ public sealed partial class MainForm
             Activity("✕ " + m);
             return null;
         }
-        finally { if (mine) { ps3Working = false; if (ps3Read != null) ps3Read.Enabled = true; } }
+        finally { if (mine) { ps3Working = false; if (ps3Read != null) ps3Read.Enabled = true; WorkDone(); } }
     }
 
     // a backup (a dated folder, or one game's) back onto the PS3, the saves there now backed up first
@@ -452,7 +470,16 @@ public sealed partial class MainForm
         };
         if (dlg.ShowDialog(this) != DialogResult.OK) return;
         string folder = dlg.SelectedPath;
-        var inBackup = Ps3Games.BackupGames(folder);
+        List<(string Dir, string TitleId, string Crc32)> inBackup;
+        try { inBackup = Ps3Games.BackupGames(folder); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // (a drive unplugged, a cloud folder not downloaded)
+            string m = ErrorLog.Describe("reading a save backup", e);
+            Toast(m, false);
+            Activity("✕ " + m);
+            return;
+        }
         if (inBackup.Count == 0) { Toast(L.T("No game's saves in {0}: pick a folder made by Back up.", folder), false); return; }
         ps3Working = true;
         ps3Read!.Enabled = false;
@@ -492,7 +519,7 @@ public sealed partial class MainForm
             Toast(m, false);
             Activity("✕ " + m);
         }
-        finally { ps3Working = false; ps3Read.Enabled = true; }
+        finally { ps3Working = false; ps3Read.Enabled = true; WorkDone(); }
         if (ps3Rows!.Controls.Count > 0) await ReadPs3();		// (each game's "has a save" as it is now)
     }
 
@@ -508,6 +535,7 @@ public sealed partial class MainForm
         try
         {
             var games = await Task.Run(() => Ps3Games.List(host));
+            listedHost = host;
             ShowPs3Games(games);
             ps3Status.Text = games.Count == 0 ? L.T("No games made by GBA Forge for PS3 on this PS3.") : L.N(games.Count, "{0} game on the PS3.", "{0} games on the PS3.");
         }
@@ -517,7 +545,7 @@ public sealed partial class MainForm
             ps3Status.Text = m;
             Activity("✕ " + m);
         }
-        finally { ps3Working = false; ps3Read.Enabled = true; }
+        finally { ps3Working = false; ps3Read.Enabled = true; WorkDone(); }
     }
 
     void ShowPs3Games(List<InstalledGame> games)
@@ -561,9 +589,12 @@ public sealed partial class MainForm
                 update.Click += async (_, _) =>
                 {
                     if (busy || ps3Working) return;
+                    // (the list as it is now: the game may have been taken off it, or its title ID changed, since the PS3 was read)
+                    var now = items.FirstOrDefault(i => i.Job.TitleId == g.TitleId && i.Rom.Crc32.ToString("X8") == g.Crc32);
+                    if (now == null) { Toast(L.T("{0} isn't in your games list with that title ID any more: add it again to update it.", g.Title), false); return; }
                     ShowPage(gamesPage);
-                    Pick(mine);
-                    await Send(new List<GameItem> { mine });
+                    Pick(now);
+                    await Send(new List<GameItem> { now });
                 };
                 acts.Controls.Add(update);
             }
@@ -571,22 +602,29 @@ public sealed partial class MainForm
             ps3Rows.Controls.Add(row);
         }
         ps3Rows.ResumeLayout();
+        Relayout(ps3Rows);		// (rows made after the page was shown: their paragraphs fitted too)
     }
 
     async Task RemoveFromPs3(InstalledGame g)
     {
-        string host = ps3.Box.Text.Trim();
+        string host = listedHost;
         if (ps3Working || busy || host.Length == 0) return;
+        // (the row is the PS3 that was read: with another IP in Settings now, the same title ID there could be anything)
+        if (!string.Equals(ps3.Box.Text.Trim(), host, StringComparison.OrdinalIgnoreCase))
+        {
+            Toast(L.T("The PS3's IP address changed since the PS3 was read. Read the PS3 again first."), false);
+            return;
+        }
         if (Theme.Ask(this, L.T("Remove \"{0}\" ({1}) from the PS3? Its saves are backed up to this PC first, then deleted from the PS3 with the game.", g.Title, g.TitleId), "GBA Forge for PS3",
             MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
         ps3Working = true;
         ps3Read!.Enabled = false;
         // (its saves first: if they can't be copied off, nothing is deleted)
-        if (await BackUpSaves(new[] { g }, quiet: true) == null) { ps3Working = false; ps3Read.Enabled = true; return; }
+        if (await BackUpSaves(new[] { g }, quiet: true) == null) { ps3Working = false; ps3Read.Enabled = true; WorkDone(); return; }
         ps3Status!.Text = L.T("Removing {0}…", g.Title);
         try
         {
-            await Task.Run(() => Ps3Games.Remove(host, g.TitleId));
+            await Task.Run(() => Ps3Games.Remove(host, g.TitleId, g.Crc32));
             Activity("✓ " + L.T("{0} removed from the PS3 ({1}).", g.Title, g.TitleId));
             Toast(L.T("{0} removed from the PS3 ({1}).", g.Title, g.TitleId), true);
             foreach (var it in items.Where(i => i.Job.TitleId == g.TitleId && i.Status == ItemStatus.OnPs3)) it.Status = ItemStatus.Built;
@@ -598,7 +636,7 @@ public sealed partial class MainForm
             Toast(m, false);
             Activity("✕ " + m);
         }
-        finally { ps3Working = false; ps3Read.Enabled = true; }
+        finally { ps3Working = false; ps3Read.Enabled = true; WorkDone(); }
         await ReadPs3();
     }
 

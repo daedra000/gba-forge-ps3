@@ -18,6 +18,8 @@ public static partial class Ps3Games
 
     /// <summary>Written into each game's backup folder: which game the saves are from (never sent back).</summary>
     public const string BackupInfo = "gbaforge-backup.txt";
+    /// <summary>The launcher's "where you left off" state, in a game's saves.</summary>
+    const string AutoState = "auto.ss";
 
     /// <summary>The GBA Forge games on the PS3, by title. progress: 0..1 as the folders are looked at.</summary>
     public static async Task<List<InstalledGame>> List(string host, Action<double>? progress = null, CancellationToken ct = default)
@@ -35,8 +37,8 @@ public static partial class Ps3Games
             string game = $"{Root}/{ids[i]}";
             // (a SIZE first: one quick question for each of the PS3's games, the file read only for ours)
             if (await ftp.Size($"{game}/USRDIR/gbaforge.ini") <= 0 && await ftp.Size($"{game}/USRDIR/gbaforge.ini.gbaforge-new") <= 0) continue;
-            var (there, crc, title) = await Ps3Sender.Installed(ftp, game, ct);
-            if (!there || crc.Length == 0) continue;		// (not ours after all)
+            var (there, ours, crc, title) = await Ps3Sender.Installed(ftp, game, ct);
+            if (!there || !ours) continue;		// (not ours after all)
             bool save = await ftp.Size($"{game}/USRDIR/saves/rom.sav") > 0;
             found.Add(new InstalledGame(ids[i], title.Length > 0 ? title : ids[i], crc, save));
         }
@@ -76,15 +78,24 @@ public static partial class Ps3Games
                 if (names == null || names.Count == 0) continue;
                 string dir = Path.Combine(folder, Path.GetFileNameWithoutExtension(PackJob.OutputName(g.Title, g.TitleId)));
                 int here = 0;
-                foreach (var name in names)
+                try
                 {
-                    ct.ThrowIfCancellationRequested();
-                    if (name.IndexOfAny(bad) >= 0 || await ftp.DirectoryExists($"{saves}/{name}")) continue;		// (files only, safe names)
-                    byte[]? data = await ftp.Download($"{saves}/{name}", 64 << 20, ct);
-                    if (data == null) continue;
-                    Directory.CreateDirectory(dir);
-                    await File.WriteAllBytesAsync(Path.Combine(dir, name), data, ct);
-                    here++;
+                    foreach (var name in names)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        if (name.IndexOfAny(bad) >= 0 || await ftp.DirectoryExists($"{saves}/{name}")) continue;		// (files only, safe names)
+                        byte[]? data = await ftp.Download($"{saves}/{name}", 64 << 20, ct);
+                        if (data == null) continue;
+                        Directory.CreateDirectory(dir);
+                        await File.WriteAllBytesAsync(Path.Combine(dir, name), data, ct);
+                        here++;
+                    }
+                }
+                catch
+                {
+                    // (cut off part way through this game: its half isn't kept, where a restore could take it for whole)
+                    try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch (Exception) { }
+                    throw;
                 }
                 if (here > 0)
                 {
@@ -170,10 +181,23 @@ public static partial class Ps3Games
                 foreach (var n in up) try { await ftp.Delete($"{saves}/{n}.gbaforge-new"); } catch (Exception) { }
                 throw;
             }
-            foreach (var n in names)
+            // (a file that won't swap stops it, said plainly: restoring again finishes it)
+            try
             {
-                await ftp.Delete($"{saves}/{n}");
-                await ftp.Rename($"{saves}/{n}.gbaforge-new", $"{saves}/{n}");
+                foreach (var n in names)
+                {
+                    string path = $"{saves}/{n}";
+                    if (!await ftp.Delete(path) && await ftp.Size(path) >= 0)
+                        throw new Ps3Exception(L.T("The PS3 wouldn't delete {0}.", path));
+                    await ftp.Rename($"{path}.gbaforge-new", path);
+                }
+                // where the game was left, newer than these saves, would take the game back past them (and its
+                // next save over them): gone, if the backup hasn't one of its own
+                if (!names.Contains(AutoState, StringComparer.OrdinalIgnoreCase)) await ftp.Delete($"{saves}/{AutoState}");
+            }
+            catch (Ps3Exception e)
+            {
+                throw new Ps3Exception(L.T("Putting the saves back stopped half way, at {0} ({1}). Restore the backup again to finish it.", g.Title, e.Message.TrimEnd('.')));
             }
             done++;
             files += names.Count;
@@ -182,17 +206,20 @@ public static partial class Ps3Games
         return new Restore(done, files, skipped);
     }
 
-    /// <summary>Deletes a GBA Forge game from the PS3, its saves too. Refuses a folder that isn't one of ours.</summary>
-    public static async Task Remove(string host, string titleId, CancellationToken ct = default)
+    /// <summary>Deletes a GBA Forge game from the PS3, its saves too. Refuses a folder that isn't one of ours, or
+    /// (crc32 given: the game as it was listed) one that isn't that game any more.</summary>
+    public static async Task Remove(string host, string titleId, string? crc32 = null, CancellationToken ct = default)
     {
         if (!TitleIdName().IsMatch(titleId)) throw new Ps3Exception(L.T("\"{0}\" isn't a title ID.", titleId));
         using var ftp = new Ps3Ftp(host);
         await ftp.Connect(ct);
         string game = $"{Root}/{titleId}";
-        var (there, crc, _) = await Ps3Sender.Installed(ftp, game, ct);
+        var (there, ours, crc, _) = await Ps3Sender.Installed(ftp, game, ct);
         if (!there) return;		// (already gone)
-        if (crc.Length == 0)
+        if (!ours)
             throw new Ps3Exception(L.T("{0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.", titleId));
+        if (crc32 != null && !crc32.Equals(crc, StringComparison.OrdinalIgnoreCase))
+            throw new Ps3Exception(L.T("{0} on this PS3 isn't the game that was listed, so it's left as it is. Read the PS3 again.", titleId));
         await ftp.DeleteTree(game, ct);
     }
 }

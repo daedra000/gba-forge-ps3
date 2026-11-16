@@ -9,6 +9,7 @@ GBA Forge for PS3 carries on; if something looks wrong, restart it.	GBA Forge fo
 {0} isn't an image Windows can read (PNG, JPG, BMP or GIF).	{0} isn't an image Windows can read (PNG, JPG, BMP or GIF).
 {0} can't be read ({1}).	{0} can't be read ({1}).
 SteamGridDB didn't accept the API key in Settings.	SteamGridDB didn't accept the API key in Settings.
+That picture is too big to use.	That picture is too big to use.
 That picture isn't there any more.	That picture isn't there any more.
 The PS3 launcher is missing: {0} isn't there. Keep the launcher folder from the GBA Forge for PS3 zip next to GBAForgeForPS3.exe.	The PS3 launcher is missing: {0} isn't there. Keep the launcher folder from the GBA Forge for PS3 zip next to GBAForgeForPS3.exe.
 The PS3 launcher's launcher.json is missing from {0}. Unpack the GBA Forge for PS3 zip again.	The PS3 launcher's launcher.json is missing from {0}. Unpack the GBA Forge for PS3 zip again.
@@ -59,13 +60,16 @@ Couldn't delete {0} on the PS3.	Couldn't delete {0} on the PS3.
 download of {0}	download of {0}
 Connected to {0}, but it has no /dev_hdd0/game: is it a PS3 with webMAN MOD?	Connected to {0}, but it has no /dev_hdd0/game: is it a PS3 with webMAN MOD?
 Reading the PS3…	Reading the PS3…
+The PS3 wouldn't delete {0}.	The PS3 wouldn't delete {0}.
+Putting the saves back stopped half way, at {0} ({1}). Restore the backup again to finish it.	Putting the saves back stopped half way, at {0} ({1}). Restore the backup again to finish it.
 "{0}" isn't a title ID.	"{0}" isn't a title ID.
 {0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.	{0} on the PS3 isn't a game made by GBA Forge for PS3, so it's left as it is.
+{0} on this PS3 isn't the game that was listed, so it's left as it is. Read the PS3 again.	{0} on this PS3 isn't the game that was listed, so it's left as it is. Read the PS3 again.
 Connecting	Connecting
 {0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.	{0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.
+{0} on the PS3 is a GBA Forge game whose gbaforge.ini doesn't say which ROM it holds, so it isn't updated (its saves could be another game's). Give this game a different title ID, or remove that one on the PS3 page first.	{0} on the PS3 is a GBA Forge game whose gbaforge.ini doesn't say which ROM it holds, so it isn't updated (its saves could be another game's). Give this game a different title ID, or remove that one on the PS3 page first.
 {0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.	{0} on the PS3 is a different GBA game ("{1}"). Give this one a different title ID, so that game and its saves aren't overwritten.
 Updating {0}	Updating {0}
-The PS3 wouldn't delete {0}.	The PS3 wouldn't delete {0}.
 The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.	The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.
 Updated	Updated
 Uploading the PKG	Uploading the PKG
@@ -81,7 +85,7 @@ webMAN was asked to install the PKG, but {0} didn't appear within 90 s. Check th
 {0}: too small for a GBA ROM (bad header).	{0}: too small for a GBA ROM (bad header).
 {0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?	{0}: bad ROM header (no ARM entry branch, byte 0xB2 isn't 0x96). Not a GBA ROM?
 {0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.
-It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.
+It's named as a multiboot program, but the emulator will run it as a cartridge ROM.	It's named as a multiboot program, but the emulator will run it as a cartridge ROM.
 Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).	Header checksum is {0:X2}, expected {1:X2} (a bad dump or a homebrew ROM).
 The size isn't a usual cartridge size (trimmed or padded dump?).	The size isn't a usual cartridge size (trimmed or padded dump?).
 {0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).	{0}: {1:0.#} MB is bigger than a Game Boy cartridge (8 MB).
@@ -137,11 +141,13 @@ Frame blending  ·  stops the flicker some games use for water and shadows	Frame
 Build this game	Build this game
 Send to PS3	Send to PS3
 A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?	A build or a send to the PS3 is still going. Closing now stops it half way. Close anyway?
+Wait for the PS3 to finish first: closing now would stop it half way.	Wait for the PS3 to finish first: closing now would stop it half way.
 Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.	Your settings couldn't be saved to {0}, so they'll be back to how they were next time. The details are in {1}.
 GBA, Game Boy and Game Boy Color ROMs	GBA, Game Boy and Game Boy Color ROMs
 Add games	Add games
 GBA Forge for PS3. App icon: "Game boy advance" by Marcus Christensen, Flaticon (flaticon.com).	GBA Forge for PS3. App icon: "Game boy advance" by Marcus Christensen, Flaticon (flaticon.com).
 Wait for the build or send to finish, then change the language.	Wait for the build or send to finish, then change the language.
+Wait for what's running to finish (adding games, finding art, the PS3), then change the language.	Wait for what's running to finish (adding games, finding art, the PS3), then change the language.
 App icon: Game boy advance icon by Marcus Christensen, Flaticon	App icon: Game boy advance icon by Marcus Christensen, Flaticon
 Install guide	Install guide
 On your PS3	On your PS3
@@ -197,6 +203,7 @@ On PS3	On PS3
 Failed	Failed
 (no title)	(no title)
 no code	no code
+Wait for the build or send to finish first.	Wait for the build or send to finish first.
 The list holds {0} games at most. Build or send these, then Clear the list to add more.	The list holds {0} games at most. Build or send these, then Clear the list to add more.
 Reading {0} of {1}…	Reading {0} of {1}…
 {0} is already in the list.	{0} is already in the list.
@@ -231,7 +238,7 @@ Same as your last build of this game: it installs as an update	Same as your last
 Not used by any other game	Not used by any other game
 None: the icon is silent	None: the icon is silent
 Images	Images
-Wait for the build or send to finish first.	Wait for the build or send to finish first.
+Wait for the games to be added first.	Wait for the games to be added first.
 Add your games first.	Add your games first.
 Every game already has its own icon and background.	Every game already has its own icon and background.
 Stop finding art	Stop finding art
@@ -253,6 +260,7 @@ Connected to the PS3 at {0}.	Connected to the PS3 at {0}.
 PS3 at {0}: FTP works	PS3 at {0}: FTP works
 {0}: FTP answered but no /dev_hdd0/game	{0}: FTP answered but no /dev_hdd0/game
 Type your PS3's IP address in Settings first.	Type your PS3's IP address in Settings first.
+Wait for the PS3 to finish what it's doing on the PS3 page first.	Wait for the PS3 to finish what it's doing on the PS3 page first.
 Sending {0} of {1}  ·  {2}	Sending {0} of {1}  ·  {2}
 {0}: installed on the PS3 ({1})	{0}: installed on the PS3 ({1})
 {0}: updated on the PS3, saves kept ({1})	{0}: updated on the PS3, saves kept ({1})
@@ -263,6 +271,8 @@ Stopped: {0} sent.	Stopped: {0} sent.
 On your PS3: {0}.	On your PS3: {0}.
 {0} couldn't be sent. Activity says why.	{0} couldn't be sent. Activity says why.
 Stopping…	Stopping…
+Clear the list? Its {0} game goes, with everything set for it here (title, ID, art, options). The ROM files and the PKGs already built stay.	Clear the list? Its {0} game goes, with everything set for it here (title, ID, art, options). The ROM files and the PKGs already built stay.
+Clear the list? Its {0} games go, with everything set for them here (titles, IDs, art, options). The ROM files and the PKGs already built stay.	Clear the list? Its {0} games go, with everything set for them here (titles, IDs, art, options). The ROM files and the PKGs already built stay.
 Reading {0} file…	Reading {0} file…
 Reading {0} files…	Reading {0} files…
 {0} file couldn't be added: Activity says why.	{0} file couldn't be added: Activity says why.
@@ -366,6 +376,7 @@ When a game is quit, where it was is kept: offered at the next start (Ask), cont
 Changing a game's options also makes them the starting point for the next game you add.	Changing a game's options also makes them the starting point for the next game you add.
 New games start with	New games start with
 Reset settings	Reset settings
+Put the settings back to how they started? The PKG folder, the PS3's IP and the starting options go back to their first-run values.	Put the settings back to how they started? The PKG folder, the PS3's IP and the starting options go back to their first-run values.
 Settings are back to how they started (your games and built PKGs are untouched).	Settings are back to how they started (your games and built PKGs are untouched).
 The PKG folder, the PS3's IP and the starting options go back to their first-run values.	The PKG folder, the PS3's IP and the starting options go back to their first-run values.
 Start over	Start over
@@ -393,6 +404,8 @@ Back up	Back up
 Remove…	Remove…
 has a save	has a save
 no save yet	no save yet
+{0} isn't in your games list with that title ID any more: add it again to update it.	{0} isn't in your games list with that title ID any more: add it again to update it.
+The PS3's IP address changed since the PS3 was read. Read the PS3 again first.	The PS3's IP address changed since the PS3 was read. Read the PS3 again first.
 Remove "{0}" ({1}) from the PS3? Its saves are backed up to this PC first, then deleted from the PS3 with the game.	Remove "{0}" ({1}) from the PS3? Its saves are backed up to this PC first, then deleted from the PS3 with the game.
 Removing {0}…	Removing {0}…
 {0} removed from the PS3 ({1}).	{0} removed from the PS3 ({1}).

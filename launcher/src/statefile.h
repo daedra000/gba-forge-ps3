@@ -38,6 +38,9 @@ uint8_t *statefile_make(const uint32_t *frame, uint32_t rom_crc, uint64_t saved,
 // reads a slot's header (+ thumbnail, if there). 0 with a reason if it isn't a state of this game
 int statefile_info(const uint8_t *data, size_t len, uint32_t rom_crc, slot_info_t *info, char *err, int errlen);
 
+// the core state's size a file says it holds (its header is enough); 0 if it isn't a state
+size_t statefile_core_size(const uint8_t *data, size_t len);
+
 // the core state inside a whole file; 0 with a reason if it can't be used
 int statefile_state(const uint8_t *data, size_t len, uint32_t rom_crc, size_t expect_size,
 	const uint8_t **state, char *err, int errlen);

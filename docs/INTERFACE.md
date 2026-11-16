@@ -101,7 +101,9 @@ save_type = auto                # auto | sram | eeprom | eeprom512 | flash512 | 
 rtc = auto                      # auto | on | off: a GBA cartridge's clock (Pokemon Ruby/Sapphire/Emerald: "the internal
                                 #   battery has run dry" without it); kept over resets                       default auto
 resume = ask                    # ask | always | off: saves/auto.ss written on quitting and offered at the next start
-                                #   (ask), loaded without asking (always), or neither (off)                  default ask
+                                #   (ask), loaded without asking (always), or neither (off). always still asks when
+                                #   the battery save is newer than auto.ss (a crash, saves restored): going back
+                                #   in would lose that progress. One of another mGBA state size isn't offered  default ask
 ```
 
 Keys and section names are case-insensitive. The values that are one of a list (`scale`, `filter`, `frame_blend`,
@@ -173,7 +175,12 @@ renames the new one in (lv2 won't rename over a file), `gbaforge.ini` last. A tr
 the swap leaves the game as it was (and the `.gbaforge-new` files are deleted when possible); the
 launcher ignores any that remain. One cut off during the swap is finished by sending again: a folder
 with no `gbaforge.ini` but a `gbaforge.ini.gbaforge-new` naming the same ROM still counts as this
-game's (and that copy is kept until the swap is done). `USRDIR/saves/` is never touched.
+game's (and that copy is kept until the swap is done). `USRDIR/saves/` is never touched. After the swap,
+what the old version had and the new one hasn't is deleted: `SND0.AT3` (the music taken off) and files in
+`USRDIR/LICENSES/` and `USRDIR/fonts/`. Anything else in `USRDIR` (a `gba_bios.bin`, the logs) stays.
+
+Restore saves swaps each backed-up file in the same way, and deletes `saves/auto.ss` when the backup has
+none, so where the game was left since can't take it back past the restored saves.
 
 A title ID not yet on the PS3 is installed from the PKG through webMAN (`/install.ps3`); the install
 is done once the PKG's last file (not the ROM: see the layout above) is there at its full size, and

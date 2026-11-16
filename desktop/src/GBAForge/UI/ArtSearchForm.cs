@@ -16,8 +16,8 @@ sealed class ArtSearchForm : Form
     readonly FlowLayoutPanel results = new() { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = true, BackColor = Theme.Page };
     readonly SemaphoreSlim loading = new(4);
     readonly HashSet<string> seen = new();		// the pictures shown (a revision and the game often share one)
+    readonly ToolTip tips = new();		// (one for every tile: one each would be a window each, kept till the app closed)
     CancellationTokenSource? cts;
-    int shown;
     bool picking;		// a picture being downloaded: one at a time (a double-click is one pick)
 
     /// <summary>The downloaded picture's path, once one is picked.</summary>
@@ -70,7 +70,7 @@ sealed class ArtSearchForm : Form
             else if (e.KeyCode == Keys.Escape) Close();
         };
         Shown += async (_, _) => await Search();
-        FormClosed += (_, _) => { cts?.Cancel(); foreach (Control c in results.Controls) DisposeTile(c); };
+        FormClosed += (_, _) => { cts?.Cancel(); foreach (Control c in results.Controls.Cast<Control>().ToList()) DisposeTile(c); tips.Dispose(); };
     }
 
     // (work cancelled - a new search, the window closed - ends however the network stops it: an
@@ -82,7 +82,6 @@ sealed class ArtSearchForm : Form
         cts = new CancellationTokenSource();
         var ct = cts.Token;
         foreach (Control c in results.Controls.Cast<Control>().ToList()) { results.Controls.Remove(c); DisposeTile(c); }
-        shown = 0;
         seen.Clear();
         string q = query.Box.Text.Trim();
         status.ForeColor = Theme.Slate;
@@ -149,7 +148,7 @@ sealed class ArtSearchForm : Form
         tile.Controls.Add(kind);
         tile.Controls.Add(game);
         foreach (Control c in new Control[] { tile, pic, kind, game }) c.Click += async (_, _) => await Pick(r);
-        new ToolTip().SetToolTip(pic, r.Game);
+        tips.SetToolTip(pic, r.Game);
         _ = LoadThumb(r, tile, pic, ct);
         return tile;
     }
@@ -172,8 +171,8 @@ sealed class ArtSearchForm : Form
         if (ct.IsCancellationRequested || tile.IsDisposed) return;
         // (missing, or the same picture as one already shown: dropped)
         if (data == null || !seen.Add(Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(data)))) { results.Controls.Remove(tile); DisposeTile(tile); return; }
-        try { using var ms = new MemoryStream(data); using var img = Image.FromStream(ms); pic.Image = new Bitmap(img); shown++; }
-        catch (ArgumentException) { results.Controls.Remove(tile); DisposeTile(tile); }
+        try { using var ms = new MemoryStream(data); using var img = Image.FromStream(ms); pic.Image = new Bitmap(img); }
+        catch (Exception e) when (e is ArgumentException or OutOfMemoryException or System.Runtime.InteropServices.ExternalException) { results.Controls.Remove(tile); DisposeTile(tile); }
         // (every one found turned out missing: say so, rather than an empty window that asks to pick)
         if (results.Controls.Count == 0 && go.Enabled)
             Say(L.T("Nothing found for \"{0}\". Try other words.", query.Box.Text.Trim()), new List<string>());

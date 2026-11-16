@@ -395,7 +395,6 @@ Left out (not on the PS3, or another ROM there now): {0}.	Overgeslagen (niet op 
 {0} is over {1} MB: too big to use. Save it smaller first.	{0} is groter dan {1} MB: te groot. Sla het eerst kleiner op.
 {0} is {1}x{2}: over 64 megapixels, too big to use. Save it smaller first.	{0} is {1}x{2}: meer dan 64 megapixels, te groot. Sla het eerst kleiner op.
 {0} is a GBA BIOS, not a game. To use your own BIOS, see Your own BIOS in the install guide.	{0} is een GBA-BIOS, geen game. Je eigen BIOS gebruiken: zie Je eigen BIOS in de installatiehandleiding.
-It's named as a multiboot program, but it's bigger than the GBA's 256 KB of RAM: it runs as a cartridge ROM.	Het heet als een multibootprogramma, maar is groter dan de 256 KB RAM van de GBA: het draait als cartridge-ROM.
 its header has no Nintendo logo (mGBA runs it, though a real GBA wouldn't)	de header heeft geen Nintendo-logo (mGBA draait het, een echte GBA niet)
 it's a multiboot program	het is een multibootprogramma
 it has no game code	het heeft geen gamecode
@@ -431,3 +430,17 @@ Save type	Savetype
 Clock (RTC)	Klok (RTC)
 Leave these on Automatic unless the game says its save or its clock isn't working ("The internal battery has run dry"). Pokémon Ruby, Sapphire and Emerald, and hacks of them, want Flash (128 KB) and the clock on.	Laat deze op Automatisch, tenzij de game zegt dat zijn save of klok niet werkt ("De interne batterij is leeg"). Pokémon Ruby, Sapphire en Emerald, en hacks daarvan, willen Flash (128 KB) en de klok aan.
 When a game is quit, where it was is kept: offered at the next start (Ask), continued straight away (Always), or not kept (Off).	Als een game wordt afgesloten, wordt bewaard waar hij was: aangeboden bij de volgende start (Vragen), meteen hervat (Altijd) of niet bewaard (Uit).
+That picture is too big to use.	Die afbeelding is te groot om te gebruiken.
+Putting the saves back stopped half way, at {0} ({1}). Restore the backup again to finish it.	Het terugzetten van de saves is halverwege gestopt, bij {0} ({1}). Zet de back-up opnieuw terug om het af te maken.
+{0} on this PS3 isn't the game that was listed, so it's left as it is. Read the PS3 again.	{0} op deze PS3 is niet de game die in de lijst stond, dus die blijft zoals hij is. Lees de PS3 opnieuw uit.
+{0} on the PS3 is a GBA Forge game whose gbaforge.ini doesn't say which ROM it holds, so it isn't updated (its saves could be another game's). Give this game a different title ID, or remove that one on the PS3 page first.	{0} op de PS3 is een GBA Forge-game waarvan de gbaforge.ini niet zegt welke ROM erin zit, dus die wordt niet bijgewerkt (de saves kunnen van een andere game zijn). Geef deze game een andere Title ID, of verwijder die andere eerst op de PS3-pagina.
+It's named as a multiboot program, but the emulator will run it as a cartridge ROM.	Het heeft de naam van een multiboot-programma, maar de emulator draait het als cartridge-ROM.
+Wait for the PS3 to finish first: closing now would stop it half way.	Wacht tot de PS3 klaar is: nu sluiten zou het halverwege stoppen.
+Wait for what's running to finish (adding games, finding art, the PS3), then change the language.	Wacht tot klaar is wat er loopt (games toevoegen, afbeeldingen zoeken, de PS3) en wissel dan van taal.
+Wait for the games to be added first.	Wacht tot de games zijn toegevoegd.
+Wait for the PS3 to finish what it's doing on the PS3 page first.	Wacht tot de PS3 klaar is met wat hij op de PS3-pagina doet.
+Clear the list? Its {0} game goes, with everything set for it here (title, ID, art, options). The ROM files and the PKGs already built stay.	Lijst wissen? De {0} game verdwijnt, met alles wat hier ervoor is ingesteld (titel, ID, afbeeldingen, opties). De ROM-bestanden en de al gemaakte PKG's blijven.
+Clear the list? Its {0} games go, with everything set for them here (titles, IDs, art, options). The ROM files and the PKGs already built stay.	Lijst wissen? De {0} games verdwijnen, met alles wat hier ervoor is ingesteld (titels, ID's, afbeeldingen, opties). De ROM-bestanden en de al gemaakte PKG's blijven.
+Put the settings back to how they started? The PKG folder, the PS3's IP and the starting options go back to their first-run values.	De instellingen terugzetten zoals ze begonnen? De PKG-map, het IP van de PS3 en de startopties krijgen weer hun waarden van de eerste keer.
+{0} isn't in your games list with that title ID any more: add it again to update it.	{0} staat niet meer met die Title ID in je gamelijst: voeg hem opnieuw toe om hem bij te werken.
+The PS3's IP address changed since the PS3 was read. Read the PS3 again first.	Het IP-adres van de PS3 is veranderd sinds de PS3 werd uitgelezen. Lees de PS3 eerst opnieuw uit.

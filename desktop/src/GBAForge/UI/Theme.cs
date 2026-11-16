@@ -501,7 +501,8 @@ sealed class Choice : Control
 
     // (measured with its own font, bold as the picked one is drawn: again when WinForms resizes it for a monitor)
     void Measure() { widths = options.Select(o => TextRenderer.MeasureText(o, BoldFont).Width + Theme.S(30)).ToArray(); Width = widths.Sum() + 1; }
-    protected override void OnFontChanged(EventArgs e) { base.OnFontChanged(e); bold = null; Measure(); Invalidate(); }
+    protected override void OnFontChanged(EventArgs e) { base.OnFontChanged(e); bold?.Dispose(); bold = null; Measure(); Invalidate(); }
+    protected override void Dispose(bool disposing) { if (disposing) { bold?.Dispose(); bold = null; } base.Dispose(disposing); }
 
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int Selected { get => selected; set { if (value >= 0 && value < options.Length && value != selected) { selected = value; Invalidate(); Changed?.Invoke(this, EventArgs.Empty); } } }

@@ -247,6 +247,13 @@ static void Test_Cartridge(const uint8_t *gba, size_t n, const char *gb_path)
 	size_t ss = emu_state_size();
 	uint8_t *st = malloc(ss);
 	CHECK(st && emu_state_save(st) && emu_state_load(st), "cartridge: a state saves and loads with them");
+	// a state saved under other settings (mGBA's guess, before the player set them): loading it brings
+	// its own save chip and clock back, and the ones set win again
+	emu_cartridge(SAVE_FLASH512, RTC_OFF);
+	if (st) emu_state_save(st);
+	emu_cartridge(SAVE_FLASH1M, RTC_ON);
+	CHECK(st && emu_state_load(st) && !strcmp(emu_save_type(), "Flash 128 KB") && emu_has_rtc(),
+		"cartridge: a state saved with Flash 64 KB and no clock loads with the ones set (%s, clock %d)", emu_save_type(), emu_has_rtc());
 	free(st);
 	emu_shutdown();
 	size_t gn;
@@ -414,6 +421,7 @@ int main(int argc, char **argv)
 		"state file: header read back (%u bytes)", (unsigned)flen);
 	CHECK((info.thumb[0] & 0xffffff) == 0x00ff00 || (info.thumb[0] & 0xffffff) == 0xff0000, "state file: thumbnail is the picture (%08x)", info.thumb[0]);
 	CHECK(statefile_info(file, STATE_HEAD_BYTES, 0x12345678, &info, serr, sizeof(serr)), "state file: the menu's partial read is enough");
+	CHECK(statefile_core_size(file, STATE_HEAD_BYTES) == ss && statefile_core_size((const uint8_t *)"nope", 4) == 0, "state file: the core state's size from the header alone");
 	CHECK(statefile_state(file, flen, 0x12345678, ss, &inner, serr, sizeof(serr)) && !memcmp(inner, st, ss), "state file: the core state inside is intact");
 	CHECK(!statefile_state(file, flen, 0x87654321, ss, &inner, serr, sizeof(serr)), "state file: another game's state is refused: %s", serr);
 	CHECK(!strcmp(statefile_why(), "saved from another game"), "state file: the player's reason for it: %s", statefile_why());

@@ -63,7 +63,7 @@ public static class PackJob
         var bad = Path.GetInvalidFileNameChars();
         string t = new string(title.Select(c => bad.Contains(c) ? '_' : c).ToArray()).Trim().TrimEnd('.');
         if (t.Length == 0) t = "GBA game";
-        if (t.Length > 80) t = t[..80].Trim();
+        if (t.Length > 80) t = t[..(char.IsHighSurrogate(t[79]) ? 79 : 80)].Trim();		// (never half an emoji)
         return $"{t} [{titleId}].pkg";
     }
 
@@ -96,12 +96,11 @@ public static class PackJob
     {
         void P(string what, double f) => progress?.Invoke(what, f);
         P(L.T("Reading the ROM"), 0.02);
-        var rom = RomInfo.Load(job.RomPath);
+        var rom = RomInfo.Load(job.RomPath, out byte[] romData);
         result.Warnings.AddRange(rom.Warnings);
         var problems = Check(job, registry, rom.Crc32);
         if (problems.Count > 0) throw new PackException(string.Join(" ", problems.Select(p => p.Message)));
         string title = job.Title.Trim();
-        byte[] romData = File.ReadAllBytes(job.RomPath);
 
         P(L.T("Making the art"), 0.10);
         byte[] icon0 = job.Icon0Path != null ? Art.FitImage(job.Icon0Path, Art.Icon0W, Art.Icon0H, result.Warnings) : Art.DefaultIcon0(title);

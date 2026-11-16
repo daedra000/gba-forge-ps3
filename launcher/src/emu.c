@@ -458,10 +458,12 @@ Save states
 */
 size_t emu_state_size(void) { return core ? core->stateSize(core) : 0; }
 int emu_state_save(void *buf) { return core && core->saveState(core, buf); }
-// (a state holds the colours it was saved with: the picked shades again over them)
+// (a state holds the colours it was saved with, and a GBA cartridge's save chip and clock as they were
+// then: the picked shades, and the save type and clock set for the game, again over them)
 int emu_state_load(const void *buf)
 {
 	if (!core || !core->loadState(core, buf)) return 0;
+	Cartridge_Apply();
 	Dmg_Refresh();
 	return 1;
 }

@@ -49,16 +49,24 @@ public static class Ps3Sender
         return (ours, crc, title);
     }
 
-    /// <summary>What's installed at a title ID: there false for nothing; else its rom_crc32 ("" if not a GBA Forge game's) and title.</summary>
-    internal static async Task<(bool there, string crc, string title)> Installed(Ps3Ftp ftp, string game, CancellationToken ct)
+    /// <summary>What's installed at a title ID: there false for nothing; else whether it's a GBA Forge game, its
+    /// rom_crc32 ("" if not ours, or if its ini doesn't say: the key is optional) and title.</summary>
+    internal static async Task<(bool there, bool ours, string crc, string title)> Installed(Ps3Ftp ftp, string game, CancellationToken ct)
     {
-        if (!await ftp.DirectoryExists(game)) return (false, "", "");
+        if (!await ftp.DirectoryExists(game)) return (false, false, "", "");
         // (no gbaforge.ini but its new copy: an update stopped between the two halves of swapping it in)
         byte[]? ini = await ftp.Download($"{game}/{Ini}", 64 * 1024, ct) ?? await ftp.Download($"{game}/{Ini}{Temp}", 64 * 1024, ct);
-        if (ini == null) return (true, "", "");
+        if (ini == null) return (true, false, "", "");
         var (ours, crc, title) = ReadIni(ini);
-        return (true, ours ? crc : "", title);
+        return (true, ours, ours ? crc : "", title);
     }
+
+    /// <summary>The launcher's own folders in an installed game: what an update finds there that the new
+    /// tree hasn't (a font or licence a newer launcher dropped) is deleted. Never USRDIR itself, its saves,
+    /// a BIOS the player put there, or the logs.</summary>
+    static readonly string[] LauncherFolders = { "USRDIR/LICENSES", "USRDIR/fonts" };
+    /// <summary>Files an update deletes when the new tree hasn't them (the game's music taken off).</summary>
+    static readonly string[] OptionalFiles = { "SND0.AT3" };
 
     public static async Task<Outcome> Send(string host, GameJob job, LauncherBundle launcher, string pkgPath,
         Action<string, double>? progress = null, CancellationToken ct = default, bool removePkg = true)
@@ -70,12 +78,14 @@ public static class Ps3Sender
         await ftp.Connect(ct);
         string game = $"/dev_hdd0/game/{job.TitleId}";
 
-        var (there, crc, title) = await Installed(ftp, game, ct);
+        var (there, ours, crc, title) = await Installed(ftp, game, ct);
         if (there)
         {
             // already installed: this same game only (its saves are this ROM's)
-            if (crc.Length == 0)
+            if (!ours)
                 throw new Ps3Exception(L.T("{0} on the PS3 is another game, not one made by GBA Forge for PS3. Give this game a different title ID, so that one isn't overwritten.", job.TitleId));
+            if (crc.Length == 0)
+                throw new Ps3Exception(L.T("{0} on the PS3 is a GBA Forge game whose gbaforge.ini doesn't say which ROM it holds, so it isn't updated (its saves could be another game's). Give this game a different title ID, or remove that one on the PS3 page first.", job.TitleId));
             var result = new PackResult();
             var tree = PackJob.MakeTree(job, launcher, null, result);
             string mine = result.Crc32.ToString("X8");
@@ -123,6 +133,21 @@ public static class Ps3Sender
             {
                 throw new Ps3Exception(L.T("The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.", e.Message.TrimEnd('.')));
             }
+            // 3. what the old version had and this one hasn't: gone (the music taken off would play on;
+            // a font a newer launcher dropped would stay). Tidying only: a file that won't go is left
+            try
+            {
+                foreach (var name in OptionalFiles.Where(n => !tree.ContainsKey(n)))
+                    await ftp.Delete($"{game}/{name}");
+                foreach (var folder in LauncherFolders)
+                {
+                    var there2 = await ftp.ListNames($"{game}/{folder}", ct);
+                    if (there2 == null) continue;
+                    foreach (var n in there2.Where(n => n.Length > 0 && n.IndexOfAny(new[] { '/', '\\' }) < 0 && !tree.ContainsKey($"{folder}/{n}")))
+                        if (!await ftp.DirectoryExists($"{game}/{folder}/{n}")) await ftp.Delete($"{game}/{folder}/{n}");
+                }
+            }
+            catch (Ps3Exception) { }
             P(L.T("Updated"), 1.0);
             return Outcome.Updated;
         }

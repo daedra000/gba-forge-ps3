@@ -38,7 +38,7 @@ public static class Music
         {
             string id = Encoding.ASCII.GetString(d, p, 4);
             int size = BinaryPrimitives.ReadInt32LittleEndian(d.AsSpan(p + 4));
-            if (size < 0 || p + 8 + size > d.Length) break;
+            if (size < 0 || p + 8L + size > d.Length) break;		// (in 64 bits: a size near 2 GB doesn't wrap past the check)
             if (id == "fmt " && size >= 16)
             {
                 var f = d.AsSpan(p + 8, size);
