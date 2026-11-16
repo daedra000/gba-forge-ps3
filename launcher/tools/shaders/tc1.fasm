@@ -1,0 +1,4 @@
+!!ARBfp1.0
+# self-test: the second texture coordinate as the colour
+MOV result.color, fragment.texcoord[1];
+END

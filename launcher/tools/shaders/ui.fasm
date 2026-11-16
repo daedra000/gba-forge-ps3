@@ -1,0 +1,12 @@
+!!ARBfp1.0
+# colour = tex0 * colour, its alpha times tex1's alpha (tex1 is the coverage mask)
+# (only the alpha: the blend multiplies the colour by alpha itself, so scaling the colour too
+# made every soft edge darker: black fringes around rounded corners and text on light colours)
+# (temporaries are R0/R1: cgcomp's assembler doesn't know TEMP names, and gives a named one a
+# random register: the texture went nowhere and the result was 0)
+TEX R0, fragment.texcoord[0], texture[0], 2D;
+TEX R1, fragment.texcoord[1], texture[1], 2D;
+MUL R0, R0, fragment.color;
+MUL R0.w, R0.w, R1.w;
+MOV result.color, R0;
+END

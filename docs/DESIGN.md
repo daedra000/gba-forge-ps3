@@ -42,8 +42,25 @@ GBA Forge has two subprojects with one contract between them:
   2. `-O3 -mcpu=cell`, idle-loop detection (mGBA has this built in), no rewind, no cheats engine.
   3. A frameskip of 0/1, set automatically only if the frame budget is missed.
   4. **Phase 2 is the gate.** The launcher logs average fps every 10 s and shows it in the pause menu. If
-     mGBA can't hold 60 on your library, I stop and propose VBA-Next (GPL-2.0) behind the same internal
-     `core_*` interface (`launcher/src/core.h`). The frontend is core-agnostic, so the swap is contained.
+     mGBA can't hold 60 on your library, I stop and propose porting ps3gba's JIT (see below), which works behind
+     the launcher's `emu.h` interface.
+* **Prior art: [ps3gba](https://github.com/Khoxle21/ps3gba)** (Khoxle, MPL-2.0, mGBA 0.11-dev on PSL1GHT,
+  4-player menu app, tested on HEN 3.5.0 and Evilnat CFW). It was found after Phase 1 and measured on real
+  hardware, with FireRed, one player:
+  - plain mGBA runs at about 10.5–12.8 ms per frame (peaks around 16 ms), so it's **full speed for one game**,
+    with the heaviest scenes borderline.
+  - their ARM→PPC JIT (`source/jit/`, about 3.8k lines, no mGBA source changes) brings that to 5.9 ms, and
+    their SPU renderer takes it to 3.9 ms.
+  - **VBA-Next measured slower than mGBA** on the PPU (16.6 vs 12.1 ms), so it's dropped as the fallback.
+    If Phase 2 fps falls short, the fallback becomes porting ps3gba's JIT (MPL-2.0, so the file-level
+    licence is compatible; credited in LICENSES/ and SOURCE-OFFER).
+  - We don't fork the app: it depends on Tiny3D, Cairo, Pixman, FreeType and libpng (not in this
+    toolchain) and is built around multiplayer menus. We do take its hardware lessons: `-fwrapv`
+    and identical defines for mGBA and the app; memory VFiles with a `sync` hook for saves; lv2
+    rename won't replace a file; no drive I/O on the emulation loop; set the video buffer before
+    `reset()`; GCC 13 store merging into RSX memory faults (use `-mstrict-align -fno-store-merging`
+    there); PSL1GHT pthread condition variables are broken (use lv2 ones); reinstalling a PKG over
+    an existing copy once froze a console.
 * **RetroArch rejected:** it adds overhead and needs patches to remove its menu and browser, and we'd be
   maintaining a fork of a very large codebase without push access.
 * **gpSP rejected:** on PPC it has no dynarec, so it's both less accurate and not reliably faster.
@@ -111,8 +128,8 @@ That's more work, but there's no new dependency. I'll raise it then rather than 
 ### PARAM.SFO
 
 `CATEGORY=HG`, `TITLE`, `TITLE_ID`, `APP_VER=01.00`, `VERSION=01.00`, `BOOTABLE=1`, `ATTRIBUTE=0`,
-`LICENSE` (generic), `PARENTAL_LEVEL=0`, `PS3_SYSTEM_VER=03.5500`, `RESOLUTION=0x3F` (480/576/720/1080),
-`SOUND_FORMAT=0x117`. These are the same keys PSL1GHT's `sfo.xml` writes, so they're known good.
+`LICENSE` (generic), `PARENTAL_LEVEL=0`, `RESOLUTION=0x3F` (480/576/720/1080),
+`SOUND_FORMAT=1` (stereo only; ps3gba found that PSL1GHT's 0x117 can silence an app on some TVs). These are otherwise PSL1GHT's `sfo.xml` keys, so they're known good; `PS3_SYSTEM_VER` stays at PSL1GHT's `01.8000`.
 
 ---
 
@@ -274,8 +291,8 @@ console logos or trademarks.
 
 ## 8. Approvals I need from you
 
-1. **Emulator:** mGBA (MPL-2.0), with VBA-Next (GPL-2.0) as the fallback only if Phase 2 fps fails, asked
-   again at that point. Pin the latest **tagged release** or master `6c062d1`?
+1. **Emulator:** mGBA (MPL-2.0). **Approved: pinned to the latest tag, 0.10.5.** The fallback is ps3gba's JIT
+   (see above), asked again if Phase 2 fps falls short.
 2. **New dependency:** vendor mGBA source into `launcher/third_party/mgba/` (cloned read-only from GitHub).
 3. **Install:** .NET 10 SDK on Windows (`winget install Microsoft.DotNet.SDK.10`).
 4. **Reuse:** PS3 World's `video_ps3.c`/`gfx.c`/pad code from dsTester in the launcher (GPL-2.0, your code).

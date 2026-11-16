@@ -1,0 +1,453 @@
+/*
+main_ps3.c: the launcher. Boots USRDIR/rom.gba straight into the game, no menus.
+
+  USRDIR is where EBOOT.BIN was started from (argv[0]): one EBOOT serves every game's PKG.
+  Each frame: the pad -> the core runs a frame (4 while R2 is held) -> its sound into the
+  audio ring, at a rate nudged to keep the ring half full -> the picture on screen at the
+  next vsync. The battery save is written by a thread of its own whenever mGBA says the
+  game's writes have settled, and once more on the way out.
+
+Buttons: see docs/INTERFACE.md. L3 shows/hides the frame rate. PS button > Quit Game leaves
+(the save is written first).
+*/
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+#include <ppu-types.h>
+#include <sys/thread.h>
+#include <sys/mutex.h>
+#include <sysutil/sysutil.h>
+
+#include <mgba-util/crc32.h>
+
+#include "../plat.h"
+#include "../config.h"
+#include "../emu.h"
+#include "../overlay.h"
+#include "../pad/pad.h"
+#include "ps3.h"
+
+#define ROM_MAX (32 * 1024 * 1024)
+#define BIOS_SIZE 16384
+
+static char usrdir[256];
+static volatile int quit_requested;
+static volatile int xmb_open;
+static overlay_t ov;
+static config_t cfg;
+
+/*
+==================
+System events
+==================
+*/
+static void Sysutil_Callback(u64 status, u64 param, void *userdata)
+{
+	(void)param;
+	(void)userdata;
+	if (status == SYSUTIL_EXIT_GAME) quit_requested = 1;
+	else if (status == SYSUTIL_MENU_OPEN) xmb_open = 1;
+	else if (status == SYSUTIL_MENU_CLOSE) xmb_open = 0;
+}
+
+// USRDIR from argv[0] ("/dev_hdd0/game/GBAF12345/USRDIR/EBOOT.BIN")
+static int Find_Usrdir(int argc, char **argv)
+{
+	if (argc < 1 || !argv[0] || argv[0][0] != '/') return 0;
+	snprintf(usrdir, sizeof(usrdir), "%s", argv[0]);
+	char *slash = strrchr(usrdir, '/');
+	if (!slash || slash == usrdir) return 0;
+	*slash = 0;
+	return 1;
+}
+
+static void Path(char *out, size_t size, const char *name)
+{
+	snprintf(out, size, "%s/%s", usrdir, name);
+}
+
+/*
+==================
+The error screen: shown until the player leaves
+==================
+*/
+static uint32_t black[EMU_STRIDE * EMU_H];
+
+static void Error_Screen(const char *msg)
+{
+	plat_crash("%s", msg);
+	ov_clear(&ov);
+	ov_rect(&ov, 0, 0, OV_W, OV_H, 0xff101418);
+	ov_rect(&ov, 16, 16, OV_W - 32, 1, 0xff3a8fd8);
+	ov_text(&ov, 16, 24, "GBA Forge", 0xffffffff, 2);
+	ov_text(&ov, 16, 46, "This game can't start:", 0xffd0d4d8, 1);
+	int y = ov_text_wrap(&ov, 16, 62, OV_W - 32, msg, 0xffffc070);
+	ov_text_wrap(&ov, 16, y + 10, OV_W - 32, "Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.", 0xff9098a0);
+	ov_text(&ov, 16, OV_H - 22, "Press X or Start to return to the XMB.", 0xffd0d4d8, 1);
+	ov.visible = 1;
+	uint32_t was = pad_buttons_any();
+	while (!quit_requested) {
+		sysUtilCheckCallback();
+		pad_poll();
+		uint32_t b = pad_buttons_any();
+		if ((b & ~was) & (PAD_CROSS | PAD_START | PAD_CIRCLE)) break;
+		was = b;
+		if (!video_frame(black, &ov)) usleep(16000);
+	}
+}
+
+/*
+==================
+Saves: a thread writes them, so the game never waits for the drive
+==================
+*/
+static char save_path[300];
+static sys_mutex_t save_lock;
+static uint8_t *save_next;			// the newest copy waiting to be written (or NULL)
+static size_t save_next_len;
+static volatile int save_quit;
+static sys_ppu_thread_t save_thread;
+static int save_thread_on;
+static unsigned saves_written, saves_failed;
+
+static void Write_Save(uint8_t *buf, size_t len)
+{
+	uint64_t t0 = plat_time_us();
+	if (fs_write_atomic(save_path, buf, len)) {
+		saves_written++;
+		plat_log("save: wrote %u bytes in %.1f ms", (unsigned)len, (plat_time_us() - t0) / 1000.0);
+	} else {
+		saves_failed++;
+		plat_mark("save: WRITE FAILED (%s, %u bytes)", save_path, (unsigned)len);
+	}
+}
+
+static void Save_Thread(void *arg)
+{
+	(void)arg;
+	for (;;) {
+		sysMutexLock(save_lock, 0);
+		uint8_t *buf = save_next;
+		size_t len = save_next_len;
+		save_next = NULL;
+		sysMutexUnlock(save_lock);
+		if (buf) { Write_Save(buf, len); free(buf); continue; }
+		if (save_quit) break;
+		usleep(50000);
+	}
+	sysThreadExit(0);
+}
+
+static void Save_Queue(void)
+{
+	size_t len;
+	uint8_t *buf = emu_save_copy(&len);
+	if (!buf) return;
+	if (!save_thread_on) { Write_Save(buf, len); free(buf); return; }
+	sysMutexLock(save_lock, 0);
+	free(save_next);		// (a newer copy replaces one not written yet)
+	save_next = buf;
+	save_next_len = len;
+	sysMutexUnlock(save_lock);
+}
+
+static void Save_Start(void)
+{
+	sys_mutex_attr_t attr;
+	sysMutexAttrInitialize(attr);
+	if (sysMutexCreate(&save_lock, &attr) != 0) return;
+	// below the main loop (1000): lv2 schedules strictly by priority
+	if (sysThreadCreate(&save_thread, Save_Thread, NULL, 1500, 64 * 1024, THREAD_JOINABLE, (char *)"save") == 0)
+		save_thread_on = 1;
+	else
+		plat_log("save: no thread: saves are written on the main loop");
+}
+
+// the last copy, written before we go (the thread finishes what it has first)
+static void Save_Stop(void)
+{
+	if (save_thread_on) {
+		u64 rv;
+		save_quit = 1;
+		sysThreadJoin(save_thread, &rv);
+		save_thread_on = 0;
+	}
+	Save_Queue();
+}
+
+static uint8_t *Load_Save(size_t *len)
+{
+	char tmp[320];
+	uint8_t *d = fs_read_all(save_path, len);
+	if (d) return d;
+	// a write cut off between its unlink and rename leaves only the .tmp (complete: it was synced first)
+	snprintf(tmp, sizeof(tmp), "%s.tmp", save_path);
+	d = fs_read_all(tmp, len);
+	if (d) plat_mark("save: recovered %s from its .tmp", save_path);
+	return d;
+}
+
+/*
+==================
+Input
+==================
+*/
+static uint32_t Keys(uint32_t b, const pad_state_t *p)
+{
+	uint32_t k = 0;
+	int ps = cfg.layout == LAYOUT_PS;
+	if (b & PAD_CROSS) k |= ps ? EMU_KEY_A : EMU_KEY_B;
+	if (b & PAD_CIRCLE) k |= ps ? EMU_KEY_B : EMU_KEY_A;
+	if (b & PAD_L1) k |= EMU_KEY_L;
+	if (b & PAD_R1) k |= EMU_KEY_R;
+	if (b & PAD_START) k |= EMU_KEY_START;
+	if (b & PAD_SELECT) k |= EMU_KEY_SELECT;
+	if (b & PAD_UP) k |= EMU_KEY_UP;
+	if (b & PAD_DOWN) k |= EMU_KEY_DOWN;
+	if (b & PAD_LEFT) k |= EMU_KEY_LEFT;
+	if (b & PAD_RIGHT) k |= EMU_KEY_RIGHT;
+	if (p) {		// the left stick as the d-pad (past half way)
+		if (p->lx < 64) k |= EMU_KEY_LEFT;
+		if (p->lx > 192) k |= EMU_KEY_RIGHT;
+		if (p->ly < 64) k |= EMU_KEY_UP;
+		if (p->ly > 192) k |= EMU_KEY_DOWN;
+	}
+	if ((k & EMU_KEY_LEFT) && (k & EMU_KEY_RIGHT)) k &= ~(EMU_KEY_LEFT | EMU_KEY_RIGHT);	// (a GBA can't press both)
+	if ((k & EMU_KEY_UP) && (k & EMU_KEY_DOWN)) k &= ~(EMU_KEY_UP | EMU_KEY_DOWN);
+	return k;
+}
+
+/*
+==================
+Start-up: config, ROM, BIOS, save, core
+==================
+*/
+static int Start_Game(char *err, int errlen)
+{
+	char path[300];
+	size_t len;
+
+	Path(path, sizeof(path), "gbaforge.ini");
+	unsigned char *text = fs_read_all(path, &len);
+	config_defaults(&cfg);
+	if (text) {
+		int ok = config_parse(&cfg, (char *)text, err, errlen);
+		free(text);
+		if (!ok) return 0;
+	} else {
+		plat_log("config: no gbaforge.ini: defaults (title GBA game, rom.gba, integer, sharp, A=X)");
+	}
+	plat_log("config: \"%s\" %s, rom %s, scale %d filter %d layout %d bios %d", cfg.title, cfg.title_id, cfg.rom,
+		cfg.scale, cfg.filter, cfg.layout, cfg.bios);
+	video_set_mode(cfg.scale, cfg.filter);
+
+	Path(path, sizeof(path), cfg.rom);
+	long long rs = fs_size(path);
+	if (rs < 0) { snprintf(err, errlen, "%s isn't in USRDIR.", cfg.rom); return 0; }
+	if (rs < 192 || rs > ROM_MAX) { snprintf(err, errlen, "%s is %lld bytes: a GBA ROM is 192 bytes to 32 MB.", cfg.rom, rs); return 0; }
+	uint64_t t0 = plat_time_us();
+	uint8_t *rom = fs_read_all(path, &len);
+	if (!rom) { snprintf(err, errlen, "%s couldn't be read (%lld bytes; out of memory?).", cfg.rom, rs); return 0; }
+	uint32_t crc = doCrc32(rom, len);
+	plat_mark("rom: %s, %u bytes, CRC32 %08X, read in %.0f ms", cfg.rom, (unsigned)len, (unsigned)crc, (plat_time_us() - t0) / 1000.0);
+	if (cfg.have_crc && crc != cfg.rom_crc32)
+		plat_log("rom: WARNING: CRC32 %08X, gbaforge.ini says %08X (a different ROM than the PKG was built with?)", (unsigned)crc, (unsigned)cfg.rom_crc32);
+
+	uint8_t *bios = NULL;
+	size_t bios_len = 0;
+	if (cfg.bios == BIOS_AUTO) {
+		Path(path, sizeof(path), "gba_bios.bin");
+		bios = fs_read_all(path, &bios_len);
+		if (bios && bios_len != BIOS_SIZE) {
+			plat_log("bios: gba_bios.bin is %u bytes, not %d: ignored, the HLE BIOS runs", (unsigned)bios_len, BIOS_SIZE);
+			free(bios);
+			bios = NULL;
+		}
+	}
+
+	char dir[300];
+	Path(dir, sizeof(dir), "saves");
+	fs_mkdir(dir);
+	// the save is named after the ROM: rom.gba -> saves/rom.sav
+	char base[64];
+	snprintf(base, sizeof(base), "%s", cfg.rom);
+	char *dot = strrchr(base, '.');
+	if (dot) *dot = 0;
+	snprintf(save_path, sizeof(save_path), "%s/%s.sav", dir, base);
+	size_t save_len = 0;
+	uint8_t *save = Load_Save(&save_len);
+	plat_log("save: %s (%s)", save_path, save ? "found" : "none yet");
+
+	int ok = emu_init(rom, len, bios, bios_len, save, save_len, err, errlen);
+	free(rom);
+	free(bios);
+	free(save);
+	if (!ok) return 0;
+	char title[16], code[16];
+	emu_game_title(title);
+	emu_game_code(code);
+	plat_mark("core: mGBA 0.10.5, game \"%s\" %s, BIOS %s", title, code, emu_bios_used());
+	return 1;
+}
+
+/*
+==================
+The game
+==================
+*/
+#define AUDIO_TARGET 2400		// frames in the ring we aim for (50 ms)
+
+static void Draw_Fps(double fps, double emu_ms)
+{
+	char s[64];
+	ov_clear(&ov);
+	snprintf(s, sizeof(s), "%.1f fps  %.1f ms", fps, emu_ms);
+	ov_rect(&ov, 2, 2, ov_text_width(s, 1) + 4, 11, 0xa0000000);
+	ov_text(&ov, 4, 4, s, 0xffffffff, 1);
+}
+
+static void Run(void)
+{
+	static int16_t pcm[4096 * 2];
+	const double base_rate = 48000.0 * GBA_FPS / 60.0;	// one GBA frame's sound per 60 Hz display frame
+	int show_fps = 0;
+	uint32_t prev_buttons = 0;
+	uint64_t win_start = plat_time_us(), last_frame = win_start;
+	unsigned win_frames = 0, win_emu = 0, win_drawn = 0, total_frames = 0;
+	uint64_t win_emu_us = 0, win_emu_max = 0;
+	double shown_fps = 0, shown_ms = 0;
+	uint64_t sec_start = win_start, sec_mark_us = 0;
+	unsigned sec_mark_drawn = 0, sec_mark_emu = 0;
+
+	while (!quit_requested) {
+		sysUtilCheckCallback();
+		if (xmb_open) {
+			// the XMB gets the machine: the last frame flipped again ~30 times a second (the
+			// system draws the XMB on our flips); the game waits
+			static int was_open;
+			if (!was_open) { plat_log("XMB open: paused"); was_open = 1; if (emu_save_pending()) Save_Queue(); }
+			video_reflip();
+			usleep(33000);
+			if (!xmb_open) { plat_log("XMB closed"); was_open = 0; }
+			last_frame = plat_time_us();
+			continue;
+		}
+
+		pad_poll();
+		int mask = pad_connected_mask();
+		pad_state_t p;
+		int port = 0;
+		while (port < PAD_PORTS && !(mask & (1 << port))) port++;
+		uint32_t b = 0;
+		if (port < PAD_PORTS) { pad_get(port, &p); b = p.buttons; }
+		uint32_t pressed = b & ~prev_buttons;
+		prev_buttons = b;
+		if (pressed & PAD_L3) { show_fps = !show_fps; ov.visible = show_fps; ov_clear(&ov); }
+
+		int ff = (b & PAD_R2) != 0;
+		uint32_t keys = Keys(b, port < PAD_PORTS ? &p : NULL);
+		int runs = ff ? 4 : 1;
+		for (int i = 0; i < runs; i++) {
+			uint64_t t0 = plat_time_us();
+			emu_run_frame(keys);
+			uint64_t dt = plat_time_us() - t0;
+			win_emu_us += dt;
+			if (dt > win_emu_max) win_emu_max = dt;
+			win_emu++;
+		}
+		total_frames += runs;
+
+		// sound: dropped while fast-forwarding; else into the ring, the rate nudged (+-0.5%)
+		// towards AUDIO_TARGET so the ring neither runs dry nor fills
+		if (ff) {
+			emu_audio_drop();
+		} else {
+			int n;
+			while ((n = emu_audio_read(pcm, 4096)) > 0) ps3_audio_push(pcm, n);
+			int fill = ps3_audio_fill();
+			if (fill >= 0) {
+				double d = (double)(fill - AUDIO_TARGET) / AUDIO_TARGET;
+				if (d > 1) d = 1;
+				if (d < -1) d = -1;
+				emu_audio_rate(base_rate * (1.0 - 0.005 * d));
+			}
+		}
+
+		if (emu_save_pending()) Save_Queue();
+
+		if (show_fps) Draw_Fps(shown_fps, shown_ms);
+		if (video_frame(emu_frame(), &ov)) {
+			win_drawn++;
+		} else {
+			// not drawn (the system holds the display): keep to ~60 Hz ourselves
+			uint64_t now = plat_time_us();
+			if (now - last_frame < 16600) usleep(16600 - (now - last_frame));
+		}
+		last_frame = plat_time_us();
+		win_frames++;
+
+		// the L3 readout, every second; the log, every 10 s
+		uint64_t now = plat_time_us();
+		if (now - sec_start >= 1000000) {
+			shown_fps = (win_drawn - sec_mark_drawn) * 1e6 / (now - sec_start);
+			shown_ms = win_emu > sec_mark_emu ? (win_emu_us - sec_mark_us) / 1000.0 / (win_emu - sec_mark_emu) : 0;
+			sec_start = now;
+			sec_mark_drawn = win_drawn;
+			sec_mark_emu = win_emu;
+			sec_mark_us = win_emu_us;
+		}
+		if (now - win_start >= 10000000) {
+			double secs = (now - win_start) / 1e6;
+			plat_log("perf: %.1f fps shown, %.1f emulated/s, emu %.2f ms avg %.2f max, audio ring %d, underruns %u, forced flips %d%s",
+				win_drawn / secs, win_emu / secs, win_emu ? win_emu_us / 1000.0 / win_emu : 0, win_emu_max / 1000.0,
+				ps3_audio_fill(), ps3_audio_underruns(), video_forced_flips(), ff ? ", fast-forward" : "");
+			win_start = sec_start = now;
+			win_frames = win_emu = win_drawn = 0;
+			win_emu_us = win_emu_max = 0;
+			sec_mark_drawn = sec_mark_emu = 0;
+			sec_mark_us = 0;
+		}
+	}
+	plat_mark("leaving after %u frames", total_frames);
+}
+
+int main(int argc, char **argv)
+{
+	char err[512];
+	int have_dir = Find_Usrdir(argc, argv);
+	if (!have_dir) snprintf(usrdir, sizeof(usrdir), "/dev_hdd0/tmp");	// (somewhere to log to)
+	ps3_log_open(usrdir);
+	plat_mark("GBA Forge launcher %s (interface format %d) starting in %s", LAUNCHER_VERSION, INTERFACE_FORMAT, usrdir);
+	if (sysUtilRegisterCallback(SYSUTIL_EVENT_SLOT0, Sysutil_Callback, NULL) != 0)
+		plat_log("WARNING: sysUtilRegisterCallback failed");
+	if (!pad_init()) plat_log("WARNING: pad_init failed");
+	plat_mark("video init");
+	if (!video_init(usrdir)) {
+		plat_crash("no video (see gbaforge_gpu_log.txt)");
+		ps3_log_close();
+		return 1;
+	}
+	if (!ps3_audio_init()) plat_log("WARNING: no sound");
+	Save_Start();
+
+	if (!have_dir) {
+		Error_Screen("The launcher couldn't tell which folder it was started from (no argv[0]).");
+	} else if (!Start_Game(err, sizeof(err))) {
+		Error_Screen(err);
+	} else {
+		plat_mark("running");
+		Run();
+		Save_Stop();
+		plat_log("save: %u written, %u failed", saves_written, saves_failed);
+		emu_shutdown();
+	}
+
+	ps3_audio_shutdown();
+	video_shutdown();
+	pad_shutdown();
+	sysUtilUnregisterCallback(SYSUTIL_EVENT_SLOT0);
+	ps3_log_close();
+	return 0;
+}

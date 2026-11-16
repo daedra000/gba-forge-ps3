@@ -23,17 +23,23 @@ refuse a format they don't know, with a clear message.
 The launcher creates these at runtime. They're never in the PKG, so reinstalling or updating a PKG keeps them:
 
 ```
-USRDIR/saves/rom.sav            battery save (SRAM / Flash / EEPROM, raw, mGBA format = standard .sav)
+USRDIR/saves/rom.sav            (named after [game] rom) battery save (SRAM / Flash / EEPROM, raw, mGBA format = standard .sav)
 USRDIR/saves/slotN.ss           save state N = 1..9 (mGBA state format)
 USRDIR/saves/slotN.png          thumbnail 240×160
 USRDIR/gbaforge_log.txt         log of this run; gbaforge_log_prev.txt = the run before
 USRDIR/gbaforge_crash.txt       written only on a detected fatal error
+USRDIR/gbaforge_gpu_log.txt     the RSX start-up self-test, each step synced first
+USRDIR/gpu_trying               there until 120 frames were drawn: a freeze leaves it, and the next start
+                                renames it gpu_failed and uses the CPU (hold R1 at start to try the RSX
+                                again, L1 to use the CPU once)
 USRDIR/gba_bios.bin             OPTIONAL, placed by the user via FTP; 16384 bytes; never shipped
 ```
 
 ## `gbaforge.ini`
 
 The file is UTF-8 with no BOM and LF line endings. It uses `[section]` and `key = value`. Lines starting with `#` or `;` are comments.
+There are **no inline comments**: everything after `=` is the value, so titles may contain `#` and `;`. (The comments in the example
+below are documentation only; the desktop app writes none.)
 Unknown keys are ignored and logged. A missing optional key falls back to its default. A missing required key, or a bad
 value, is a fatal config error on the launcher's error screen.
 
@@ -76,3 +82,30 @@ Values are case-insensitive and trimmed.
 ```
 
 The desktop app refuses to build when the file is missing, the format differs, or the EBOOT's SHA-1 doesn't match.
+
+## PARAM.SFO
+
+Written by the desktop app, with the values of `launcher/pkg/sfo.xml` (PSL1GHT's template):
+`CATEGORY HG`, `BOOTABLE 1`, `ATTRIBUTE 0`, `APP_VER`/`VERSION 01.00`, `PARENTAL_LEVEL 0`,
+`PS3_SYSTEM_VER 01.8000`, `RESOLUTION 63`, PSL1GHT's `LICENSE` text, `TITLE`, `TITLE_ID`, and
+**`SOUND_FORMAT 1` (stereo PCM only)**. The PSL1GHT default of 279 also claims 5.1/7.1, Dolby and DTS, and ps3gba found
+that this can leave an app silent on the TV.
+
+## EBOOT.BIN
+
+The EBOOT is NPDRM-signed once, with content ID `UP0001-GBAF00001_00-GBAFORGELAUNCHER`. It finds its USRDIR from
+`argv[0]`, so the same EBOOT runs from any title ID. (Phase 2 tests whether HEN/CFW accept a PKG whose content ID
+differs from the EBOOT's: that's `GBAF00002`.)
+
+## Controls (launcher 0.2.0)
+
+| DualShock 3 | GBA |
+|---|---|
+| ✕ / ○ | A / B (`layout = ps`), or B / A (`layout = nintendo`) |
+| L1 / R1, Start, Select | L / R, Start, Select |
+| D-pad or left stick | D-pad |
+| hold R2 | fast-forward ×4 (sound muted) |
+| L3 | show/hide the frame rate and emulation time |
+| PS button → Quit Game | back to the XMB (the save is written first) |
+
+The pause menu (save states, quit) comes in Phase 4.

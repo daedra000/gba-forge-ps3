@@ -1,0 +1,250 @@
+/*
+emu.c: emu.h on mGBA's core (third_party/mgba, MPL-2.0).
+
+The ROM, the BIOS and the battery save are all VFiles in memory: nothing here touches the
+disk (no mmap, which PSL1GHT doesn't have). The save's VFile is a memory chunk wrapped so
+its sync - mGBA calls it once a game's writes have settled - only raises a flag; the
+caller copies the save out and writes it (atomically, off the emulation thread).
+*/
+#include <stdlib.h>
+#include <string.h>
+#include <stdarg.h>
+#include <stdio.h>
+
+#include <mgba/core/core.h>
+#include <mgba/core/config.h>
+#include <mgba/core/log.h>
+#include <mgba/core/blip_buf.h>
+#include <mgba/gba/core.h>
+#include <mgba-util/vfs.h>
+
+#include "emu.h"
+
+extern void plat_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+
+static struct mCore *core;
+static uint32_t *framebuf;
+static uint8_t *rom_copy, *bios_copy;
+static int bios_loaded;
+static struct VFile *save_mem;		// the save's bytes
+static volatile int save_dirty;
+
+/*
+==================
+mGBA's log: warnings and errors into ours (a cap, so a chatty game can't fill the disk)
+==================
+*/
+static int log_lines;
+
+static void Core_Log(struct mLogger *logger, int category, enum mLogLevel level, const char *format, va_list args)
+{
+	(void)logger;
+	if (!(level & (mLOG_FATAL | mLOG_ERROR | mLOG_WARN)))
+		return;
+	if (log_lines >= 200) return;
+	if (++log_lines == 200) { plat_log("mgba: (more messages are not logged)"); return; }
+	char line[256];
+	vsnprintf(line, sizeof(line), format, args);
+	plat_log("mgba %s [%s]: %s", level & mLOG_FATAL ? "FATAL" : level & mLOG_ERROR ? "error" : "warn",
+		mLogCategoryName(category), line);
+}
+
+static struct mLogger logger = {.log = Core_Log};
+
+/*
+==================
+The save's VFile: a memory chunk whose sync only says "write me"
+==================
+*/
+struct SaveVF {
+	struct VFile d;
+	struct VFile *mem;
+};
+
+#define MEM(vf) (((struct SaveVF *)(vf))->mem)
+static bool SV_Close(struct VFile *vf) { free(vf); return true; }		// (the chunk is ours: emu_shutdown)
+static off_t SV_Seek(struct VFile *vf, off_t o, int w) { return MEM(vf)->seek(MEM(vf), o, w); }
+static ssize_t SV_Read(struct VFile *vf, void *b, size_t n) { return MEM(vf)->read(MEM(vf), b, n); }
+static ssize_t SV_Readline(struct VFile *vf, char *b, size_t n) { return MEM(vf)->readline(MEM(vf), b, n); }
+static ssize_t SV_Write(struct VFile *vf, const void *b, size_t n) { return MEM(vf)->write(MEM(vf), b, n); }
+static void *SV_Map(struct VFile *vf, size_t n, int f) { return MEM(vf)->map(MEM(vf), n, f); }
+static void SV_Unmap(struct VFile *vf, void *m, size_t n) { MEM(vf)->unmap(MEM(vf), m, n); }
+static void SV_Truncate(struct VFile *vf, size_t n) { MEM(vf)->truncate(MEM(vf), n); }
+static ssize_t SV_Size(struct VFile *vf) { return MEM(vf)->size(MEM(vf)); }
+static bool SV_Sync(struct VFile *vf, void *b, size_t n)
+{
+	(void)vf; (void)b; (void)n;
+	save_dirty = 1;
+	return true;
+}
+
+static struct VFile *Save_VF(struct VFile *mem)
+{
+	struct SaveVF *s = calloc(1, sizeof(*s));
+	if (!s) return NULL;
+	s->mem = mem;
+	s->d.close = SV_Close; s->d.seek = SV_Seek; s->d.read = SV_Read; s->d.readline = SV_Readline;
+	s->d.write = SV_Write; s->d.map = SV_Map; s->d.unmap = SV_Unmap; s->d.truncate = SV_Truncate;
+	s->d.size = SV_Size; s->d.sync = SV_Sync;
+	return &s->d;
+}
+
+/*
+==================
+Start and stop
+==================
+*/
+int emu_init(const uint8_t *rom, size_t rom_size, const uint8_t *bios, size_t bios_size,
+	const uint8_t *save, size_t save_size, char *err, int errlen)
+{
+	mLogSetDefaultLogger(&logger);
+	framebuf = calloc(EMU_STRIDE * EMU_H, sizeof(uint32_t));
+	rom_copy = malloc(rom_size);
+	if (!framebuf || !rom_copy) { snprintf(err, errlen, "out of memory for the ROM (%u bytes)", (unsigned)rom_size); return 0; }
+	memcpy(rom_copy, rom, rom_size);
+
+	core = GBACoreCreate();
+	if (!core || !core->init(core)) { snprintf(err, errlen, "the emulator core didn't start"); core = NULL; return 0; }
+	mCoreInitConfig(core, NULL);
+	struct mCoreOptions opts = {
+		.useBios = bios != NULL,
+		.skipBios = false,
+		.volume = 0x100,
+		.sampleRate = 48000,
+	};
+	mCoreConfigLoadDefaults(&core->config, &opts);
+	mCoreLoadConfig(core);
+
+	core->setVideoBuffer(core, (color_t *)framebuf, EMU_STRIDE);
+	core->setAudioBufferSize(core, 4096);
+
+	struct VFile *rvf = VFileFromMemory(rom_copy, rom_size);
+	if (!rvf || !core->isROM(rvf)) {
+		snprintf(err, errlen, "rom.gba isn't a GBA ROM the core recognises");
+		if (rvf) rvf->close(rvf);
+		return 0;
+	}
+	rvf->seek(rvf, 0, SEEK_SET);
+	if (!core->loadROM(core, rvf)) { snprintf(err, errlen, "the core couldn't load rom.gba"); return 0; }
+
+	if (bios) {
+		bios_copy = malloc(bios_size);
+		if (bios_copy) {
+			memcpy(bios_copy, bios, bios_size);
+			struct VFile *bvf = VFileFromMemory(bios_copy, bios_size);
+			bios_loaded = bvf && core->loadBIOS(core, bvf, 0);
+			if (!bios_loaded) plat_log("emu: gba_bios.bin was refused: using the HLE BIOS");
+		}
+	}
+
+	save_mem = VFileMemChunk(save, save ? save_size : 0);
+	struct VFile *svf = save_mem ? Save_VF(save_mem) : NULL;
+	if (!svf || !core->loadSave(core, svf)) plat_log("emu: WARNING: no battery save attached (saves won't be kept)");
+
+	core->reset(core);
+	emu_audio_rate(48000.0 * GBA_FPS / 60.0);
+	return 1;
+}
+
+void emu_shutdown(void)
+{
+	if (!core) return;
+	core->unloadROM(core);
+	mCoreConfigDeinit(&core->config);
+	core->deinit(core);
+	core = NULL;
+	if (save_mem) { save_mem->close(save_mem); save_mem = NULL; }
+	free(framebuf); framebuf = NULL;
+	free(rom_copy); rom_copy = NULL;
+	free(bios_copy); bios_copy = NULL;
+}
+
+const char *emu_bios_used(void) { return bios_loaded ? "gba_bios.bin" : "HLE"; }
+
+void emu_game_title(char out[16])
+{
+	memset(out, 0, 16);
+	if (core) core->getGameTitle(core, out);
+	out[15] = 0;
+}
+
+void emu_game_code(char out[16])
+{
+	memset(out, 0, 16);
+	if (core) core->getGameCode(core, out);
+	out[15] = 0;
+}
+
+/*
+==================
+Frames and sound
+==================
+*/
+void emu_run_frame(uint32_t keys)
+{
+	core->setKeys(core, keys);
+	core->runFrame(core);
+}
+
+const uint32_t *emu_frame(void) { return framebuf; }
+
+void emu_audio_rate(double rate)
+{
+	blip_set_rates(core->getAudioChannel(core, 0), core->frequency(core), rate);
+	blip_set_rates(core->getAudioChannel(core, 1), core->frequency(core), rate);
+}
+
+int emu_audio_read(int16_t *out, int max_frames)
+{
+	blip_t *l = core->getAudioChannel(core, 0), *r = core->getAudioChannel(core, 1);
+	int n = blip_samples_avail(l);
+	if (n > max_frames) n = max_frames;
+	if (n <= 0) return 0;
+	blip_read_samples(l, out, n, 1);
+	blip_read_samples(r, out + 1, n, 1);
+	return n;
+}
+
+void emu_audio_drop(void)
+{
+	blip_clear(core->getAudioChannel(core, 0));
+	blip_clear(core->getAudioChannel(core, 1));
+}
+
+/*
+==================
+Battery save
+==================
+*/
+int emu_save_pending(void)
+{
+	if (!save_dirty) return 0;
+	save_dirty = 0;
+	return 1;
+}
+
+uint8_t *emu_save_copy(size_t *len)
+{
+	*len = 0;
+	if (!save_mem) return NULL;
+	ssize_t n = save_mem->size(save_mem);
+	if (n <= 0) return NULL;
+	uint8_t *buf = malloc(n);
+	if (!buf) return NULL;
+	off_t pos = save_mem->seek(save_mem, 0, SEEK_CUR);
+	save_mem->seek(save_mem, 0, SEEK_SET);
+	ssize_t got = save_mem->read(save_mem, buf, n);
+	save_mem->seek(save_mem, pos, SEEK_SET);
+	if (got != n) { free(buf); return NULL; }
+	*len = n;
+	return buf;
+}
+
+/*
+==================
+Save states
+==================
+*/
+size_t emu_state_size(void) { return core ? core->stateSize(core) : 0; }
+int emu_state_save(void *buf) { return core && core->saveState(core, buf); }
+int emu_state_load(const void *buf) { return core && core->loadState(core, buf); }

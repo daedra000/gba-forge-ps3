@@ -14,3 +14,6 @@ release/
 *.elf
 desktop/**/bin/
 desktop/**/obj/
+
+# Windows download markers
+*:Zone.Identifier

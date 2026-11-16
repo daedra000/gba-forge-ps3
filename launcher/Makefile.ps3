@@ -1,0 +1,103 @@
+#---------------------------------------------------------------------------------
+# GBA Forge launcher: the PS3 EBOOT (PSL1GHT).
+#
+#   make -f Makefile.ps3 eboot      build/ps3/EBOOT.BIN (NPDRM, free licence) + launcher.elf
+#   make -f Makefile.ps3 clean
+#
+# build.sh runs this in a copy of the project without spaces in its path (/opt/ps3/gbaforge).
+# Flags as PS3 World's: -mcpu=cell, -mminimal-toc and --no-multi-toc (a split TOC hangs at
+# boot); video_ps3.c at -O1 -fno-inline (PSL1GHT's syscall stubs) and -mstrict-align
+# -fno-store-merging (GCC 13's merged 8-byte stores fault on RSX memory: ps3gba's notes).
+# mGBA: -O3 (measured best on the PPU by ps3gba), -fwrapv (its cycle maths assume wrapping),
+# and the app sees exactly the same defines (struct layouts depend on them).
+#---------------------------------------------------------------------------------
+.SUFFIXES:
+
+ifeq ($(strip $(PSL1GHT)),)
+$(error "Set PSL1GHT (and PS3DEV) in your environment")
+endif
+
+ROOT     := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+include $(PSL1GHT)/ppu_rules
+BUILD    := $(ROOT)/build/ps3
+OBJDIR   := $(BUILD)/obj
+TARGET   := $(BUILD)/launcher
+
+# the content ID signed into EBOOT.BIN (one EBOOT serves every game's PKG: docs/DESIGN.md)
+EBOOT_CONTENTID ?= UP0001-GBAF00000_00-GBAFORGELAUNCHER
+
+MGBA := third_party/mgba
+MGBA_SOURCES := \
+	$(MGBA)/src/arm/arm.c $(MGBA)/src/arm/decoder.c $(MGBA)/src/arm/decoder-arm.c $(MGBA)/src/arm/decoder-thumb.c \
+	$(MGBA)/src/arm/isa-arm.c $(MGBA)/src/arm/isa-thumb.c \
+	$(MGBA)/src/core/bitmap-cache.c $(MGBA)/src/core/cache-set.c $(MGBA)/src/core/cheats.c $(MGBA)/src/core/config.c \
+	$(MGBA)/src/core/core.c $(MGBA)/src/core/directories.c $(MGBA)/src/core/input.c $(MGBA)/src/core/interface.c \
+	$(MGBA)/src/core/log.c $(MGBA)/src/core/map-cache.c $(MGBA)/src/core/serialize.c $(MGBA)/src/core/sync.c \
+	$(MGBA)/src/core/tile-cache.c $(MGBA)/src/core/timing.c \
+	$(MGBA)/src/gb/audio.c \
+	$(MGBA)/src/gba/audio.c $(MGBA)/src/gba/bios.c $(MGBA)/src/gba/cart/ereader.c $(MGBA)/src/gba/cart/gpio.c \
+	$(MGBA)/src/gba/cart/matrix.c $(MGBA)/src/gba/cart/vfame.c $(MGBA)/src/gba/cheats.c $(MGBA)/src/gba/cheats/codebreaker.c \
+	$(MGBA)/src/gba/cheats/gameshark.c $(MGBA)/src/gba/cheats/parv3.c $(MGBA)/src/gba/core.c $(MGBA)/src/gba/dma.c \
+	$(MGBA)/src/gba/gba.c $(MGBA)/src/gba/hle-bios.c $(MGBA)/src/gba/input.c $(MGBA)/src/gba/io.c $(MGBA)/src/gba/memory.c \
+	$(MGBA)/src/gba/overrides.c $(MGBA)/src/gba/renderers/cache-set.c $(MGBA)/src/gba/renderers/common.c \
+	$(MGBA)/src/gba/renderers/software-bg.c $(MGBA)/src/gba/renderers/software-mode0.c \
+	$(MGBA)/src/gba/renderers/software-obj.c $(MGBA)/src/gba/renderers/video-software.c $(MGBA)/src/gba/savedata.c \
+	$(MGBA)/src/gba/serialize.c $(MGBA)/src/gba/sharkport.c $(MGBA)/src/gba/sio.c $(MGBA)/src/gba/sio/gbp.c \
+	$(MGBA)/src/gba/sio/joybus.c $(MGBA)/src/gba/timer.c $(MGBA)/src/gba/video.c \
+	$(MGBA)/src/util/circle-buffer.c $(MGBA)/src/util/configuration.c $(MGBA)/src/util/crc32.c \
+	$(MGBA)/src/util/formatting.c $(MGBA)/src/util/gbk-table.c $(MGBA)/src/util/hash.c $(MGBA)/src/util/string.c \
+	$(MGBA)/src/util/table.c $(MGBA)/src/util/vfs.c $(MGBA)/src/util/memory.c $(MGBA)/src/util/patch.c \
+	$(MGBA)/src/util/patch-fast.c $(MGBA)/src/util/patch-ips.c $(MGBA)/src/util/patch-ups.c $(MGBA)/src/util/text-codec.c \
+	$(MGBA)/src/util/vfs/vfs-mem.c \
+	$(MGBA)/src/third-party/blip_buf/blip_buf.c $(MGBA)/src/third-party/inih/ini.c
+
+APP_SOURCES := src/emu.c src/config.c src/overlay.c src/mgba_glue.c src/pad/pad_ps3.c \
+	src/ps3/main_ps3.c src/ps3/sys_ps3.c src/ps3/audio_ps3.c src/ps3/video_ps3.c
+
+MGBA_OBJECTS := $(patsubst %.c,$(OBJDIR)/%.o,$(MGBA_SOURCES))
+APP_OBJECTS  := $(patsubst %.c,$(OBJDIR)/%.o,$(APP_SOURCES))
+
+MGBA_DEFINES := -DM_CORE_GBA -DMINIMAL_CORE=2 -DDISABLE_THREADING -DHAVE_STRDUP -DBUILD_STATIC \
+	-U__STRICT_ANSI__ -DPATH_MAX=4096 -DINI_ALLOW_INLINE_COMMENTS=0
+INCLUDES := -Isrc -Isrc/ps3 -I$(MGBA)/include -I$(MGBA)/src -I$(MGBA)/src/third-party/inih $(LIBPSL1GHT_INC)
+
+COMMON   := -mcpu=cell -mtune=cell -mno-altivec -mminimal-toc $(MACHDEP) -std=gnu99 -fwrapv -fsigned-char \
+	-fno-strict-aliasing -fno-common -MMD -MP $(MGBA_DEFINES) -D__PS3__ $(INCLUDES)
+MGBA_CFLAGS := -O3 $(COMMON) -w
+APP_CFLAGS  := -O2 $(COMMON) -Wall -Wno-unused-function -Wno-format-truncation -Wno-stringop-truncation \
+	-Wno-pointer-sign -Wno-unused-but-set-variable
+LDFLAGS  := $(MACHDEP) -Wl,--no-multi-toc $(LIBPSL1GHT_LIB)
+LIBS     := -lrsx -lgcm_sys -lio -laudio -lsysutil -lsysmodule -lrt -llv2 -lm
+
+.PHONY: all eboot clean
+
+all: eboot
+eboot: $(BUILD)/EBOOT.BIN
+
+$(MGBA_OBJECTS): $(OBJDIR)/%.o: %.c
+	@mkdir -p $(@D)
+	@echo $<
+	@$(CC) $(MGBA_CFLAGS) -c $< -o $@
+
+$(APP_OBJECTS): $(OBJDIR)/%.o: %.c
+	@mkdir -p $(@D)
+	@echo $<
+	@$(CC) $(APP_CFLAGS) -c $< -o $@
+
+$(OBJDIR)/src/ps3/video_ps3.o: APP_CFLAGS := $(filter-out -O2,$(APP_CFLAGS)) -O1 -fno-inline -mstrict-align -fno-store-merging
+
+$(TARGET).elf: $(MGBA_OBJECTS) $(APP_OBJECTS)
+	@echo linking $(notdir $@)
+	@$(CC) $(LDFLAGS) $(APP_OBJECTS) $(MGBA_OBJECTS) $(LIBS) -o $@
+
+# strip, sprxlinker, then NPDRM-sign (free licence): PSL1GHT's ppu_rules %.pkg steps
+$(BUILD)/EBOOT.BIN: $(TARGET).elf
+	@echo signing EBOOT.BIN as $(EBOOT_CONTENTID)
+	@$(STRIP) $< -o $(BUILD)/launcher.stripped.elf
+	@$(SPRX) $(BUILD)/launcher.stripped.elf
+	@$(SELF_NPDRM) $(BUILD)/launcher.stripped.elf $@ $(EBOOT_CONTENTID) > /dev/null
+
+clean:
+	rm -rf $(ROOT)/build/ps3
+
+-include $(MGBA_OBJECTS:.o=.d) $(APP_OBJECTS:.o=.d)

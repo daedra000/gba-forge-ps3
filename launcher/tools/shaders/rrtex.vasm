@@ -1,0 +1,5 @@
+!!VP2.0
+# self-test: RSX Rally's HUD program (known to work on a PS3)
+MOV result.position, vertex.position;
+MOV result.texcoord[0], vertex.texcoord[0];
+END

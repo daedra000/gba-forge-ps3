@@ -1,0 +1,4 @@
+!!ARBfp1.0
+# self-test: RSX Rally's HUD program (known to work on a PS3)
+TEX result.color, fragment.texcoord[0], texture[0], 2D;
+END

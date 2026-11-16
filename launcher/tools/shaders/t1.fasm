@@ -1,0 +1,5 @@
+!!ARBfp1.0
+# self-test: colour * tex1 (all four channels)
+TEX R1, fragment.texcoord[1], texture[1], 2D;
+MUL result.color, fragment.color, R1;
+END

@@ -1,0 +1,4 @@
+!!ARBfp1.0
+# self-test: the colour alone
+MOV result.color, fragment.color;
+END

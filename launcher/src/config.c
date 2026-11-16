@@ -1,0 +1,131 @@
+/*
+config.c: gbaforge.ini, parsed with inih (third_party/mgba/src/third-party/inih, BSD).
+*/
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+
+#include "ini.h"
+#include "config.h"
+
+extern void plat_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+
+typedef struct {
+	config_t *c;
+	char *err;
+	int errlen;
+	int failed;
+	int have_format, have_title, have_id;
+} parse_t;
+
+static int Eq(const char *a, const char *b)
+{
+	for (; *a && *b; a++, b++)
+		if (tolower((unsigned char)*a) != tolower((unsigned char)*b)) return 0;
+	return *a == *b;
+}
+
+static void Copy(char *dst, size_t size, const char *src)
+{
+	snprintf(dst, size, "%s", src);
+}
+
+static int Fail(parse_t *p, const char *fmt, const char *a, const char *b)
+{
+	if (!p->failed) snprintf(p->err, p->errlen, fmt, a, b);
+	p->failed = 1;
+	return 0;
+}
+
+// one of a list of names, or a fatal error
+static int Pick(parse_t *p, const char *key, const char *v, const char *const *names, int *out)
+{
+	for (int i = 0; names[i]; i++)
+		if (Eq(v, names[i])) { *out = i; return 1; }
+	return Fail(p, "gbaforge.ini: %s = \"%s\" isn't a value it knows", key, v);
+}
+
+static int Valid_Title_Id(const char *s)
+{
+	if (strlen(s) != 9) return 0;
+	for (int i = 0; i < 4; i++) if (s[i] < 'A' || s[i] > 'Z') return 0;
+	for (int i = 4; i < 9; i++) if (s[i] < '0' || s[i] > '9') return 0;
+	return 1;
+}
+
+static int Handler(void *user, const char *section, const char *name, const char *value)
+{
+	parse_t *p = user;
+	config_t *c = p->c;
+	static const char *const scales[] = {"integer", "fit", "stretch", NULL};
+	static const char *const filters[] = {"nearest", "smooth", "lcd", NULL};
+	static const char *const layouts[] = {"ps", "nintendo", NULL};
+	static const char *const bioses[] = {"auto", "hle", NULL};
+	char key[96];
+	snprintf(key, sizeof(key), "[%s] %s", section, name);
+
+	if (Eq(section, "gbaforge") && Eq(name, "format")) {
+		c->format = atoi(value);
+		p->have_format = 1;
+	} else if (Eq(section, "game") && Eq(name, "title")) {
+		if (strlen(value) > 127) return Fail(p, "gbaforge.ini: %s is longer than 127 bytes%s", key, "");
+		Copy(c->title, sizeof(c->title), value);
+		p->have_title = 1;
+	} else if (Eq(section, "game") && Eq(name, "title_id")) {
+		if (!Valid_Title_Id(value)) return Fail(p, "gbaforge.ini: title_id \"%s\" isn't 4 capitals and 5 digits%s", value, "");
+		Copy(c->title_id, sizeof(c->title_id), value);
+		p->have_id = 1;
+	} else if (Eq(section, "game") && Eq(name, "rom")) {
+		if (!*value || strchr(value, '/') || strchr(value, '\\') || strlen(value) >= sizeof(c->rom))
+			return Fail(p, "gbaforge.ini: rom = \"%s\" must be a plain file name%s", value, "");
+		Copy(c->rom, sizeof(c->rom), value);
+	} else if (Eq(section, "game") && Eq(name, "rom_crc32")) {
+		char *end;
+		c->rom_crc32 = (uint32_t)strtoul(value, &end, 16);
+		c->have_crc = *value && !*end;
+		if (!c->have_crc) plat_log("config: rom_crc32 \"%s\" isn't hex: ignored", value);
+	} else if (Eq(section, "game") && Eq(name, "game_code")) {
+		Copy(c->game_code, sizeof(c->game_code), value);
+	} else if (Eq(section, "video") && Eq(name, "scale")) {
+		return Pick(p, key, value, scales, &c->scale);
+	} else if (Eq(section, "video") && Eq(name, "filter")) {
+		return Pick(p, key, value, filters, &c->filter);
+	} else if (Eq(section, "input") && Eq(name, "layout")) {
+		return Pick(p, key, value, layouts, &c->layout);
+	} else if (Eq(section, "emu") && Eq(name, "bios")) {
+		return Pick(p, key, value, bioses, &c->bios);
+	} else {
+		plat_log("config: unknown key %s: ignored", key);
+	}
+	return 1;
+}
+
+void config_defaults(config_t *c)
+{
+	memset(c, 0, sizeof(*c));
+	c->format = CONFIG_FORMAT;
+	Copy(c->title, sizeof(c->title), "GBA game");
+	Copy(c->rom, sizeof(c->rom), "rom.gba");
+	c->scale = SCALE_INTEGER;
+	c->filter = FILTER_NEAREST;
+	c->layout = LAYOUT_PS;
+	c->bios = BIOS_AUTO;
+}
+
+int config_parse(config_t *c, const char *text, char *err, int errlen)
+{
+	parse_t p = {c, err, errlen, 0, 0, 0, 0};
+	c->format = 0;
+	int line = ini_parse_string(text, Handler, &p);
+	if (p.failed) return 0;
+	if (line > 0) { snprintf(err, errlen, "gbaforge.ini: line %d can't be read", line); return 0; }
+	if (!p.have_format) { snprintf(err, errlen, "gbaforge.ini: [gbaforge] format is missing"); return 0; }
+	if (c->format != CONFIG_FORMAT) {
+		snprintf(err, errlen, "gbaforge.ini is format %d; this launcher reads format %d (rebuild the PKG with a matching GBA Forge)", c->format, CONFIG_FORMAT);
+		return 0;
+	}
+	if (!p.have_title) { snprintf(err, errlen, "gbaforge.ini: [game] title is missing"); return 0; }
+	if (!p.have_id) { snprintf(err, errlen, "gbaforge.ini: [game] title_id is missing"); return 0; }
+	return 1;
+}

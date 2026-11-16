@@ -1,0 +1,7 @@
+!!ARBfp1.0
+# the UI's program without the swizzle: tex0 * colour * tex1 (tex1 is white where it isn't a coverage mask)
+TEX R0, fragment.texcoord[0], texture[0], 2D;
+TEX R1, fragment.texcoord[1], texture[1], 2D;
+MUL R0, R0, fragment.color;
+MUL result.color, R0, R1;
+END
