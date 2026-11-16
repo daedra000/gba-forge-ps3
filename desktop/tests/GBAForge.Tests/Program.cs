@@ -192,6 +192,7 @@ using (var b = new System.Drawing.Bitmap(800, 200))
 using (var i = new System.Drawing.Bitmap(new MemoryStream(Art.FitImage(wide, 1920, 1080, tw))))
     Check(i.Width == 1920 && i.Height == 1080 && i.GetPixel(5, 5).R > 200 && i.GetPixel(1914, 1074).R > 200 && i.GetPixel(960, 2).R > 200,
         $"PIC1 covers 1920x1080, the overflow cropped (corners {i.GetPixel(5, 5)}, {i.GetPixel(1914, 1074)})");
+Check(Art.Initials("Покемон") == "GB" && Art.Initials("ポケモン 金") == "GB" && Art.Initials("Pokémon 金 Gold") == "PG", $"initials of a title in another script are GB, not ?? ({Art.Initials("Покемон")}, {Art.Initials("Pokémon 金 Gold")})");
 Check(Art.Initials("Pocket Hero Adventure") == "PH" && Art.Initials("The Urbz") == "UR" && Art.Initials("Pokémon Émeraude") == "PE" && Art.Initials("") == "GB",
     $"initials ({Art.Initials("Pocket Hero Adventure")}, {Art.Initials("The Urbz")}, {Art.Initials("Pokémon Émeraude")})");
 foreach (var t in new[] { "The Urbz", "Golden Sun", "Metroid Fusion" })
@@ -460,6 +461,10 @@ Check(File.Exists(mres.OutputPath) && mres.Size > nres.Size, $"SND0.AT3 goes in 
     rb.Record("GBAF00022", "B", 0x22222222);
     var rboth = new TitleRegistry(reg);
     Check(rboth.Has("GBAF00011") && rboth.Has("GBAF00022") && rb.Has("GBAF00011"), "the title registry merges with what another copy of the app recorded since");
+    // (hand-edited: an entry with no CRC - a missing property reads as "" - doesn't block its ID)
+    File.WriteAllText(reg, "{ \"GBAF00033\": { \"Title\": \"Hand\" }, \"GBAF00044\": { \"Title\": \"X\", \"Crc32\": \"\" } }");
+    var rh = new TitleRegistry(reg);
+    Check(!rh.TakenByOther("GBAF00033", 0x12345678) && !rh.TakenByOther("GBAF00044", 0x12345678), "a registry entry with no CRC doesn't block its title ID");
     File.Delete(reg);
     // gbaforge.ini as the launcher reads it: a BOM, names in any case
     var ib = Ps3Sender.ReadIni(Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes("[GBAForge]\r\nFormat = 1\r\n[Game]\r\nTitle = X\r\nROM_CRC32 = 9a3f11c2\r\n")).ToArray());
@@ -468,8 +473,77 @@ Check(File.Exists(mres.OutputPath) && mres.Size > nres.Size, $"SND0.AT3 goes in 
     try { Art.FitImage(Path.Combine(golden, "gone", "moved.png"), Art.Icon0W, Art.Icon0H, new List<string>()); Check(false, "a moved picture is an ArtException"); }
     catch (ArtException e) { Check(e.Message.Contains("moved.png"), "a picture that was moved or deleted is a clear art error, not a crash: " + e.Message); }
     L.Use("pt-BR");
-    Check(L.Current == "en" && L.All.Any(l => l.Code == L.SystemLanguage()), $"an unknown language code falls back to English; Windows' language is {L.SystemLanguage()}");
+    bool unknownIsEnglish = L.Current == "en" && !L.Rtl;
+    // Automatic (and none) is Windows' language, picked as that code would be
+    string sys = L.SystemLanguage();
+    L.Use("auto"); string auto = L.Current;
+    L.Use(null); string none = L.Current;
+    L.Use(sys);
+    Check(unknownIsEnglish && auto == L.Current && none == L.Current, $"an unknown language code falls back to English; Automatic is Windows' language ({sys}, used as {L.Current})");
+    // each language loads (its file embedded, read by L itself) and translates
+    var notLoaded = L.All.Where(l => l.Code != "en").Where(l => { L.Use(l.Code); return L.Current != l.Code || L.T("Settings") == "Settings" && L.T("Cancel") == "Cancel"; }).Select(l => l.Code).ToList();
+    L.Use("ar");
+    bool arRtl = L.Rtl;
     L.Use("en");
+    Check(notLoaded.Count == 0 && arRtl && !L.Rtl, $"every language loads and translates, Arabic right to left{(notLoaded.Count > 0 ? ": not: " + string.Join(", ", notLoaded) : "")}");
+}
+
+// ---- the translations (lang/*.txt, from the staged src): every string the app shows is in en.txt, and
+// every language has all of them, none dropped by L's check that a translation has the English's {0} {1}...
+// (read from the files here: this assembly has Core, but the files are embedded in the app's)
+{
+    string? lang = null;
+    foreach (var start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
+        for (var d = new DirectoryInfo(start); d != null && lang == null; d = d.Parent)
+            if (File.Exists(Path.Combine(d.FullName, "src", "GBAForge", "lang", "en.txt"))) lang = Path.Combine(d.FullName, "src", "GBAForge", "lang");
+    if (lang == null) Console.WriteLine("skip the translations (no src/GBAForge/lang above here)");
+    else
+    {
+        var holesRx = new System.Text.RegularExpressions.Regex(@"\{(\d+)(?:[,:][^}]*)?\}");		// (L's)
+        string Holes(string t) => string.Join(",", holesRx.Matches(t).Select(m => m.Groups[1].Value).OrderBy(x => x));
+        // "English<TAB>translation" lines, as L reads them (a "\n" left as written: the keys compare as they are)
+        List<(string en, string tx)> Read(string code) => File.ReadAllLines(Path.Combine(lang, code + ".txt"), Encoding.UTF8)
+            .Where(l => l.Length > 0 && l[0] != '#' && l.IndexOf('\t') > 0).Select(l => (l[..l.IndexOf('\t')], l[(l.IndexOf('\t') + 1)..])).ToList();
+        var en = Read("en").Select(p => p.en).ToHashSet(StringComparer.Ordinal);
+        var langBad = new List<string>();
+        foreach (var lg in L.All.Where(l => l.Code != "en"))
+        {
+            if (!File.Exists(Path.Combine(lang, lg.Code + ".txt"))) { langBad.Add($"{lg.Code}: no file"); continue; }
+            var lines = Read(lg.Code);
+            var have = lines.Select(p => p.en).ToHashSet(StringComparer.Ordinal);
+            var missing = en.Where(k => !have.Contains(k)).ToList();
+            var dropped = lines.Where(p => p.tx.Length == 0 || Holes(p.en) != Holes(p.tx)).Select(p => p.en).ToList();
+            // (a translation string.Format won't take: L.T shows the English for it)
+            var unformattable = lines.Where(p => p.tx.Length > 0 && Holes(p.en) == Holes(p.tx) && !Formats(p.tx)).Select(p => p.en).ToList();
+            if (missing.Count > 0) langBad.Add($"{lg.Code}: {missing.Count} missing (\"{missing[0]}\")");
+            if (dropped.Count > 0) langBad.Add($"{lg.Code}: {dropped.Count} dropped for their {{0}}s (\"{dropped[0]}\")");
+            if (unformattable.Count > 0) langBad.Add($"{lg.Code}: {unformattable.Count} that won't format (\"{unformattable[0]}\")");
+        }
+        Check(langBad.Count == 0, $"translations: all {L.All.Length - 1} languages have each of en.txt's {en.Count} strings, none left out" + (langBad.Count > 0 ? ": " + string.Join("; ", langBad) : ""));
+        // every L.T("...") and L.N(n, "...", "...") in the source has its line in en.txt (found as tools/lang_keys.py finds them)
+        const string lit = @"""((?:[^""\\]|\\.)*)""";
+        var tRx = new System.Text.RegularExpressions.Regex(@"\bL\.T\(\s*" + lit);
+        var nRx = new System.Text.RegularExpressions.Regex(@"\bL\.N\([^,]+,\s*" + lit + @"\s*,\s*" + lit);
+        var srcDir = Path.GetDirectoryName(lang)!;
+        var unlisted = new List<string>();
+        int used = 0;
+        foreach (var f in Directory.GetFiles(srcDir, "*.cs", SearchOption.AllDirectories))
+        {
+            string rel = Path.GetRelativePath(srcDir, f);
+            if (rel.StartsWith("bin" + Path.DirectorySeparatorChar) || rel.StartsWith("obj" + Path.DirectorySeparatorChar)) continue;
+            string text = string.Join("\n", File.ReadAllLines(f).Where(l => !l.TrimStart().StartsWith("//")));		// (comments aren't shown)
+            var keys = tRx.Matches(text).Select(m => m.Groups[1].Value)
+                .Concat(nRx.Matches(text).SelectMany(m => new[] { m.Groups[1].Value, m.Groups[2].Value }));
+            foreach (var k0 in keys)
+            {
+                string k = k0.Replace("\\\"", "\"").Replace("\\\\", "\\");
+                used++;
+                if (!en.Contains(k) && !unlisted.Contains(k)) unlisted.Add(k);
+            }
+        }
+        Check(used > 100 && unlisted.Count == 0, $"translations: the {used} L.T / L.N strings in the source all have their line in en.txt (tools/lang_keys.py)"
+            + (unlisted.Count > 0 ? ": not there: " + string.Join(" | ", unlisted.Take(5)) : ""));
+    }
 }
 
 // ---- Send to PS3, against tests/fake_webman.py (build.sh runs it and sets GBAFORGE_FAKE_PS3)
@@ -804,9 +878,18 @@ if (Environment.GetEnvironmentVariable("GBAFORGE_STRESS") == "1")
 Console.WriteLine(fails == 0 ? "\nall passed" : $"\n{fails} FAILED");
 return fails == 0 ? 0 : 1;
 
+// a translation string.Format takes (its braces right; the values take any {0:X2}, {1:0.0}...)
+static bool Formats(string t)
+{
+    try { string.Format(System.Globalization.CultureInfo.InvariantCulture, t, Enumerable.Repeat((object)new AnyFormat(), 10).ToArray()); return true; }
+    catch (FormatException) { return false; }
+}
+
 static string FirstDiff(byte[] a, byte[] b)
 {
     int n = Math.Min(a.Length, b.Length);
     for (int i = 0; i < n; i++) if (a[i] != b[i]) return $", first difference at 0x{i:X}";
     return a.Length == b.Length ? "" : ", lengths differ";
 }
+
+sealed class AnyFormat : IFormattable { public string ToString(string? format, IFormatProvider? p) => "x"; }

@@ -39,7 +39,8 @@ public static class Art
             {
                 // fit: the smaller scale, the whole image, transparent around it
                 double s = Math.Min((double)w / src.Width, (double)h / src.Height);
-                int dw = (int)Math.Round(src.Width * s), dh = (int)Math.Round(src.Height * s);
+                // (at least a pixel each way: a picture a hundred times wider than tall is a line, not nothing)
+                int dw = Math.Max(1, (int)Math.Round(src.Width * s)), dh = Math.Max(1, (int)Math.Round(src.Height * s));
                 g.DrawImage(src, new Rectangle((w - dw) / 2, (h - dh) / 2, dw, dh), 0, 0, src.Width, src.Height, GraphicsUnit.Pixel, ia);
             }
             else
@@ -200,15 +201,15 @@ public static class Art
     /// <summary>Up to two letters for the title: the first letters of its first two words (skipping "the", "a"...), or of its one word.</summary>
     public static string Initials(string title)
     {
+        // accents off (É -> E), and only what the pixel font has (A-Z, 0-9): a title in another script
+        // (Cyrillic, Japanese, Arabic...) has none, and gets "GB" rather than "??". (A table, not
+        // Normalize: the app runs with invariant globalization, which has no normalization)
         var words = title.Split(new[] { ' ', '-', ':', '_', '.', '&' }, StringSplitOptions.RemoveEmptyEntries)
-            .Select(w => new string(w.Where(char.IsLetterOrDigit).ToArray())).Where(w => w.Length > 0).ToList();
-        var main = words.Where(w => !new[] { "the", "a", "an", "of", "and" }.Contains(w.ToLowerInvariant())).ToList();
+            .Select(w => new string(w.ToUpperInvariant().Select(Unaccent).Where(c => c is >= 'A' and <= 'Z' or >= '0' and <= '9').ToArray()))
+            .Where(w => w.Length > 0).ToList();
+        var main = words.Where(w => !new[] { "THE", "A", "AN", "OF", "AND" }.Contains(w)).ToList();
         if (main.Count == 0) main = words;
-        string r = main.Count >= 2 ? $"{main[0][0]}{main[1][0]}" : main.Count == 1 ? main[0][..Math.Min(2, main[0].Length)] : "GB";
-        // accents off (É -> E), then anything the pixel font lacks becomes '?'
-        // (a table, not Normalize: the app runs with invariant globalization, which has no normalization)
-        r = new string(r.ToUpperInvariant().Select(Unaccent).ToArray());
-        return new string(r.Select(c => c >= 32 && c <= 126 ? c : '?').ToArray());
+        return main.Count >= 2 ? $"{main[0][0]}{main[1][0]}" : main.Count == 1 ? main[0][..Math.Min(2, main[0].Length)] : "GB";
     }
 
     static readonly string AccentFrom = "ÀÁÂÃÄÅĀĂĄÇĆĈĊČĎÐÈÉÊËĒĔĖĘĚĜĞĠĢĤÌÍÎÏĨĪĬĮİĴĶĹĻĽĿŁÑŃŅŇÒÓÔÕÖØŌŎŐŔŖŘŚŜŞŠŢŤÙÚÛÜŨŪŬŮŰŲŴÝŸŶŹŻŽ";

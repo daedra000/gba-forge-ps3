@@ -96,7 +96,8 @@ public sealed class TitleRegistry
         if (!File.Exists(path)) return new();
         var d = JsonSerializer.Deserialize<Dictionary<string, Entry?>>(File.ReadAllText(path)) ?? new();
         // (hand-edited: entries that are null or missing their CRC are left out)
-        return d.Where(kv => kv.Value != null && kv.Value.Crc32 != null && kv.Value.Title != null).ToDictionary(kv => kv.Key, kv => kv.Value!);
+        // (a missing property reads as "", not null: an entry with no CRC would otherwise block its ID for every game)
+        return d.Where(kv => kv.Value != null && !string.IsNullOrEmpty(kv.Value.Crc32) && kv.Value.Title != null).ToDictionary(kv => kv.Key, kv => kv.Value!);
     }
 
     public bool Has(string titleId) { lock (gate) return entries.ContainsKey(titleId); }
@@ -113,17 +114,18 @@ public sealed class TitleRegistry
         return Path.Combine(dir, "gbaforge-titles.json");
     }
 
-    static bool CanWrite(string dir)
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> writable = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Whether files can be made in dir, found out once (a folder that changed its mind half way
+    /// would move settings.json and the registry to another place). The probe's name is its own: two threads
+    /// asking at once, or a virus scanner holding a probe, never make a writable folder look read-only.</summary>
+    internal static bool CanWrite(string dir) => writable.GetOrAdd(dir, d =>
     {
-        try
-        {
-            string probe = Path.Combine(dir, ".gbaforge-write-test");
-            File.WriteAllText(probe, "");
-            File.Delete(probe);
-            return true;
-        }
-        catch (Exception) { return false; }
-    }
+        string probe = Path.Combine(d, $".gbaforge-write-test-{Guid.NewGuid():N}");
+        try { using (File.Create(probe, 1, FileOptions.DeleteOnClose)) { } return true; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException) { return false; }
+        finally { try { File.Delete(probe); } catch (Exception) { } }
+    });
 
     /// <summary>Taken by a different game (the same ROM may reuse its own ID: that's an update).</summary>
     public bool TakenByOther(string titleId, uint crc32)
@@ -148,6 +150,9 @@ public sealed class TitleRegistry
                 bool held;
                 try { held = mutex.WaitOne(TimeSpan.FromSeconds(10)); }
                 catch (AbandonedMutexException) { held = true; }		// (the other copy closed without letting go: ours now)
+                // (another copy of the app still writing after 10 s: not written over it; this build stays known
+                // to this window, and the next build's write takes it along)
+                if (!held) { ErrorLog.Write("titles: the registry was busy, not written", new TimeoutException(path)); return; }
                 try
                 {
                     Dictionary<string, Entry> disk;

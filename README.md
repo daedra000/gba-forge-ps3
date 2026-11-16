@@ -16,8 +16,12 @@ Version 1.0.0 (the Windows app and the PS3 launcher).
 **Windows app** (`desktop/`, C# .NET 10 WinForms, a portable self-contained zip)
 - Add games: `.gba`, `.gb`, `.gbc` and `.mb` (GBA multiboot). Up to 100 in the list at once. Each ROM is
   checked as mGBA checks it, and shown as homebrew or a licensed game.
-- Per game: the title on the XMB, the title ID, the icon (ICON0) and background (PIC1), XMB music (SND0),
-  and how it plays (picture size, filter, buttons, frame blending).
+- Per game: the title on the XMB, the title ID, the icon (ICON0) and background (PIC1), and how it plays
+  (picture size, filter, buttons, frame blending), and Where you left off (Ask: the next start offers to
+  continue; Always: it continues straight away; Off: it starts from the beginning).
+- A GBA game's save type (Automatic, SRAM, EEPROM, Flash 64 or 128 KB) and its clock (RTC: Automatic, on
+  or off), for a game whose own detection gets them wrong (Pokémon Ruby, Sapphire and Emerald want Flash
+  128 KB and the clock on).
 - Titles are checked for characters a PS3 title can't have. Characters the PS3's fonts have no letter
   for are pointed out.
 - Art: built in from the title, your own image, or Find art online (libretro's thumbnails, and SteamGridDB

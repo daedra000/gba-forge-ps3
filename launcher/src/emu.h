@@ -39,7 +39,7 @@ const char *emu_bios_used(void);		// "HLE" or "gba_bios.bin"
 int emu_width(void);					// the game's picture: 240x160 (GBA), 160x144 (Game Boy / Color)
 int emu_height(void);
 const char *emu_system(void);			// "GBA", "GB" or "GBC"
-void emu_game_title(char out[16]);		// the ROM header's, as the core reads it
+void emu_game_title(char out[17]);		// the ROM header's, as the core reads it (a Game Boy's: up to 16 letters)
 void emu_game_code(char out[16]);		// e.g. "AGB-AXVE"
 
 // an original Game Boy game's four shades, lightest first (0xRRGGBB each), for the background and the
@@ -60,7 +60,8 @@ int emu_has_rtc(void);
 void emu_run_frame(uint32_t keys);
 void emu_reset(void);
 // cartridge clocks (Pokemon Ruby/Sapphire/Emerald, Boktai...): seconds since 1970 in the console's
-// local time (UTC + its time zone and summer time); the core turns it into a date with no zone
+// local time (UTC + its time zone and summer time); the core turns it into a date with no zone.
+// (A Game Boy cartridge's clock, MBC3's, keeps UTC whatever this says: its save holds a time)
 void emu_set_clock(int64_t (*local_now)(void));				// the game from the start (the battery save stays)
 // the last frame: EMU_W x EMU_H, EMU_STRIDE pixels a row, 0x00BBGGRR (mGBA's 32-bit colour)
 const uint32_t *emu_frame(void);

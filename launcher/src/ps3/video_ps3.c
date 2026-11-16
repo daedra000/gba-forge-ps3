@@ -840,10 +840,21 @@ void video_set_game_size(int w, int h)
 		// RSX is done with it (if it isn't in time, it's left: a few KB, once)
 		gtex_t fresh;
 		memset(&fresh, 0, sizeof(fresh));
-		if (!gpu_tex_alloc(&fresh, w, h)) { plat_log("video: no RSX memory for a %dx%d picture: kept at %dx%d", w, h, game_w, game_h); return; }
-		if (Fence_Done()) gpu_tex_free(&tex_game);
-		else plat_log("video: the RSX hasn't finished with the old picture's texture: left");
-		tex_game = fresh;
+		if (gpu_tex_alloc(&fresh, w, h)) {
+			if (Fence_Done()) gpu_tex_free(&tex_game);
+			else plat_log("video: the RSX hasn't finished with the old picture's texture: left");
+			tex_game = fresh;
+		} else if (w <= tex_game.w && h <= tex_game.h) {
+			// none for a new one: the picture drawn from the old one's top left corner (Gpu_Frame's
+			// u1/v1), the rest of it black (a smooth filter's edge reads a little of it)
+			plat_log("video: no RSX memory for a %dx%d picture: drawn from the %dx%d one", w, h, tex_game.w, tex_game.h);
+			Fence_Done();
+			for (int y = 0; y < tex_game.h; y++) memset((u8 *)tex_game.px + y * tex_game.pitch, 0, tex_game.w * 4);
+		} else {
+			// (bigger than the old one: never at start-up, where it's a GBA's. The old size is kept, cut, in bounds)
+			plat_log("video: no RSX memory for a %dx%d picture: kept at %dx%d", w, h, game_w, game_h);
+			return;
+		}
 		__sync_synchronize();
 	}
 	plat_log("video: the game's picture is %dx%d", w, h);
@@ -969,6 +980,8 @@ static void Gpu_Frame(const uint32_t *src, overlay_t *ov)
 
 	nquads = 0;
 	quads[nquads] = Quad(dst_x, dst_y, dst_x + dst_w, dst_y + dst_h);
+	quads[nquads].u1 = (float)game_w / tex_game.w;		// (all of it, or the corner it's drawn in: video_set_game_size)
+	quads[nquads].v1 = (float)game_h / tex_game.h;
 	batches[nquads] = (gbatch_t){nquads, 1, &tex_game, mask_ok ? &tex_mask : &tex_white, 0, 0, disp_w, disp_h};
 	nquads++;
 	if (show_ov) {
@@ -1002,7 +1015,6 @@ static void Cpu_Frame(const uint32_t *src, overlay_t *ov)
 		cleared[cur] = gen;
 		inked0[cur] = inked1[cur] = 0;
 	}
-	if (!xmap) return;
 	// with the overlay up, the border is cleared again where it was or will be blended on: the
 	// overlay goes onto it afresh (nothing left over from the last one, a translucent box not
 	// darkening frame after frame); the rest of the border is still black
@@ -1028,7 +1040,7 @@ static void Cpu_Frame(const uint32_t *src, overlay_t *ov)
 	for (int y = 0; y < dst_h; y++) {
 		const uint32_t *s = src + (y * game_h / dst_h) * EMU_STRIDE;
 		for (int x = 0; x < dst_w; x++) {
-			uint32_t c = s[xmap[x]];
+			uint32_t c = s[xmap ? xmap[x] : x * game_w / dst_w];		// (no memory for the map: slower, still drawn and flipped)
 			row[x] = ((c & 0xff) << 16) | (c & 0xff00) | ((c >> 16) & 0xff);
 		}
 		memcpy(dst + (dst_y + y) * (disp_pitch / 4) + dst_x, row, dst_w * 4);

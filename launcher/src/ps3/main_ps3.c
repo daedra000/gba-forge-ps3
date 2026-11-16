@@ -96,6 +96,22 @@ The error screen: shown until the player leaves
 */
 static uint32_t black[EMU_STRIDE * EMU_H];
 
+// a screen waiting for a press, while the XMB is up: no presses read (the screen still drawn: the
+// XMB is drawn on our flips), and once it's closed, what was held let go of and what's held then
+// not a press (a report from before the XMB took the pads can't answer it, as in Run).
+// 1: the XMB is (or was just) up, nothing to read this time
+static int Xmb_Wait(uint32_t *was)
+{
+	static int open;
+	if (xmb_open) { open = 1; return 1; }
+	if (!open) return 0;
+	open = 0;
+	pad_forget();
+	pad_poll();
+	*was = 0xffffffff;		// (anything held now is the player's only once let go and pressed again)
+	return 1;
+}
+
 static void Error_Screen(const char *msg)
 {
 	plat_crash("%s", msg);
@@ -113,6 +129,7 @@ static void Error_Screen(const char *msg)
 	uint32_t was = pad_buttons_any();
 	while (!quit_requested) {
 		sysUtilCheckCallback();
+		if (Xmb_Wait(&was)) { if (!video_frame(black, &ov)) usleep(1000000 / video_refresh_hz()); continue; }
 		pad_poll();
 		uint32_t b = pad_buttons_any();
 		if ((b & ~was) & (PAD_CROSS | PAD_START | PAD_CIRCLE)) break;
@@ -207,6 +224,7 @@ static int Prompt(const char *title, const char *line1, const char *line2, const
 	uint32_t was = pad_buttons_any();
 	while (!quit_requested) {
 		sysUtilCheckCallback();
+		if (Xmb_Wait(&was)) { if (!video_frame(black, &ov)) usleep(1000000 / video_refresh_hz()); continue; }
 		pad_poll();
 		uint32_t b = pad_buttons_any(), pressed = b & ~was;
 		was = b;
@@ -230,6 +248,10 @@ static volatile int save_quit;
 static sys_ppu_thread_t save_thread;
 static int save_thread_on;
 static volatile unsigned saves_written, saves_failed;	// (the save thread counts; the main loop tells the player)
+static volatile int save_last_failed;	// (the last write the thread tried failed: the quit tries again)
+static uint32_t save_crc;			// the copy last queued, or the one the game started with: the quit writes
+static size_t save_crc_len;			// only a save that's changed since (rom.sav newer than auto.ss asks
+static int save_crc_set;			// "Continue?" at the next start, rightly only if the game saved)
 static const char *start_note;		// something the player must know, shown once the game is running
 static int start_note_ok;			// (good news: a green mark, not a red one)
 
@@ -238,9 +260,11 @@ static void Write_Save(uint8_t *buf, size_t len)
 	uint64_t t0 = plat_time_us();
 	if (fs_write_atomic(save_path, buf, len)) {
 		saves_written++;
+		save_last_failed = 0;
 		plat_log("save: wrote %u bytes in %.1f ms", (unsigned)len, (plat_time_us() - t0) / 1000.0);
 	} else {
 		saves_failed++;
+		save_last_failed = 1;
 		plat_mark("save: WRITE FAILED (%s, %u bytes)", save_path, (unsigned)len);
 	}
 }
@@ -261,11 +285,20 @@ static void Save_Thread(void *arg)
 	sysThreadExit(0);
 }
 
+// what the save is now, remembered as the copy written (or about to be)
+static void Save_Mark(const uint8_t *buf, size_t len)
+{
+	save_crc = doCrc32(buf, len);
+	save_crc_len = len;
+	save_crc_set = 1;
+}
+
 static void Save_Queue(void)
 {
 	size_t len;
 	uint8_t *buf = emu_save_copy(&len);
 	if (!buf) return;
+	Save_Mark(buf, len);
 	if (!save_thread_on) { Write_Save(buf, len); free(buf); return; }
 	sysMutexLock(save_lock, 0);
 	free(save_next);		// (a newer copy replaces one not written yet)
@@ -286,8 +319,8 @@ static void Save_Start(void)
 		plat_log("save: no thread: saves are written on the main loop");
 }
 
-// the last copy, written before we go (the thread finishes what it has first)
-static void Save_Stop(void)
+// the thread finishes what it has, and stops
+static void Save_Thread_Stop(void)
 {
 	if (save_thread_on) {
 		u64 rv;
@@ -295,7 +328,22 @@ static void Save_Stop(void)
 		sysThreadJoin(save_thread, &rv);
 		save_thread_on = 0;
 	}
-	Save_Queue();
+}
+
+// the last copy, written before we go, if the game has written to its save since the last one (mGBA
+// says so only once the writes settle: one a moment before the quit isn't flagged yet, so it's the
+// bytes that are compared), or the last write failed
+static void Save_Stop(void)
+{
+	Save_Thread_Stop();
+	size_t len;
+	uint8_t *buf = emu_save_copy(&len);
+	if (!buf) return;
+	if (save_crc_set && len == save_crc_len && doCrc32(buf, len) == save_crc && !save_last_failed)
+		plat_log("save: unchanged since the last copy: not written again");
+	else
+		Write_Save(buf, len);
+	free(buf);
 }
 
 // (a write cut off between its unlink and rename is finished by fs_read_all: plat.h)
@@ -540,12 +588,19 @@ static int Start_Game(char *err, int errlen)
 	free(bios);
 	free(save);
 	if (!ok) return 0;
+	{
+		// the save as the game starts with it (as on disk, or as the core sized it): nothing to write at the quit
+		size_t n;
+		uint8_t *now = emu_save_copy(&n);
+		if (now) Save_Mark(now, n);
+		free(now);
+	}
 	video_set_game_size(emu_width(), emu_height());
-	char title[16], code[16];
+	char title[17], code[16];
 	emu_game_title(title);
 	emu_game_code(code);
 	plat_mark("core: mGBA 0.10.5, %s game \"%s\" %s, %dx%d, BIOS %s", emu_system(), title, code, emu_width(), emu_height(), emu_bios_used());
-	emu_set_clock(Local_Now);		// cartridge clocks in the console's local time
+	emu_set_clock(Local_Now);		// a GBA cartridge's clock in the console's local time (a Game Boy's: UTC, emu.c)
 	if (emu_gbc_colours()) plat_log("colours: the Game Boy Color has colours for this game");
 	// the save chip and clock the player set (a ROM hack mGBA doesn't know: Pokemon's clock)
 	if (emu_cartridge(cfg.save_type, cfg.rtc) && (cfg.save_type || cfg.rtc))
@@ -614,7 +669,7 @@ static menu_combo_t combo;
 static slot_info_t slots[STATE_SLOTS];
 
 // a short note over the game, bottom left, for 2.5 s ("Saved to slot 2")
-static char note_text[160];
+static char note_text[320];			// (room for two: Offer_Continue's)
 static int ov_dirty;			// the fps readout or a note changed: draw the overlay again
 static int note_ok, note_frames;
 static void Note(const char *text, int ok)
@@ -688,7 +743,12 @@ static void Offer_Continue(void)
 		if (cfg.resume == RESUME_ALWAYS && !start_note) { start_note = tr("Continued where you left off"); start_note_ok = 1; }
 	} else {
 		plat_log("auto state: not loaded: %s", d ? err : "unreadable");
-		Note(tr("Couldn't continue: starting from the beginning"), 0);
+		// (shown as the game starts, as start_note is: with one already there, both, this first)
+		static char both[sizeof(note_text)];
+		const char *why = tr("Couldn't continue: starting from the beginning");
+		if (start_note) { snprintf(both, sizeof(both), "%s %s", why, start_note); why = both; }
+		start_note = why;
+		start_note_ok = 0;
 	}
 	free(d);
 }
@@ -902,7 +962,12 @@ static unsigned Run(void)
 		if (xmb_open) {
 			// the XMB gets the machine: the last frame flipped again ~30 times a second (the
 			// system draws the XMB on our flips); the game waits
-			if (!was_open) { plat_log("XMB open: paused"); was_open = 1; if (emu_save_pending()) Save_Queue(); }
+			if (!was_open) {
+				plat_log("XMB open: paused");
+				was_open = 1;
+				ps3_audio_mute(1);		// (no sound is sent: the ring running dry isn't an underrun)
+				if (emu_save_pending()) Save_Queue();
+			}
 			video_reflip();
 			usleep(33000);
 			last_frame = plat_time_us();
@@ -914,6 +979,7 @@ static unsigned Run(void)
 			// what's held now is the game's only once let go of and pressed again
 			plat_log("XMB closed");
 			was_open = 0;
+			ps3_audio_mute(menu.open);		// (the menu keeps it; the game's next frame sets its own)
 			pad_forget();
 			hold_off = 1;
 			memset(&combo, 0, sizeof(combo));
@@ -1131,8 +1197,10 @@ int main(int argc, char **argv)
 	Save_Start();
 
 	if (!have_dir) {
+		Save_Thread_Stop();		// (nothing to write)
 		Error_Screen(tr("The launcher couldn't tell which folder it was started from (no argv[0])."));
 	} else if (!Start_Game(err, sizeof(err))) {
+		Save_Thread_Stop();
 		Error_Screen(err);
 	} else {
 		Offer_Continue();

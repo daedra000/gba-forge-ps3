@@ -18,9 +18,9 @@ int text_init(const char *fonts_dir);		// 1 if the fonts loaded
 // 0 if the console's own stand in (Latin and CJK only) or none could be read
 int text_bundled(void);
 int text_ok(void);
-// draws UTF-8 at (x, y) = the top of the line, px tall; cut with "…" past maxw (0: no limit).
+// draws UTF-8 at (x, y) = the top of the line, px tall, whole (the caller fits it: ov_text_wrap).
 // Returns the width drawn. dst: 0xAARRGGBB pixels, stride pixels a row, w x h
-int text_draw(uint32_t *dst, int stride, int w, int h, int bold, int px, int x, int y, const char *s, uint32_t argb, int maxw);
+int text_draw(uint32_t *dst, int stride, int w, int h, int bold, int px, int x, int y, const char *s, uint32_t argb);
 int text_width(int bold, int px, const char *s);
 
 #endif

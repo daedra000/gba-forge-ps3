@@ -47,15 +47,10 @@ public static class PackJob
         try
         {
             Directory.CreateDirectory(beside);
-            string probe = Path.Combine(beside, ".write-test");
-            File.WriteAllText(probe, "");
-            File.Delete(probe);
-            return beside;
+            if (TitleRegistry.CanWrite(beside)) return beside;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "GBA Forge for PS3", name);
-        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "GBA Forge for PS3", name);
     }
 
     public static string OutputName(string title, string titleId)

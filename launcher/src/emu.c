@@ -117,6 +117,7 @@ static int Init_Failed(int inited)
 		}
 		core = NULL;
 	}
+	if (save_mem) { save_mem->close(save_mem); save_mem = NULL; }		// (after the core: it had the save attached)
 	free(framebuf); framebuf = NULL;
 	free(rom_copy); rom_copy = NULL;
 	free(bios_copy); bios_copy = NULL;
@@ -151,6 +152,8 @@ int emu_init(const uint8_t *rom, size_t rom_size, const uint8_t *bios, size_t bi
 	const uint8_t *save, size_t save_size, char *err, int errlen)
 {
 	mLogSetDefaultLogger(&logger);
+	// (shorter than a GBA's header: not a game at all, whatever an allocation of it says)
+	if (!rom || rom_size < 0xC0) { lang_error(err, errlen, N_("the ROM isn't a GBA, Game Boy or Game Boy Color game the emulator recognises")); return 0; }
 	framebuf = calloc(EMU_STRIDE * EMU_H, sizeof(uint32_t));
 	rom_copy = malloc(rom_size);
 	if (!framebuf || !rom_copy) { lang_error(err, errlen, N_("out of memory for the ROM (%u bytes)"), (unsigned)rom_size); return Init_Failed(0); }
@@ -231,11 +234,11 @@ void emu_shutdown(void)
 
 const char *emu_bios_used(void) { return bios_loaded ? "gba_bios.bin" : "HLE"; }
 
-void emu_game_title(char out[16])
+void emu_game_title(char out[17])
 {
-	memset(out, 0, 16);
-	if (core) core->getGameTitle(core, out);
-	out[15] = 0;
+	memset(out, 0, 17);
+	if (core) core->getGameTitle(core, out);		// (a Game Boy's is 16 letters: the 17th is the end)
+	out[16] = 0;
 }
 
 void emu_game_code(char out[16])
@@ -388,7 +391,9 @@ const char *emu_save_type(void)
 int emu_has_rtc(void) { struct GBA *gba = Gba(); return gba && (gba->memory.hw.devices & HW_RTC); }
 
 static int64_t (*clock_fn)(void);
-static time_t Clock_Now(struct mRTCSource *src) { (void)src; return clock_fn ? (time_t)clock_fn() : time(0); }
+// (a Game Boy cartridge's clock keeps the time it was last read in the save, as other emulators do: UTC,
+// so a save moved to or from a PC keeps its time; a GBA's makes a calendar date of it: local)
+static time_t Clock_Now(struct mRTCSource *src) { (void)src; return clock_fn && !is_gb ? (time_t)clock_fn() : time(0); }
 static struct mRTCSource clock_src = {.unixTime = Clock_Now};
 
 void emu_set_clock(int64_t (*local_now)(void))

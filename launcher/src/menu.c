@@ -54,16 +54,16 @@ int menu_combo(menu_combo_t *c, uint32_t held, uint32_t pressed, uint32_t *game)
 	*game = held;
 	// A + B + Start + Select is the GBA's soft reset in many games: with Cross or Circle held,
 	// Start and Select are the game's, at once and together (nothing held back, no menu)
+	// (a tap already handed back keeps its frames; one held back and let go just now is a tap too)
 	if (held & (PAD_CROSS | PAD_CIRCLE)) {
-		memset(c, 0, sizeof(*c));
-		return 0;
-	}
-	if ((held & both) == both && (pressed & both)) {
+		if (c->waiting & ~held) { c->tap = c->waiting & ~held; c->tap_frames = 2; }
+		c->waiting = 0;
+		c->frames = 0;
+	} else if ((held & both) == both && (pressed & both)) {
 		memset(c, 0, sizeof(*c));
 		*game = held & ~both;
 		return 1;
-	}
-	if (c->waiting) {
+	} else if (c->waiting) {
 		if (!(held & c->waiting)) { c->tap = c->waiting; c->tap_frames = 2; c->waiting = 0; }	// a tap: the game gets it now
 		else if (++c->frames >= COMBO_GRACE) c->waiting = 0;		// still held alone: the game's from here
 		else *game &= ~c->waiting;

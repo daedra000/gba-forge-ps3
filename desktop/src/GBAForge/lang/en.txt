@@ -131,6 +131,7 @@ Stretch	Stretch
 Sharp	Sharp
 Smooth	Smooth
 LCD grid	LCD grid
+CRT	CRT
 Ask	Ask
 Always	Always
 Off	Off

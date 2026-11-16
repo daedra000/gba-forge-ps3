@@ -7,7 +7,7 @@ Every English line once, nothing extra, the same placeholders, a non-empty trans
 import os, re, sys
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sets = [(os.path.join(root, "desktop", "src", "GBAForge", "lang"), re.compile(r"\{(\d+)(?:[,:][^}]*)?\}"), "set"),
-        (os.path.join(root, "launcher", "lang"), re.compile(r"%[-+ #0-9.]*[lhz]*([a-zA-Z])"), "seq")]
+        (os.path.join(root, "launcher", "lang"), re.compile(r"%[-+ #0-9.*]*[lhzjt]*([a-zA-Z%])"), "seq")]		# (launcher/tools/make_lang.py's)
 
 def pairs(path):
     out = []
@@ -33,7 +33,8 @@ for d, holes, kind in sets:
             if en in seen: print(f"{where}:{n}: twice: {en[:70]!r}"); bad += 1
             seen[en] = tx
             if not tx.strip(): print(f"{where}:{n}: empty translation"); bad += 1; continue
-            a = holes.findall(en); b = holes.findall(tx)
+            if kind == "set": a = holes.findall(en); b = holes.findall(tx)
+            else: a, b = ([m.group(0) for m in holes.finditer(t) if m.group(1) != "%"] for t in (en, tx))		# (whole: %5d isn't %d; %% isn't one)
             if (sorted(a) != sorted(b)) if kind == "set" else (a != b):
                 print(f"{where}:{n}: placeholders {a} vs {b}: {en[:50]!r}"); bad += 1
         for k in keys:

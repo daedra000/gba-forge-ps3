@@ -1,6 +1,6 @@
 #!/bin/sh
 # GBA Forge for PS3 (the Windows app), built from WSL with the Windows .NET 10 SDK (dotnet.exe):
-#   sh desktop/build.sh            tests, then desktop/release/GBAForge-<ver>-win-x64.zip
+#   sh desktop/build.sh            tests, then desktop/release/GBAForgeForPS3-<ver>-win-x64.zip
 #   sh desktop/build.sh notest     skip the tests
 # The project is copied to %TEMP%\gbaforge-build first (dotnet.exe on a \\wsl$ path is slow and
 # trips over the spaces in this one). Needs the launcher built: sh launcher/build.sh
@@ -29,7 +29,9 @@ if [ "$1" != notest ]; then
 	# (Windows' own Python on 127.0.0.1: through WSL's localhost relay, uploads over ~384 KB
 	# arrived cut short, which a real PS3 on the network never sees)
 	cp "$HERE/desktop/tests/fake_webman.py" "$STAGE/fake_webman.py"
-	(cd "$STAGE" && cmd.exe /c "python -I fake_webman.py 127.0.0.1" > "$STAGE/fake_webman.log" 2>&1 &)
+	# (it quits by itself after a while, in case nothing stops it: longer for the stress tests' long run)
+	FAKEMIN=5; [ "$GBAFORGE_STRESS" = 1 ] && FAKEMIN=30
+	(cd "$STAGE" && cmd.exe /c "python -I fake_webman.py 127.0.0.1 $FAKEMIN" > "$STAGE/fake_webman.log" 2>&1 &)
 	sleep 2
 	FAKEENV=""
 	grep -q "fake webMAN" "$STAGE/fake_webman.log" || { echo "the fake PS3 didn't start (the Send to PS3 tests need it):"; cat "$STAGE/fake_webman.log"; exit 1; }
@@ -100,14 +102,23 @@ mkdir -p "$UNPACKED"
 # never under a running copy: it loads parts of itself from its exe as it goes (replaced, its next
 # settings save failed). Running: the zip is new, the unpacked copy is left as it is
 RUNNING=$(powershell.exe -NoProfile -Command "Get-Process GBAForgeForPS3 -ErrorAction SilentlyContinue | Where-Object { \$_.Path -like '*\\desktop\\release\\GBAForgeForPS3-$VER\\GBAForgeForPS3.exe' } | Measure-Object | Select-Object -ExpandProperty Count" 2>/dev/null | tr -d '\r')
-if [ "${RUNNING:-0}" != "0" ]; then
-	echo "unpacked: NOT refreshed: GBAForgeForPS3.exe is running from $UNPACKED (close it and build again; the zip is up to date)"
-else
+# (only a plain "0" means not running: no answer - PowerShell missing, failing, or not allowed to see an
+# elevated copy's path - is taken as running, never as safe)
+if [ "$RUNNING" = "0" ] && ! tasklist.exe /FI "IMAGENAME eq GBAForgeForPS3.exe" 2>/dev/null | grep -qi "GBAForgeForPS3.exe"; then
+	# each entry copied in beside the old one first, then swapped: a copy that fails leaves the old one
 	for entry in "$PKGDIR"/*; do
 		name=$(basename "$entry")
-		rm -rf "$UNPACKED/$name"
-		cp -r "$entry" "$UNPACKED/$name"
+		rm -rf "$UNPACKED/$name.new"
+		cp -r "$entry" "$UNPACKED/$name.new" || { rm -rf "$UNPACKED/$name.new"; echo "unpacked: $name couldn't be copied: left as it was"; continue; }
+		rm -rf "$UNPACKED/$name.old"
+		[ -e "$UNPACKED/$name" ] && mv "$UNPACKED/$name" "$UNPACKED/$name.old"
+		mv "$UNPACKED/$name.new" "$UNPACKED/$name" && rm -rf "$UNPACKED/$name.old"
 	done
+elif [ "$RUNNING" = "0" ]; then
+	echo "unpacked: NOT refreshed: a GBAForgeForPS3.exe is running (close it and build again; the zip is up to date)"
+else
+	[ -n "$RUNNING" ] && WHY="it's running from $UNPACKED" || WHY="Windows couldn't be asked whether it's running"
+	echo "unpacked: NOT refreshed: $WHY (close it and build again; the zip is up to date)"
 fi
 ls -la "$OUTZIP"
 echo "unpacked: $HERE/desktop/release/GBAForgeForPS3-$VER/GBAForgeForPS3.exe"

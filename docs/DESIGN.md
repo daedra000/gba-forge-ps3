@@ -39,9 +39,11 @@ GBA Forge has two subprojects with one contract between them:
 * **Speed risk and mitigations:**
   1. Run the software renderer on the PPU's second hardware thread (mGBA's threaded "proxy" video
      renderer), so the CPU core and the PPU renderer overlap.
-  2. `-O3 -mcpu=cell`, idle-loop detection (mGBA has this built in), no rewind, no cheats engine.
+  2. `-O3 -mcpu=cell`, idle-loop detection (mGBA has this built in), no cheats engine. (Rewind came
+     later, once the speed was known: a snapshot every few frames, kept within a fixed memory budget.)
   3. A frameskip of 0/1, set automatically only if the frame budget is missed.
-  4. **Phase 2 is the gate.** The launcher logs average fps every 10 s and shows it in the pause menu. If
+  4. **Phase 2 is the gate.** The launcher logs average fps every 10 s and shows it (L3 over the game, and
+     the pause menu's bottom line). If
      mGBA can't hold 60 on your library, I stop and propose porting ps3gba's JIT (see below), which works behind
      the launcher's `emu.h` interface.
 * **Prior art: [ps3gba](https://github.com/Khoxle21/ps3gba)** (Khoxle, MPL-2.0, mGBA 0.11-dev on PSL1GHT,
@@ -65,8 +67,8 @@ GBA Forge has two subprojects with one contract between them:
   maintaining a fork of a very large codebase without push access.
 * **gpSP rejected:** on PPC it has no dynarec, so it's both less accurate and not reliably faster.
 
-Pinned version: mGBA upstream `master` as of design (`6c062d1`, 2026-11-15), or the latest tagged release if
-you prefer stability (I'd pin a tag). It gets vendored as a git subtree/copy under
+Pinned version: the latest tagged release, **0.10.5** (`launcher/third_party/mgba/version.cmake`), chosen over
+upstream `master` (`6c062d1` at design time) for stability. It's vendored as a copy under
 `launcher/third_party/mgba/` with its LICENSE and an untouched-files list. Our changes stay in separate
 files where possible, to keep MPL bookkeeping simple.
 
@@ -189,7 +191,8 @@ These are fully specified in [`INTERFACE.md`](INTERFACE.md). In summary:
     ├── rom.gba            the user's ROM (fixed name, so no Unicode/path issues on the PS3)
     ├── LICENSES/          mGBA MPL-2.0, launcher GPL-2.0, SOURCE-OFFER.txt
     ├── gba_bios.bin       OPTIONAL, user-placed, never in the PKG
-    ├── saves/             created at runtime: rom.sav, slot1-9.ss (+ slotN.png thumbnails)
+    ├── saves/             created at runtime: rom.sav (+ rom.sav.bak), slot1-9.ss and auto.ss (each with its
+    │                      thumbnail inside), picture.txt, options.txt, language.txt
     └── logs                gbaforge_log.txt, gbaforge_log_prev.txt, gbaforge_crash.txt
 ```
 
@@ -216,17 +219,26 @@ These are fully specified in [`INTERFACE.md`](INTERFACE.md). In summary:
   | L / R | L1 / R1 | L1 / R1 |
   | Start / Select | Start / Select | Start / Select |
   | Fast-forward | R2, held or on/off (×2, ×3 or Max; audio muted) | same |
-  | Pause menu | **L2** or **R3** (the PS button stays the system's own menu, and its Quit Game saves first) | same |
+  | Pause menu | **L2** tapped, **R3**, or Start + Select (the PS button stays the system's own menu, and its Quit Game saves first) | same |
+  | Rewind | **L2** held | same |
+  | Frame rate | **L3** shows/hides it over the game | same |
 
   (□/△ are unused by default rather than being turbo, since turbo isn't on the list.)
-* **Pause menu:** Resume · Save state (slot 1–9, with a thumbnail and time) · Load state · Reset · Display
-  (scale/filter, for this session only) · fps readout · Quit to XMB.
-* **Saves:** mGBA savedata (SRAM/Flash/EEPROM, auto-detected) goes to `saves/rom.sav`. It's written a few seconds after the game
-  stops writing, plus on pause, quit, and the XMB exit event (PS button → Quit Game), always via write-to-temp then rename.
-* **Quit to XMB:** flush the saves, then `sysProcessExit`. The sysutil exit event is handled the same way.
-* **Logs/crash:** this follows dsTester's pattern. The log is synced line by line, with a rotated `_prev`. A periodic heartbeat (frame #,
-  fps, ARM PC) means that after a freeze the log shows where it stopped. Fatal paths, like a ROM/config error, a core assert or an
-  RSX init failure, write `gbaforge_crash.txt` and show a readable error screen, not a black screen.
+* **Pause menu:** Resume · Save state (slot 1–9, with a thumbnail and time) · Load state · Picture · Filter ·
+  Frame blending · Colours · Fast-forward · Language · Reset · Quit to XMB. What's picked is kept for the game
+  (`saves/picture.txt`, `options.txt`, `language.txt`); a PKG rebuilt with other options wins over an old pick.
+  Its bottom line shows the frame rate.
+* **Saves:** mGBA savedata (SRAM/Flash/EEPROM, auto-detected) goes to `saves/rom.sav`, written by a thread of its own
+  a moment after the game stops writing, plus when the XMB is opened and at the quit (Quit to XMB, or the PS button →
+  Quit Game). The quit writes it only if it changed since the last copy (or that copy failed): a session without a
+  save leaves the file, and its time, as they were. Always via write-to-temp then rename.
+* **Quit to XMB:** the battery save first, then where the game was left (`auto.ss`), then sound, video and pads are
+  shut down and `main` returns. The sysutil exit event is handled the same way.
+* **Logs/crash:** this follows dsTester's pattern. The log is synced line by line, with a rotated `_prev`. A periodic line every 10 s (fps,
+  emulation time, the audio ring, underruns) means that after a freeze the log shows when it stopped. Fatal paths, like a ROM/config error or a core
+  that won't start, write `gbaforge_crash.txt` and show a readable error screen, not a black screen. With no display at
+  all (`video_init` failing) only `gbaforge_crash.txt` is written and the launcher returns to the XMB. An RSX that fails
+  its start-up self-test isn't fatal: the CPU draws instead (logged in `gbaforge_gpu_log.txt`).
   PSL1GHT has no reliable hardware-exception hook, so a hard PPU crash shows up as a log that stops,
   not as a crash file. I'll say so rather than oversell it.
 

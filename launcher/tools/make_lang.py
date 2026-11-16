@@ -3,7 +3,8 @@
 A line is "English<TAB>translation"; "\\n" is a new line; "#" starts a comment line. A translation
 whose printf conversions (%s, %d...) aren't the English's, in the same order, is left out (it
 would read the wrong arguments) and reported. A key that isn't in en.txt is reported too.
-    python3 -I launcher/tools/make_lang.py"""
+    python3 -I launcher/tools/make_lang.py
+    python3 -I launcher/tools/make_lang.py --out DIR/lang_data.c     (elsewhere: the tests, leaving src alone)"""
 import os, re, sys
 
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -67,5 +68,6 @@ out.append("const lang_data_t lang_data[] = {")
 for code, name, n in codes: out.append(f'\t{{"{code}", {name}, {n}}},')
 out.append("};")
 out.append(f"const int lang_data_count = {len(codes)};")
-open(os.path.join(here, "src", "lang_data.c"), "w", encoding="utf-8").write("\n".join(out) + "\n")
-print(f"wrote src/lang_data.c: {len(codes)} languages, {len(keys)} strings" + (f", {problems} problems" if problems else ""))
+dest = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv[:-1] else os.path.join(here, "src", "lang_data.c")
+open(dest, "w", encoding="utf-8").write("\n".join(out) + "\n")
+print(f"wrote {os.path.relpath(dest, here) if dest.startswith(here) else dest}: {len(codes)} languages, {len(keys)} strings" + (f", {problems} problems" if problems else ""))

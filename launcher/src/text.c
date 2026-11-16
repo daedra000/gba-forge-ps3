@@ -417,31 +417,18 @@ static void Put(uint32_t *dst, int stride, int w, int h, const glyph_t *g, int x
 	}
 }
 
-int text_draw(uint32_t *dst, int stride, int w, int h, int bold, int px, int x, int y, const char *s, uint32_t c, int maxw)
+int text_draw(uint32_t *dst, int stride, int w, int h, int bold, int px, int x, int y, const char *s, uint32_t c)
 {
 	int font = bold ? FONT_BOLD : FONT_REGULAR;
 	int base = y + Ascent(px), pen = x;
-	const char *ell = "\xe2\x80\xa6";
-	int ellw = 0, cut = 0;
 	if (!s || !fonts_ok) return 0;
 	uint32_t cps[MAX_CPS];
 	int n = Visual(s, cps, MAX_CPS);
-	if (maxw > 0 && text_width(bold, px, s) > maxw) {
-		ellw = text_width(bold, px, ell);
-		cut = 1;
-	}
 	for (int i = 0; i < n; i++) {
 		glyph_t *g = Glyph(font, px, cps[i]);
 		if (!g) continue;
-		if (cut && pen - x + g->advance > maxw - ellw) break;
 		if (g->bmp) Put(dst, stride, w, h, g, pen + g->xoff, base + g->yoff, c);
 		pen += g->advance;
-	}
-	if (cut) {
-		const char *e = ell;
-		glyph_t *g = Glyph(font, px, Utf8_Next(&e));
-		if (g && g->bmp) Put(dst, stride, w, h, g, pen + g->xoff, base + g->yoff, c);
-		if (g) pen += g->advance;
 	}
 	return pen - x;
 }

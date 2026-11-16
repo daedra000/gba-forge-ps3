@@ -79,17 +79,26 @@ public static partial class ArtSearch
         string file = Path.Combine(CacheFolder(), system + ".dat");
         if (!File.Exists(file) || DateTime.UtcNow - File.GetLastWriteTimeUtc(file) > TimeSpan.FromDays(30))
         {
-            try
-            {
-                string text = await Http.GetStringAsync(DatBase + Uri.EscapeDataString(system) + ".dat", ct);
-                Directory.CreateDirectory(CacheFolder());
-                // (written beside it, then moved over it: one cut off half way never passes for a whole catalogue)
-                string part = file + ".part";
-                await File.WriteAllTextAsync(part, text, ct);
-                File.Move(part, file, true);
-            }
+            string? text = null;
+            try { text = await Http.GetStringAsync(DatBase + Uri.EscapeDataString(system) + ".dat", ct); }
             // (offline, or too slow: last month's will do)
             catch (Exception e) when (!ct.IsCancellationRequested && e is HttpRequestException or TaskCanceledException && File.Exists(file)) { }
+            if (text != null)
+            {
+                // (written beside it under a name of its own, then moved over it: one cut off half way never passes
+                // for a whole catalogue, and two searches at once don't write the same file. Kept or not, the
+                // one just downloaded is used)
+                string part = $"{file}.{Guid.NewGuid():N}.part";
+                try
+                {
+                    Directory.CreateDirectory(CacheFolder());
+                    await File.WriteAllTextAsync(part, text, ct);
+                    File.Move(part, file, true);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                finally { try { File.Delete(part); } catch (Exception) { } }
+                return ParseDat(text);
+            }
         }
         return ParseDat(await File.ReadAllTextAsync(file, ct));
     }
@@ -173,7 +182,8 @@ public static partial class ArtSearch
         var found = await Get("search/autocomplete/" + Uri.EscapeDataString(query.Trim()));
         foreach (var game in Items(found).Take(3))
         {
-            int id = game.GetProperty("id").GetInt32();
+            // (an answer not shaped as expected: that game skipped, not called a bug)
+            if (!game.TryGetProperty("id", out var idp) || !idp.TryGetInt32(out int id)) continue;
             string name = game.TryGetProperty("name", out var nm) ? nm.GetString() ?? "" : "";
             if (forIcon)
             {
@@ -193,11 +203,16 @@ public static partial class ArtSearch
         if (resp.StatusCode == System.Net.HttpStatusCode.Unauthorized)
             throw new ArtSearchException(L.T("SteamGridDB didn't accept the API key in Settings."));
         resp.EnsureSuccessStatusCode();
-        return JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct)).RootElement.Clone();
+        try
+        {
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+            return doc.RootElement.Clone();
+        }
+        catch (JsonException) { return default; }		// (not JSON: nothing found there)
     }
 
     static IEnumerable<JsonElement> Items(JsonElement root) =>
-        root.TryGetProperty("data", out var d) && d.ValueKind == JsonValueKind.Array ? d.EnumerateArray() : Enumerable.Empty<JsonElement>();
+        root.ValueKind == JsonValueKind.Object && root.TryGetProperty("data", out var d) && d.ValueKind == JsonValueKind.Array ? d.EnumerateArray() : Enumerable.Empty<JsonElement>();
 
     /// <summary>A grids/heroes answer's images (not the ones marked nsfw, humor or epilepsy).</summary>
     public static IEnumerable<ArtResult> ParseGridItems(JsonElement root, string game, string kind)
@@ -215,7 +230,8 @@ public static partial class ArtSearch
 
     // ---------------------------------------------------------------- the picked one
 
-    /// <summary>An image's bytes, checked to be one (null when the address has none: a 404).</summary>
+    /// <summary>An image's bytes, checked to be one (null when the address has none: a 404). One Windows can't
+    /// read (a WebP, or a web page instead of a picture) is an ArtSearchException saying so.</summary>
     public static async Task<byte[]?> Fetch(string url, CancellationToken ct = default)
     {
         using var resp = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
@@ -240,21 +256,36 @@ public static partial class ArtSearch
             if ((long)img.Width * img.Height > Art.MaxPixels) throw new ArtSearchException(L.T("That picture is too big to use."));
         }
         // (not an image after all: GDI+ says so in any of these)
-        catch (Exception e) when (e is ArgumentException or OutOfMemoryException or System.Runtime.InteropServices.ExternalException) { return null; }
+        catch (Exception e) when (e is ArgumentException or OutOfMemoryException or System.Runtime.InteropServices.ExternalException)
+        {
+            string name = Uri.TryCreate(url, UriKind.Absolute, out var u) ? Uri.UnescapeDataString(Path.GetFileName(u.AbsolutePath)) : url;
+            throw new ArtSearchException(L.T("{0} isn't an image Windows can read (PNG, JPG, BMP or GIF).", name.Length > 0 ? name : url));
+        }
         return data;
     }
 
     /// <summary>Downloads a result into the art cache; its path, to use like a chosen file.</summary>
     public static async Task<string> Download(ArtResult r, CancellationToken ct = default)
     {
-        byte[]? data = await Fetch(r.Url, ct);
+        byte[]? data;
+        ArtSearchException? unreadable = null;
+        try { data = await Fetch(r.Url, ct); }
+        catch (ArtSearchException e) when (r.AltUrl != null) { unreadable = e; data = null; }		// (the other address may do)
         if (data == null && r.AltUrl != null) data = await Fetch(r.AltUrl, ct);
-        if (data == null) throw new ArtSearchException(L.T("That picture isn't there any more."));
+        if (data == null) throw unreadable ?? new ArtSearchException(L.T("That picture isn't there any more."));
         string ext = data.Length > 3 && data[0] == 0xFF && data[1] == 0xD8 ? ".jpg" : data.Length > 3 && data[0] == 0x47 && data[1] == 0x49 ? ".gif" : ".png";
         string name = Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(r.Url)))[..16].ToLowerInvariant() + ext;
         Directory.CreateDirectory(CacheFolder());
         string path = Path.Combine(CacheFolder(), name);
-        await File.WriteAllBytesAsync(path, data, ct);
+        // (under a name of its own first: the same picture picked twice at once never writes one file twice)
+        string part = $"{path}.{Guid.NewGuid():N}.part";
+        try
+        {
+            await File.WriteAllBytesAsync(part, data, ct);
+            File.Move(part, path, true);
+        }
+        catch (IOException) when (File.Exists(path) && new FileInfo(path).Length == data.Length) { }		// (the other one's: the same bytes)
+        finally { try { File.Delete(part); } catch (Exception) { } }
         return path;
     }
 }

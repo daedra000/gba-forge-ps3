@@ -181,14 +181,20 @@ static class Theme
     /// <summary>A text box whose direction follows what's typed (the first letter: Arabic right to left, else left to right).</summary>
     public static void AutoDirection(TextBox b)
     {
-        void Set()
-        {
-            var first = b.Text.FirstOrDefault(char.IsLetter);
-            var want = first != default ? (HasArabic(first.ToString()) ? RightToLeft.Yes : RightToLeft.No) : (L.Rtl ? RightToLeft.Yes : RightToLeft.No);
-            if (b.RightToLeft != want) b.RightToLeft = want;
-        }
+        void Set() { var want = DirectionOf(b.Text); if (b.RightToLeft != want) b.RightToLeft = want; }
         b.TextChanged += (_, _) => Set();
         Set();
+    }
+
+    /// <summary>A label of what isn't the app's words (a game's title, a name found online), read in its own direction:
+    /// "Pokemon (USA)" left to right in Arabic too (inherited, its ")" jumped to the front).</summary>
+    public static Label OwnDirection(Label l) { l.RightToLeft = DirectionOf(l.Text); return l; }
+
+    // (the first letter's: Arabic right to left, else left to right; no letter, the app's language's)
+    static RightToLeft DirectionOf(string text)
+    {
+        var first = text.FirstOrDefault(char.IsLetter);
+        return first != default ? (HasArabic(first.ToString()) ? RightToLeft.Yes : RightToLeft.No) : (L.Rtl ? RightToLeft.Yes : RightToLeft.No);
     }
 
     /// <summary>MessageBox.Show, right to left in Arabic.</summary>
@@ -638,10 +644,14 @@ sealed class Toast : Control
         BackColor = Theme.Page;
     }
 
+    // (the text's box: measured and drawn the same width, so a line that fits one fits the other)
+    Rectangle TextArea() => new(Theme.S(34), Theme.S(12), Width - Theme.S(46), Height - Theme.S(20));
+
     void Fit()
     {
-        var size = TextRenderer.MeasureText(Text, Font, new Size(Theme.S(380), 0), TextFormatFlags.WordBreak | Theme.Reading(Text));
-        Size = new Size(Theme.S(420), Math.Max(Theme.S(48), size.Height + Theme.S(26)));
+        Width = Theme.S(420);
+        var size = TextRenderer.MeasureText(Text, Font, new Size(TextArea().Width, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | Theme.Reading(Text));
+        Height = Math.Max(Theme.S(48), size.Height + Theme.S(26));
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -654,7 +664,7 @@ sealed class Toast : Control
             using (var p = new Pen(Theme.Rule2)) g.DrawPath(p, path);
         }
         using (var b = new SolidBrush(mark)) g.FillEllipse(b, Theme.Mirror(this, new RectangleF(Theme.F(14), Height / 2f - Theme.F(5), Theme.F(10), Theme.F(10))));
-        TextRenderer.DrawText(g, Text, Font, Theme.Mirror(this, new Rectangle(Theme.S(34), Theme.S(12), Width - Theme.S(46), Height - Theme.S(20))), Theme.Ink, Theme.TextFlags(this, Text, TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix));
+        TextRenderer.DrawText(g, Text, Font, Theme.Mirror(this, TextArea()), Theme.Ink, Theme.TextFlags(this, Text, TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix));
     }
 }
 

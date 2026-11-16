@@ -108,7 +108,7 @@ public sealed partial class MainForm : Form
     int modal;		// a dialog or menu about the picked game is open: adding games doesn't pick another meanwhile
     readonly ToolTip markTip = new();
     /// <summary>Anything running that a new window (another language, another monitor's scale) would lose or cut off.</summary>
-    bool Working => busy || addingNow > 0 || ps3Working;
+    bool Working => busy || addingNow > 0 || ps3Working || testing;
 
     /// <summary>A drop-down menu in the app's look. Disposed once it closes (each holds a window); while it's
     /// open, adding games doesn't pick another game under it.</summary>
@@ -1378,18 +1378,31 @@ public sealed partial class MainForm : Form
     }
 
     // ================================================================ sending to the PS3
+    Btn? ps3Test;		// Settings' Test (greyed out while it tests)
+    bool testing;
+
     async Task TestPs3()
     {
         string host = ps3.Box.Text.Trim();
+        if (testing) return;
         if (host.Length == 0) { Toast(L.T("Type your PS3's IP address first."), false); return; }
+        testing = true;
+        if (ps3Test != null) ps3Test.Enabled = false;
         SetPill(L.T("Connecting to {0}…", host), Theme.Blue, -1);
         try
         {
             bool ok = await Ps3Sender.Test(host);
+            if (IsDisposed) return;		// (the window closed meanwhile)
             Toast(ok ? L.T("Connected to the PS3 at {0}.", host) : L.T("Connected to {0}, but it has no /dev_hdd0/game: is it a PS3 with webMAN MOD?", host), ok);
             Activity(ok ? "✓ " + L.T("PS3 at {0}: FTP works", host) : "▲ " + L.T("{0}: FTP answered but no /dev_hdd0/game", host));
         }
-        catch (Exception e) { string m = ErrorLog.Describe("testing the PS3", e); Toast(m, false); Activity("✕ " + m); }
+        catch (Exception e) when (!IsDisposed) { string m = ErrorLog.Describe("testing the PS3", e); Toast(m, false); Activity("✕ " + m); }
+        catch (Exception) { return; }
+        finally
+        {
+            testing = false;
+            if (!IsDisposed) { if (ps3Test != null) ps3Test.Enabled = true; WorkDone(); }
+        }
         Refresh_();
     }
 
@@ -1410,7 +1423,8 @@ public sealed partial class MainForm : Form
         {
         if (need.Count > 0) { sendingAfterBuild = true; try { await Build(need); } finally { sendingAfterBuild = false; } }
         todo = todo.Where(i => i.Status is ItemStatus.Built or ItemStatus.OnPs3 && i.Output != null).ToList();
-        if (todo.Count == 0 || ct.IsCancellationRequested) return;
+        if (ct.IsCancellationRequested) { Toast(L.T("Stopped."), false); return; }		// (Cancel while building: Build said how many)
+        if (todo.Count == 0) return;
         busy = true;
         Refresh_();
         for (int n = 0; n < todo.Count && !ct.IsCancellationRequested; n++)

@@ -8,9 +8,10 @@ in it: POST /fake-next-install {"crc": rom_crc32, "files": [[name, size or -1 fo
 the files are zeros but gbaforge.ini, which names the CRC). GET /fake-install-fails: the next
 install is refused (404). GET /fake-state lists every file with its size and SHA-1, the installs,
 and every RNTO's target in order ("renames"). Like lv2, RNTO won't rename over a file that exists.
-    python -I desktop/tests/fake_webman.py [bind address]
+    python -I desktop/tests/fake_webman.py [bind address] [minutes]
 build.sh runs it with Windows' Python on 127.0.0.1 (no WSL relay in between) and stops it with
-GET /fake-quit; it also stops by itself after 5 minutes.
+GET /fake-quit; it also stops by itself after 5 minutes (30 with GBAFORGE_STRESS=1 set, whose big
+sends take longer; or the minutes given, or GBAFORGE_FAKE_MINUTES).
 A game GBAF00003 with a save is not there at the start; /dev_hdd0/game exists."""
 import hashlib, json, os, socket, socketserver, threading, http.server, re, sys
 
@@ -170,9 +171,13 @@ BIND = sys.argv[1] if len(sys.argv) > 1 else "0.0.0.0"
 ftp = TS((BIND, 21), Ftp)
 web = HS((BIND, 80), Web)
 threading.Thread(target=ftp.serve_forever, daemon=True).start()
-# never left running: it stops by itself after 5 minutes
-stop = threading.Timer(300, lambda: (web.shutdown(), ftp.shutdown()))
-stop.daemon = True		# (a quit ends the process at once, not 5 minutes later)
+# never left running: it stops by itself after a while (5 minutes; the stress tests' 32 MB games, 30)
+def minutes():
+    given = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("GBAFORGE_FAKE_MINUTES", "")
+    try: return max(1.0, float(given))
+    except ValueError: return 30.0 if os.environ.get("GBAFORGE_STRESS") == "1" else 5.0
+stop = threading.Timer(minutes() * 60, lambda: (web.shutdown(), ftp.shutdown()))
+stop.daemon = True		# (a quit ends the process at once, not minutes later)
 stop.start()
 print("fake webMAN on :21 and :80", flush=True)
 web.serve_forever()

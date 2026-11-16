@@ -73,6 +73,10 @@ public static partial class Ps3Games
             {
                 var g = games[i];
                 progress?.Invoke(g.Title, 0.3 + 0.7 * i / Math.Max(1, games.Count));
+                // (the game as it was listed: still that ROM at that title ID? Another sent there since would
+                // have its saves labelled as this one's, and a restore would put them back into the wrong game)
+                var (there, ours, crc, _) = await Ps3Sender.Installed(ftp, $"{Root}/{g.TitleId}", ct);
+                if (!there || !ours || (g.Crc32.Length > 0 && !crc.Equals(g.Crc32, StringComparison.OrdinalIgnoreCase))) continue;
                 string saves = $"{Root}/{g.TitleId}/USRDIR/saves";
                 var names = await ftp.ListNames(saves, ct);
                 if (names == null || names.Count == 0) continue;

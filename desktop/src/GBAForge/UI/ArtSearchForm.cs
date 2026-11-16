@@ -48,6 +48,7 @@ sealed class ArtSearchForm : Form
             BackColor = Theme.Page, Padding = new Padding(Theme.S(20), Theme.S(18), Theme.S(20), Theme.S(8)) };
         var row = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false, BackColor = Theme.Page };
         query.Box.Text = title.Trim().Length > 0 ? title.Trim() : rom.InternalTitle;
+        Theme.AutoDirection(query.Box);		// (a title: its own direction, as the main window's title box)
         go.Margin = new Padding(Theme.S(10), 0, 0, 0);
         go.Click += async (_, _) => await Search();
         row.Controls.Add(query);
@@ -146,6 +147,7 @@ sealed class ArtSearchForm : Form
             Text = r.Game, Cursor = Cursors.Hand };
         tile.Controls.Add(pic);
         tile.Controls.Add(kind);
+        Theme.OwnDirection(game);		// (libretro's names are English: left to right in Arabic too)
         tile.Controls.Add(game);
         foreach (Control c in new Control[] { tile, pic, kind, game }) c.Click += async (_, _) => await Pick(r);
         tips.SetToolTip(pic, r.Game);

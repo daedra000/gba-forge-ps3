@@ -14,7 +14,7 @@ public sealed partial class MainForm
 
     void ShowPage(Control page)
     {
-        foreach (Control c in new[] { gamesPage, guidePage, settingsPage, creditsPage, ps3Page })
+        foreach (Control? c in new[] { gamesPage, guidePage, settingsPage, creditsPage, ps3Page })
             if (c != null) c.Visible = c == page;
         page.BringToFront();
         foreach (var (tab, p) in navTabs) tab.Active = p() == page;
@@ -251,10 +251,10 @@ public sealed partial class MainForm
         ps3.Width = Theme.S(260);
         ps3.Box.PlaceholderText = L.T("IP address, e.g. 192.168.1.20");
         prow.Controls.Add(ps3);
-        var test = new Btn(L.T("Test"));
-        test.Margin = new Padding(Theme.S(8), Theme.S(1), 0, 0);
-        test.Click += async (_, _) => await TestPs3();
-        prow.Controls.Add(test);
+        ps3Test = new Btn(L.T("Test"));
+        ps3Test.Margin = new Padding(Theme.S(8), Theme.S(1), 0, 0);
+        ps3Test.Click += async (_, _) => await TestPs3();
+        prow.Controls.Add(ps3Test);
         p.Controls.Add(prow);
         var pn = Para(L.T("Send to PS3 needs webMAN MOD on the console (HEN or CFW). The IP is on the PS3 under Settings > Network Settings > Settings and Connection Status List."), Theme.Faint, Theme.Small);
         pn.Margin = new Padding(0, Theme.S(8), 0, Theme.S(12));
@@ -426,7 +426,7 @@ public sealed partial class MainForm
     async Task<Ps3Games.Backup?> BackUpSaves(IReadOnlyList<InstalledGame>? games, bool quiet = false)
     {
         string host = ps3.Box.Text.Trim();
-        if (ps3Working && !quiet) return null;
+        if (ps3Working && !quiet) { Toast(L.T("Wait for the PS3 to finish what it's doing on the PS3 page first."), false); return null; }
         if (busy) { Toast(L.T("Wait for the build or send to finish first."), false); return null; }
         if (host.Length == 0) { Toast(L.T("Type your PS3's IP address in Settings first."), false); return null; }
         bool mine = !ps3Working;
@@ -457,7 +457,7 @@ public sealed partial class MainForm
     async Task RestoreSaves()
     {
         string host = ps3.Box.Text.Trim();
-        if (ps3Working) return;
+        if (ps3Working) { Toast(L.T("Wait for the PS3 to finish what it's doing on the PS3 page first."), false); return; }
         if (busy) { Toast(L.T("Wait for the build or send to finish first."), false); return; }
         if (host.Length == 0) { Toast(L.T("Type your PS3's IP address in Settings first."), false); return; }
         string start = Ps3Games.DefaultBackupFolder();
@@ -562,7 +562,7 @@ public sealed partial class MainForm
             var row = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Margin = new Padding(0, 0, 0, Theme.S(12)) };
             row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, wordsW));
             var words = Col();
-            var name = Theme.Text(g.Title, Theme.Bold, Theme.Ink);
+            var name = Theme.OwnDirection(Theme.Text(g.Title, Theme.Bold, Theme.Ink));		// (the game's title: its own direction)
             name.MaximumSize = new Size(wordsW - Theme.S(10), 0);
             words.Controls.Add(name);
             var sub = Theme.Text($"{g.TitleId}  ·  CRC32 {g.Crc32}  ·  {(g.HasSave ? L.T("has a save") : L.T("no save yet"))}", Theme.Small, Theme.Slate);

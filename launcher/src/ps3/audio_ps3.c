@@ -89,11 +89,15 @@ int ps3_audio_init(void)
 		return 0;
 	}
 	if (audioGetPortConfig(port_id, &port_config) != 0 ||
-		audioCreateNotifyEventQueue(&port_queue, &port_key) != 0 ||
-		audioSetNotifyEventQueue(port_key) != 0) {
+		audioCreateNotifyEventQueue(&port_queue, &port_key) != 0) {
 		plat_log("audio: port set-up failed");
 		audioPortClose(port_id);
 		audioQuit();
+		return 0;
+	}
+	if (audioSetNotifyEventQueue(port_key) != 0) {
+		plat_log("audio: audioSetNotifyEventQueue failed");
+		Undo(0);		// (the queue too; removing one that was never set is refused, harmlessly)
 		return 0;
 	}
 	sysEventQueueDrain(port_queue);

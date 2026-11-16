@@ -84,7 +84,7 @@ static int Text(overlay_t *o, int x, int y, const char *s, uint32_t argb, int sc
 		Touch(o, y * U - TEXT_PX(scale), y * U + 2 * TEXT_PX(scale));		// (accents above, descenders below)
 		int px = x * U;
 		if (Mirrored()) px = OV_W - px - text_width(bold, TEXT_PX(scale), s);		// (its start at the right)
-		int w = text_draw(o->px, OV_W, OV_W, OV_H, bold, TEXT_PX(scale), px, y * U, s, argb, 0);
+		int w = text_draw(o->px, OV_W, OV_W, OV_H, bold, TEXT_PX(scale), px, y * U, s, argb);
 		return x + (w + U - 1) / U;
 	}
 	for (; *s; s++) {

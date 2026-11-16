@@ -98,7 +98,7 @@ public static class Ps3Sender
             foreach (var (name, _) in tree.Where(kv => kv.Value == null)) await ftp.MakeDirectory($"{game}/{name}");
             // an earlier update stopped mid-swap (no gbaforge.ini, only its new copy): that copy is put in
             // place first, so uploading over it can never leave the folder with only half an ini
-            if (await ftp.Size($"{game}/{Ini}") < 0) await ftp.Rename($"{game}/{Ini}{Temp}", $"{game}/{Ini}");
+            if (await ftp.Size($"{game}/{Ini}") < 0 && await ftp.Size($"{game}/{Ini}{Temp}") >= 0) await ftp.Rename($"{game}/{Ini}{Temp}", $"{game}/{Ini}");
             try
             {
                 // 1. every file beside its old self, under a temporary name (the game untouched so far)
@@ -134,14 +134,15 @@ public static class Ps3Sender
                 throw new Ps3Exception(L.T("The update stopped half way ({0}). Send the game again to finish it: its new files are already on the PS3.", e.Message.TrimEnd('.')));
             }
             // 3. what the old version had and this one hasn't: gone (the music taken off would play on;
-            // a font a newer launcher dropped would stay). Tidying only: a file that won't go is left
+            // a font a newer launcher dropped would stay). Tidying only: a file that won't go is left; and not
+            // cancelled (the update is done by now: a Cancel pressed here mustn't call it stopped)
             try
             {
                 foreach (var name in OptionalFiles.Where(n => !tree.ContainsKey(n)))
                     await ftp.Delete($"{game}/{name}");
                 foreach (var folder in LauncherFolders)
                 {
-                    var there2 = await ftp.ListNames($"{game}/{folder}", ct);
+                    var there2 = await ftp.ListNames($"{game}/{folder}");
                     if (there2 == null) continue;
                     foreach (var n in there2.Where(n => n.Length > 0 && n.IndexOfAny(new[] { '/', '\\' }) < 0 && !tree.ContainsKey($"{folder}/{n}")))
                         if (!await ftp.DirectoryExists($"{game}/{folder}/{n}")) await ftp.Delete($"{game}/{folder}/{n}");

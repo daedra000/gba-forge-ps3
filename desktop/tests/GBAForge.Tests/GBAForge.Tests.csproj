@@ -13,6 +13,8 @@
 
   <ItemGroup>
     <Compile Include="../../src/GBAForge/Core/*.cs" Link="Core/%(Filename)%(Extension)" />
+    <!-- the app's translations, as it embeds them: L loads them here the same way -->
+    <EmbeddedResource Include="../../src/GBAForge/lang/*.txt" LogicalName="lang.%(Filename).txt" />
   </ItemGroup>
 
 </Project>

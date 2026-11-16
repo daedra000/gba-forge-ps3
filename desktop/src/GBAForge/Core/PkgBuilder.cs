@@ -98,7 +98,7 @@ public static class PkgBuilder
             else if (f.Name == "USRDIR/EBOOT.BIN")
             {
                 ulong s = (ulong)f.Data!.Length;
-                sizes[i] = ((s - 0x30 + 63) & ~63UL) + 0x30;
+                sizes[i] = s < 0x30 ? s : ((s - 0x30 + 63) & ~63UL) + 0x30;		// (no SELF is that short: not wrapped round)
                 flags[i] = OverwriteAllowed | TypeNpdrmSelf;
             }
             else { sizes[i] = (ulong)f.Data!.Length; flags[i] = OverwriteAllowed | TypeRaw; }

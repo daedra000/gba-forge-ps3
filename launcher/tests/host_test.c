@@ -337,6 +337,21 @@ static void Test_GameBoy(const char *gb_path, const char *gbc_path, const uint8_
 	CHECK(!emu_palettes() && !emu_super_game_boy(), "gb: a Color game has its own colours (no shades to pick)");
 	for (int f = 0; f < 10; f++) emu_run_frame(0);
 	emu_shutdown();
+	// a title of all 16 letters (an original Game Boy's header has room for them): none cut
+	{
+		uint8_t *t = malloc(n);
+		memcpy(t, gb, n);
+		memcpy(t + 0x134, "SIXTEENLETTERSGB", 16);
+		uint8_t x = 0;
+		for (int i = 0x134; i < 0x14D; i++) x = (uint8_t)(x - t[i] - 1);
+		t[0x14D] = x;
+		char title[17];
+		CHECK(emu_init(t, n, NULL, 0, NULL, 0, err, sizeof(err)), "gb: a 16-letter title starts (%s)", err);
+		emu_game_title(title);
+		CHECK(!strcmp(title, "SIXTEENLETTERSGB"), "gb: its title whole (\"%s\")", title);
+		emu_shutdown();
+		free(t);
+	}
 	// a GBA BIOS given to a Game Boy game is left out, not refused
 	static uint8_t bios[16384];
 	CHECK(emu_init(gb, n, bios, sizeof(bios), NULL, 0, err, sizeof(err)) && !strcmp(emu_bios_used(), "HLE"), "gb: gba_bios.bin is left out for a Game Boy game (%s)", err);
@@ -384,11 +399,21 @@ int main(int argc, char **argv)
 	if (!rom) { printf("FAIL no ROM at %s\n", argv[1]); return 1; }
 
 	CHECK(emu_init(rom, n, NULL, 0, NULL, 0, err, sizeof(err)), "emu: starts (%s)", err);
-	char title[16], code[16];
+	char title[17], code[16];
 	emu_game_title(title);
 	emu_game_code(code);
 	CHECK(!strcmp(title, "GBAFORGETEST") && !strcmp(code, "AGB-ZGFT"), "emu: header title \"%s\" code \"%s\"", title, code);
 	CHECK(!strcmp(emu_bios_used(), "HLE"), "emu: HLE BIOS");
+	emu_shutdown();
+	// an empty ROM file, or one shorter than a header: not a game (not "out of memory")
+	{
+		static const uint8_t none[1];
+		char e[256] = "";
+		CHECK(!emu_init(none, 0, NULL, 0, NULL, 0, e, sizeof(e)) && strstr(e, "isn't a GBA") && !strstr(e, "memory"), "emu: a 0-byte ROM isn't a game: %s", e);
+		e[0] = 0;
+		CHECK(!emu_init(rom, 0xBF, NULL, 0, NULL, 0, e, sizeof(e)) && strstr(e, "isn't a GBA"), "emu: nor one shorter than a header: %s", e);
+	}
+	CHECK(emu_init(rom, n, NULL, 0, NULL, 0, err, sizeof(err)), "emu: starts again (%s)", err);
 
 	int16_t pcm[4096 * 2];
 	long samples = 0;
@@ -532,6 +557,17 @@ int main(int argc, char **argv)
 		CHECK(!opened && (g & PAD_START), "combo: with A + B held, Start is the game's at once");
 		FRAME(PAD_CROSS | PAD_CIRCLE | PAD_START | PAD_SELECT);
 		CHECK(!opened && (g & (PAD_START | PAD_SELECT)) == (PAD_START | PAD_SELECT), "combo: A + B + Start + Select reach the game (its soft reset), no menu");
+		// a Start tap handed back, then Cross pressed: the game still gets both of the tap's frames
+		memset(&c, 0, sizeof(c)); prev = seen = 0; opened = 0;
+		int tapped = 0;
+		FRAME(PAD_START); FRAME(0); tapped += (g & PAD_START) != 0;
+		FRAME(PAD_CROSS); tapped += (g & PAD_START) != 0;
+		FRAME(PAD_CROSS); tapped += (g & PAD_START) != 0;
+		CHECK(!opened && tapped == 2, "combo: a Start tap owed to the game isn't lost to a Cross press (%d frames of it)", tapped);
+		// and a Start held back, let go as Cross comes: a tap, not nothing
+		memset(&c, 0, sizeof(c)); prev = seen = 0; opened = 0;
+		FRAME(PAD_START); FRAME(PAD_CROSS); FRAME(PAD_CROSS); FRAME(0);
+		CHECK(!opened && (g & PAD_START) == 0 && (seen & PAD_START), "combo: a held-back Start let go as Cross is pressed still reaches the game");
 		#undef FRAME
 	}
 

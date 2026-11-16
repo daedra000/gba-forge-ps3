@@ -84,7 +84,8 @@ rom       = rom.gba                 # optional, default rom.gba; a bare filename
                                     # The app writes rom.gba, rom.gb or rom.gbc; the system is the ROM header's, not the name's
 rom_crc32 = 9A3F11C2                # optional; exactly 8 hex digits (else ignored); checked at boot, a mismatch logs a warning (not fatal).
                                     # The app's Send to PS3 also reads it: it only updates an installed game whose rom_crc32 is this ROM's
-game_code = AXYE                    # optional, informational (ROM header 0xAC; up to 7 bytes kept)
+game_code = AXYE                    # optional, informational (GBA: ROM header 0xAC; a Game Boy Color game's
+                                    # 4-letter code at 0x13F, when it has one; up to 7 bytes kept)
 
 [video]
 scale  = fit                    # integer | fit (full height, 3:2) | stretch (whole screen)   default fit
