@@ -66,6 +66,43 @@ static class Theme
         catch (Exception) { return 1f; }
     }
 
+    /// <summary>The top of a line of text to its baseline, in pixels, as Windows draws it (GDI's own
+    /// metrics: the font file's figures can be a pixel or two off them). For lining up two sizes of text.</summary>
+    public static int Ascent(Font f) => Metrics(f).ascent;
+
+    /// <summary>The baseline of one line of text drawn vertically centred in a box that tall (as
+    /// TextFormatFlags.VerticalCenter places it): for lining other text up with it.</summary>
+    public static int CentredBaseline(Font f, int boxHeight) { var (a, h) = Metrics(f); return (boxHeight - h) / 2 + a; }
+
+    static (int ascent, int height) Metrics(Font f)
+    {
+        try
+        {
+            using var g = Graphics.FromHwnd(IntPtr.Zero);
+            IntPtr hdc = g.GetHdc(), hf = f.ToHfont();
+            try
+            {
+                IntPtr old = SelectObject(hdc, hf);
+                GetTextMetricsW(hdc, out var tm);
+                SelectObject(hdc, old);
+                return (tm.tmAscent, tm.tmHeight);
+            }
+            finally { DeleteObject(hf); g.ReleaseHdc(hdc); }
+        }
+        catch (Exception) { int h = (int)Math.Ceiling(f.GetHeight()); return ((int)Math.Round(h * 0.8f), h); }
+    }
+
+    [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr hdc, IntPtr obj);
+    [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr obj);
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode)] static extern bool GetTextMetricsW(IntPtr hdc, out TEXTMETRICW tm);
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct TEXTMETRICW
+    {
+        public int tmHeight, tmAscent, tmDescent, tmInternalLeading, tmExternalLeading, tmAveCharWidth, tmMaxCharWidth, tmWeight, tmOverhang, tmDigitizedAspectX, tmDigitizedAspectY;
+        public char tmFirstChar, tmLastChar, tmDefaultChar, tmBreakChar;
+        public byte tmItalic, tmUnderlined, tmStruckOut, tmPitchAndFamily, tmCharSet;
+    }
+
     public static int S(float px) => (int)Math.Round(px * Scale);
     public static float F(float px) => px * Scale;
 

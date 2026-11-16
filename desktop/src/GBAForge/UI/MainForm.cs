@@ -246,10 +246,13 @@ public sealed partial class MainForm : Form
         // the mark, the name, the version, the tabs, from the start of the bar (the right in Arabic)
         void PlaceBar()
         {
-            Theme.Put(mark, Theme.S(22), Theme.S(14));
-            Theme.Put(name, Theme.S(62), Theme.S(18));
+            // the name, the version and the tabs' words on one baseline: the tabs' (each tab centres its
+            // word above its underline), the others put on it by their fonts' ascents
+            int baseline = Theme.CentredBaseline(Theme.Bold, Theme.S(58) - Theme.S(3));
+            Theme.Put(mark, Theme.S(22), (bar.Height - mark.Height) / 2);
+            Theme.Put(name, Theme.S(62), baseline - Theme.Ascent(name.Font));
             int vx = Theme.S(62) + name.PreferredWidth + Theme.S(8);
-            Theme.Put(verLabel, vx, Theme.S(21));
+            Theme.Put(verLabel, vx, baseline - Theme.Ascent(verLabel.Font));
             Theme.Put(tabs, vx + verLabel.PreferredWidth + Theme.S(28), 0);
         }
         foreach (Control c in new Control[] { name, verLabel, tabs }) c.SizeChanged += (_, _) => PlaceBar();
