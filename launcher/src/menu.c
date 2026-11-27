@@ -205,10 +205,16 @@ static const char *Fit_As(const char *s, int max, int bold)
 }
 
 static const char *Fit(const char *s, int max) { return Fit_As(s, max, 0); }
+const char *menu_fit(const char *s, int max, int bold) { return Fit_As(s, max, bold); }
 
 // the face buttons: their own symbols with fonts, letters without
 static const char *Btn_Ok(int circle) { return text_ok() ? (circle ? "\xe2\x97\x8b" : "\xe2\x9c\x95") : (circle ? "O" : "X"); }
 static const char *Btn_Back(int circle) { return Btn_Ok(!circle); }
+const char *menu_button(int which, int circle)
+{
+	if (which == MENU_BTN_TRIANGLE) return text_ok() ? "\xe2\x96\xb3" : "^";
+	return which == MENU_BTN_OK ? Btn_Ok(circle) : Btn_Back(circle);
+}
 
 static void When(char *out, size_t size, uint64_t utc, long tz)
 {
@@ -300,7 +306,8 @@ void menu_draw(const menu_t *m, overlay_t *ov, const char *title, const slot_inf
 		}
 		if (i == IT_LANGUAGE) v = !m->languages_ok ? "English" : m->language > 0 && m->language <= lang_choice_count ? lang_choices[m->language - 1].native : tr("Console's own");
 		int vw = v ? ov_text_width(v, 1) + 6 : 0;
-		ov_text(ov, lx + 2, y - 1, Fit(tr(labels[i]), 158 - vw), c, 1);
+		const char *label = i == IT_QUIT && m->standalone ? N_("Back to games") : labels[i];
+		ov_text(ov, lx + 2, y - 1, Fit(tr(label), 158 - vw), c, 1);
 		if (v) Right(ov, lx + 160, y - 1, v, sel ? C_BLUE : C_SLATE);
 	}
 

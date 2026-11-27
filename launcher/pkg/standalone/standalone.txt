@@ -1,0 +1,22 @@
+GBA Forge, the standalone launcher
+==================================
+
+This file tells the launcher (EBOOT.BIN, beside it) to show a list of games instead of starting one.
+Leave it here.
+
+Where it looks for games (.gba, .agb, .mb, .gb, .sgb, .gbc; zipped ones aren't read):
+  /dev_hdd0/ROMS/          and its folders GBA, GB, GBC (any case), e.g. /dev_hdd0/ROMS/GBA/
+  /dev_usb000/ROMS/ ... /dev_usb007/ROMS/   a USB drive, and the same folders in it
+  this USRDIR's roms/      (/dev_hdd0/game/GBFL00001/USRDIR/roms/)
+Copy them there with webMAN MOD's FTP, or on a USB drive. Press Triangle in the list to look again.
+
+Each game's saves are in USRDIR/saves/<the ROM's file name>/: its battery save (<name>.sav, the
+standard .sav other emulators read), save states slot1.ss .. slot9.ss and where you left off (auto.ss).
+The pause menu's Picture, Filter, Frame blending, Colours, Fast-forward and Language are kept for
+every game (USRDIR/saves/picture.txt, options.txt, language.txt).
+
+A GBA BIOS dump of your own is optional: USRDIR/gba_bios.bin (16384 bytes). Without one mGBA's
+built-in BIOS runs.
+
+Pause menu: tap L2, press R3, or Start + Select. Its last item, Back to games, returns to the list;
+the PS button's Quit Game returns to the XMB.

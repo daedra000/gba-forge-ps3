@@ -94,3 +94,13 @@ gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).	gbaf
 The launcher couldn't tell which folder it was started from (no argv[0]).	De launcher kon niet bepalen vanuit welke map hij is gestart (geen argv[0]).
 Game Boy Color	Game Boy Color
 Continued where you left off	Verder waar je gebleven was
+Looking for games	Spellen zoeken
+Games: %d	Spellen: %d
+No games found.	Geen spellen gevonden.
+Put your .gba, .gb and .gbc files in /dev_hdd0/ROMS/GBA, GB or GBC (FTP), or in a ROMS folder on a USB drive. Then press %s to look again.	Zet je .gba-, .gb- en .gbc-bestanden in /dev_hdd0/ROMS/GBA, GB of GBC (FTP), of in een map ROMS op een USB-stick. Druk daarna op %s om opnieuw te zoeken.
+play	spelen
+look again	opnieuw zoeken
+quit	stoppen
+Back to games	Terug naar de spellen
+Press %s or Start to go back to the games.	Druk op %s of Start om terug te gaan naar de spellen.
+%s isn't there any more.	%s is er niet meer.

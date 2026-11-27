@@ -9,7 +9,7 @@ is optional and copied onto the PS3 by you. Art is either made by the app from t
 from your own files, or found online at your request. For the online search, only the picture you pick is
 downloaded, and only the title and the ROM's CRC32 / game code are sent.
 
-Version 1.0.0 (the Windows app and the PS3 launcher).
+Version 1.0.0 (the Windows app); launcher 1.1.0 (the PS3 launcher, and the standalone launcher).
 
 ## The two parts
 
@@ -47,6 +47,11 @@ Version 1.0.0 (the Windows app and the PS3 launcher).
 - Rewind (hold L2), quick save and load (R3 + L1 / R1), and Continue where you left off.
 - Every screen in the 17 languages; Arabic is mirrored. Error screens say why a game can't start.
 
+**Standalone launcher** (`launcher/release/GBAForge-standalone-<ver>.pkg`, made by `launcher/build.sh`): the
+same launcher as one PKG with a list of games, for players who want one XMB icon for all of them. Copy
+`.gba`, `.gb` and `.gbc` files to `/dev_hdd0/ROMS/GBA` (or `GB`, `GBC`), or to a `ROMS` folder on a USB drive;
+each game keeps its own saves. See `docs/INTERFACE.md`, "The standalone launcher".
+
 ## Repository
 
 | Path | What |
@@ -59,7 +64,7 @@ Version 1.0.0 (the Windows app and the PS3 launcher).
 
 ## Building and testing (in WSL)
 
-    sh launcher/build.sh                    # the PS3 launcher -> launcher/release/EBOOT.BIN
+    sh launcher/build.sh                    # the PS3 launcher -> launcher/release/EBOOT.BIN + the standalone PKG
     sh launcher/tests/run_host_tests.sh     # launcher: core, menu, saves, every screen in every language
     sh launcher/tests/run_stress.sh         # launcher: hostile input under AddressSanitizer
     sh desktop/build.sh                     # the app's tests, then desktop/release/GBAForgeForPS3-<ver>-win-x64.zip
@@ -70,4 +75,4 @@ Windows) and packs the launcher from `launcher/release/`, so build the launcher 
 The zip is also unpacked to `desktop/release/GBAForgeForPS3-<ver>/`. A rebuild only replaces the app's
 own files there, never your settings or backups.
 
-Local-only repository: never pushed.
+Source: https://github.com/daedra000/gba-forge-ps3

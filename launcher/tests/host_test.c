@@ -15,6 +15,7 @@ PC against tests/make_test_rom.py's ROM. Built and run by tests/run_host_tests.s
 #include "menu.h"
 #include "rewind.h"
 #include "savecheck.h"
+#include "library.h"
 #include "text.h"
 #include "lang.h"
 #include "pad/pad.h"
@@ -385,6 +386,61 @@ static void Test_Ring(void)
 	CHECK(ring_fill(&r) == 0, "ring: empty after");
 }
 
+// the standalone launcher's list: which files are games, their names, the order, the saves' folder, the pad
+static void Test_Library(void)
+{
+	library_t l;
+	memset(&l, 0, sizeof(l));
+	CHECK(library_kind("a.GBA") == LIB_GBA && library_kind("b.gb") == LIB_GB && library_kind("c.Gbc") == LIB_GBC && library_kind("d.mb") == LIB_GBA
+		&& !library_kind("e.zip") && !library_kind("gba") && !library_kind(".gba") && !library_kind("f.gba.txt"), "library: ROMs by their extension");
+	library_add(&l, "/dev_hdd0/ROMS/GBA", "zelda.gba", "HDD");
+	library_add(&l, "/dev_hdd0/ROMS/GB", "Alleyway.gb", "HDD");
+	library_add(&l, "/dev_usb000/ROMS", "._Alleyway.gb", "USB 0");
+	library_add(&l, "/dev_usb000/ROMS", "notes.txt", "USB 0");
+	library_add(&l, "/dev_usb000/ROMS", "Bomber.gbc", "USB 0");
+	library_add(&l, "/dev_hdd0/ROMS/GBA", "zelda.gba", "HDD");		// (the same file seen twice)
+	CHECK(l.count == 4, "library: games added, the rest skipped (%d)", l.count);
+	l.cursor = 3;		// (zelda's second sighting)
+	library_sort(&l);
+	CHECK(l.count == 3 && !strcmp(l.games[0].name, "Alleyway") && !strcmp(l.games[1].name, "Bomber") && !strcmp(l.games[2].name, "zelda")
+		&& !strcmp(l.games[2].path, "/dev_hdd0/ROMS/GBA/zelda.gba") && l.cursor == 2, "library: A to Z in any case, once each, the cursor kept (%d)", l.cursor);
+	CHECK(library_find(&l, "/dev_usb000/ROMS/Bomber.gbc") == 1 && library_find(&l, "/nowhere.gba") == -1, "library: found by path");
+	char n[100];
+	library_save_name("/dev_hdd0/ROMS/GBA/Pocket: Hero.gba", n, sizeof(n));
+	CHECK(!strcmp(n, "Pocket_ Hero.gba"), "library: saves folder \"%s\"", n);
+	library_save_name("/x/..", n, sizeof(n));
+	CHECK(!strcmp(n, "_game"), "library: never .. (\"%s\")", n);
+	char longname[300];
+	memset(longname, 0, sizeof(longname));
+	for (int i = 0; i < 60; i++) strcat(longname, "\xc3\xa9");		// (120 bytes of two-byte letters)
+	library_save_name(longname, n, sizeof(n));
+	CHECK(strlen(n) == 96 && ((unsigned char)n[95] & 0xc0) == 0x80, "library: a long name cut on a whole letter (%u bytes)", (unsigned)strlen(n));
+	for (int i = 0; i < 10; i++) strcat(longname, "\xc3\xa9");		// (140 bytes: past the 127 a name keeps)
+	strcat(longname, ".gba");
+	library_clear(&l);
+	library_add(&l, "/d", longname, "HDD");
+	CHECK(l.count == 1 && strlen(l.games[0].name) == 126, "library: a long name cut on a whole letter (%u bytes)", (unsigned)strlen(l.games[0].name));
+	// the pad: down past the end comes round; a page; the held X that left a game isn't a press
+	library_clear(&l);
+	for (int i = 0; i < 30; i++) { char f[16]; snprintf(f, sizeof(f), "g%02d.gba", i); library_add(&l, "/d", f, "HDD"); }
+	library_sort(&l);
+	library_pick(&l, 0);
+	library_open(&l);
+	CHECK(library_input(&l, PAD_CROSS) == LIB_NOTHING && library_input(&l, 0) == LIB_NOTHING, "library: a button held as it opens isn't a press");
+	library_input(&l, PAD_UP);
+	CHECK(l.cursor == 29 && l.top == 30 - LIB_ROWS, "library: up from the top goes to the bottom (%d, top %d)", l.cursor, l.top);
+	library_input(&l, 0);
+	library_input(&l, PAD_L1);
+	library_input(&l, 0);
+	CHECK(l.cursor == 29 - LIB_ROWS && l.top <= l.cursor, "library: L1 a page up (%d)", l.cursor);
+	CHECK(library_input(&l, PAD_CROSS) == LIB_PLAY && library_input(&l, 0) == LIB_NOTHING, "library: X plays");
+	CHECK(library_input(&l, PAD_TRIANGLE) == LIB_RESCAN && library_input(&l, 0) == LIB_NOTHING && library_input(&l, PAD_CIRCLE) == LIB_QUIT, "library: triangle looks again, O quits");
+	l.circle_confirms = 1;
+	library_input(&l, 0);
+	CHECK(library_input(&l, PAD_CIRCLE) == LIB_PLAY, "library: O plays on a console that confirms with O");
+	library_free(&l);
+}
+
 int main(int argc, char **argv)
 {
 	size_t n;
@@ -396,6 +452,7 @@ int main(int argc, char **argv)
 	Test_Config();
 	Test_Ring();
 	Test_Rewind();
+	Test_Library();
 	if (!rom) { printf("FAIL no ROM at %s\n", argv[1]); return 1; }
 
 	CHECK(emu_init(rom, n, NULL, 0, NULL, 0, err, sizeof(err)), "emu: starts (%s)", err);

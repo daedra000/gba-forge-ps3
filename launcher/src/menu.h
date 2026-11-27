@@ -25,6 +25,7 @@ typedef struct {
 	int ff_speed, ff_toggle;	// fast-forward: 2 or 3 frames a frame, 0 as many as there's time for; R2 toggles it (else while held)
 	int language;				// 0: the console's; n: lang_choices[n - 1] (remembered by main_ps3.c)
 	int languages_ok;			// the bundled fonts are there: any language can be drawn (else English only)
+	int standalone;				// the standalone launcher: Quit goes back to its list of games
 	char msg[160];			// (a reason in Japanese is over 100 bytes)
 	int msg_ok;
 	int msg_frames;
@@ -54,6 +55,12 @@ void menu_draw(const menu_t *m, overlay_t *ov, const char *title, const slot_inf
 // lines, an optional thumbnail (THUMB_W x THUMB_H, 0xAARRGGBB), and the two buttons' meanings
 void menu_draw_prompt(overlay_t *ov, const char *title, const char *line1, const char *line2,
 	const uint32_t *thumb, const char *ok_label, const char *back_label, int circle_confirms);
+
+// s cut to fit max units, with an ellipsis (bold: as ov_text_bold draws it); a static buffer
+const char *menu_fit(const char *s, int max, int bold);
+// a button's symbol (letters without the fonts): confirm and back as the console has them, and triangle
+enum { MENU_BTN_OK, MENU_BTN_BACK, MENU_BTN_TRIANGLE };
+const char *menu_button(int which, int circle_confirms);
 
 // a short note at the bottom left, over the game ("Saved to slot 2")
 void menu_draw_note(overlay_t *ov, const char *text, int ok);

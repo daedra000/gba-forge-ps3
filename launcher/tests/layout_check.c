@@ -14,6 +14,7 @@ screens draw is recorded with its box. text.c is included (not linked) for its f
 #include "menu.h"
 #include "config.h"
 #include "statefile.h"
+#include "library.h"
 
 typedef struct { int x0, y0, x1, y1, wrap; char s[200]; } box_t;
 static box_t boxes[64]; static int nb;
@@ -76,7 +77,7 @@ static void Glyphs(void)
 	extern const lang_data_t lang_data[]; extern const int lang_data_count;
 	int cjk = 0, g0;
 	Face_For(0, 0x3042, &g0); cjk = g0 != 0;		// (the Japanese font loaded: CONSOLE_FONTS)
-	const char *extra[] = { "\xe2\x9c\x95\xe2\x97\x8b\xe2\x80\xa6<>0123456789:-. fps ms" };
+	const char *extra[] = { "\xe2\x9c\x95\xe2\x97\x8b\xe2\x96\xb3\xe2\x80\xa6<>0123456789:-./ fps ms GBA Forge HDD USB" };
 	for (int k = 0; k < lang_data_count; k++) if (!strcmp(lang_data[k].code, L))
 		for (int i = 0; i <= lang_data[k].count; i++) {
 			const char *s = i < lang_data[k].count ? lang_data[k].pairs[i * 2 + 1] : extra[0];
@@ -135,6 +136,29 @@ int main(int argc, char **argv)
 				End();
 				if (!circle && k == COLOURS_SHADES && v == 1 && sp == 2 && !tg) Save("menu_options");
 			}
+			// the standalone launcher: its menu's Back to games, picked
+			{ menu_t sm = {0}; sm.circle_confirms = circle; sm.languages_ok = 1; sm.standalone = 1; sm.cursor = 10;
+			  Begin("menu-standalone", 22, 6, 298, 172); menu_draw(&sm, &ov, titles[0], sl, 0, 59.9, 13.2); End(); }
+			// its list: looking, none found, a few games, a long list scrolled (long names are meant to be cut)
+			{
+				static library_t lib;
+				library_clear(&lib);
+				lib.circle_confirms = circle;
+				Begin("library-looking", 0, 0, OV_UW, OV_UH); library_draw(&lib, &ov, 1); End();
+				Begin("library-empty", 16, 0, OV_UW - 16, OV_UH - 6); library_draw(&lib, &ov, 0); End(); if (!circle) Save("library_empty");
+				const char *names[] = {"Pocket Hero Adventure.gba", "Alleyway.gb", "Bomber Kid (Europe) (En,Fr,De,Es,It).gbc",
+					"The Legend of a Very Long Game Title Indeed - Deluxe Edition with Everything (Europe) (En,Fr,De,Es,It,Nl,Sv).gba"};
+				for (int g = 0; g < 4; g++) library_add(&lib, "/dev_hdd0/ROMS/GBA", names[g], g == 2 ? "USB 7" : "HDD");
+				library_sort(&lib); library_pick(&lib, 1);
+				Begin("library", 10, 0, OV_UW - 10, OV_UH - 6); library_draw(&lib, &ov, 0);
+				for (int i = 0; i < nb; i++) if (strstr(boxes[i].s, "The Legend")) boxes[i].s[0] = 0;
+				End(); if (!circle) Save("library");
+				for (int g = 0; g < 1990; g++) { char f[32]; snprintf(f, sizeof f, "Game %04d.gba", g); library_add(&lib, "/dev_usb000/ROMS", f, "USB 0"); }
+				library_sort(&lib); library_pick(&lib, 1500);
+				Begin("library-long", 10, 0, OV_UW - 10, OV_UH - 6); library_draw(&lib, &ov, 0);
+				for (int i = 0; i < nb; i++) if (strstr(boxes[i].s, "The Legend")) boxes[i].s[0] = 0;
+				End();
+			}
 			static uint32_t thumb[THUMB_W * THUMB_H];
 			char left[120], backup[120];
 			snprintf(left, sizeof left, tr("Left on %s."), "2026-11-16 14:32");
@@ -176,7 +200,7 @@ int main(int argc, char **argv)
 		// every reason, in this language, as lang_error makes it (the longest ROM name a PKG can have)
 		const char *rom = "Pocket Hero Adventure - Deluxe Edition (Europe) (En,Fr,De).gba";
 		char err[512];
-		enum { REASONS = 23 };
+		enum { REASONS = 24 };
 		for (int e = 0; e < REASONS; e++) {
 			char line[160];
 			switch (e) {
@@ -202,6 +226,7 @@ int main(int argc, char **argv)
 			case 19: lang_error(err, sizeof err, N_("%s is %lld bytes: a ROM is 192 bytes to 32 MB."), rom, 33554433LL); break;
 			case 20: lang_error(err, sizeof err, N_("%s couldn't be read (%lld bytes; out of memory?)."), rom, 33554432LL); break;
 			case 21: lang_error(err, sizeof err, N_("%s isn't a GBA, Game Boy or Game Boy Color ROM."), rom); break;
+			case 22: lang_error(err, sizeof err, N_("%s isn't there any more."), rom); break;
 			default: snprintf(err, sizeof err, "%s", tr("The launcher couldn't tell which folder it was started from (no argv[0]).")); break;
 			}
 			const char *shown = lang_error_shown(err);
@@ -215,6 +240,11 @@ int main(int argc, char **argv)
 			snprintf(line, sizeof(line), tr("Press %s or Start to return to the XMB."), text_ok() ? "\xe2\x9c\x95" : "X");
 			__wrap_ov_text(&ov, 16, OV_UH - 22, line, 0xffc9d1dc, 1);
 			End(); if (e == 19) Save("error");
+			// (the standalone launcher's last line)
+			nb = 0;
+			snprintf(line, sizeof(line), tr("Press %s or Start to go back to the games."), text_ok() ? "\xe2\x9c\x95" : "X");
+			__wrap_ov_text(&ov, 16, OV_UH - 22, line, 0xffc9d1dc, 1);
+			End();
 		}
 	}
 	printf(issues ? "\n%d FAILED (layout)\n" : "layout: every language, every screen: all passed\n", issues);

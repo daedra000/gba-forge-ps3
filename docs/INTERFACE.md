@@ -62,6 +62,41 @@ USRDIR/gba_bios.bin             OPTIONAL, placed by the user via FTP; 16384 byte
                                 game runs without a boot ROM (none is used or looked for)
 ```
 
+## The standalone launcher (launcher 1.1.0)
+
+One PKG for every game, for players who'd rather have one XMB icon than one a game: `launcher/build.sh`
+writes it as `launcher/release/GBAForge-standalone-<ver>.pkg`. The Windows app isn't involved.
+
+```
+GBFL00001/                      installs to /dev_hdd0/game/GBFL00001/ (content ID UP0001-GBFL00001_00-GBAFORGELIBRARY0)
+├── PARAM.SFO                   TITLE "GBA Forge", sfo.xml's other values
+├── ICON0.PNG, PIC1.PNG         launcher/pkg/standalone/ (tools/make_standalone_art.py)
+└── USRDIR/
+    ├── EBOOT.BIN               the same EBOOT as every game's PKG
+    ├── standalone.txt          the marker (and where games go, for whoever opens it)
+    ├── LICENSES/, fonts/       as a game's PKG
+    └── roms/                   OPTIONAL, the player's: games here are listed too
+```
+
+The EBOOT shows its list of games when `USRDIR/standalone.txt` is there and `gbaforge.ini` isn't (with both,
+it's a game's PKG). It lists the `.gba .agb .mb .gb .sgb .gbc` files (any case; not ones whose name starts
+with `.`) in `/dev_hdd0/ROMS`, `/dev_hdd0/roms`, `/dev_usb000/ROMS` .. `/dev_usb007/ROMS` and `USRDIR/roms`, and in
+those folders' subfolders named `GBA`, `GB`, `GBC`, `Game Boy Advance`, `Game Boy` or `Game Boy Color` (any case),
+A to Z, up to 2000. ✕ (○ where the console confirms with ○) or Start plays, △ looks again, ○ quits to the XMB.
+Each game plays as a PKG's would with gbaforge.ini's defaults, its title the file name's.
+
+```
+USRDIR/saves/<ROM file name>/   the game's own (the file name with its extension; / \ : and control
+                                characters as _, at most 96 bytes): <name>.sav (+ .bak), slotN.ss, auto.ss
+USRDIR/saves/picture.txt,       the pause menu's choices, kept for every game
+  options.txt, language.txt
+USRDIR/saves/last.txt           the path of the game played last (the list opens on it)
+USRDIR/gba_bios.bin             OPTIONAL, as for a game's PKG
+```
+
+The pause menu's last item is Back to games (the list) instead of Quit to XMB; the PS button's Quit Game
+still leaves for the XMB. A game that can't start shows the error screen, and ✕ goes back to the list.
+
 ## `gbaforge.ini`
 
 The file is UTF-8 with no BOM and LF line endings. It uses `[section]` and `key = value`. Lines starting with `#` or `;` are comments.

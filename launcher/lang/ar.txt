@@ -95,3 +95,13 @@ gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).	gbaf
 The launcher couldn't tell which folder it was started from (no argv[0]).	لم يتمكّن المشغّل من معرفة المجلد الذي بدأ منه (لا يوجد argv[0]).
 Game Boy Color	Game Boy Color
 Continued where you left off	تمت المتابعة من حيث توقفت
+Looking for games	جارٍ البحث عن الألعاب
+Games: %d	الألعاب: %d
+No games found.	لم يتم العثور على ألعاب.
+Put your .gba, .gb and .gbc files in /dev_hdd0/ROMS/GBA, GB or GBC (FTP), or in a ROMS folder on a USB drive. Then press %s to look again.	ضع ملفات .gba و.gb و.gbc في /dev_hdd0/ROMS/GBA أو GB أو GBC (عبر FTP)، أو في مجلد ROMS على وحدة USB. ثم اضغط %s للبحث مرة أخرى.
+play	لعب
+look again	بحث مرة أخرى
+quit	خروج
+Back to games	العودة إلى الألعاب
+Press %s or Start to go back to the games.	اضغط %s أو Start للعودة إلى الألعاب.
+%s isn't there any more.	%s لم يعد موجودًا.

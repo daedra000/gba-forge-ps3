@@ -11,12 +11,19 @@ gbaforge.ini: [gbaforge] format isn't a plain number (rebuild the PKG with GBA F
 gbaforge.ini is format %d; this launcher reads format %d (rebuild the PKG with a matching GBA Forge)	gbaforge.ini is format %d; this launcher reads format %d (rebuild the PKG with a matching GBA Forge)
 gbaforge.ini: [game] title is missing	gbaforge.ini: [game] title is missing
 gbaforge.ini: [game] title_id is missing	gbaforge.ini: [game] title_id is missing
-out of memory for the ROM (%u bytes)	out of memory for the ROM (%u bytes)
 the ROM isn't a GBA, Game Boy or Game Boy Color game the emulator recognises	the ROM isn't a GBA, Game Boy or Game Boy Color game the emulator recognises
+out of memory for the ROM (%u bytes)	out of memory for the ROM (%u bytes)
 the emulator core didn't start	the emulator core didn't start
 the ROM isn't a game the %s emulator recognises	the ROM isn't a game the %s emulator recognises
 the emulator couldn't load the ROM	the emulator couldn't load the ROM
 the game's picture is %ux%u, more than %dx%d	the game's picture is %ux%u, more than %dx%d
+Looking for games	Looking for games
+Games: %d	Games: %d
+No games found.	No games found.
+Put your .gba, .gb and .gbc files in /dev_hdd0/ROMS/GBA, GB or GBC (FTP), or in a ROMS folder on a USB drive. Then press %s to look again.	Put your .gba, .gb and .gbc files in /dev_hdd0/ROMS/GBA, GB or GBC (FTP), or in a ROMS folder on a USB drive. Then press %s to look again.
+play	play
+look again	look again
+quit	quit
 Resume	Resume
 Save state	Save state
 Load state	Load state
@@ -50,6 +57,7 @@ Max, hold	Max, hold
 ×%d, toggle	×%d, toggle
 ×%d, hold	×%d, hold
 Console's own	Console's own
+Back to games	Back to games
 Empty	Empty
 Slot %d	Slot %d
 Nothing saved	Nothing saved
@@ -63,8 +71,10 @@ saved from another game	saved from another game
 made by another launcher version	made by another launcher version
 This game can't start:	This game can't start:
 Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.	Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR.
+Press %s or Start to go back to the games.	Press %s or Start to go back to the games.
 Press %s or Start to return to the XMB.	Press %s or Start to return to the XMB.
 gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).	gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).
+%s isn't there any more.	%s isn't there any more.
 %s isn't in USRDIR.	%s isn't in USRDIR.
 %s is %lld bytes: a ROM is 192 bytes to 32 MB.	%s is %lld bytes: a ROM is 192 bytes to 32 MB.
 %s couldn't be read (%lld bytes; out of memory?).	%s couldn't be read (%lld bytes; out of memory?).

@@ -40,6 +40,26 @@ cp build/ps3/launcher.elf "$OUT/launcher-$VER.elf"		# (symbols, for reading a cr
 rm -rf "${OUT:?}/fonts" && cp -r fonts "$OUT/fonts"			# (the desktop app ships them: USRDIR/fonts)
 echo "EBOOT: $OUT/EBOOT.BIN ($(stat -c %s "$OUT/EBOOT.BIN") bytes, content ID $EBOOT_CONTENTID)"
 
+# the standalone launcher: one PKG, a list of every game in the ROMS folders (docs/INTERFACE.md).
+# No ROM in it: USRDIR/standalone.txt (what tells the EBOOT so) instead of gbaforge.ini
+SA_ID=GBFL00001
+SA_CONTENTID=UP0001-${SA_ID}_00-GBAFORGELIBRARY0
+D=build/pkg-standalone
+rm -rf "$D"
+mkdir -p "$D/USRDIR/LICENSES" "$D/USRDIR/fonts"
+cp build/ps3/EBOOT.BIN "$D/USRDIR/EBOOT.BIN"
+cp pkg/standalone/standalone.txt "$D/USRDIR/standalone.txt"
+cp LICENSES/* "$D/USRDIR/LICENSES/"
+cp fonts/* "$D/USRDIR/fonts/"
+cp pkg/standalone/ICON0.PNG pkg/standalone/PIC1.PNG "$D/"
+python3 "$PY/sfo.py" --title "GBA Forge" --appid "$SA_ID" -f pkg/sfo.xml "$D/PARAM.SFO"
+python3 "$PY/pkg.py" --contentid "$SA_CONTENTID" "$D/" "build/standalone.pkg" > /dev/null
+SA_PKG="$OUT/GBAForge-standalone-$VER.pkg"
+rm -f "$OUT"/GBAForge-standalone-*.pkg
+cp build/standalone.pkg "$SA_PKG"
+package_finalize "$SA_PKG"
+echo "PKG: $SA_PKG ($(stat -c %s "$SA_PKG") bytes, $SA_CONTENTID)"
+
 [ -n "$TEST_ROM" ] || exit 0
 [ -f "$TEST_ROM" ] || { echo "TEST_ROM $TEST_ROM isn't a file"; exit 1; }
 

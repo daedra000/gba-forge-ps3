@@ -8,7 +8,8 @@ no menus. The contract with the desktop app is in [../docs/INTERFACE.md](../docs
     sh launcher/build.sh                                   # EBOOT only
     TEST_ROM=/path/to/your.gba sh launcher/build.sh        # + the two test PKGs
 
-Output in `launcher/release/`: `EBOOT.BIN`, `launcher-<ver>.elf` (symbols), and with `TEST_ROM`
+Output in `launcher/release/`: `EBOOT.BIN`, `launcher-<ver>.elf` (symbols), `GBAForge-standalone-<ver>.pkg`
+(the standalone launcher: one PKG, a list of the games in `/dev_hdd0/ROMS` and a USB drive's `ROMS`), and with `TEST_ROM`
 `GBAF00001-test.pkg` (EBOOT and PKG content IDs match) and `GBAF00002-test.pkg` (they don't).
 The build runs in a copy at `/opt/ps3/gbaforge` (make can't take the spaces in this path).
 
@@ -28,6 +29,8 @@ They check config parsing, the audio ring, and mGBA through `emu.c`: boot, pictu
 |---|---|
 | `src/emu.c` | mGBA behind `emu.h`; ROM, BIOS and save as memory VFiles, the save's sync hooked |
 | `src/config.c` | `gbaforge.ini` (inih) |
+| `src/library.c` | the standalone launcher's list of games (the folders are read in `main_ps3.c`) |
+| `pkg/standalone/` | its `standalone.txt`, ICON0 and PIC1 (`tools/make_standalone_art.py`) |
 | `src/overlay.c`, `src/font5x7.h` | CPU-drawn text (error screen, frame rate), our own 5x7 font |
 | `src/ps3/main_ps3.c` | start-up, the frame loop, saves on their own thread, the error screen |
 | `src/ps3/video_ps3.c` | RSX (PS3 World's, with Grid Siege 3D's flip gate, fence and SD fit), CPU fallback |

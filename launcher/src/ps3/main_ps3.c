@@ -2,6 +2,9 @@
 main_ps3.c: the launcher. Boots USRDIR/rom.gba straight into the game, no menus.
 
   USRDIR is where EBOOT.BIN was started from (argv[0]): one EBOOT serves every game's PKG.
+  The standalone launcher (USRDIR/standalone.txt, no gbaforge.ini: one PKG for every game) shows
+  a list of the ROMs in /dev_hdd0/ROMS, a USB drive's ROMS and USRDIR/roms instead, and goes back
+  to it when a game is left from the pause menu (docs/INTERFACE.md, "The standalone launcher").
   Each frame: the pad -> the core runs a frame (more when fast-forwarding: R2) -> its sound into the
   audio ring, at a rate nudged to keep the ring half full -> the picture on screen at the
   next vsync. The battery save is written by a thread of its own whenever mGBA says the
@@ -13,6 +16,7 @@ Buttons: see docs/INTERFACE.md. L3 shows/hides the frame rate. PS button > Quit 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <unistd.h>
 
 #include <ppu-types.h>
@@ -35,7 +39,11 @@ Buttons: see docs/INTERFACE.md. L3 shows/hides the frame rate. PS button > Quit 
 #include "../rewind.h"
 #include "../text.h"
 #include "../colour.h"
+#include "../library.h"
 #include "ps3.h"
+
+#include <sys/file.h>
+#include <lv2/sysfs.h>
 
 #define ROM_MAX (32 * 1024 * 1024)
 #define BIOS_SIZE 16384
@@ -46,6 +54,9 @@ static volatile int xmb_open;
 static overlay_t ov;
 static config_t cfg;
 static uint32_t rom_crc;
+static int standalone;				// one PKG, every game: the list (USRDIR/standalone.txt)
+static char saves_dir[300];			// this game's saves: USRDIR/saves, or USRDIR/saves/<ROM file name> standalone
+static volatile int back_to_list;	// the pause menu's Back to games (standalone)
 
 /*
 ==================
@@ -123,7 +134,8 @@ static void Error_Screen(const char *msg)
 	ov_text(&ov, 16, 46, tr("This game can't start:"), 0xffc9d1dc, 1);
 	int y = ov_text_wrap(&ov, 16, 60, OV_UW - 32, lang_error_shown(msg), 0xfff0b860);		// (the log has the English)
 	ov_text_wrap(&ov, 16, y + 8, OV_UW - 32, tr("Details are in gbaforge_log.txt and gbaforge_crash.txt in the game's USRDIR."), 0xff95a0af);
-	snprintf(line, sizeof(line), tr("Press %s or Start to return to the XMB."), text_ok() ? "\xe2\x9c\x95" : "X");
+	if (standalone) snprintf(line, sizeof(line), tr("Press %s or Start to go back to the games."), text_ok() ? "\xe2\x9c\x95" : "X");
+	else snprintf(line, sizeof(line), tr("Press %s or Start to return to the XMB."), text_ok() ? "\xe2\x9c\x95" : "X");
 	ov_text(&ov, 16, OV_UH - 22, line, 0xffc9d1dc, 1);
 	ov.visible = 1;
 	uint32_t was = pad_buttons_any();
@@ -309,9 +321,15 @@ static void Save_Queue(void)
 
 static void Save_Start(void)
 {
-	sys_mutex_attr_t attr;
-	sysMutexAttrInitialize(attr);
-	if (sysMutexCreate(&save_lock, &attr) != 0) return;
+	static int lock_made;
+	if (!lock_made) {
+		sys_mutex_attr_t attr;
+		sysMutexAttrInitialize(attr);
+		if (sysMutexCreate(&save_lock, &attr) != 0) return;
+		lock_made = 1;
+	}
+	if (save_thread_on) return;
+	save_quit = 0;
 	// below the main loop (1000): lv2 schedules strictly by priority
 	if (sysThreadCreate(&save_thread, Save_Thread, NULL, 1500, 64 * 1024, THREAD_JOINABLE, (char *)"save") == 0)
 		save_thread_on = 1;
@@ -482,44 +500,66 @@ static void Colours_Apply(void)
 	lcd_on = 1;
 }
 
-static int Start_Game(char *err, int errlen)
+// game: the one picked in the standalone launcher's list (NULL: this PKG's, from gbaforge.ini)
+static int Start_Game(const lib_game_t *game, char *err, int errlen)
 {
-	char path[300];
+	char path[300], rom_file[LIB_PATH], base[100];
+	const char *rom_name;			// (the ROM as the player's told about it: its file name)
 	size_t len;
 
-	Path(path, sizeof(path), "gbaforge.ini");
-	unsigned char *text = fs_read_all(path, &len);
 	config_defaults(&cfg);
-	// (none: an install or a Send to PS3 cut off; INTERFACE.md: its required keys are)
-	if (!text) { lang_error(err, errlen, N_("gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).")); return 0; }
-	int parsed = config_parse(&cfg, (char *)text, err, errlen);
-	free(text);
-	if (!parsed) return 0;
-	// the folder it's installed in is named after its title ID (INTERFACE.md)
-	const char *game_dir = Game_Folder();
-	if (game_dir && strcmp(game_dir, cfg.title_id))
-		plat_log("config: WARNING: title_id %s, but the game's folder is %s", cfg.title_id, game_dir);
-	plat_log("config: \"%s\" %s, rom %s, scale %d filter %d frame blend %d layout %d bios %d", cfg.title, cfg.title_id, cfg.rom,
+	if (!game) {
+		Path(path, sizeof(path), "gbaforge.ini");
+		unsigned char *text = fs_read_all(path, &len);
+		// (none: an install or a Send to PS3 cut off; INTERFACE.md: its required keys are)
+		if (!text) { lang_error(err, errlen, N_("gbaforge.ini isn't in USRDIR (install the PKG again, or Send to PS3 again).")); return 0; }
+		int parsed = config_parse(&cfg, (char *)text, err, errlen);
+		free(text);
+		if (!parsed) return 0;
+		// the folder it's installed in is named after its title ID (INTERFACE.md)
+		const char *game_dir = Game_Folder();
+		if (game_dir && strcmp(game_dir, cfg.title_id))
+			plat_log("config: WARNING: title_id %s, but the game's folder is %s", cfg.title_id, game_dir);
+		Path(rom_file, sizeof(rom_file), cfg.rom);
+		rom_name = cfg.rom;
+		Path(saves_dir, sizeof(saves_dir), "saves");
+		// the save is named after the ROM: rom.gba -> saves/rom.sav
+		snprintf(base, sizeof(base), "%s", cfg.rom);
+	} else {
+		// the defaults, the game's name as its title; its saves in a folder of its own
+		snprintf(cfg.title, sizeof(cfg.title), "%s", game->name);
+		snprintf(rom_file, sizeof(rom_file), "%s", game->path);
+		rom_name = strrchr(game->path, '/') ? strrchr(game->path, '/') + 1 : game->path;
+		snprintf(cfg.rom, sizeof(cfg.rom), "%.63s", rom_name);
+		Path(path, sizeof(path), "saves");
+		fs_mkdir(path);
+		library_save_name(game->path, base, sizeof(base));
+		snprintf(saves_dir, sizeof(saves_dir), "%s/%s", path, base);
+	}
+	plat_log("config: \"%s\" %s, rom %s, scale %d filter %d frame blend %d layout %d bios %d", cfg.title, cfg.title_id, rom_file,
 		cfg.scale, cfg.filter, cfg.frame_blend, cfg.layout, cfg.bios);
 	Picture_Load();
 	Options_Load();
 	video_set_mode(cfg.scale, cfg.filter);
 
-	Path(path, sizeof(path), cfg.rom);
-	long long rs = fs_size(path);
-	if (rs < 0) { lang_error(err, errlen, N_("%s isn't in USRDIR."), cfg.rom); return 0; }
-	if (rs < 192 || rs > ROM_MAX) { lang_error(err, errlen, N_("%s is %lld bytes: a ROM is 192 bytes to 32 MB."), cfg.rom, rs); return 0; }
+	long long rs = fs_size(rom_file);
+	if (rs < 0) {
+		if (game) lang_error(err, errlen, N_("%s isn't there any more."), rom_name);
+		else lang_error(err, errlen, N_("%s isn't in USRDIR."), rom_name);
+		return 0;
+	}
+	if (rs < 192 || rs > ROM_MAX) { lang_error(err, errlen, N_("%s is %lld bytes: a ROM is 192 bytes to 32 MB."), rom_name, rs); return 0; }
 	uint64_t t0 = plat_time_us();
-	uint8_t *rom = fs_read_all(path, &len);
-	if (!rom) { lang_error(err, errlen, N_("%s couldn't be read (%lld bytes; out of memory?)."), cfg.rom, rs); return 0; }
+	uint8_t *rom = fs_read_all(rom_file, &len);
+	if (!rom) { lang_error(err, errlen, N_("%s couldn't be read (%lld bytes; out of memory?)."), rom_name, rs); return 0; }
 	uint32_t crc = doCrc32(rom, len);
 	rom_crc = crc;
-	plat_mark("rom: %s, %u bytes, CRC32 %08X, read in %.0f ms", cfg.rom, (unsigned)len, (unsigned)crc, (plat_time_us() - t0) / 1000.0);
+	plat_mark("rom: %s, %u bytes, CRC32 %08X, read in %.0f ms", rom_file, (unsigned)len, (unsigned)crc, (plat_time_us() - t0) / 1000.0);
 	if (cfg.have_crc && crc != cfg.rom_crc32)
 		plat_log("rom: WARNING: CRC32 %08X, gbaforge.ini says %08X (a different ROM than the PKG was built with?)", (unsigned)crc, (unsigned)cfg.rom_crc32);
 	// a GBA game, or a Game Boy / Game Boy Color one (its save is judged by its own cartridge's sizes)
 	int kind = emu_rom_kind(rom, len);
-	if (kind == EMU_NONE) { lang_error(err, errlen, N_("%s isn't a GBA, Game Boy or Game Boy Color ROM."), cfg.rom); free(rom); return 0; }
+	if (kind == EMU_NONE) { lang_error(err, errlen, N_("%s isn't a GBA, Game Boy or Game Boy Color ROM."), rom_name); free(rom); return 0; }
 
 	uint8_t *bios = NULL;
 	size_t bios_len = 0;
@@ -533,15 +573,10 @@ static int Start_Game(char *err, int errlen)
 		}
 	}
 
-	char dir[300];
-	Path(dir, sizeof(dir), "saves");
-	fs_mkdir(dir);
-	// the save is named after the ROM: rom.gba -> saves/rom.sav
-	char base[64];
-	snprintf(base, sizeof(base), "%s", cfg.rom);
+	fs_mkdir(saves_dir);
 	char *dot = strrchr(base, '.');
-	if (dot) *dot = 0;
-	snprintf(save_path, sizeof(save_path), "%s/%s.sav", dir, base);
+	if (dot && dot != base) *dot = 0;
+	snprintf(save_path, sizeof(save_path), "%s/%s.sav", saves_dir, base);
 	size_t save_len = 0, bak_len = 0;
 	uint8_t *save = Load_Save(&save_len);
 	char bak_path[320];
@@ -685,7 +720,7 @@ static void Note(const char *text, int ok)
 Resume where you left off: saves/auto.ss, written when the game is left, offered at the next start
 ==================
 */
-static void Auto_Path(char *out, size_t size) { snprintf(out, size, "%s/saves/auto.ss", usrdir); }
+static void Auto_Path(char *out, size_t size) { snprintf(out, size, "%s/auto.ss", saves_dir); }
 
 static void Auto_Save(unsigned frames_played)
 {
@@ -755,7 +790,7 @@ static void Offer_Continue(void)
 static int slots_read;
 static void Slot_Path(char *out, size_t size, int slot)
 {
-	snprintf(out, size, "%s/saves/slot%d.ss", usrdir, slot + 1);
+	snprintf(out, size, "%s/slot%d.ss", saves_dir, slot + 1);
 }
 
 static void Read_Slot(int i)
@@ -794,6 +829,7 @@ static void Menu_Open(void)
 	menu.ff_toggle = opts.ff_toggle;
 	menu.language = picked_lang;
 	menu.languages_ok = text_bundled();
+	menu.standalone = standalone;
 	menu_open(&menu);
 	memset(&combo, 0, sizeof(combo));		// (a lone Start held back for the combo isn't the game's after it)
 	ps3_audio_mute(1);
@@ -892,7 +928,10 @@ static void Menu_Frame(uint32_t buttons, double fps, double ms)
 		}
 		break;
 	case MENU_RESET: emu_reset(); emu_audio_drop(); rewind_clear(); plat_mark("menu: game reset"); break;
-	case MENU_QUIT: plat_mark("menu: quit to the XMB"); quit_requested = 1; break;
+	case MENU_QUIT:
+		if (standalone) { plat_mark("menu: back to the games"); back_to_list = 1; menu.open = 0; }
+		else { plat_mark("menu: quit to the XMB"); quit_requested = 1; }
+		break;
 	case MENU_DISPLAY:
 		cfg.scale = menu.scale;
 		cfg.filter = menu.filter;
@@ -957,7 +996,7 @@ static unsigned Run(void)
 	unsigned failed_shown = saves_failed;
 
 	if (start_note) Note(start_note, start_note_ok);
-	while (!quit_requested) {
+	while (!quit_requested && !back_to_list) {
 		sysUtilCheckCallback();
 		if (xmb_open) {
 			// the XMB gets the machine: the last frame flipped again ~30 times a second (the
@@ -1176,6 +1215,151 @@ static unsigned Run(void)
 	return total_frames;
 }
 
+/*
+==================
+The standalone launcher: a list of the games in the ROMS folders, each played with its saves in a
+folder of its own; the pause menu's Back to games comes back to the list
+==================
+*/
+// a folder's ROMs, and (at the top) those in its subfolders named for the systems
+static void Scan_Dir(library_t *l, const char *dir, const char *where, int depth)
+{
+	static const char *const systems[] = {"GBA", "GB", "GBC", "Game Boy Advance", "Game Boy", "Game Boy Color"};
+	char subs[6][20];
+	int nsub = 0;
+	s32 fd = -1;
+	if (sysLv2FsOpenDir(dir, &fd) != 0 || fd < 0) return;
+	sysFSDirent e;
+	u64 n = 0;
+	int files = 0;
+	while (sysLv2FsReadDir(fd, &e, &n) == 0 && n > 0) {
+		char name[256];
+		snprintf(name, sizeof(name), "%.*s", e.d_namlen < 255 ? e.d_namlen : 255, e.d_name);
+		if (name[0] == '.') continue;
+		if (e.d_type == 1) {		// (a folder)
+			if (depth == 0 && nsub < 6)
+				for (int i = 0; i < 6; i++)
+					if (!strcasecmp(name, systems[i])) { snprintf(subs[nsub++], sizeof(subs[0]), "%s", name); break; }
+			continue;
+		}
+		files += library_add(l, dir, name, where);
+	}
+	sysLv2FsCloseDir(fd);
+	plat_log("library: %s: %d games", dir, files);
+	for (int i = 0; i < nsub; i++) {
+		char sub[300];
+		snprintf(sub, sizeof(sub), "%s/%s", dir, subs[i]);
+		Scan_Dir(l, sub, where, 1);
+	}
+}
+
+static void Library_Scan(library_t *l)
+{
+	// (a USB drive waking up can take a moment: say what's happening)
+	library_draw(l, &ov, 1);
+	for (int i = 0; i < 2; i++) if (!video_frame(black, &ov)) usleep(1000000 / video_refresh_hz());
+	uint64_t t0 = plat_time_us();
+	char dir[300];
+	library_clear(l);
+	snprintf(dir, sizeof(dir), "%s/roms", usrdir);
+	Scan_Dir(l, dir, "HDD", 0);
+	Scan_Dir(l, "/dev_hdd0/ROMS", "HDD", 0);
+	Scan_Dir(l, "/dev_hdd0/roms", "HDD", 0);		// (the hard disk's names have a case: both are looked in)
+	for (int u = 0; u < 8; u++) {
+		char where[12];
+		snprintf(dir, sizeof(dir), "/dev_usb%03d/ROMS", u);
+		snprintf(where, sizeof(where), "USB %d", u);
+		Scan_Dir(l, dir, where, 0);
+	}
+	library_sort(l);
+	plat_mark("library: %d games%s in %.0f ms", l->count, l->dropped ? " (some left out: too many, or paths too long)" : "", (plat_time_us() - t0) / 1000.0);
+}
+
+// until a game is picked (LIB_PLAY: l->cursor) or the player leaves (LIB_QUIT)
+static lib_action_t Library_Screen(library_t *l)
+{
+	char drawn[64] = "", now[64];
+	ps3_audio_mute(1);
+	l->circle_confirms = circle_confirms;
+	library_open(l);
+	uint32_t was = 0;
+	while (!quit_requested) {
+		sysUtilCheckCallback();
+		if (Xmb_Wait(&was)) {
+			library_open(l);		// (what's held as it closes isn't a press)
+			if (!video_frame(black, &ov)) usleep(1000000 / video_refresh_hz());
+			continue;
+		}
+		pad_poll();
+		lib_action_t a = library_input(l, pad_buttons_any());
+		if (a == LIB_RESCAN) { plat_log("library: looking again"); Library_Scan(l); library_open(l); drawn[0] = 0; continue; }
+		if (a != LIB_NOTHING) { plat_log("library: %s", a == LIB_PLAY ? l->games[l->cursor].path : "quit"); return a; }
+		snprintf(now, sizeof(now), "%d %d %d %s", l->cursor, l->top, l->count, lang_code(0));
+		if (strcmp(now, drawn) || !ov.visible) { library_draw(l, &ov, 0); snprintf(drawn, sizeof(drawn), "%s", now); }
+		if (!video_frame(black, &ov)) usleep(1000000 / video_refresh_hz());
+	}
+	return LIB_QUIT;
+}
+
+// what one game left behind, cleared for the next
+static void Game_Clear(void)
+{
+	back_to_list = 0;
+	start_note = NULL;
+	start_note_ok = 0;
+	save_crc_set = 0;
+	save_last_failed = 0;
+	rom_crc = 0;
+	slots_read = 0;
+	memset(slots, 0, sizeof(slots));
+	memset(&menu, 0, sizeof(menu));
+	memset(&combo, 0, sizeof(combo));
+	ff_on = 0;
+	free(lcd_table);		// (a GBA's and a Game Boy Color's LCD differ)
+	lcd_table = NULL;
+	lcd_on = 0;
+	memset(prev_frame, 0, sizeof(prev_frame));
+	note_frames = 0;
+	ov_dirty = 0;
+	menu_last[0] = 0;
+	ov_clear(&ov);
+	ov.visible = 0;
+}
+
+static void Standalone(void)
+{
+	static library_t lib;
+	char last[300], err[512];
+	size_t len;
+	Path(last, sizeof(last), "saves");
+	fs_mkdir(last);
+	Path(last, sizeof(last), "saves/last.txt");		// (the game played last: the list opens on it)
+	Library_Scan(&lib);
+	char *was = (char *)fs_read_all(last, &len);
+	if (was) { int at = library_find(&lib, was); if (at >= 0) library_pick(&lib, at); free(was); }
+	while (!quit_requested) {
+		if (Library_Screen(&lib) != LIB_PLAY) break;
+		lib_game_t game = lib.games[lib.cursor];
+		if (!fs_write_atomic(last, game.path, strlen(game.path))) plat_log("library: couldn't write %s", last);
+		Game_Clear();
+		Save_Start();
+		if (!Start_Game(&game, err, sizeof(err))) {
+			Save_Thread_Stop();
+			Error_Screen(err);
+			continue;
+		}
+		Offer_Continue();
+		plat_mark("running");
+		unsigned played = Run();
+		Save_Stop();
+		plat_log("save: %u written, %u failed", saves_written, saves_failed);
+		Auto_Save(played);
+		emu_shutdown();
+	}
+	Game_Clear();
+	library_free(&lib);
+}
+
 int main(int argc, char **argv)
 {
 	char err[512];
@@ -1194,12 +1378,23 @@ int main(int argc, char **argv)
 		return 1;
 	}
 	if (!ps3_audio_init()) plat_log("WARNING: no sound");
-	Save_Start();
+	// the standalone launcher: no gbaforge.ini of its own (a game's PKG cut off mid-install has none
+	// either, and is told so), and its marker
+	char path[300];
+	Path(path, sizeof(path), "standalone.txt");
+	standalone = have_dir && fs_exists(path);
+	Path(path, sizeof(path), "gbaforge.ini");
+	if (standalone && fs_exists(path)) { plat_log("standalone.txt and gbaforge.ini: a game's PKG"); standalone = 0; }
 
-	if (!have_dir) {
+	if (!standalone) Save_Start();
+
+	if (standalone) {
+		plat_mark("standalone: the list of games");
+		Standalone();
+	} else if (!have_dir) {
 		Save_Thread_Stop();		// (nothing to write)
 		Error_Screen(tr("The launcher couldn't tell which folder it was started from (no argv[0])."));
-	} else if (!Start_Game(err, sizeof(err))) {
+	} else if (!Start_Game(NULL, err, sizeof(err))) {
 		Save_Thread_Stop();
 		Error_Screen(err);
 	} else {

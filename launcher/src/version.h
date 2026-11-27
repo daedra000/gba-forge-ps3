@@ -1,5 +1,5 @@
 #ifndef VERSION_H
 #define VERSION_H
-#define LAUNCHER_VERSION "1.0.0"
+#define LAUNCHER_VERSION "1.1.0"
 #define INTERFACE_FORMAT 1
 #endif
